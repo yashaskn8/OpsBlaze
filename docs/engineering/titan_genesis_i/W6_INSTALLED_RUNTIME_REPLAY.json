@@ -1,0 +1,53 @@
+{
+  "classification": {
+    "adaptive_forecast_confidence": "research-only; evidence from frozen chronological forecasts, no serving default call edge",
+    "capped_identity_queue": "research-only; offline suggestions of referrals, not security determinations or incident authority",
+    "competing_hypotheses_and_conditional_RCA": "research-only; native comparator uses offline rank_causal_case, not deployed detection accuracy",
+    "core12_and_extended19": "local runtime integration independently verified; not externally qualified field intelligence",
+    "executor": "architecture inventory only in this measurement; never called or given effect authority",
+    "producer_level_reliability": "research-only; separate from the real core/extended runtime endpoints",
+    "regime_conditional": "research-only; rejected after first SMD comparison"
+  },
+  "confirmed_security": 0,
+  "effects_authorized": 0,
+  "inputs_sha256": "6975b6e94d82712a9583675e0bc0b434e8a24e5e5e63814866959b2118dcadb7",
+  "investigations": 72,
+  "investigations_matching_blind_control_plane_alert": 72,
+  "profile_observations": {
+    "native:core12": {
+      "counts": {
+        "event_count": 8167,
+        "operational_alert": 18,
+        "role_invocations": 432,
+        "windows": 36
+      },
+      "role_status_totals": {
+        "abstained": 252,
+        "completed": 180
+      },
+      "verifier_verdicts": {
+        "APPROVED_WITH_WARNINGS": 36
+      }
+    },
+    "native:extended19": {
+      "counts": {
+        "event_count": 8167,
+        "operational_alert": 18,
+        "role_invocations": 684,
+        "windows": 36
+      },
+      "role_status_totals": {
+        "abstained": 414,
+        "completed": 270
+      },
+      "verifier_verdicts": {
+        "APPROVED_WITH_WARNINGS": 36
+      }
+    }
+  },
+  "response_executor_internal_invocations": 0,
+  "runtime_comparator_qualification": "Existing core and extended read-only investigation endpoints exercised through FastAPI development auth in-process, without dependency overrides. No response/execution endpoint invoked; neither production identity nor external effects tested.",
+  "runtime_research_module_loads": [],
+  "source": "5b50f4d9972e097100b0da2df02489e4ea6e790f",
+  "wheel_sha256": "acbcd203fcdb2e07b9bfb685cd79a9e14f9622c707ee214d9c38c3e7c424c8b3"
+}

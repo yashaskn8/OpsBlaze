@@ -1,0 +1,69 @@
+{
+  "incumbent_evidence": {
+    "t1": {
+      "adaptive_reference": {
+        "channel_permutation_absmax": 2.6645352591003757e-15,
+        "channel_permutation_flag_diffs": 0,
+        "n": 257,
+        "prefix_flag_diffs": 0,
+        "prefix_score_absmax": 0.0
+      },
+      "adaptive_sequential": {
+        "channel_permutation_absmax": 5.329070518200751e-15,
+        "channel_permutation_flag_diffs": 0,
+        "n": 257,
+        "prefix_flag_diffs": 0,
+        "prefix_score_absmax": 0.0
+      }
+    },
+    "t2": {
+      "adaptive_reference": {
+        "channel_permutation_absmax": 1.9984014443252818e-15,
+        "channel_permutation_flag_diffs": 0,
+        "n": 257,
+        "prefix_flag_diffs": 0,
+        "prefix_score_absmax": 4.440892098500626e-16
+      },
+      "adaptive_sequential": {
+        "channel_permutation_absmax": 2.220446049250313e-15,
+        "channel_permutation_flag_diffs": 0,
+        "n": 257,
+        "prefix_flag_diffs": 0,
+        "prefix_score_absmax": 6.661338147750939e-16
+      }
+    },
+    "t3": {
+      "adaptive_reference": {
+        "channel_permutation_absmax": 3.552713678800501e-15,
+        "channel_permutation_flag_diffs": 0,
+        "n": 257,
+        "prefix_flag_diffs": 0,
+        "prefix_score_absmax": 6.661338147750939e-16
+      },
+      "adaptive_sequential": {
+        "channel_permutation_absmax": 5.488665077990618e-15,
+        "channel_permutation_flag_diffs": 0,
+        "n": 257,
+        "prefix_flag_diffs": 0,
+        "prefix_score_absmax": 0.0
+      }
+    },
+    "t4": {
+      "adaptive_reference": {
+        "channel_permutation_absmax": 3.1086244689504383e-15,
+        "channel_permutation_flag_diffs": 0,
+        "n": 257,
+        "prefix_flag_diffs": 0,
+        "prefix_score_absmax": 0.0
+      },
+      "adaptive_sequential": {
+        "channel_permutation_absmax": 7.638334409421077e-14,
+        "channel_permutation_flag_diffs": 0,
+        "n": 257,
+        "prefix_flag_diffs": 0,
+        "prefix_score_absmax": 0.0
+      }
+    }
+  },
+  "scope": "Four frozen pre-label source inputs. First 257 real rows each \u00d7 raw/sequential. No population expansion, no scoring truth or prediction modification. Reverse all columns in both normal fit and test; reference feature permutation is separately fitted. Full-vs-prefix comparison to original frozen held vectors."
+}

@@ -41,8 +41,8 @@
       "scope": "intelligence",
       "status": "IMPROVED_PARTIAL",
       "summary": "15-machine SMD AP jumped +22%..+48% (unseen-6 q99 F1 0.2729, Ev 40/56) with FStart/CPU/RAM trade-offs. NAB seasonal-288 VUS-PR 0.1523->0.1962 (0.0000 exact match), gated evR 80.3%, ptF1 0.2190 with alert% 3.49->9.66% and delay 101->119 steps. Kept opt-in non-default.",
-      "genesis_status": "OPEN_NEGATIVE_AND_EXPOSURE_CORRECTION",
-      "genesis_evidence": "Six alleged unseen XIX SMD exposed; fresh 3-machine proposal worse than dual Huber. Second predeclared four machine group2/3 study running. NAB goals still open."
+      "genesis_status": "MEASURED_PARTIAL_NOT_PROMOTED",
+      "genesis_evidence": "New three-machine conditional rejected. Four remaining group2/3 machines, adaptive sequential F1 .1557\u2192.3762 vs dual Huber (paired CI +.0749,+.3878), FPR .1703\u2192.0441 and false starts578\u2192275, but delay4\u219218 and AP .4500\u2192.4219; vs prior regime F1 .3409\u2192.3762 CI crosses zero, event starts17\u219213/30, AP .5456\u2192.4219 and VUS .4755\u2192.3202; no promotion. Old claimed unseen six exposed. NAB and group1 transfer goals unmet."
     },
     {
       "id": "B05",
@@ -50,7 +50,7 @@
       "status": "BLOCKED_DATA",
       "summary": "HierarchicalEntityGraph enrichment-only (0/12 rank changes, 4/4 shared-host separation). Real RCAEval modality strata: metrics=0.8884, metrics+logs=0.8876, metrics+traces=1.0000. OpenRCA >68 GB raw Banking/Telecom telemetry remains external.",
       "genesis_status": "IMPROVED_ACCESS_NO_DOMINANCE",
-      "genesis_evidence": "Legitimate OPS-Lite Apache-2.0 subset admitted: 18 held primary, v4 10/18 vs competing7/18. Multi-required stress separate pending; enterprise Bank/Telecom not newly qualified; propagation recall 7/57."
+      "genesis_evidence": "18 primary held v4 10/18 vs competing7/18. Separate all10 multi-required fresh challenge: any-root Top1 8/10 (matches v4), both roots returned 0/10, TP7 FP7 FN13, edges3TP/2FP/47FN. Original Bank/Telecom still no fresh comparable qualification."
     },
     {
       "id": "B06",
@@ -66,7 +66,7 @@
       "status": "IMPROVED_PARTIAL",
       "summary": "Exact-source combined coverage: 88.61%/80.79% -> 90.46%/82.32% (244 modules); 95%/90% target remains open.",
       "genesis_status": "OPEN",
-      "genesis_evidence": "Historical Windows 90.46/82.32; new Linux preservation 186/186 focused plus successor 4/4. No full new combined coverage claim."
+      "genesis_evidence": "Historical XIX Windows90.46/82.32. Independent Linux focused preservation 186/186 + distinct metric scope4/4; exact new 99fd79a Linux cumulative 3016 nodes now running; no new full coverage claim."
     },
     {
       "id": "B08",
@@ -90,7 +90,7 @@
       "status": "EXTERNAL",
       "summary": "External trust anchors, protected unseen enterprise holdout, signed acceptance remain external.",
       "genesis_status": "OPEN",
-      "genesis_evidence": "Procedurally separated frozen outcomes, not OS-enforced protected external acceptance. Shadow validation parity fixed; new adaptive forecasting transfer measured, no signed empirical operational acceptance."
+      "genesis_evidence": "Two chronological public physical systems point/interval gains retained as research; probability shrink mixed Brier and severely depleted answered coverage, rejected. Procedural label custody, not external trust/production."
     },
     {
       "id": "B11",
@@ -141,6 +141,6 @@
       "genesis_evidence": "Production authorization/real-world effect flags remain false; external regulated provider/HA/human acceptance not established."
     }
   ],
-  "genesis_status": "interim independent adjudication; unresolved goals remain open",
+  "genesis_status": "scientific studies adjudicated; full cumulative and external gates remain open",
   "starting_revision": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6"
 }

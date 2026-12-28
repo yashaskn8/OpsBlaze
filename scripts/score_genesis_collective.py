@@ -67,17 +67,17 @@ def grade(truth, submissions, thresholds):
         fp = int((~yy & pp).sum())
         fn = int((yy & ~pp).sum())
         tn = int((~yy & ~pp).sum())
-        return dict(
-            tp=tp,
-            fp=fp,
-            fn=fn,
-            tn=tn,
-            positive_alerts=tp + fp,
+        return {
+            "tp": tp,
+            "fp": fp,
+            "fn": fn,
+            "tn": tn,
+            "positive_alerts": tp + fp,
             # Null and zero are distinct: score support != analyst adjudication of benign.
-            numeric_output_count=int(ok[vec].sum()),
-            f1=fsum(tp, fp, fn),
-            balanced_accuracy=float(((tp / (tp + fn)) + (tn / (tn + fp))) / 2),
-        )
+            "numeric_output_count": int(ok[vec].sum()),
+            "f1": fsum(tp, fp, fn),
+            "balanced_accuracy": float(((tp / (tp + fn)) + (tn / (tn + fp))) / 2),
+        }
 
     for method in methods:
         vals = [merged[i][method] for i in ids]

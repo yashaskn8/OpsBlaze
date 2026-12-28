@@ -1,0 +1,140 @@
+{
+  "all_required_recovered": 0,
+  "case_method_rank_checks": 100,
+  "custodian_grade_sha256": "2c8e930d66249db33c66ac560b3f04d66059ad5bb7a7dd6aeaae91f514ab643c",
+  "exact_target_set": 0,
+  "frozen_custodian_key_sha256": "0c4ade86ed5bf3c6bcfec5f8a7c78ae4369f433dda12114b30598be5922c9275",
+  "group_results": {
+    "hs": {
+      "any_forced_top1": 6,
+      "n": 6,
+      "root_fn": 7,
+      "root_fp": 3,
+      "root_tp": 5
+    },
+    "ts": {
+      "any_forced_top1": 2,
+      "n": 4,
+      "root_fn": 6,
+      "root_fp": 4,
+      "root_tp": 2
+    }
+  },
+  "input_predictions_sha256": "f418413ada77ff948c7775fd3bf4a3edf8950514f69c4986939e035dee63d943",
+  "interpretation": "Forced any-cause hit at rank one is not complete root-set recovery. Independently verified 100 complete rankings; also report strictly covering both truths inside each prefix at 2/3/5. Zero of ten both roots in returned sets, regardless of normalization. No promotion.",
+  "population": "Separate admission of all ten disjoint real publisher cases with two distinct required service labels; no alias/optional labels in this specific stress cohort. Targeted case selection, not population prevalence. No new tuning. One source window lacked a modality and was retained.",
+  "primary18_overlap": 0,
+  "ranking_per_arm": {
+    "competing_hypotheses": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 5,
+      "at3_covers_both": 6,
+      "at5_covers_both": 7,
+      "top1": 8,
+      "top3": 8,
+      "top5": 8
+    },
+    "conditional_residual": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 5,
+      "at3_covers_both": 6,
+      "at5_covers_both": 6,
+      "top1": 8,
+      "top3": 8,
+      "top5": 8
+    },
+    "dependency_pagerank": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 4,
+      "at3_covers_both": 4,
+      "at5_covers_both": 4,
+      "top1": 8,
+      "top3": 8,
+      "top5": 8
+    },
+    "earliest": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 3,
+      "at3_covers_both": 3,
+      "at5_covers_both": 4,
+      "top1": 6,
+      "top3": 8,
+      "top5": 8
+    },
+    "opsblaze_default": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 4,
+      "at3_covers_both": 5,
+      "at5_covers_both": 5,
+      "top1": 8,
+      "top3": 8,
+      "top5": 8
+    },
+    "opsblaze_default_metrics_traces": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 5,
+      "at3_covers_both": 7,
+      "at5_covers_both": 7,
+      "top1": 8,
+      "top3": 8,
+      "top5": 8
+    },
+    "opsblaze_v4": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 4,
+      "at3_covers_both": 4,
+      "at5_covers_both": 6,
+      "top1": 8,
+      "top3": 8,
+      "top5": 8
+    },
+    "opsblaze_v5": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 4,
+      "at3_covers_both": 5,
+      "at5_covers_both": 6,
+      "top1": 8,
+      "top3": 8,
+      "top5": 8
+    },
+    "robust_change": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 5,
+      "at3_covers_both": 6,
+      "at5_covers_both": 6,
+      "top1": 8,
+      "top3": 8,
+      "top5": 8
+    },
+    "robust_max": {
+      "at1_covers_both": 0,
+      "at2_covers_both": 5,
+      "at3_covers_both": 6,
+      "at5_covers_both": 6,
+      "top1": 8,
+      "top3": 8,
+      "top5": 8
+    }
+  },
+  "returned_correct_roots_per_case_histogram": {
+    "0": 3,
+    "1": 7
+  },
+  "returned_set_quality": {
+    "edge": {
+      "fn": 47,
+      "fp": 2,
+      "tp": 3
+    },
+    "node": {
+      "fn": 34,
+      "fp": 5,
+      "tp": 13
+    },
+    "root": {
+      "fn": 13,
+      "fp": 7,
+      "tp": 7
+    }
+  }
+}

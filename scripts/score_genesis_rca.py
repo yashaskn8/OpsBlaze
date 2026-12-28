@@ -52,7 +52,11 @@ def grade(pred_path, key_path, pin):
         or {r["case_id"] for r in records} != set(targets)
     ):
         raise ValueError("missing or repeated cases")
+    if not records:
+        raise ValueError("empty RCA cohort")
     names = set(records[0]["methods"])
+    if not names:
+        raise ValueError("empty method roster")
     scored = defaultdict(list)
     grouped = defaultdict(list)
     for r in records:
@@ -146,6 +150,14 @@ def grade(pred_path, key_path, pin):
             "multiple_root_set_micro": _micro(multi, "root_tp", "root_fp", "root_fn")
             if multi
             else None,
+            "exact_complete_set_count": sum(
+                r["root_fn"] == 0 and r["root_fp"] == 0 for r in rows
+            )
+            if "root_tp" in rows[0]
+            else None,
+            "all_required_recalled_count": sum(r["root_fn"] == 0 for r in rows)
+            if "root_tp" in rows[0]
+            else None,
             "process_applicable_scored": len(subset),
             "edge_micro": _micro(subset, "edge_tp", "edge_fp", "edge_fn")
             if subset
@@ -182,7 +194,7 @@ def grade(pred_path, key_path, pin):
                     for a, b in zip(scored[candidate], scored[base], strict=True)
                 ]
             )
-            # Only three system clusters: enumerate empirical cluster bootstrap; not external validity.
+            # Few system clusters: enumerate empirical cluster bootstrap; not external validity.
             means = [
                 np.mean(delta[[r["system"] == grp for r in scored[candidate]]])
                 for grp in sorted(grouped)
@@ -199,7 +211,7 @@ def grade(pred_path, key_path, pin):
         "methods": summary,
         "grouped_top1_delta_95": bootstrap,
         "case_results": dict(scored),
-        "limits": "Rank hit means any required root/official alternative at k, not complete-set recovery. Missing/optional-only roots are not rank hits. Null means not measured, not correct; no fault-type classifier. Edges absent from the source's service graph count against precision, not proof of impossible causality. Three-system empirical bootstrap is descriptive.",
+        "limits": "Rank hit means any required root/official alternative at k, not complete-set recovery. Missing/optional-only roots are not rank hits. Null means not measured, not correct; no fault-type classifier. Edges absent from the source's service graph count against precision, not proof of impossible causality. Across-system empirical bootstrap is descriptive.",
     }
 
 

@@ -1,0 +1,307 @@
+{
+  "schema": 1,
+  "scope": "Genesis I scientific adjudications complete for measured populations; cumulative exact source running, not external qualification",
+  "baseline": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6",
+  "frozen_cumulative_source": "99fd79abe17bec8c0b7183b47d5e91fc64cba811",
+  "frozen_cumulative_tree": "6697bea149991dbb9ec8159b589615fa1c35db8a",
+  "cumulative": {
+    "collected": 3016,
+    "observed_first_checkpoint_pass": 1442,
+    "observed_first_checkpoint_skip": 3,
+    "pending": 1571,
+    "status": "in_progress",
+    "node_roster_sha256": "b0f5688cf418baff9617a27972074c4601659bee790486160a792fcd9dff7bdf"
+  },
+  "grader_successor": {
+    "source": "b7f3e26ab110dbd15c958ed41f1dbd7276525a49",
+    "independent_4_pass": true,
+    "junit_sha256": "2f847147a04f1431be515d510bee0df04570434c93fe6e2f507f447400d9b8dc",
+    "not_in_frozen_primary": true
+  },
+  "entries": [
+    {
+      "path": "docs/engineering/genesis_i/W4_COLLECTIVE_RESULTS.json",
+      "bytes": 25418,
+      "sha256": "627b4a82beae75ac16daf613f6bb99e14714e5f5abba09c5fe1e05606b6b0d26"
+    },
+    {
+      "path": "docs/engineering/genesis_i/W4_COMPUTE.json",
+      "bytes": 783,
+      "sha256": "de719f630478d199b2fb1ff0f0f94cea2be1e00877d4dc747a253eaafb0d93ca"
+    },
+    {
+      "path": "docs/engineering/genesis_i/W4_CUSTODY_CORRECTION.json",
+      "bytes": 2363,
+      "sha256": "b8d0535a52bedafa50ccb7c7223cd0517dca57ff164e01a2faf950f40686f233"
+    },
+    {
+      "path": "docs/engineering/genesis_i/W4_PREGENESIS_FORECAST_RECEIPT.json",
+      "bytes": 4029,
+      "sha256": "c9307845dc7f54a259f245d9742b2653fa40e2dcf60face8fcb02e6a33a81228"
+    },
+    {
+      "path": "docs/engineering/genesis_i/W4_ROLE_AUDIT.json",
+      "bytes": 19102,
+      "sha256": "c71258f9b4dc9255b4c0609670881d37c2ffd132a4aad2a2abd282954eec4141"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/BASELINE_PRESERVATION.md",
+      "bytes": 1579,
+      "sha256": "a25b8d84c0bbb416342fbfa2a8030be9f02310f4c658654c34f6d19e9b727d7b"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/BLOCKER_ADJUDICATION.json",
+      "bytes": 8751,
+      "sha256": "b2c5364f16d3ed4888d0cbdb5371be960f3c84344007cd9bb360cdeed3f6ce3d"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/CUMULATIVE_REGRESSION.json",
+      "bytes": 3500,
+      "sha256": "e94f811bf1b6dff04ffcc979c752b6f1d4396ea1977676d349e747e7690e326d"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/FINAL_REPORT.md",
+      "bytes": 9847,
+      "sha256": "42e03bde9e7a4c20b4d486748ac55c278d10de9c8e276d1c1af0692d747b715c"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/INTERIM_REPORT.md",
+      "bytes": 5152,
+      "sha256": "66345193129ddb8269fa2d7582d54ad5b6809252bd00ece52c4ee02ae0787adf"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/PRESERVATION_NATIVE_SCOPE.json",
+      "bytes": 10272,
+      "sha256": "411e1369ade05ffe936ed47ac6fd7227b3fadb92fb313697b57991bd4012745b"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/PRESERVATION_QUALIFICATION.json",
+      "bytes": 4535,
+      "sha256": "ebdc1d900dbfee772e64d4ef0d4f7cc1854b16cfcd062fef012cc3f088ad3ae4"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/PRESERVATION_TEST_SELECTOR.txt",
+      "bytes": 710,
+      "sha256": "0edefc6033f2faa813337fe65bc643ca87d8e9b3b9e726cbc370bedb50128843"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/RESOURCE_QUALIFICATION.json",
+      "bytes": 1944,
+      "sha256": "2940816138c2e837124ebe1407458126696a653b05298e882b9a5fdf80d171b2"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/SCIENTIFIC_ACCEPTANCE.json",
+      "bytes": 7034,
+      "sha256": "728c375fc46bc2ce639546d85e5ae36ef7ccf269b006cfbf5e1cee432ce10821"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_COLLECTIVE_ADJUDICATION.json",
+      "bytes": 143220,
+      "sha256": "098b1fea344b4e4f19515c539ca7b65494a0f7c47c854c20fe2d08f5f7579cd7"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_DATASET_ADMISSION.json",
+      "bytes": 22223,
+      "sha256": "0dfddcf74fe27363eb5b27b108a7e96694e3420513c430ad1ea7af862d8c334d"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_FORECAST_ADJUDICATION.json",
+      "bytes": 14823,
+      "sha256": "10b9afa766a53b2d6cac21a769cc4f29ffc74572df1627e82b292bbc4c48c30f"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_FORECAST_TRANSFER.json",
+      "bytes": 14952,
+      "sha256": "03075ff0a19f467ca7357fe0082b591492e147f415ecf0411bf262c6e9ae8448"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_RCA_ADJUDICATION.json",
+      "bytes": 88422,
+      "sha256": "0ce9c0ad77e2973c76c65042397810d951140b7f1bfed52caa99ffb154867dd7"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_RCA_CONFIDENCE_ADJUDICATION.json",
+      "bytes": 23827,
+      "sha256": "ac96f6aee5c1d73aa8a4d3fd6be3851ad85c97dda31b8fee5818803cf7a45e9f"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_RCA_MULTI_REQUIRED_STRESS.json",
+      "bytes": 56909,
+      "sha256": "2c8e930d66249db33c66ac560b3f04d66059ad5bb7a7dd6aeaae91f514ab643c"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_SECONDARY_POPULATIONS.json",
+      "bytes": 7103,
+      "sha256": "fb9d42a1a7de75a7c373662dd01e83fe330de12f82b18fe9afca7a951f34a297"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_SMD_ADJUDICATION.json",
+      "bytes": 23304,
+      "sha256": "86cf124e3b881b44f9eb4d0c5afa7a17e3eba00d70abb54510bfd434388b59d8"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W2_SMD_TRANSFER_ADJUDICATION.json",
+      "bytes": 40030,
+      "sha256": "fb8e23c80eecd45dde05db101fea56ee0680ef575d3a45e586c73b8d1089e49a"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_FROZEN_PREDICTION_MANIFEST.json",
+      "bytes": 7212,
+      "sha256": "ef5c63a0409f59aec92b872c63ba4a931badbee0aa76adbf0933c5841f25f689"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_POST_EXPOSURE_DIAGNOSTIC.json",
+      "bytes": 10546,
+      "sha256": "cefaf952f0a9af64cb8b15896994c89f8fd568ac7e88e3c7fa0efede75ddc213"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_PREDICTION_MANIFEST.json",
+      "bytes": 7212,
+      "sha256": "ef5c63a0409f59aec92b872c63ba4a931badbee0aa76adbf0933c5841f25f689"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_STUDY.md",
+      "bytes": 2991,
+      "sha256": "655153a147c1c8b769e529ac69430152066c44daaa2629ab9185403ac94f4917"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_TRANSFER_PREDICTION_MANIFEST.json",
+      "bytes": 12912,
+      "sha256": "dfde618688055c54edb9a398d71a9881ea697571df397d14ec059eff0f3e954c"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_TRANSFER_STUDY.md",
+      "bytes": 4823,
+      "sha256": "d23c8f39bdbdea0e1e1cb521930449da5713225fd30f916f268ab276883ee299"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_TRANSFER_W2_ADJUDICATION.json",
+      "bytes": 40030,
+      "sha256": "fb8e23c80eecd45dde05db101fea56ee0680ef575d3a45e586c73b8d1089e49a"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_TRANSFER_W6_RECOMPUTED.json",
+      "bytes": 15433,
+      "sha256": "9b4e1ddf7e0e4d8014711604374dbf18857ceefd3acec3934fd05c095c767954"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_W2_ADJUDICATION.json",
+      "bytes": 23304,
+      "sha256": "86cf124e3b881b44f9eb4d0c5afa7a17e3eba00d70abb54510bfd434388b59d8"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_W6_INDEPENDENT_ADJUDICATION.json",
+      "bytes": 3879,
+      "sha256": "7ee82e68fa50189fbbcdee27495bda1394067edaf70fd7c155f77693260bba7a"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W3_SMD_W6_PREFIX_CHECK.json",
+      "bytes": 1474,
+      "sha256": "a5bb57c03e8eebc0dce4841c7aff240606278253b6283d0a12568d14e3036408"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W5_CONFIDENCE_ADJUDICATION.json",
+      "bytes": 24372,
+      "sha256": "b7e8c9fa8e9de61aab313cc96cd43c9cdadacf93f5783f388e79bfb1ee1f9f72"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W5_FORECAST_ADJUDICATION.json",
+      "bytes": 7265,
+      "sha256": "e9b704a161779005c9d731c8264975587b642178b9562e4ba1c599e869b71fb9"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W5_FORECAST_CALIBRATION.json",
+      "bytes": 14313,
+      "sha256": "3e127fc3733428fa679b78abd81571e2498100d86503993336040d85d68ab003"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W5_FORECAST_TWO_DOMAIN.json",
+      "bytes": 23445,
+      "sha256": "d51c474ca8c12b04f0a932d1f2d3d21e6af3a36495089485a0620f08265c9272"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_ANOMALY_PREFIX_TRANSFER.json",
+      "bytes": 2335,
+      "sha256": "65b8d34aedd5352cf1101e2bea68d7ebbf384ebed7fb1b431e78ac297b221f08"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_ANOMALY_TRANSFER_RECONSTRUCTION.json",
+      "bytes": 15433,
+      "sha256": "9b4e1ddf7e0e4d8014711604374dbf18857ceefd3acec3934fd05c095c767954"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_COLLECTIVE_RECONSTRUCTION.json",
+      "bytes": 8462,
+      "sha256": "9d41800eabaae593230b7aafd6a03074ed47cc78a88390f0495e55e95020365b"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_CONFIDENCE_RECONSTRUCTION.json",
+      "bytes": 2821,
+      "sha256": "c5b60b643e487a52d685849c7f5c90624e1d0d2219e575e0ae5ee75c5aa6864c"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_DEFENSIVE_LOGIN_TRANSFER.json",
+      "bytes": 4430,
+      "sha256": "5e05a5c5fd4a5d8b0c7c27ac8bf907f4e474514afac4574b854869f13aa95a5a"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_INSTALLED_RUNTIME_REPLAY.json",
+      "bytes": 2304,
+      "sha256": "7f6a86cd7dce2f50fbdc897c5cec6243e1fe2fa0fe848cdf4c134122873459a4"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_LOGIN_PROTOCOL.md",
+      "bytes": 3952,
+      "sha256": "16cac7a53ce437a0793c0cf847fbbf0e84a5f6414a5b4c40dd4fa0f7572d54f2"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_MULTIROOT_RECONSTRUCTION.json",
+      "bytes": 3555,
+      "sha256": "069f4f0c1390c2b97909ffc3d57bdb150552b65b36a9851c742aeb9f59687e94"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_POWER_FORECAST_RECONSTRUCTION.json",
+      "bytes": 5866,
+      "sha256": "1308d38dd96fe0e91bbf54ffb24aea980050b8a94da3c1a0dcdb4a6641063d4e"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_RCA_RECONSTRUCTION.json",
+      "bytes": 4743,
+      "sha256": "52746debb8994cf426eba039afe7cba945779319f5bf1d688f04f2a982abda96"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/W6_SCIENTIFIC_CHECKS.json",
+      "bytes": 13737,
+      "sha256": "c802742f1159fe51f1c6c40fd496476e18881b22b6b2cedc2e192e7f2eb950f7"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/WORKER_LEDGER.json",
+      "bytes": 4270,
+      "sha256": "672de00997b7267db0460e8872cbb983c993936e4092b90268119c8fdd8daab0"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/causal_protocol.md",
+      "bytes": 7559,
+      "sha256": "6b4d4dd96d0fbb32e7917d33d05870228ee5c059e10808077099289628e0e6d0"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/w1_execution_receipt.json",
+      "bytes": 6198,
+      "sha256": "ba5af33515693b45eab5f46ac9070f0734a0428c12ee93229a24773a440a62e8"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/w1_multi_required_challenge.md",
+      "bytes": 4449,
+      "sha256": "b88d206be691d1db94969bea95aead580c9ea62a689fe84a1a69b36d28da0516"
+    },
+    {
+      "path": "docs/engineering/titan_genesis_i/w1_primary_conclusions.md",
+      "bytes": 5136,
+      "sha256": "6948bcda502580a1ea5c4e8f17a05fc8c2e6eda6762997da1cc7712951b14b9a"
+    }
+  ],
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false
+}

@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "observed_utc": "2026-12-28T15:22:36Z",
-  "status": "active; not final",
+  "status": "research wave outcomes received; full cumulative in progress",
   "workers": [
     {
       "id": "W1",
@@ -9,8 +9,7 @@
       "current_hypothesis_or_work": "Causal alternatives on W2 admitted masked population; previous shadow score correction preserved",
       "core_allocation_plan": "CPU1",
       "dependency_or_next_step": "Await W2 admitted dataset and frozen split",
-      "active_observed": true,
-      "source_and_result_status": "18 fresh OPS-Lite primary: v4 10 Top1; competing7, candidate recall100%, 7/57 edges, root-set F1.381; reject. Separate all ten remaining multi-required challenge ongoing."
+      "source_and_result_status": "Complete assigned primary + multi challenge: 40 masked cases including28 held, 0/10 complete multi root, reject; no code integration"
     },
     {
       "id": "W2",
@@ -18,8 +17,7 @@
       "current_hypothesis_or_work": "Verified duplicate label cohort: six prior exposed SMD machines; exact append-only erratum, investigate OpenRCA 2.0/reduced propagation artifact and dataset manifests",
       "core_allocation_plan": "CPU2",
       "dependency_or_next_step": "Publisher metadata/license/size admission; independent label vault",
-      "active_observed": true,
-      "source_and_result_status": "Fresh 30-case protocol and corrected source units, actual independent SMD/SSO/forecast/collective/RCA grades. New stress and second anomaly pending."
+      "source_and_result_status": "All frozen studies graded and source roster/license/clock pin, SMD exposed correction, confidence and stress; completed"
     },
     {
       "id": "W3",
@@ -27,8 +25,7 @@
       "current_hypothesis_or_work": "Previous DLP and network attribution source preserved; new cheap normal-history multivariate/time-alert hypothesis with W2",
       "core_allocation_plan": "CPU3",
       "dependency_or_next_step": "W2 admitted disjoint candidate population; freeze prediction before score",
-      "active_observed": true,
-      "source_and_result_status": "3-machine proposal rejected; second frozen adaptive+sequential trial on all four remaining eligible group2/3 machines now running, no group1."
+      "source_and_result_status": "Two fresh SMD studies, seven machines185930 points (separate cohorts); sequential improves point burden/F1 but worsens event/delay/AP; reject promotion"
     },
     {
       "id": "W4",
@@ -36,8 +33,7 @@
       "current_hypothesis_or_work": "Previous bounded forecast numeric parity preserved; new role/aggregation/fusion/ablation study on feasible W2 case data",
       "core_allocation_plan": "CPU4",
       "dependency_or_next_step": "Need legitimate modalities and adequate case roster; no claim from historical controls",
-      "active_observed": true,
-      "source_and_result_status": "36 windows/18 paired fault experiments; 1656 native invocations, 19 role ablations; reliability mean identical, stronger simple max, no promotion."
+      "source_and_result_status": "Completed all 19 audited and 66 matched arms, 1656 native invocations/36 windows, no weighting advantage; W6 actual wheel endpoint replay separate"
     },
     {
       "id": "W5",
@@ -45,8 +41,7 @@
       "current_hypothesis_or_work": "Previous SSE/PG fixture repair preserved; research bounded prequential experts and matured residual intervals",
       "core_allocation_plan": "CPU5",
       "dependency_or_next_step": "W2 newly acquired chronological dataset and frozen held truth",
-      "active_observed": true,
-      "source_and_result_status": "Same frozen model wins held forecast proper error/interval on two archived physical domains; no zero-shot/field or default, CPU target not met; confidence scorer pending."
+      "source_and_result_status": "Two-domain held gains same frozen online_raw, no retuning; CPU/coverage/field constraints; confidence shrink mixed, reject"
     },
     {
       "id": "W6",
@@ -54,13 +49,13 @@
       "current_hypothesis_or_work": "Independent previous scope controls, 6/6 SMD exposure verification and CI node accounting; next integrated gate and scientific review",
       "core_allocation_plan": "CPU0/6/7/8",
       "dependency_or_next_step": "Resource coordination; no full cumulative re-run yet",
-      "active_observed": true,
-      "source_and_result_status": "Independent primary SMD cells, SSO, 66 collective arms, 180 RCA rankings, both chronological forecast scores and week-block CIs replicated. Full regression after research source freeze."
+      "source_and_result_status": "Independent exact second SMD, primary causal and multi-root, collective, confidence, both forecast and passive defense reconstructed; complete Linux cumulative now running"
     }
   ],
   "prior_verified_preservation_local_source": "f4477e48c31756e49824fdadd9931b68d983ddb4",
   "prior_verified_preservation_tree": "e73a05825f78612d99dac1a57aa7ef8e0aaedbdf",
   "qualification_complete": false,
   "current_checkpoint": "New research, first two negative and one positive single-domain result; no field acceptance",
-  "label_custody": "Procedural label separation and commit/prediction hash ordering on shared Unix identity/filesystem, not OS-enforced protected evaluation or external certification."
+  "label_custody": "Procedural label separation and commit/prediction hash ordering on shared Unix identity/filesystem, not OS-enforced protected evaluation or external certification.",
+  "overlap_note": "All six observed running jointly at initial 15:22 roster, again at research checkpoints. Completion releases cores; no assertion six remain active after scopes finish."
 }

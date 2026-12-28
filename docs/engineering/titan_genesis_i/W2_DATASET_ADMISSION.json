@@ -1,0 +1,485 @@
+{
+  "archived_defense": {
+    "archive": "default/partial-train/0006.parquet",
+    "bytes": 90414280,
+    "grade_json_sha256": "df0186c1d6e1aac08c0eb209ad19262f1ac17c5c49e3f2ce6d01ce9d574d1171",
+    "license": "CC BY 4.0",
+    "original": "https://doi.org/10.5281/zenodo.6782156",
+    "positive": 12,
+    "revision": "1a695b2438c77898b31010b3d42808d9a5bd5098",
+    "rows": 1690000,
+    "scope": "Same-provider privacy-synthesized login traces; historical shards 0000/0005/0009 excluded, provider incident-team labels. Not independent real-world compromises. No raw records redistributed.",
+    "sha256": "0b565ad3135648b1505d887872cfd6a174d561459db4ba3312b2b561db142638",
+    "source": "https://huggingface.co/datasets/ersindemirel94/rba-dataset"
+  },
+  "bike": {
+    "archive_bytes": 279992,
+    "archive_sha256": "b70182d0d0508e9abbb79306ce5c0cec34869000f8220175ac83d11dbe845401",
+    "creator": "Hadi Fanaee-T",
+    "hourly_records_parsed": 17379,
+    "license": "CC BY 4.0",
+    "limitations": "Single public mobility system, not service telemetry. No earlier project use found in tracked source/receipts.",
+    "source": "https://archive.ics.uci.edu/dataset/275/bike+sharing+dataset",
+    "url": "https://archive.ics.uci.edu/static/public/275/bike+sharing+dataset.zip",
+    "windows": "2011 development (8645/8760 observed); 2012 H1 calibration (4358/4368); 2012 H2 held (4376/4416); null missing hours. Count target only, no weather/future-derived predictors. 3 horizons every 6 hours."
+  },
+  "household_transfer": {
+    "archive": "https://archive.ics.uci.edu/static/public/235/individual%2Bhousehold%2Belectric%2Bpower%2Bconsumption.zip",
+    "archive_bytes": 20640916,
+    "archive_sha256": "9f84b46ade8a2d8e1286ec4b2b6c2987a45a755c59f263be3b3b3d10dfbda3ff",
+    "creators": [
+      "Georges Hebrail",
+      "Alice Berard"
+    ],
+    "custody_input_sha256": "b3ec94527f1e32c9af25e2e32f1bc9417c92236240e42f56e13ec441371054ba",
+    "dataset": "Individual Household Electric Power Consumption",
+    "doi": "10.24432/C58K54",
+    "exposure": "No matching household-consumption corpus in prior checked-in experiments. Fixed Bike-selected method; a different domain, one household; not enterprise field validation.",
+    "license": "CC BY 4.0",
+    "observed_hours": [
+      8693,
+      4368,
+      4414
+    ],
+    "sampling_grid": "publisher calendar (timezone naive); every minute must strictly ascend",
+    "source": "https://archive.ics.uci.edu/dataset/235/individual+household+electric+power+consumption",
+    "split_boundaries": [
+      "2007-01-01T00:00:00",
+      "2008-01-01T00:00:00",
+      "2008-07-01T00:00:00",
+      "2009-01-01T00:00:00"
+    ],
+    "split_hours": [
+      8760,
+      4368,
+      4416
+    ],
+    "valid_minute_counts": [
+      521669,
+      262072,
+      264833
+    ],
+    "variable": "Global_active_power, hourly mean kW, >=45 measured minutes"
+  },
+  "independent_external_review": false,
+  "openrca2": {
+    "actual_current_bytes": 2872924770,
+    "actual_current_files": 6374,
+    "admitted_30_cases": [
+      {
+        "blind_case_id": "0e63527faa74c2",
+        "ordered_file_digest_of_json_name_size_sha256": "aee1da28b004e42985e33a76e71d170fb74a522d58c49c5ae0e06816d6438c37",
+        "publisher_case": "otel-demo3-payment-pod-kill-7sm7nz",
+        "split": "held",
+        "system": "otel-demo",
+        "telemetry_bytes": 552932
+      },
+      {
+        "blind_case_id": "0fb09c23ec4705",
+        "ordered_file_digest_of_json_name_size_sha256": "3bb1efed5a73dc8214437bfcdd6b6be08e904c046d6ef6cdc180d19dddfe1cdb",
+        "publisher_case": "batch-01KQNVVYEW09MP54H1FR9WPBZ5",
+        "split": "held",
+        "system": "hs",
+        "telemetry_bytes": 1263100
+      },
+      {
+        "blind_case_id": "1a5f324171d045",
+        "ordered_file_digest_of_json_name_size_sha256": "e2993f6a0657d44bdb5c9603d3622539e499f697d7a54b4801daa5fd70729927",
+        "publisher_case": "ts9-mysql-delay-c8xxmb",
+        "split": "held",
+        "system": "ts",
+        "telemetry_bytes": 3114195
+      },
+      {
+        "blind_case_id": "243c8df6b5e44c",
+        "ordered_file_digest_of_json_name_size_sha256": "12cd04b27a33ee9c6c853e2229236fa23d0b05e06efe60b78136f82dc7695815",
+        "publisher_case": "ts5-ts-seat-service-loss-5kglkt",
+        "split": "dev",
+        "system": "ts",
+        "telemetry_bytes": 7546750
+      },
+      {
+        "blind_case_id": "2f53cce200c5c9",
+        "ordered_file_digest_of_json_name_size_sha256": "b48fd12cd130ee78ead7d3ad5a04acd9abd9f5c8e89646c5f38372a6bbcd3e73",
+        "publisher_case": "ts5-ts-order-other-service-partition-42lwf5",
+        "split": "cal",
+        "system": "ts",
+        "telemetry_bytes": 9752763
+      },
+      {
+        "blind_case_id": "4257b01449e1ec",
+        "ordered_file_digest_of_json_name_size_sha256": "d9cd98a36c19f9b49d10f00fc74fd814923f45a6061d5cf9e4c8bff42964fc8e",
+        "publisher_case": "batch-01KQKCV06R0R4GPSJFH8KXHJ8J",
+        "split": "cal",
+        "system": "hs",
+        "telemetry_bytes": 1213284
+      },
+      {
+        "blind_case_id": "4a5ff0d6dbf7a1",
+        "ordered_file_digest_of_json_name_size_sha256": "380f6e96b69b16d698123bc50f373875ebfcc8eb115904b37f92c2f6dd13060c",
+        "publisher_case": "ts7-ts-travel-service-response-delay-t48wrc",
+        "split": "held",
+        "system": "ts",
+        "telemetry_bytes": 4583440
+      },
+      {
+        "blind_case_id": "792963d543c0fc",
+        "ordered_file_digest_of_json_name_size_sha256": "6594dc3e5794f465f2a8872c982d7d08e7a52efd98f61af90f01447955580811",
+        "publisher_case": "ts7-ts-basic-service-stress-2tntmq",
+        "split": "held",
+        "system": "ts",
+        "telemetry_bytes": 4834056
+      },
+      {
+        "blind_case_id": "7d1f1dba449713",
+        "ordered_file_digest_of_json_name_size_sha256": "e3a8465998db2fb93e74dc708f8106c2bf69b4916434445749791ac53c527682",
+        "publisher_case": "batch-01KQM97575N0J7BHEWWPYJC616",
+        "split": "held",
+        "system": "otel-demo",
+        "telemetry_bytes": 515426
+      },
+      {
+        "blind_case_id": "7e2e4dc6a71d3d",
+        "ordered_file_digest_of_json_name_size_sha256": "1adf9e34e8e4f8e714b3749ef41c1264aad337276aa207bdacafc5a15f34b7ac",
+        "publisher_case": "batch-01KQK0QHRV340AM86XJEK64P7D",
+        "split": "held",
+        "system": "ts",
+        "telemetry_bytes": 13512589
+      },
+      {
+        "blind_case_id": "873af5f58e24d7",
+        "ordered_file_digest_of_json_name_size_sha256": "2f3f03fea9889fb9798ed08640475e1cf5c23845da72b902d1b42a333a20ae7f",
+        "publisher_case": "hs1-search-delay-lrhnsn",
+        "split": "held",
+        "system": "hs",
+        "telemetry_bytes": 1306981
+      },
+      {
+        "blind_case_id": "8aaaab7098c11a",
+        "ordered_file_digest_of_json_name_size_sha256": "12e74215581ea6f73a18ba7de6b181816f532df111e39bf40dacc28f0b4399a1",
+        "publisher_case": "batch-01KQKMRDMTWWE8GWV93PV29NCR",
+        "split": "dev",
+        "system": "ts",
+        "telemetry_bytes": 18264228
+      },
+      {
+        "blind_case_id": "8be154321c8770",
+        "ordered_file_digest_of_json_name_size_sha256": "021aa45b32e6dabdbeebb252fd9afb422c1ef29e02b9df4fb47c312ca58e7a64",
+        "publisher_case": "hs12-profile-pod-failure-sctl8r",
+        "split": "held",
+        "system": "hs",
+        "telemetry_bytes": 1290044
+      },
+      {
+        "blind_case_id": "9647f6ac4c2f8a",
+        "ordered_file_digest_of_json_name_size_sha256": "2a48c865267f6504b9780136839bda1ca52deff9e94486c51701da837e34417e",
+        "publisher_case": "otel-demo9-payment-pod-kill-mk8jld",
+        "split": "held",
+        "system": "otel-demo",
+        "telemetry_bytes": 685656
+      },
+      {
+        "blind_case_id": "9848df148c457a",
+        "ordered_file_digest_of_json_name_size_sha256": "4c17e53fa2dd917759c0f6dc44a9503a57aa6b466978528d7660f7f8563601bd",
+        "publisher_case": "otel-demo0-checkout-corrupt-jv4q9x",
+        "split": "held",
+        "system": "otel-demo",
+        "telemetry_bytes": 519224
+      },
+      {
+        "blind_case_id": "9e43ea07494e09",
+        "ordered_file_digest_of_json_name_size_sha256": "b4e2d3f05d0c98fb535a1df17742150fc850c99a85f5902ef3bffd2c8b135c69",
+        "publisher_case": "hs6-recommendation-pod-failure-kfqjb6",
+        "split": "dev",
+        "system": "hs",
+        "telemetry_bytes": 805135
+      },
+      {
+        "blind_case_id": "a35386d31299c3",
+        "ordered_file_digest_of_json_name_size_sha256": "400c531abe3a1ae82799112d62564976c6122990c7704b4820b6405e1f57820b",
+        "publisher_case": "otel-demo4-currency-pod-failure-skbc9z",
+        "split": "dev",
+        "system": "otel-demo",
+        "telemetry_bytes": 473086
+      },
+      {
+        "blind_case_id": "acec05d6664512",
+        "ordered_file_digest_of_json_name_size_sha256": "8caabb0e0a62f71f2d2f9552b8f98de137804ed6ac19e0ae89537a04ea310ea4",
+        "publisher_case": "otel-demo1-shipping-delay-sm2szn",
+        "split": "cal",
+        "system": "otel-demo",
+        "telemetry_bytes": 716652
+      },
+      {
+        "blind_case_id": "b5b87c24e6b630",
+        "ordered_file_digest_of_json_name_size_sha256": "bc7718615b982ab55204e607a7b5d63702bf0609c186d554f55311cfdca014d2",
+        "publisher_case": "otel-demo18-checkout-partition-lwcl2j",
+        "split": "dev",
+        "system": "otel-demo",
+        "telemetry_bytes": 597669
+      },
+      {
+        "blind_case_id": "b66a5aa2c536b6",
+        "ordered_file_digest_of_json_name_size_sha256": "c30272f6be0d830180b42f8bd805d2093efffa888bc190157c17d9e9afa0ae54",
+        "publisher_case": "ts1-ts-auth-service-request-replace-method-mqrzv4",
+        "split": "held",
+        "system": "ts",
+        "telemetry_bytes": 6473019
+      },
+      {
+        "blind_case_id": "be52902bcf6568",
+        "ordered_file_digest_of_json_name_size_sha256": "dc6181632ffb6266f616e0be2b8678d5262fea97a23c28722a56f638b2dd6314",
+        "publisher_case": "hs0-search-pod-failure-ctmj8v",
+        "split": "held",
+        "system": "hs",
+        "telemetry_bytes": 792106
+      },
+      {
+        "blind_case_id": "c556f1ea555414",
+        "ordered_file_digest_of_json_name_size_sha256": "5eae472fb84fc98d349347403adc156e8bec72d20fc0d6c018a6be3503a8f027",
+        "publisher_case": "hs29-reservation-pod-failure-g8sjj4",
+        "split": "held",
+        "system": "hs",
+        "telemetry_bytes": 1257885
+      },
+      {
+        "blind_case_id": "d0fea1c3603ace",
+        "ordered_file_digest_of_json_name_size_sha256": "168ac8601e8fa60c62fefa721e068dd9e65b23df313bce023aa337be4f919bcd",
+        "publisher_case": "batch-01KQKCWYPRY2G8P6AS2WJ3M3ZY",
+        "split": "held",
+        "system": "otel-demo",
+        "telemetry_bytes": 586836
+      },
+      {
+        "blind_case_id": "d6cd1197f27aaf",
+        "ordered_file_digest_of_json_name_size_sha256": "f72610941012a5c63dcf17681a01166702e3cd4db405effb7e7d4488d28d14d5",
+        "publisher_case": "ts6-ts-order-service-loss-gqhlgt",
+        "split": "cal",
+        "system": "ts",
+        "telemetry_bytes": 3466173
+      },
+      {
+        "blind_case_id": "dfb60abd22eb24",
+        "ordered_file_digest_of_json_name_size_sha256": "99efa47408d92455cfda9b133558e545c5ce786fb9401e5520220b37704f6b3a",
+        "publisher_case": "batch-01KQM1Z0HYAQ9HSDSS8P3V8KPN",
+        "split": "held",
+        "system": "hs",
+        "telemetry_bytes": 1154664
+      },
+      {
+        "blind_case_id": "e5576f9d1b0bf5",
+        "ordered_file_digest_of_json_name_size_sha256": "248c33b4a057a2c23cd7c846de8c82e9b3f6c530bcc03a16f881b552960ddf71",
+        "publisher_case": "ts4-ts-travel-service-request-delay-vqlgs5",
+        "split": "held",
+        "system": "ts",
+        "telemetry_bytes": 9627544
+      },
+      {
+        "blind_case_id": "e58e3ec2c404d5",
+        "ordered_file_digest_of_json_name_size_sha256": "a3a1a3955bf978909f1df21da31aa837b2922f33621e912bb36d42e45d1fc4cb",
+        "publisher_case": "otel-demo13-payment-pod-kill-9ptwmh",
+        "split": "held",
+        "system": "otel-demo",
+        "telemetry_bytes": 521636
+      },
+      {
+        "blind_case_id": "e6da6c83f54d1d",
+        "ordered_file_digest_of_json_name_size_sha256": "c96605719fc52795c391eb9fef4db2388c7c35819955b1392d05e65ff9c4a10e",
+        "publisher_case": "batch-01KQNVW1CKHX0QRAH6TN15A58M",
+        "split": "dev",
+        "system": "hs",
+        "telemetry_bytes": 1236070
+      },
+      {
+        "blind_case_id": "f151a9236c4c34",
+        "ordered_file_digest_of_json_name_size_sha256": "57ed656b69cad870e9c2a7b37781ab78cd5721773f07f7b8b6b3c983cfb2c8f9",
+        "publisher_case": "batch-01KQMCQNSYDKHR8QW5WHPQDTPX",
+        "split": "cal",
+        "system": "otel-demo",
+        "telemetry_bytes": 529228
+      },
+      {
+        "blind_case_id": "f5f941688309d4",
+        "ordered_file_digest_of_json_name_size_sha256": "76fb40e74e73f762d25690bd6aac0eebf5154cdd741fad6e7da2f0c9b4619c73",
+        "publisher_case": "batch-01KQJQEB0TNVQE858QJWWNNZTZ",
+        "split": "cal",
+        "system": "hs",
+        "telemetry_bytes": 1208071
+      }
+    ],
+    "admitted_files": 300,
+    "admitted_observation_bytes": 98400442,
+    "card_sha256": "342890d4d16b798e88393567d9c468157a0c0bc07a0dc291c715c9dc9c269e04",
+    "complete_file_listing_sha256": "795bec09ee1a52885cf164b8f3007e740198b875810e8a3fcc3cac6eaecb6e61",
+    "critical_fix": {
+      "corrected_submissions": "Exact W1/W4 pins recorded in their respective W2 adjudication artifacts.",
+      "original_w4_submissions_sha256": [
+        "833938b286ac9d060d3d27597acad3cd28a6ea983920df32641196e59f85bd10",
+        "6fda616e63e8c02ee8b63a1463da41fc87c33c5172f2ed3347d123c8fe92fe03",
+        "e31f3108948d62205e044c788ac5266e77426bec10a1bd1e8e79d6ab4c838f45"
+      ],
+      "primary_projection_manifest_after": "39e281dbcf74c5af1f68f744444393fb282144fc2ecbf851664014ff2c6305a9",
+      "primary_projection_manifest_before": "b387e8f77dbe16d0d13f209773705d4a28c275483e1be54b0db4bf1d05625cd9",
+      "reason": "Arrow cast to integer initially preserved per-file source units rather than normalizing. One publisher log file used timestamp[us] vs 299 ns; all must cast to UTC ns before integer conversion. Detected by bounded W1 preprocessor before held grades joined. Frozen thresholds/techniques unchanged. 590 of 600 projected files byte-identical, 10 for just one phase changed. 35 other W4 windows unchanged. Pilot outputs not results.",
+      "scope": "W1/W4 projections; hash sorted JSON path\u2192file-sha map, not raw record hashes",
+      "source_count": {
+        "ns": 299,
+        "us": 1
+      }
+    },
+    "distinct_required_multiple_root_services": 17,
+    "feature_release": "Only actual normal/abnormal measurements from ten parquet files, pseudonymous service and trace IDs, normal-trace parent edges inferred by research model; metric gauge/counter/histogram separate. Drop raw log text/absolute timestamps, pod identity, env.json, causal_graph, label, injection and manifest metadata from learner inputs. W1 phases known; W4 custodian-shuffled equal 60-second windows, no phase/case pair or held answer. No live effects.",
+    "ground_truth": "label.json required service/also_accept vs optional and not_effective; source service_edges for 16 applicable primary held cases, no edge oracle fed to inference. Operational injections in lab, NOT comparable bank/telecom field records. Distinct required roots differ from multiple injected faults; not a prevalence representative sample.",
+    "license": "Apache-2.0 (publisher card; underlying testbeds retain upstream licenses)",
+    "manifest_sha256": "b73137ea8daf0e86b7728250d32a48c3334a70f07a0e0028917d31c62d988a0e",
+    "multiple_injected_faults": 176,
+    "repository_historical_storage_counter_not_current_bytes": 3707601300,
+    "revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+    "selection": "Exclude first 32 source manifest rows after a W1 dataset viewer opened; source card example falls in exclusion. Within each system sort by SHA256 UTF-8 of genesisI-20261228:roster-v1: concatenated with source case name. First two development, next two calibration, next six reserved. All rows; only system/case identity for selection, not type/effect/answer. No pinned source case-ID or repo-name matches located in 11bbb42; open/public research not externally blind.",
+    "source": "https://huggingface.co/datasets/anon-ops/ops-lite",
+    "source_cases": 455,
+    "source_testbeds": {
+      "hotel_reservation": 148,
+      "otel_demo": 32,
+      "train_ticket": 275
+    }
+  },
+  "other_investigated": [
+    {
+      "license": "Apache-2.0",
+      "project": "https://operationspai.github.io/revisiting-rca-evaluation/",
+      "reduced_artifact": "91.4 MB publisher listing (MD5 16f0743b6feb20838f856d6e441e0c7b); reviewer workflow artifact: sampled inputs and reproduction scripts, not proof of raw telemetry for 1430 full-benchmark cases. Cloud download endpoint/metadata API returned 403, not bypassed; no local digest or conclusions from reduced files.",
+      "source": "https://zenodo.org/records/19522409",
+      "version": "v5, 2026-04-12"
+    },
+    {
+      "scope": "Publisher lists 1070 time series across 40 source datasets. Source-specific licensing and overlap, no blanket download or new global benchmark claim. Reference VUS-PR w20/250 used for matched SMD only. Full data bytes not verified; not admitted.",
+      "source": "https://thedatumorg.github.io/TSB-AD/"
+    },
+    {
+      "dataset_card": "https://huggingface.co/datasets/PLAN-Lab/mTSBench",
+      "historical_storage_counter": 3137611490,
+      "license": "cc-by-nc-4.0",
+      "revision": "8dea9af65a9895f39e9e76f118cf23a94d2d4d0a",
+      "scope": "Repackaged multivariate data; no blanket rights or novelty inference for individual sources. Not acquired, no separate held result.",
+      "source": "https://github.com/PLAN-Lab/mTSBench"
+    },
+    {
+      "scope": "Legacy Bank/Telecom data is not OpenRCA 2.0. No 68GB replay or new bank/telecom qualification; existing exposed results separate.",
+      "source": "https://github.com/microsoft/OpenRCA"
+    }
+  ],
+  "policy": "Public research only. No raw traces, account records, customer data, answers, dataset secrets, or unpublished services committed. Distinguish previously exposed regression, internal blind evaluation, calibration and unperformed external field qualification. Same-account cloud workers with procedural custody and opaque IDs, not a physically inaccessible independent enclave.",
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "reference_main": "11bbb4227fe4da1c2d10d15ccf703c5f4c9716c6",
+  "smd": {
+    "admission": "All three suffix-8 units absent from prior tracked mentions/provenance. Earlier XIX six units were all exposed and are excluded. Transfer uses all four remaining published group2/3 IDs beyond suffix8, no group1. These are same-dataset comparisons, not cross-environment certification.",
+    "license": "MIT (OmniAnomaly/SMD, NetManAIOps)",
+    "mapping": {
+      "s1.npz": "machine-2-8",
+      "s2.npz": "machine-3-8",
+      "s3.npz": "machine-1-8"
+    },
+    "meaning": "Publisher binary anomaly points in anonymized server telemetry. Ordered samples, no verified physical wall-clock or security compromise. All 38 original channels.",
+    "primary_test_roster": 76106,
+    "separation": "Source train split prefix 2/3 fit and final 1/3 calibration. Label files not fetched until frozen score matrix pin, no point adjustment or resampling. Study 1 label digests in W2_SMD_ADJUDICATION.json. Matched per-sample joint input, one false-alert start per contiguous outside onset, duplicate starts count against strict event F1.",
+    "source": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4/ServerMachineDataset/",
+    "source_files_unit_side_sha256_and_bytes": [
+      [
+        "machine-1-8",
+        "train",
+        "3b46e9754ec06bebd0bf3fe68dbe28b2a4b67298e795c9501d97f42083e337fc",
+        8104716
+      ],
+      [
+        "machine-1-8",
+        "test",
+        "b8784c3b4169f8a0a2ed9f47b00070d72ed214dae0307553b8cfdb80c712d779",
+        8105058
+      ],
+      [
+        "machine-2-8",
+        "train",
+        "01ae9289566e3518cf738518a25edb0812f889e8ed1dada057f4693ac5dda23c",
+        8106084
+      ],
+      [
+        "machine-2-8",
+        "test",
+        "846207955c546f0c3ea57aa7032b8e3c207ad67632a0605c8273f182059d1a72",
+        8106426
+      ],
+      [
+        "machine-3-8",
+        "train",
+        "414ba622ae70118948a3940009ce4e90580b494ea07f9e03893c26e102edd855",
+        9816426
+      ],
+      [
+        "machine-3-8",
+        "test",
+        "fa79d5dad3a703fbc13faf0eab26d9466b74789f2bb0d22776f2adaa4236f085",
+        9816768
+      ]
+    ],
+    "transfer_mapping": {
+      "t1.npz": "machine-3-9",
+      "t2.npz": "machine-3-11",
+      "t3.npz": "machine-3-10",
+      "t4.npz": "machine-2-9"
+    },
+    "transfer_source_files_unit_side_sha256_and_bytes": [
+      [
+        "machine-2-9",
+        "train",
+        "465db893338b6f14985dd30ac2ff20a319246bb8584cd0a9a4aaacf52cbc2f1f",
+        9822924
+      ],
+      [
+        "machine-2-9",
+        "test",
+        "8d93ccd1a6606de3f665cb2e905d206b60ad2b2a58f47e9561b9bb67a2cd4f28",
+        9822924
+      ],
+      [
+        "machine-3-9",
+        "train",
+        "7896b57b65da1d48ee992ba128fb914ae7e6d2bef8ea4ed8df039657fc017468",
+        9819846
+      ],
+      [
+        "machine-3-9",
+        "test",
+        "5a8968c269a8a3562e54235aa05344b262f44829c2bae04cf9f5d364f388310d",
+        9819846
+      ],
+      [
+        "machine-3-10",
+        "train",
+        "8f8258b3a85fe8aa5badb05e66b0cdd3405be5f180f0d418bc24c30503207fd2",
+        8102664
+      ],
+      [
+        "machine-3-10",
+        "test",
+        "febaf197d4a8864f3a70a5e5c0926d6dab8f1b515cf0d90d31ee81a22d80392f",
+        8103006
+      ],
+      [
+        "machine-3-11",
+        "train",
+        "a2e531cf2bf9b8d833a0b6e7c42a596b1d3a64578a1c140537add46156bde4e9",
+        9813690
+      ],
+      [
+        "machine-3-11",
+        "test",
+        "c62f52e65d1b892ef8c556b38aa5c1d3504cf0cdd97a94e7df08985b922d7af0",
+        9814032
+      ]
+    ],
+    "transfer_test_roster": 109824
+  }
+}

@@ -1,0 +1,122 @@
+{
+  "source_freeze": "99fd79abe17bec8c0b7183b47d5e91fc64cba811",
+  "source_tree": "6697bea149991dbb9ec8159b589615fa1c35db8a",
+  "decision_scope": "research-only; outcomes from procedural label-separated publisher populations, not enterprise field certification",
+  "candidates": [
+    {
+      "study": "conditional RCA primary",
+      "population": "18 held OPS-Lite lab cases",
+      "strong_comparator": "native v4 10/18 Top1",
+      "candidate": "competing7/18, MRR .5622, 6/15 correctly answered, edge TP7/FP2/FN50",
+      "decision": "REJECT default; partial conditioned-mechanism lift vs robust",
+      "evidence": [
+        "W2_RCA_ADJUDICATION.json",
+        "W6_RCA_RECONSTRUCTION.json",
+        "w1_primary_conclusions.md"
+      ]
+    },
+    {
+      "study": "multiple required root stress",
+      "population": "all10 separately selected oracle-stratified previously unused cases, 20 required roots",
+      "strong_comparator": "native v4 any-root Top1 8/10",
+      "candidate": "any-root8/10, complete predicted root set0/10, TP7/FP7/FN13, edge TP3/FP2/FN47",
+      "decision": "REJECT; any-root ranking masks exact multi-root failures",
+      "evidence": [
+        "W2_RCA_MULTI_REQUIRED_STRESS.json",
+        "W6_MULTIROOT_RECONSTRUCTION.json",
+        "w1_multi_required_challenge.md"
+      ]
+    },
+    {
+      "study": "SMD conditional",
+      "population": "3 fresh machines 76106 observations/27 episodes",
+      "strong_comparator": "dual-Huber F1.2220 / AP.4756",
+      "candidate": "F1.1650 / AP.4257; same13 starts, 691 vs191 false starts",
+      "decision": "REJECT",
+      "evidence": [
+        "W2_SMD_ADJUDICATION.json",
+        "W3_SMD_POST_EXPOSURE_DIAGNOSTIC.json",
+        "W6_SCIENTIFIC_CHECKS.json"
+      ]
+    },
+    {
+      "study": "SMD adaptive sequential",
+      "population": "4 other new machines, groups2/3,109824 observations/30 events",
+      "strong_comparator": "dual Huber F1.1557 and prior regime F1.3409 AP.5456",
+      "candidate": "F1.3762 vs dual paired CI+.0749..+.3878, vs previous CI crosses zero; prior false starts1219\u2192275, FPR.1372\u2192.0441; new starts17\u219213, delay3\u219218, AP.4219 and VUS.3202; cost17.235s/79.1MB vs dual3.167s/35.0MB",
+      "decision": "REJECT automatic/default promotion, preserve distinct measured tradeoff",
+      "evidence": [
+        "W2_SMD_TRANSFER_ADJUDICATION.json",
+        "W6_ANOMALY_TRANSFER_RECONSTRUCTION.json",
+        "W3_SMD_TRANSFER_STUDY.md"
+      ]
+    },
+    {
+      "study": "collective weighting",
+      "population": "36 paired windows,18 held injection experiments from3 testbeds",
+      "strong_comparator": "simple mean F1.7317,max-family .7805, trace .7500",
+      "candidate": "weighted same36 decisions as mean F1.7317, only triage removal affects native decisions; raw vs native unfair information difference",
+      "decision": "REJECT weighting/extra-role superiority",
+      "evidence": [
+        "W2_COLLECTIVE_ADJUDICATION.json",
+        "W6_COLLECTIVE_RECONSTRUCTION.json",
+        "../genesis_i/W4_COLLECTIVE_RESULTS.json"
+      ]
+    },
+    {
+      "study": "online forecast",
+      "population": "2180 matched Bike and2207 matched household power later forecasts, separate domains no retune",
+      "strong_comparator": "guarded direct MAE61.94 and .48202kW, interval score554.07 and3.21215",
+      "candidate": "MAE55.63 and .43106, Winkler474.17 and2.75862, coverage89.27/91.16% with narrower intervals, week CIs exclude zero, bike h3 coverage85.81%, household family CPU1.44x default",
+      "decision": "MEASURED scoped research advantage; retain production default pending actual operational serving and cost/cross-environment gates",
+      "evidence": [
+        "W2_FORECAST_ADJUDICATION.json",
+        "W2_FORECAST_TRANSFER.json",
+        "W5_FORECAST_TWO_DOMAIN.json",
+        "W6_POWER_FORECAST_RECONSTRUCTION.json",
+        "W6_SCIENTIFIC_CHECKS.json"
+      ]
+    },
+    {
+      "study": "confidence shrink",
+      "population": "6 calibration /18 held cases",
+      "strong_comparator": "native nominal probabilities",
+      "candidate": "mixed Brier (default and v5 better, v4 and trace worse); cutoff.5 answers8\u21921,7\u21921,9\u21921,1\u21920",
+      "decision": "REJECT; no reliable generalization/calibrated production probability",
+      "evidence": [
+        "W2_RCA_CONFIDENCE_ADJUDICATION.json",
+        "W6_CONFIDENCE_RECONSTRUCTION.json"
+      ]
+    },
+    {
+      "study": "passive defensive queue",
+      "population": "1.69M archive login rows,12 provider positive",
+      "strong_comparator": "warm capped1 TP/999 FP",
+      "candidate": "hybrid0TP/1289FP; \u22121 hit, +290 referrals",
+      "decision": "REJECT; no confirmed enterprise compromise claim",
+      "evidence": [
+        "W6_DEFENSIVE_LOGIN_TRANSFER.json",
+        "W6_LOGIN_PROTOCOL.md"
+      ]
+    }
+  ],
+  "science_acceptance_questions": {
+    "simple_baseline": "Forecast positive; SMD mixed; causal and collective strongest simple/current not beaten; negative defensive and confidence.",
+    "current_opsblaze": "Forecast held beats guarded and incumbent but research-only; new RCA below native v4; new fusion below max and matches simple mean.",
+    "generalization": "Two separate public physical forecast domains; no enterprise RCA/field or security generalization; SMD second cohort only two groups.",
+    "statistical_meaning": "Grouped intervals for matched cohorts; forecast paired week intervals exclude zero; SMD vs dual interval positive but event tradeoffs and four machines; small groups/uncertainty remain.",
+    "difficult_cases": "Second SMD worst F1 improves relative to dual, but simultaneous multi-root set recovered 0/10.",
+    "timeliness": "Adaptive detection slower; no NAB new timely improvement; reject.",
+    "false_positive_burden": "Second SMD point burden improves, event tradeoffs; first SMD/defense worsens false starts/referrals.",
+    "confidence": "No robust universal improvement; excessive abstention; forecast native interval h3 undercoverage remains.",
+    "computational_cost": "Causal conditional about20x native ranking; adaptive SMD CPU/memory higher; forecast family amortized timing non-equivalent serving, household >1.25x.",
+    "runtime_integration": "Actual installed wheel authenticated read-only endpoints match archived native decisions for same 36 windows\u00d72; 72 audit chains, zero effects. Research candidates not loaded/default.",
+    "privileged_information": "Known paired fault segmentation makes RCA localization conditional, not online detection. Separate labels, no GT graph at inference; procedural custody shared identity.",
+    "environment_change": "Bike+household transfer positive, not field; other candidates not generalized.",
+    "evidence_not_complexity": "Empirical rejection of complex fusion, causal/conditional detector, confidence; simpler controls retained whenever stronger."
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false
+}

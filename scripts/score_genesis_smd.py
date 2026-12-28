@@ -16,15 +16,17 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def score(root, labels, expected_manifest):
+def score(root, labels, expected_manifest, challenger="regime_conditional"):
     bound = root / "manifest.json"
     if digest(bound) != expected_manifest:
         raise ValueError("prediction manifest mismatch")
     meta = json.loads(bound.read_text())
     names = meta["column_order"]
-    if len(names) != len(set(names)) or set(meta["cases"]) != {
-        p.stem for p in root.glob("*.npz")
-    }:
+    if (
+        challenger not in names
+        or len(names) != len(set(names))
+        or set(meta["cases"]) != {p.stem for p in root.glob("*.npz")}
+    ):
         raise ValueError("incomplete roster or duplicate arms")
     results, label_hashes = {}, {}
     for machine, m in sorted(meta["cases"].items()):
@@ -114,11 +116,11 @@ def score(root, labels, expected_manifest):
             },
         }
     ci = {}
-    for base in [m for m in names if m != "regime_conditional"]:
+    for base in [m for m in names if m != challenger]:
         diffs = np.array(
             [
                 [
-                    r["regime_conditional"][k] - r[base][k]
+                    r[challenger][k] - r[base][k]
                     for k in ["f1", "average_precision", "strict_event_f1"]
                 ]
                 for r in results.values()
@@ -143,7 +145,8 @@ def score(root, labels, expected_manifest):
         "summary": totals,
         "label_sha256": label_hashes,
         "paired_machine_bootstrap": ci,
-        "limits": "Three public machines; earliest new alert start within a truth episode matches once. Carry-in overlap separately; redundant starts count against event precision. Latencies conditional on detected episodes (samples only). ROC matched operating coordinates clairvoyant diagnostics. No production promotion.",
+        "paired_challenger": challenger,
+        "limits": f"{len(results)} public machines; earliest new alert start within a truth episode matches once. Carry-in overlap separately; redundant starts count against event precision. Latencies conditional on detected episodes (samples only). ROC matched operating coordinates clairvoyant diagnostics. No production promotion.",
     }
 
 
@@ -154,10 +157,11 @@ if __name__ == "__main__":
     ap.add_argument("predictions", type=Path)
     ap.add_argument("labels", type=Path)
     ap.add_argument("manifest_sha256")
+    ap.add_argument("--challenger", default="regime_conditional")
     args = ap.parse_args()
     print(
         json.dumps(
-            score(args.predictions, args.labels, args.manifest_sha256),
+            score(args.predictions, args.labels, args.manifest_sha256, args.challenger),
             indent=2,
             sort_keys=True,
             allow_nan=False,

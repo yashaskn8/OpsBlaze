@@ -34,7 +34,9 @@ def grade(data, predictions, *, selected="online_raw", seed=20261228):
         ):
             raise ValueError("partial, invalid or unordered interval")
         saved[k] = vals
-    if not models or any(set(m) != expected for m in models.values()):
+    if not {selected, "opsblaze_incumbent", "opsblaze_guarded_direct"} <= models.keys():
+        raise ValueError("missing selected method or required comparator")
+    if any(set(m) != expected for m in models.values()):
         raise ValueError("missing prediction rows")
     truth = {k: s[k[0] + k[1] - 1] for k in ordered if s[k[0] + k[1] - 1] is not None}
     keys = [k for k in truth if all(m[k][0] is not None for m in models.values())]

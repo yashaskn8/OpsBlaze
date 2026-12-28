@@ -1,0 +1,63 @@
+{
+  "authority": "Frozen internal diagnostic; scores treated as nominal P(Top-1 correct) only. Predeclared mapping, no validation as probabilities, trust or action.",
+  "cal_aggregate_sha256": "d21cd7aa0cfa3b5229c05a8a29feabd860e816be6e941c576f0e6048c0fc27e4",
+  "custodian_confidence_receipt_sha256": "ac96f6aee5c1d73aa8a4d3fd6be3851ad85c97dda31b8fee5818803cf7a45e9f",
+  "finding": "Mixed Brier response + near-elimination of >=.5 answers. No universal calibration improvement or promotion.",
+  "future_limit": "Six calibration cases with zero correct for all four, leading to prior 1/8. No ranking or probability supplied for 6 scoreless methods; no extrapolation to them. At 0 answers conditional risk is undefined (not 0).",
+  "methods": {
+    "opsblaze_default": {
+      "cal_correct": 0,
+      "cal_n": 6,
+      "held_n": 18,
+      "native_halfcut_answers": 8,
+      "native_halfcut_errors": 5,
+      "nominal_native_answered_brier": 0.3597125364285714,
+      "nominal_native_brier": 0.2937087033333333,
+      "nominal_shrunk_answered_brier": 0.2890473305357143,
+      "nominal_shrunk_brier": 0.23258689805555555,
+      "shrunk_halfcut_answers": 1,
+      "shrunk_halfcut_errors": 0
+    },
+    "opsblaze_default_metrics_traces": {
+      "cal_correct": 0,
+      "cal_n": 6,
+      "held_n": 18,
+      "native_halfcut_answers": 1,
+      "native_halfcut_errors": 1,
+      "nominal_native_answered_brier": 0.331525265,
+      "nominal_native_brier": 0.2709727372222222,
+      "nominal_shrunk_answered_brier": 0.34113694125,
+      "nominal_shrunk_brier": 0.27734075375,
+      "shrunk_halfcut_answers": 0,
+      "shrunk_halfcut_errors": 0
+    },
+    "opsblaze_v4": {
+      "cal_correct": 0,
+      "cal_n": 6,
+      "held_n": 18,
+      "native_halfcut_answers": 9,
+      "native_halfcut_errors": 4,
+      "nominal_native_answered_brier": 0.25843475200000005,
+      "nominal_native_brier": 0.2597900322222222,
+      "nominal_shrunk_answered_brier": 0.28965077133333333,
+      "nominal_shrunk_brier": 0.3044218136111111,
+      "shrunk_halfcut_answers": 1,
+      "shrunk_halfcut_errors": 0
+    },
+    "opsblaze_v5": {
+      "cal_correct": 0,
+      "cal_n": 6,
+      "held_n": 18,
+      "native_halfcut_answers": 7,
+      "native_halfcut_errors": 3,
+      "nominal_native_answered_brier": 0.254830995882353,
+      "nominal_native_brier": 0.24964278722222222,
+      "nominal_shrunk_answered_brier": 0.24365186661764707,
+      "nominal_shrunk_brier": 0.23397007180555557,
+      "shrunk_halfcut_answers": 1,
+      "shrunk_halfcut_errors": 0
+    }
+  },
+  "metrics_recomputed": "24 (4 scorers x 3 modes x 2 denominators) Brier, log loss & ECE-3 values; 48 predeclared risk/coverage/false counts (4x3x4 thresholds), all matched",
+  "source_held_predictions_sha256": "6edeca2383c8e80020c119bd6b90834567a64f1ff860d4a6443695e0845bd5ea"
+}

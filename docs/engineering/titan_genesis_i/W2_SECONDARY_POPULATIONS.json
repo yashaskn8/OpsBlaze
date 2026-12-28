@@ -1,0 +1,119 @@
+{
+  "extension_of": "W2_DATASET_ADMISSION.json",
+  "external_qualification": false,
+  "openrca2_multi_required": {
+    "case_contents": [
+      {
+        "blind_case": "01b84894c1d8cf",
+        "file_list_sha256": "3ce735d61d053f54d6fc279f2cd0f1f1e1fdc19a160608f44214821f5061877c",
+        "label_source_sha256": "e3dbc27fdb22ec1aeb6ed32faca0d177340706f15526345548dc3abc8ae2c660",
+        "projection_list_sha256": "8f3123efbef690612e154efd44ed0fe5c7a6066f638cf01aff9463c60910d612",
+        "public_case": "batch-01KQKFS3XYZAA7G3ZSPME1H3MJ",
+        "system": "ts",
+        "telemetry_bytes": 6431699
+      },
+      {
+        "blind_case": "23f9e37fb0325a",
+        "file_list_sha256": "eebd294f1e3c52b3ba863d04ec9291acc627b50a2d6f2f192482e13588c709fb",
+        "label_source_sha256": "0fca089c5435f936b9b7279d043d51be28c5c95673802177c01d98d432239ff2",
+        "projection_list_sha256": "15ad193c324d24e4130521929edcf02118ccf1506195fbeee6aa2838d42fe551",
+        "public_case": "batch-01KQKNGPXS62WE3RN9YYRV9QZJ",
+        "system": "hs",
+        "telemetry_bytes": 944200
+      },
+      {
+        "blind_case": "26316512bcef6f",
+        "file_list_sha256": "062a4eaf0e9e9672c8aeddafeedfa3652e350060bf3d5f54cb3027199fd33138",
+        "label_source_sha256": "3ab9377fa4e55dfd7b567a5dc14a0de3305f4ea9ec2f50d12de9a42073689f13",
+        "projection_list_sha256": "fd6d5b0407e5b5f5eee930e0cf7591f17feaaa06d8358b6d68e307565e071142",
+        "public_case": "batch-01KQKKWXPFYKAREMQHEP5M7WSH",
+        "system": "hs",
+        "telemetry_bytes": 2171638
+      },
+      {
+        "blind_case": "aa0e7ad94779e1",
+        "file_list_sha256": "643385dbb28f18e1ac802f900f601ee194652191857f15dc000a4e97c54bca86",
+        "label_source_sha256": "1b21cb4b43010d0f716f12d7134822ad99cc185667817c1a9deb92156ed1e744",
+        "projection_list_sha256": "3c920a73287c13997214ad048d65cffb38be2936b2fab37127012fe1c1b84539",
+        "public_case": "batch-01KQMBT3GVP6NZ2797Y7S9FC67",
+        "system": "hs",
+        "telemetry_bytes": 1628228
+      },
+      {
+        "blind_case": "b46f5a7d25622b",
+        "file_list_sha256": "3f28f5f2cd3a9f7a2a7b6fe183b0bec2a4c1db456a9fceac3b1005b4fb9e28e5",
+        "label_source_sha256": "cbf15b698424c4fc568c9c0b02c042a60e0a9da6b32289dcc27267c11ff7fd5d",
+        "projection_list_sha256": "095d81a814ee1889fd7ad97780a0383f4a5a57d7a4745a206db3f6c3eb8586c7",
+        "public_case": "batch-01KQKCQ460GTM8Z77TWY3J9TCX",
+        "system": "hs",
+        "telemetry_bytes": 1574065
+      },
+      {
+        "blind_case": "bfe4a64f0523cd",
+        "file_list_sha256": "899fe99154144cd90f249d391da6e8742c90b7c096d81882c36527bef0759402",
+        "label_source_sha256": "dbf31a909ec56d1524b7ab99c2743a7644fd8e1aa40f7a1354e3d42e32e37766",
+        "projection_list_sha256": "a22d9641a198f1c5cfff5346e5a8bc9bed1d847b09fd625e3a4b367f59c21c33",
+        "public_case": "batch-01KQKMRHFSXYCTWWH8B2T0YJR2",
+        "system": "ts",
+        "telemetry_bytes": 13501171
+      },
+      {
+        "blind_case": "c6ea9d8b6d9ce1",
+        "file_list_sha256": "0fc731c8349447745965aae7af33c301a4d44c2284137ff68ee051cb5f41de48",
+        "label_source_sha256": "e2015fdefc5c01ba2ad946642eb477f2037d907bf3472405491c5e12d8793929",
+        "projection_list_sha256": "f02486bbeb08b427ab2afa4fe51e817afa35892a026ad213130a62ce9c14a074",
+        "public_case": "batch-01KQKK2SRJXG5E0GJRA7MD1642",
+        "system": "ts",
+        "telemetry_bytes": 10877312
+      },
+      {
+        "blind_case": "d97387639688e1",
+        "file_list_sha256": "b0a81a9d147ea333a56d1dedfcb8e6d84a3c5b28ce28aa6faaf3f97433fbaf91",
+        "label_source_sha256": "508e1498d28f75d42a9ccaf93eb0fd0b9eb2c3d740e2702f17e3b7022175dccf",
+        "projection_list_sha256": "6ae31f6b2b2ecd4327fdbddab6cd9da040b8dcc734dde5a079ba3092f71c8faf",
+        "public_case": "batch-01KQKFNFS3PJNP39G6R8CF87MG",
+        "system": "ts",
+        "telemetry_bytes": 9096592
+      },
+      {
+        "blind_case": "e8c560a5d04e9c",
+        "file_list_sha256": "86bf51c4392ace74f4c2a8c945dccdc5ad0e6f7ab01b0c601ad3330105bb2859",
+        "label_source_sha256": "5df18841efaa9bd98762c7ebdc575bfa4bbbf501dbfdcd3b7ca7de13d2b54062",
+        "projection_list_sha256": "15d96a842fc705892088fdedb68cbd1a6ccbbafdb5eb20eb36735a3315d43c9c",
+        "public_case": "batch-01KQNXAEQVTBCRJVCEQXDP2F16",
+        "system": "hs",
+        "telemetry_bytes": 952530
+      },
+      {
+        "blind_case": "ef464b552e796c",
+        "file_list_sha256": "5b511ece2e0557e851b12cd0c4dcebb28ed19b9553b3217049ca74e6cfe87db5",
+        "label_source_sha256": "547acc4e975d1d1999f0db4de5f153ddf46c90542d98623722200241d9fa0a38",
+        "projection_list_sha256": "fa5bd4da3aa50a21c8484581cb6cea178f005147b5aabd7b556e384e5367fb8b",
+        "public_case": "batch-01KQJNRK9RP67RCPCFMCWA1MHJ",
+        "system": "hs",
+        "telemetry_bytes": 936637
+      }
+    ],
+    "ordered_digest_encoding": "compact sort-keyed UTF-8 JSON arrays sorted by filename; raw [name,size,SHA256], projected [name,SHA256].",
+    "scope": "Publisher 455 cases, 176 multiple injected faults but just 17 multiple distinct required root-service sets; all 10 remaining such cases after primary 30 and first 32 preview exclusions. Purposeful oracle-stratified test, not representative prevalence. 6 hotel, 4 train, 0 OTel. Variable-cardinality model frozen on primary cohort before supplemental selection; no multi-case labels or injection counts supplied to inference. Public data/procedural separation only. One case supplied zero actual abnormal gauge rows; retained.",
+    "score_sha256": "2c8e930d66249db33c66ac560b3f04d66059ad5bb7a7dd6aeaae91f514ab643c",
+    "source_bytes": 48114072,
+    "source_files": 100,
+    "source_revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+    "submissions_sha256": "f418413ada77ff948c7775fd3bf4a3edf8950514f69c4986939e035dee63d943"
+  },
+  "promotion_eligible": false,
+  "smd_four_transfer": {
+    "model_freeze": "2338e8d5a915549c908ad709d277d3db14baad4a",
+    "scope": "All four remaining SMD group-2 and group-3 machines with suffix >8, no group-1 machine eligible; same benchmark, not separate field generalization. Strictly prior adaptive references + independently fit quantiles. All 109824 rows, 7 score/flag columns verified and digest locked before downloading any label file. Any later study using these rows is exposed.",
+    "source_label_file_sha256": {
+      "t1": "bdaf308affb4653e3e5826177e7e27c883294d2fa8cf48364850ef5a4dac2282",
+      "t2": "ce306777bd66e9ea81de726018e440d49afcc98415cb0db7d99367dddf398f1b",
+      "t3": "d2b87c9c1d1950f0b29eaca0edf4706b917984799f6d9b5c1472435832fe3abd",
+      "t4": "eab9425847aa5c7c63485047a49b1bfc9cf44ed88a0d1be84e2fd0a16d0ba895"
+    },
+    "source_revision": "https://raw.githubusercontent.com/NetManAIOps/OmniAnomaly/7fb0e0acf89ea49908896bcc9f9e80fcfff6baf4/ServerMachineDataset/",
+    "submission_manifest_sha256": "dfde618688055c54edb9a398d71a9881ea697571df397d14ec059eff0f3e954c",
+    "units_input_bytes_sha_and_mapping": "W2_DATASET_ADMISSION.json:smd.transfer_source_files_unit_side_sha256_and_bytes, transfer_mapping"
+  }
+}

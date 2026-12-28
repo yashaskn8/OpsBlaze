@@ -1,0 +1,71 @@
+{
+  "s1": {
+    "marginal": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "dual_huber": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "multivariate_quad": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "temporal_residual_tail": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "regime_conditional": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "channel_permutation_max_delta": 2.1316282072803006e-14
+  },
+  "s2": {
+    "marginal": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "dual_huber": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "multivariate_quad": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "temporal_residual_tail": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "regime_conditional": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "channel_permutation_max_delta": 3.907985046680551e-14
+  },
+  "s3": {
+    "marginal": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "dual_huber": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "multivariate_quad": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "temporal_residual_tail": {
+      "delta": 0.0,
+      "flag_disagreements": 0
+    },
+    "regime_conditional": {
+      "delta": 5.551115123125783e-17,
+      "flag_disagreements": 0
+    },
+    "channel_permutation_max_delta": 4.884981308350689e-15
+  }
+}

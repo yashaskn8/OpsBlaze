@@ -1,0 +1,108 @@
+{
+  "aggregate": {
+    "passed": 1442,
+    "pending": 1571,
+    "skipped": 3
+  },
+  "lanes": {
+    "ordinary0": {
+      "completed": false,
+      "expected": 979,
+      "outcomes": {
+        "passed": 353,
+        "pending": 626
+      },
+      "progress_sha256": "08016a5d471b89646f5ec197e92ff771ec32a94d40889984213b2f1bbe7281df",
+      "sessionexit": [],
+      "unmet_ids": []
+    },
+    "ordinary1": {
+      "completed": false,
+      "expected": 979,
+      "outcomes": {
+        "passed": 590,
+        "pending": 389
+      },
+      "progress_sha256": "8df5fd1e6ddbbb1d665d8814693d571daf745c8abb92aa9024bee00cfdcc2a5f",
+      "sessionexit": [],
+      "unmet_ids": []
+    },
+    "ordinary2": {
+      "completed": false,
+      "expected": 978,
+      "outcomes": {
+        "passed": 482,
+        "pending": 493,
+        "skipped": 3
+      },
+      "progress_sha256": "77c37db307cbfc3e7c004f566b91698ae6eeea8c342401dca66081b6ef652ac1",
+      "sessionexit": [],
+      "unmet_ids": [
+        "tests/test_external_adapter_qualification.py::test_windows_directory_junction_cannot_redirect_trace_reads",
+        "tests/test_external_adapter_qualification.py::test_windows_trace_reader_pins_directory_and_releases_handles",
+        "tests/test_external_adapter_qualification.py::test_windows_replacement_cannot_redirect_open_trace"
+      ]
+    },
+    "postgres": {
+      "completed": false,
+      "expected": 63,
+      "outcomes": {
+        "passed": 17,
+        "pending": 46
+      },
+      "progress_sha256": "d7dc1d9b7e0da1fcf2b761af77fc5e604b685efd94c5a951a333d622a92931cb",
+      "sessionexit": [],
+      "unmet_ids": []
+    },
+    "temporal": {
+      "completed": false,
+      "expected": 17,
+      "outcomes": {
+        "pending": 17
+      },
+      "progress_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "sessionexit": [],
+      "unmet_ids": []
+    }
+  },
+  "partition": {
+    "all": {
+      "count": 3016,
+      "sha256": "b0f5688cf418baff9617a27972074c4601659bee790486160a792fcd9dff7bdf"
+    },
+    "ordinary0": {
+      "count": 979,
+      "sha256": "0c939cbfa79f7fb7b2452645250ef15e3374d5fd2314ec074cfc2162bfe2f1c6"
+    },
+    "ordinary1": {
+      "count": 979,
+      "sha256": "52434708524ddd80bdf4314c52adedfe18db4206c21d2c83e9f131dc883de0d8"
+    },
+    "ordinary2": {
+      "count": 978,
+      "sha256": "ce2f0901ac9ea274e7aff6ccbbbff64c18d59593fdc922576d75b29715bd1d9a"
+    },
+    "postgres": {
+      "count": 63,
+      "sha256": "ad5726fe2b3006f4fff5a35af9c3db8cbc0d1543bc6765a94e5fd7ae4e6a6da7"
+    },
+    "temporal": {
+      "count": 17,
+      "sha256": "c1b4e1023deebeef5c75530258451e2564002c4c6f5804ee1bef73a0414ca669"
+    }
+  },
+  "plan": {
+    "count": 3016,
+    "sha256": "b0f5688cf418baff9617a27972074c4601659bee790486160a792fcd9dff7bdf"
+  },
+  "platform_skips": {
+    "test_windows_directory_junction_cannot_redirect_trace_reads": "Windows directory reparse points",
+    "test_windows_replacement_cannot_redirect_open_trace": "Windows file sharing enforcement",
+    "test_windows_trace_reader_pins_directory_and_releases_handles": "Windows sharing enforcement"
+  },
+  "resource_timer_preflight_zero_tests": true,
+  "scope": "In-progress primary first outcome only; skipped and pending are not passing, uncompleted lanes not qualified. Later four grader-integrity tests separate.",
+  "source": "99fd79abe17bec8c0b7183b47d5e91fc64cba811",
+  "timestamp_utc": "2026-12-28T15:46:36.186040+00:00",
+  "tree": "6697bea149991dbb9ec8159b589615fa1c35db8a"
+}
