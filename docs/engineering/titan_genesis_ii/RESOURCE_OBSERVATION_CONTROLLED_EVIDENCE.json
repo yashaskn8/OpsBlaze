@@ -1,0 +1,209 @@
+{
+  "base_commit": "0e05e2b8f634c09a20b144cd2dafaf9326d249f6",
+  "canonical_old_new_byte_identical": true,
+  "canonical_old_new_parity_sha256": "7a1a61b9e75ff1864dbfbbed0af8e0fc8ae713f04394a6ff40cb8cbfe09228a2",
+  "cpu_100_calls_5_interleaved_repeats": {
+    "legacy": [
+      0.41657963900000006,
+      0.41084004799999985,
+      0.41200918899999994,
+      0.4413655239999996,
+      0.4484092789999998
+    ],
+    "legacy_plus_opt_in": [
+      0.4527335370000001,
+      0.46570078299999995,
+      0.45017438899999984,
+      0.44624472699999984,
+      0.4886637159999996
+    ],
+    "opt_in_only": [
+      0.04693678999999995,
+      0.04716640800000027,
+      0.04467221400000021,
+      0.04024559299999986,
+      0.04241184500000017
+    ]
+  },
+  "default_path_has_no_new_diagnostic_call": true,
+  "default_signals_unchanged": true,
+  "diagnostic_changed_fields": {
+    "cpu_ratio": {
+      "changed": 4.941693439113287,
+      "normal": 0.0
+    },
+    "disk_ratio": {
+      "changed": 0.0,
+      "normal": 0.0
+    },
+    "error_rate": {
+      "changed": 4.382182848065498,
+      "normal": 0.0
+    },
+    "memory_ratio": {
+      "changed": 4.941693439113287,
+      "normal": 0.0
+    },
+    "queue_depth": {
+      "changed": 7.599902209709156,
+      "normal": 0.0
+    }
+  },
+  "earlier_opt_in_incremental_cpu_ratio": 1.1995959617295096,
+  "effect_authorized": false,
+  "final_scope_correction_commit": "02fc21b7839b40262184f7a99c86dddc97778d1e",
+  "independent_review": {
+    "legacy_primary_reports": "three old/new reports exact, SHA a71fdf5a6f784244031ada16aaecb9048bb36d9616a2e45684a3dcfe60721f89",
+    "legacy_signed_payloads": "six old/new controlled loads exact, SHA cda884283c030e247fe2bda29895875bf8acd1d58b6ed1a985bd69ca8e45fbae",
+    "memory_and_cost_scope": "independent memory lower on fixed 480/9984 rows; timing overlapping, no standalone speedup claim; root combined measured only on controlled 48-window fixture",
+    "single_pass_valid_input_parity": "8/8",
+    "source_only_effect_authorized": false,
+    "standalone_speedup_replicated": false
+  },
+  "legacy": {
+    "host": [
+      {
+        "actions": [
+          "recovery",
+          "recovery"
+        ],
+        "legacy_fields": {
+          "cpu_ratio": 0.0,
+          "memory_ratio": 0.000781,
+          "procs": 1.0,
+          "rss_bytes": 81920.0
+        },
+        "pressure": 0.0,
+        "signed_payload_hash": "a96e4bcfcf9e6da319f10c4bfdc6ba6b779df6805900914b22cd67caf665ce4f"
+      },
+      {
+        "actions": [
+          "recovery",
+          "saturation"
+        ],
+        "legacy_fields": {
+          "cpu_ratio": 1.0,
+          "memory_ratio": 0.000781,
+          "procs": 1.0,
+          "rss_bytes": 81920.0
+        },
+        "pressure": 4.0,
+        "signed_payload_hash": "3c8dca3fd42e6d7102d5ec099a0789b3893b4756aa31046bcb1b88cedeaa2293"
+      },
+      {
+        "actions": [
+          "recovery",
+          "saturation"
+        ],
+        "legacy_fields": {
+          "cpu_ratio": 1.0,
+          "memory_ratio": 0.000781,
+          "procs": 1.0,
+          "rss_bytes": 81920.0
+        },
+        "pressure": 5.0,
+        "signed_payload_hash": "3c8dca3fd42e6d7102d5ec099a0789b3893b4756aa31046bcb1b88cedeaa2293"
+      },
+      {
+        "actions": [
+          "recovery",
+          "saturation"
+        ],
+        "legacy_fields": {
+          "cpu_ratio": 1.0,
+          "memory_ratio": 0.000781,
+          "procs": 1.0,
+          "rss_bytes": 81920.0
+        },
+        "pressure": 20.0,
+        "signed_payload_hash": "3c8dca3fd42e6d7102d5ec099a0789b3893b4756aa31046bcb1b88cedeaa2293"
+      },
+      {
+        "actions": [
+          "recovery",
+          "saturation"
+        ],
+        "legacy_fields": {
+          "cpu_ratio": 1.0,
+          "memory_ratio": 0.000781,
+          "procs": 1.0,
+          "rss_bytes": 81920.0
+        },
+        "pressure": 200.0,
+        "signed_payload_hash": "3c8dca3fd42e6d7102d5ec099a0789b3893b4756aa31046bcb1b88cedeaa2293"
+      }
+    ],
+    "primary": [
+      {
+        "changed": false,
+        "classification": "benign",
+        "report_sha256": "7c95d82514aa553ac519f6233451a977d9f8cccb5a870a9bd2bc00bbdb6c9dd8",
+        "signals": []
+      },
+      {
+        "changed": true,
+        "classification": "benign",
+        "report_sha256": "7c95d82514aa553ac519f6233451a977d9f8cccb5a870a9bd2bc00bbdb6c9dd8",
+        "signals": []
+      }
+    ]
+  },
+  "measurement_commit": "f100737d6abe31895b7948c17c7fa7c51c9d2a36",
+  "median_cpu_seconds": {
+    "legacy": 0.41657963900000006,
+    "legacy_plus_opt_in": 0.4527335370000001,
+    "opt_in_only": 0.04467221400000021
+  },
+  "new_uncensored_censor_flags": [
+    false,
+    false,
+    true,
+    true,
+    true
+  ],
+  "new_uncensored_load_per_cpu": [
+    0.0,
+    1.0,
+    1.25,
+    5.0,
+    50.0
+  ],
+  "opt_in_incremental_cpu_ratio": 1.0867874821889698,
+  "promotion_eligible": false,
+  "sampling_completeness_claim": false,
+  "scope": "controlled local metric observations and mocked /proc; no live workload accuracy, field or authorization claim",
+  "scope_correction": "Canonical event_id validated before dedup hash lookup, so unhashable unchecked constructions reject with ValueError; no valid-input computation change.",
+  "scoped_regression": {
+    "failed": 0,
+    "junit_sha256": "f7a9d266f39d6f635352c3a44bd2f1e4af311494b85872168d80db36b0173dc3",
+    "passed": 102,
+    "pytest": "9.2.0",
+    "pytest_asyncio": "1.5.0",
+    "ruff": "0.17.8 scoped pass",
+    "scope": "new resource diagnostic, existing collector, defensive contract, security pipeline, security router; not global coverage"
+  },
+  "ten_percent_incremental_cost_objective_met": true,
+  "wall_100_calls_5_interleaved_repeats": {
+    "legacy": [
+      0.41708709099998487,
+      0.41111497799988683,
+      0.41230850399983865,
+      0.44189138599995204,
+      0.4497508290000951
+    ],
+    "legacy_plus_opt_in": [
+      0.45326265399990007,
+      0.4662594009998884,
+      0.4507336029998896,
+      0.44675688600000285,
+      0.48923115699994923
+    ],
+    "opt_in_only": [
+      0.04694116999985454,
+      0.04717130299991368,
+      0.044933990999879825,
+      0.04025141600004645,
+      0.042417333000003055
+    ]
+  }
+}

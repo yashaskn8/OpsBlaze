@@ -25,7 +25,7 @@ import time
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any
+from typing import Any, TypedDict
 from urllib.parse import quote
 
 import asyncpg
@@ -144,17 +144,40 @@ def _bounded_ratio(val: float) -> float:
     return round(min(1.0, max(0.0, float(val))), 6)
 
 
-def _read_proc_metrics(pids: list[int] | None = None) -> dict[str, float | None]:
-    """Read measured Linux load and process RSS; unavailable dimensions remain null."""
-    missing = {"cpu_ratio": None, "memory_ratio": None, "rss_bytes": None, "procs": None}
+class ProcMetrics(TypedDict):
+    cpu_ratio: float | None
+    memory_ratio: float | None
+    rss_bytes: float | None
+    procs: float | None
+    load1_per_logical_cpu: float | None
+    load_ratio_censored: bool | None
+    logical_cpu_count: int | None
+    load_measurement: str
+
+
+def _read_proc_metrics(pids: list[int] | None = None) -> ProcMetrics:
+    """Read Linux load pressure and process RSS; keep the signed legacy ratio unchanged.
+
+    The local snapshot exposes uncensored load pressure, not CPU utilization.
+    A missing raw value has unknown censoring, even if an older signed record is capped.
+    """
+    snapshot: ProcMetrics = {
+        "cpu_ratio": None, "memory_ratio": None, "rss_bytes": None, "procs": None,
+        "load1_per_logical_cpu": None, "load_ratio_censored": None,
+        "logical_cpu_count": None, "load_measurement": "host_1m_load_per_logical_cpu",
+    }
     if os.name != "posix":
-        return missing
-    load_ratio = None
+        return snapshot
     try:
         load1 = os.getloadavg()[0]
         cpus = os.cpu_count()
         if cpus and cpus > 0 and math.isfinite(load1) and load1 >= 0:
-            load_ratio = _bounded_ratio(load1 / cpus)
+            raw_load_ratio = load1 / cpus
+            if math.isfinite(raw_load_ratio):
+                snapshot["cpu_ratio"] = _bounded_ratio(raw_load_ratio)
+                snapshot["load1_per_logical_cpu"] = raw_load_ratio
+                snapshot["load_ratio_censored"] = raw_load_ratio > 1.0
+                snapshot["logical_cpu_count"] = cpus
     except (OSError, ValueError):
         pass
     target_pids = [os.getpid()] if pids is None else list(dict.fromkeys(pids))
@@ -185,7 +208,10 @@ def _read_proc_metrics(pids: list[int] | None = None) -> dict[str, float | None]
         except (OSError, ValueError, IndexError, OverflowError):
             pass
     rss = float(rss_bytes) if proc_count else None
-    return {"cpu_ratio": load_ratio, "memory_ratio": mem_ratio, "rss_bytes": rss, "procs": float(proc_count)}
+    snapshot["memory_ratio"] = mem_ratio
+    snapshot["rss_bytes"] = rss
+    snapshot["procs"] = float(proc_count)
+    return snapshot
 
 
 def _read_local_tcp_connections(ports: set[int]) -> dict[str, int | None]:
@@ -837,7 +863,7 @@ def collect_host_and_network_observations(
     salt: bytes = b"opsblaze-local-net-salt",
     now: datetime | None = None,
 ) -> tuple[list[SecurityEventV2], list[SecurityEventV2], dict[str, Any]]:
-    """Collect real process CPU/memory and local loopback TCP connection metadata."""
+    """Collect host load pressure, process RSS and local loopback TCP metadata."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
     pseq = state.next_poll_seq()
     proc = _read_proc_metrics(pids)

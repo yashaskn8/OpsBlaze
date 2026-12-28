@@ -1,0 +1,90 @@
+{
+  "backup": {
+    "masked_dev_bytes": 512813,
+    "masked_dev_sha256": "78adfdf0c38bac4504f24d904a58a4dba1daacc6db767e63451a382d1fb3b75a",
+    "restricted_key_archive_bytes": 30685,
+    "separate_restricted_key_archive_sha256": "381b240300ad64c015a640391e507733cd7a7b28a9b3d563ad9f6083a461a27d",
+    "verification": "Separate personal-root Library checkpoints+exact local xattrs/digests verified. Do not share source/key archives with learner. No raw telemetry or keys committed."
+  },
+  "custody": "Exact complete100 HIL fault runs/19 source scenarios, scenario-disjoint presealed DEV31/6 groups CAL17/3 HELD52/10. Genuine multi-variable required-root support verified privately before projection; actual root counts, label names, intervention clock relations and source case map not model input or exposed before final grade. Each scenario repetitions indivisible. 170 real-plant nominal records not mixed or used for HIL FPR. Complete source archive and all split grade keys separately private.",
+  "data_schema": "Full catalog92 instrument identifiers+per-run directly observed extras, no expert graph edges or labels. Source measured long time_s,node,value,type (Alarm/Binary/Categorical/Continuous/Counter), category identities keyed equality-only, booleans0/1, numeric raw measurement levels. Opaque stable aliases, scenario/group only for accounting; no actual names or root cardinality to learner. Explicit observed first false\u2192true generic Alarm; actual raw events plus completed 1s previous-state-only grid, no future fill, NaN until observed. The anchor is not certified true fault onset or prephase nominal; right-edge fractional source tail retained raw events only.",
+  "dev_projection": {
+    "all_cases_have_observed_alarm": true,
+    "candidate_occurrences": 2852,
+    "cases": 31,
+    "events": 33644,
+    "manifest_sha256": "3266d75ccaf2892cb38cda5fc5c9e235d640dfc4d45d9025b42440afcad223a6",
+    "post_rows_min_median_max": [
+      121,
+      172,
+      243
+    ],
+    "pre_fewer_than_10_rows": 4,
+    "pre_rows_min_median_max": [
+      9,
+      34,
+      38
+    ],
+    "prior_supported_cols10_min_median_max": [
+      0,
+      53,
+      62
+    ],
+    "projection_source_sha256": "6690a60edf805d49f2e054565b570b4c5aa9f4727788f23d495cec5278d3207f",
+    "regime_groups": 3,
+    "scenario_groups": 6,
+    "scope": "Known-fault observed generic alarm contrast, no root counts, labels, graph, physical causal order, FPR or nominal/live claims.",
+    "source_sha256": "bf4f9099c0a61d839cc7d550bbe592ca1cbd5bd4801d90b62926f131a98e5100",
+    "split": "dev"
+  },
+  "executor_recovery": "Original exact archive verified before full VM wipe, original unsuccessful custody upload transport closed. Explicitly authorized one ordinary source recovery verified identical original SHA, MD5 and byte length; root-only durable archive succeeded before projection. No fresh cohort claim from recovery.",
+  "grader": {
+    "controls": "4/4 pure unittest integrity controls pass; venv dev Ruff/pytest not installed on fresh executor at measurement, no broad lint claim. CAL as authorized per study, W1 fixed unlabeled pre-only thresholds, W4 independent cutoff micro-F1 then lower FP and larger cutoff. Rank/complete set and missing roots denominators distinct; scenario-block paired descriptive resampling on held.",
+    "sha256": "ba7ffa041594c0abcff5e0f6ca2082eba3c649121ff084fd615d687e6f43bd19"
+  },
+  "limitations": "HIL simulated fault variables with actual physical controller; not microservice, direct packet-loss, real plant fault detection, physical causal chronology, independent modality/producer, or production authority. OPC-UA emitted change clock not precise physical change time. Prealarm may differ from target and is not confirmed healthy; no manipulation or diagnosis labels as features. Preserve all run/support failures. No held feature release before separate source/model locks, exact predictions before truth.",
+  "preseal": {
+    "all_observed_nodes": 96,
+    "archive_members": 531,
+    "expanded_bytes": 20860489,
+    "instrument_schema_nodes": 92,
+    "known_fault_HIL_runs": 100,
+    "license": "Apache2 explicit data license",
+    "opaque_roster_pin": "5d87dc8e18fa1c9619008fd09b93fc975833bde66f9d0ad0f5a396b5217355ef",
+    "real_plant_normal_not_used": 170,
+    "run_counts": {
+      "cal": 17,
+      "dev": 31,
+      "held": 52
+    },
+    "scenario_counts": {
+      "cal": 3,
+      "dev": 6,
+      "held": 10
+    },
+    "scope": "Known-fault HIL observational variable-set localization; no expert graph, injection labels, diagnosis fields, root counts, actual plant/HIL transfer or normal FPR. OPC-UA publication not exact physical event timing.",
+    "source_revision": "10.5281/zenodo.15876410 v1.0.0",
+    "source_sha256": "bf4f9099c0a61d839cc7d550bbe592ca1cbd5bd4801d90b62926f131a98e5100",
+    "split_rule": "causRCA-W2-v1 per subsystem SHA256 hash group, first floor40%>=1, next floor20%>=1, remaining held",
+    "types": [
+      "Alarm",
+      "Binary",
+      "Categorical",
+      "Continuous",
+      "Counter"
+    ]
+  },
+  "source": {
+    "data_license": "Apache2 explicit publisher Zenodo record and data/README_DATASET.md",
+    "data_readme": "https://github.com/causalgraph/causRCA/blob/main/data/README_DATASET.md",
+    "doi": "https://doi.org/10.5281/zenodo.15876410",
+    "paper": "https://publica-rest.fraunhofer.de/server/api/core/bitstreams/8388679a-7fc2-4042-b6dc-133b78b4d59a/content",
+    "prior_exposure_check": "No tracked main/docs/code/test or local Git-log matches causRCA, DOI or KausaLAssist; not proof of global prior unexposure.",
+    "published_md5": "5d57a40184697a4c2bf9eef7c385ebb5",
+    "publisher": "Fraunhofer IWU causRCA: Real-World Dataset for Causal Discovery and Root Cause Analysis in Machinery",
+    "sha256": "bf4f9099c0a61d839cc7d550bbe592ca1cbd5bd4801d90b62926f131a98e5100",
+    "source_bytes": 3616850,
+    "version": "1.0.0"
+  },
+  "status": "Distinct published causRCA known-fault HIL study admitted under private custody, before learner DEV release; no model grade."
+}

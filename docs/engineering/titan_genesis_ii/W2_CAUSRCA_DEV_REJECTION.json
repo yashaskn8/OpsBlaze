@@ -1,0 +1,208 @@
+{
+  "grade_sha256": "6d5eacc63608f2d8e5f986ad611e5f01c7b5a197ab77ea8e895284bcc7cd66a6",
+  "grader_commit": "ef7934ef217ee3d54979cd910b7f2d6b1c6cd91c",
+  "grader_sha256": "6129850d3966e662fd721d8a915f7e1287abd66e9bb7b159de8ea41f68814b9c",
+  "independent_DEV_mechanism_audit": {
+    "all31_source_manipulated_variable_aliases_match_custodian_grade_key": true,
+    "all_51_required_have_post_observed_updates_and_nonconstant_whole_run_values": true,
+    "at_least_5_actual_emissions_both_phases": 0,
+    "interpretation": "Observed event subscription means sparse actual emissions (one initial prior value for true roots), not absence of instrument. W4 update-count support excludes all truly required roots. W1 previous-state grid sees variables but distractor/signal/heuristic cutoff fails. Generic measured first Alarm is not certified root onset; no label-derived boundary or new threshold.",
+    "post_actual_source_emissions_min_median_max": [
+      2,
+      2,
+      28
+    ],
+    "post_fewer_than_5_actual_emissions": 41,
+    "post_one_or_two_actual_emissions": 34,
+    "pre_actual_source_emissions_min_median_max": [
+      1,
+      1,
+      1
+    ],
+    "pre_fewer_than_5_actual_emissions": 51,
+    "required_model_raw_observed": 51,
+    "required_occurrences": 51,
+    "w1_primary_true_root_score_positive": 51,
+    "w1_true_root_forced_rank_min_median_max": [
+      14,
+      36,
+      51
+    ],
+    "w1_true_root_score_min_median_max": [
+      0.05603448275862068,
+      0.11864406779661019,
+      0.47804878048780486
+    ],
+    "w1_true_root_score_over_locked_cutoff": 0
+  },
+  "manifest_sha256": "3266d75ccaf2892cb38cda5fc5c9e235d640dfc4d45d9025b42440afcad223a6",
+  "prediction_sha256": {
+    "w1": "d23485e44f86f8aaeabd3eef402cf7ccaa3422e205dcec3bfcdc968d8d577475",
+    "w4": "631a94b2ec1eb9809b740ede550a7097ff4f46f575397388ca558b7adbf78a9f"
+  },
+  "scientific_limit": "Actual hardware-in-loop simulated fault variable localization with physical controller, not true plant failures, no IT/packet-loss/direct causal path, healthy specificity/normal calibration or field claim. OPC-UA publication order not exact physical chronology. Fixed full source denominators, all support failures preserved. Source-observed root occurrence distinct from model-admitted support and actual selected correctness. No per-case labels, source identities, diagnosis, or intervention timing in report.",
+  "scope": {
+    "actual_HIL_DEV_runs": 31,
+    "actual_method_case_predictions": 2015,
+    "all_model_cutoff_arms_selected_true_roots": 0,
+    "candidate_occurrences": 2852,
+    "held_and_cal_not_released": true,
+    "method_cutoffs_w4": 56,
+    "methods_w1": 9,
+    "normal_plant_170_not_used_as_HIL_nominal": true,
+    "original_measured_events": 33644,
+    "required_variable_occurrences": 51,
+    "required_variable_occurrences_raw_observed": 51,
+    "scenario_groups": 6
+  },
+  "source_revision": "10.5281/zenodo.15876410 v1.0.0",
+  "source_sha256": "bf4f9099c0a61d839cc7d550bbe592ca1cbd5bd4801d90b62926f131a98e5100",
+  "status": "Independent complete known-fault scenario-disjoint DEV31 grade, both preregistered mechanisms REJECTED; stop before CAL17/HELD52. Do not tune thresholds, select alternate candidates or regrade/publish protected future splits.",
+  "w1": {
+    "gate_failure": "0 genuine added required root occurrences, context identical selected sets vs adjusted marginal, F1/exact-set0 across all arms, not stronger marginal. Stop.",
+    "pre_only_unlabeled_calibration_sha256": "ab5150fc56e371ddc769261be7d0cad8f911154aa23531cf71ab7dabfeb51771",
+    "primary": "soft_regime_context",
+    "primary_measurement": {
+      "all_required_selected_count": 0,
+      "all_top1_count": 0,
+      "all_top3_count": 0,
+      "all_top5_count": 0,
+      "answered": 28,
+      "answered_exact_count": 0,
+      "answered_exact_fraction": 0.0,
+      "any_correct_selected_count": 0,
+      "any_top1_count": 0,
+      "any_top3_count": 0,
+      "any_top5_count": 0,
+      "cases": 31,
+      "cpu_seconds_sum": null,
+      "exact_complete_set_count": 0,
+      "map_at3": 0.0,
+      "mrr": 0.03844416580826533,
+      "required_candidate_occurrences": 51,
+      "required_occurrences": 51,
+      "selected_roots": 115,
+      "selected_set": {
+        "f1": 0.0,
+        "fn": 51,
+        "fp": 115,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "source_observed_required_occurrences": 51,
+      "supported_rank_secondary": {
+        "all1_expected_count": 0.0,
+        "all3_expected_count": 0.0,
+        "all5_expected_count": 0.0,
+        "answered_supported_top1_expected_count": 0.0,
+        "any1_expected_count": 0.0,
+        "any3_expected_count": 0.0,
+        "any5_expected_count": 0.0,
+        "cases": 31,
+        "map_at3_expected": 0.0,
+        "mrr_expected": 0.03830336006268838,
+        "supported_required_occurrences": 51,
+        "tie_groups_known_cases": 31
+      },
+      "unobserved_required_occurrences": 0,
+      "unobserved_root_cases_measurable": 31
+    },
+    "source_commit": "8d6e998503fe050e974574e79837fd8d574a89a9",
+    "vs_adjusted_marginal": {
+      "all": {
+        "added_false_roots": 0,
+        "baseline_answered": 28,
+        "baseline_exact_only": 0,
+        "cases": 31,
+        "cases_with_new_correct_root": 0,
+        "genuinely_added_required_roots": 0,
+        "lost_required_roots": 0,
+        "primary_answered": 28,
+        "primary_exact_only": 0,
+        "removed_false_roots": 0
+      },
+      "multiple_required": {
+        "added_false_roots": 0,
+        "baseline_answered": 17,
+        "baseline_exact_only": 0,
+        "cases": 20,
+        "cases_with_new_correct_root": 0,
+        "genuinely_added_required_roots": 0,
+        "lost_required_roots": 0,
+        "primary_answered": 17,
+        "primary_exact_only": 0,
+        "removed_false_roots": 0
+      },
+      "single_required": {
+        "added_false_roots": 0,
+        "baseline_answered": 11,
+        "baseline_exact_only": 0,
+        "cases": 11,
+        "cases_with_new_correct_root": 0,
+        "genuinely_added_required_roots": 0,
+        "lost_required_roots": 0,
+        "primary_answered": 11,
+        "primary_exact_only": 0,
+        "removed_false_roots": 0
+      }
+    }
+  },
+  "w4": {
+    "cross_supported_pairs": 141,
+    "cutoff_grid_all_56_true_positive_zero": true,
+    "example_highest_cutoff_measurement": {
+      "all_required_selected_count": 0,
+      "all_top1_count": 0,
+      "all_top3_count": 0,
+      "all_top5_count": 0,
+      "answered": 1,
+      "answered_exact_count": 0,
+      "answered_exact_fraction": 0.0,
+      "any_correct_selected_count": 0,
+      "any_top1_count": 0,
+      "any_top3_count": 5,
+      "any_top5_count": 5,
+      "cases": 31,
+      "cpu_seconds_sum": null,
+      "exact_complete_set_count": 0,
+      "map_at3": 0.03225806451612903,
+      "mrr": 0.10364766751563428,
+      "required_candidate_occurrences": 51,
+      "required_occurrences": 51,
+      "selected_roots": 1,
+      "selected_set": {
+        "f1": 0.0,
+        "fn": 51,
+        "fp": 1,
+        "precision": 0.0,
+        "recall": 0.0,
+        "tp": 0
+      },
+      "source_observed_required_occurrences": 51,
+      "supported_rank_secondary": {
+        "all1_expected_count": 0.0,
+        "all3_expected_count": 0.0,
+        "all5_expected_count": 0.0,
+        "answered_supported_top1_expected_count": 0.0,
+        "any1_expected_count": 0.0,
+        "any3_expected_count": 0.0,
+        "any5_expected_count": 0.0,
+        "cases": 31,
+        "map_at3_expected": 0.0,
+        "mrr_expected": 0.0,
+        "supported_required_occurrences": 0,
+        "tie_groups_known_cases": 31
+      },
+      "unobserved_required_occurrences": 51,
+      "unobserved_root_cases_measurable": 31
+    },
+    "full_candidate_occurrences": 2852,
+    "gate_failure": "Every arm/cutoff selected 0 true required variables, full 51 required root model supports not admitted, strict exclusivity adds no evidence with all-zero observed cross-variable association. No CAL fit or threshold loosening.",
+    "model_sha256": "18e85e33a9a97a5f06f575198b4350d733fb0095ed270f356f23a726f4dc1285",
+    "no_card_runs": 7,
+    "nonzero_pair_correlation": 0,
+    "observational_card_support": 60,
+    "primary": "exclusive"
+  }
+}

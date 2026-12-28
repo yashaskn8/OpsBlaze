@@ -1,0 +1,91 @@
+{
+  "actual48_all_horizons_origins_all_slots": 3397,
+  "actual48_first_full_interval_origin": 100,
+  "actual48_first_point_origin": 100,
+  "actual48_forecast_arms_matched": 504,
+  "actual48_max_abs_delta": 0.0,
+  "actual48_point_origins_all_slots": 3397,
+  "actual48_windows_over_http_500_event_cap": 311,
+  "all_slots": 4032,
+  "candidate_forecast_arms_matched": 504,
+  "candidate_max_abs_delta": 3.9257486150745535e-13,
+  "cpu_seconds": {
+    "actual48_full_4032_callable_and_window": 12.446491539,
+    "local_typed_envelope_construction_shared": 0.5488666719999999,
+    "repetition_count": 1,
+    "shadow_full_4032_advance_validate_and_diagnostics": 3.9532664869999996
+  },
+  "dev_sha256": "cd55c246b66f8bfa4e2e722accd54e89c9963963ccf51e0009f06eebe75f3a8e",
+  "effect_authorized": false,
+  "empty_unknown_slots": 406,
+  "final_state_counts": {
+    "closed": false,
+    "known_training_rows": 1817,
+    "mature_residuals": {
+      "1": 259,
+      "3": 259,
+      "6": 259
+    },
+    "max_residuals_per_horizon": 288,
+    "max_session_ids": 50000,
+    "max_session_slots": 8928,
+    "max_training_rows": 2016,
+    "pending": {
+      "1": 1,
+      "3": 3,
+      "6": 6
+    },
+    "retained_event_ids": 22619,
+    "slots_processed": 4032,
+    "training_rows": 2016
+  },
+  "frozen_predictions_sha256": "bfc9d40e02c7d04aa4346a07d58e363d5330115c4812a5110c018b5c359fcfe5",
+  "limitations": [
+    "One direct local callable experiment; not HTTP or production performance.",
+    "The shadow revalidates every typed batch, maintains session IDs and bounds, and performs only records forecast. Actual Agent10 performs records and failures and AgentOutput, so full-role cost is not kernel-isolated. Both calls issued every slot; timings are one run, no serving throughput claim.",
+    "Synthetic envelopes carry count only; their outcomes are unknown and this study does not assess failure prediction.",
+    "No production authorization/storage/default changed. Single stream local session bounded to 31 days/50000 IDs/500 rows per batch, no persistence, late correction, multi-source policy or trusted arrival admission.",
+    "Prior masked-zero DEV metric reused and exact forecast parity demonstrated; not a new independent accuracy result. Current 48-window and API 500-value/event caps cannot warm this 576-observation candidate."
+  ],
+  "max_retained_state_counts": {
+    "mature_residuals": {
+      "1": 282,
+      "3": 282,
+      "6": 282
+    },
+    "pending": {
+      "1": 1,
+      "3": 3,
+      "6": 6
+    },
+    "retained_event_ids": 22619,
+    "training_rows": 2016
+  },
+  "not_actual_tlc_utc_or_receipt_clock": true,
+  "not_security_accuracy_or_new_transfer": true,
+  "peak_actual48_window_events": 650,
+  "promotion_eligible": false,
+  "same_scored_target_schedule_metrics": {
+    "actual48": {
+      "coverage90": 0.9351851851851852,
+      "mae": 2.603617831213476,
+      "mean_width90": 11.3704688570597,
+      "winkler90": 13.381933133821194
+    },
+    "common_intervals": 432,
+    "common_points": 432,
+    "possible_targets": 504,
+    "shadow": {
+      "coverage90": 0.8703703703703703,
+      "mae": 2.0164388121208203,
+      "mean_width90": 8.580559117421908,
+      "winkler90": 10.837883001932758
+    }
+  },
+  "scope": "LOCAL_AGENT10_COMPATIBILITY_REPLAY_OF_SYNTHETIC_TYPED_ENVELOPES_FROM_AUTHORIZED_TLC_DEV_COUNTS",
+  "shadow_first_full_interval_origin": 745,
+  "shadow_first_point_origin": 690,
+  "shadow_full_interval_origins_all_slots": 3286,
+  "shadow_point_origins_all_slots": 3341,
+  "typed_envelopes": 22619
+}
