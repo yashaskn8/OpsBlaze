@@ -142,7 +142,9 @@ def grade(pred_path, key_path, pin):
             "selective_top1": sum(r["top1"] for r in ans) / len(ans) if ans else None,
             "candidate_recall": sum(r["candidate_hits"] for r in rows)
             / sum(r["required"] for r in rows),
-            "cpu_s": sum(r["cpu"] for r in rows),
+            "cpu_s": sum(r["cpu"] for r in rows)
+            if all(r["cpu"] is not None for r in rows)
+            else None,
             "root_set_micro": _micro(rows, "root_tp", "root_fp", "root_fn")
             if "root_tp" in rows[0]
             else None,

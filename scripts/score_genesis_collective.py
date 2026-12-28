@@ -15,25 +15,32 @@ def read_pinned(path, pin):
     return json.loads(path.read_text())
 
 
-def grade(truth, submissions, thresholds):
+def grade(
+    truth,
+    submissions,
+    thresholds,
+    *,
+    expected_cases=18,
+    comparison_refs=("fusion:reliable", "native:extended19", "control:row_counts_only"),
+):
     gt = {r["window_id"]: r for r in truth if r["split"] == "held"}
     ids = sorted(gt)
     cases = sorted({r["case_id"] for r in gt.values()})
     if (
-        len(cases) != 18
-        or len(ids) != 36
+        len(cases) != expected_cases
+        or len(ids) != 2 * expected_cases
         or not all(
             sorted(r["incident"] for r in gt.values() if r["case_id"] == case)
             == [False, True]
             for case in cases
         )
     ):
-        raise ValueError("expected 18 disjoint balanced case pairs")
+        raise ValueError("unexpected disjoint balanced case pair population")
     merged = {x: {} for x in ids}
     for submission in submissions:
         ss = submission["predictions"]
         if (
-            len(ss) != 36
+            len(ss) != 2 * expected_cases
             or set(ids) != {r["window_id"] for r in ss}
             or any(r["split"] != "held" for r in ss)
         ):
@@ -120,7 +127,7 @@ def grade(truth, submissions, thresholds):
         t, f, h = counts[ij].sum(axis=1).T
         bs[method] = 2 * t / (2 * t + f + h)
     ci = {}
-    for ref in ("fusion:reliable", "native:extended19", "control:row_counts_only"):
+    for ref in comparison_refs:
         if ref not in bs:
             continue
         ci[ref] = {
@@ -148,7 +155,7 @@ def grade(truth, submissions, thresholds):
         "methods": raw,
         "paired_differences": ci,
         "locked_thresholds": thresholds,
-        "limits": "These are window-level binary alert/referral metrics for recorded injected operational faults. Missing/unknown is nonreferral, NOT a negative diagnosis. Numerical output support is not investigated coverage. 18 case pairs in three testbeds, overlapping arms, no security compromise or field qualification. Acquisition-only controls evaluated on identical pairs.",
+        "limits": f"These are window-level binary alert/referral metrics for recorded injected operational faults. Missing/unknown is nonreferral, NOT a negative diagnosis. Numerical output support is not investigated coverage. {expected_cases} case pairs in three testbeds, overlapping arms, no security compromise or field qualification. Acquisition-only controls evaluated on identical pairs.",
     }
 
 

@@ -1,0 +1,299 @@
+{
+  "ablation_sha256": null,
+  "calibration_metrics": {
+    "card:dependence": {
+      "fn": 2,
+      "fp": 2,
+      "numeric_outputs": 18,
+      "tn": 7,
+      "tp": 7
+    },
+    "card:logs": {
+      "fn": 5,
+      "fp": 1,
+      "numeric_outputs": 14,
+      "tn": 8,
+      "tp": 4
+    },
+    "card:metrics": {
+      "fn": 4,
+      "fp": 3,
+      "numeric_outputs": 18,
+      "tn": 6,
+      "tp": 5
+    },
+    "card:regularized": {
+      "fn": 3,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 6
+    },
+    "card:simple_max": {
+      "fn": 3,
+      "fp": 1,
+      "numeric_outputs": 18,
+      "tn": 8,
+      "tp": 6
+    },
+    "card:simple_mean": {
+      "fn": 3,
+      "fp": 1,
+      "numeric_outputs": 18,
+      "tn": 8,
+      "tp": 6
+    },
+    "card:strict_majority": {
+      "fn": 2,
+      "fp": 5,
+      "numeric_outputs": 18,
+      "tn": 4,
+      "tp": 7
+    },
+    "card:strongest_dev": {
+      "fn": 3,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 6
+    },
+    "card:traces": {
+      "fn": 3,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 6
+    },
+    "control:counts_mean": {
+      "fn": 2,
+      "fp": 1,
+      "numeric_outputs": 18,
+      "tn": 8,
+      "tp": 7
+    },
+    "drop:logs:dependence": {
+      "fn": 4,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 5
+    },
+    "drop:logs:regularized": {
+      "fn": 3,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 6
+    },
+    "drop:logs:simple_max": {
+      "fn": 3,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 6
+    },
+    "drop:logs:simple_mean": {
+      "fn": 4,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 5
+    },
+    "drop:metrics:dependence": {
+      "fn": 2,
+      "fp": 1,
+      "numeric_outputs": 18,
+      "tn": 8,
+      "tp": 7
+    },
+    "drop:metrics:regularized": {
+      "fn": 3,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 6
+    },
+    "drop:metrics:simple_max": {
+      "fn": 3,
+      "fp": 1,
+      "numeric_outputs": 18,
+      "tn": 8,
+      "tp": 6
+    },
+    "drop:metrics:simple_mean": {
+      "fn": 2,
+      "fp": 1,
+      "numeric_outputs": 18,
+      "tn": 8,
+      "tp": 7
+    },
+    "drop:traces:dependence": {
+      "fn": 5,
+      "fp": 1,
+      "numeric_outputs": 18,
+      "tn": 8,
+      "tp": 4
+    },
+    "drop:traces:regularized": {
+      "fn": 4,
+      "fp": 3,
+      "numeric_outputs": 18,
+      "tn": 6,
+      "tp": 5
+    },
+    "drop:traces:simple_max": {
+      "fn": 6,
+      "fp": 2,
+      "numeric_outputs": 18,
+      "tn": 7,
+      "tp": 3
+    },
+    "drop:traces:simple_mean": {
+      "fn": 4,
+      "fp": 2,
+      "numeric_outputs": 18,
+      "tn": 7,
+      "tp": 5
+    },
+    "historical:majority": {
+      "fn": 7,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 2
+    },
+    "historical:mean": {
+      "fn": 2,
+      "fp": 1,
+      "numeric_outputs": 18,
+      "tn": 8,
+      "tp": 7
+    },
+    "historical:reliable": {
+      "fn": 2,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 7
+    },
+    "historical:strongest": {
+      "fn": 2,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 7
+    },
+    "native:best_dev": {
+      "fn": 2,
+      "fp": 5,
+      "numeric_outputs": 18,
+      "tn": 4,
+      "tp": 7
+    },
+    "native:core12": {
+      "fn": 6,
+      "fp": 4,
+      "numeric_outputs": 18,
+      "tn": 5,
+      "tp": 3
+    },
+    "native:extended19": {
+      "fn": 6,
+      "fp": 4,
+      "numeric_outputs": 18,
+      "tn": 5,
+      "tp": 3
+    },
+    "native:graph": {
+      "fn": 9,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 0
+    },
+    "role:alert_triage": {
+      "fn": 6,
+      "fp": 4,
+      "numeric_outputs": 18,
+      "tn": 5,
+      "tp": 3
+    },
+    "role:incident_correlation": {
+      "fn": 2,
+      "fp": 5,
+      "numeric_outputs": 18,
+      "tn": 4,
+      "tp": 7
+    },
+    "same_card_pooled:majority": {
+      "fn": 4,
+      "fp": 2,
+      "numeric_outputs": 18,
+      "tn": 7,
+      "tp": 5
+    },
+    "same_card_pooled:mean": {
+      "fn": 2,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 7
+    },
+    "same_card_pooled:reliable": {
+      "fn": 2,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 7
+    },
+    "same_card_pooled:strongest": {
+      "fn": 2,
+      "fp": 0,
+      "numeric_outputs": 18,
+      "tn": 9,
+      "tp": 7
+    }
+  },
+  "custodian_truth_digest": "96c088cc7629eb8601e0884eb9ec847c164f05fccfd315a8cfe5d84f3857cfe2",
+  "cutoff_rule": "maximize balanced accuracy, tie fewer FP, tie highest cutoff. Null means fixed no-referral. Native/role arms fixed >=.5. Never HELD fitting.",
+  "prediction_sha256": "2fca9af2ee66027928f821339f7eae98c1c6323b7dc8bb217444f9ff2262ef96",
+  "thresholds": {
+    "card:dependence": 0.39311529973064463,
+    "card:logs": 0.01411611413003111,
+    "card:metrics": 0.37329504734554364,
+    "card:regularized": 0.5430324428414014,
+    "card:simple_max": 0.7692453241779158,
+    "card:simple_mean": 0.3673372649092434,
+    "card:strict_majority": 0.26999461187201584,
+    "card:strongest_dev": 0.7619859081248145,
+    "card:traces": 0.7619859081248145,
+    "control:counts_mean": 0.26034203530656624,
+    "drop:logs:dependence": 0.5690994536270713,
+    "drop:logs:regularized": 0.5430324428414014,
+    "drop:logs:simple_max": 0.7619859081248145,
+    "drop:logs:simple_mean": 0.558417137850105,
+    "drop:metrics:dependence": 0.39533647935998567,
+    "drop:metrics:regularized": 0.5413912450664505,
+    "drop:metrics:simple_max": 0.7692453241779158,
+    "drop:metrics:simple_mean": 0.34958795200333304,
+    "drop:traces:dependence": 0.326525077962029,
+    "drop:traces:regularized": 0.4891510351863196,
+    "drop:traces:simple_max": 0.40283589072106396,
+    "drop:traces:simple_mean": 0.26999461187201584,
+    "historical:majority": 0.44327617203915093,
+    "historical:mean": 0.2599038783139336,
+    "historical:reliable": 0.27464090223349286,
+    "historical:strongest": 0.46936556436408633,
+    "native:best_dev": 0.5,
+    "native:core12": 0.5,
+    "native:extended19": 0.5,
+    "native:graph": 0.5,
+    "role:alert_triage": 0.5,
+    "role:incident_correlation": 0.5,
+    "same_card_pooled:majority": 0.1610075134760278,
+    "same_card_pooled:mean": 0.2956027675006062,
+    "same_card_pooled:reliable": 0.2956027675006062,
+    "same_card_pooled:strongest": 0.586109114317854
+  },
+  "windows": 18
+}

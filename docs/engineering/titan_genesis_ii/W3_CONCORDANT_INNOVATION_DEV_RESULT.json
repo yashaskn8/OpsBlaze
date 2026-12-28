@@ -1,0 +1,40 @@
+{
+  "accuracy_measurable": false,
+  "calibration": "strict > q99 separately for each predeclared score",
+  "calibration_rows": 11111,
+  "channels": 25,
+  "dev_rows": 16667,
+  "fit_cpu_seconds": 0.1379756689999998,
+  "fit_rows": 22222,
+  "heads": {
+    "concordant_onset_plus_level": {
+      "calibration_flagged_points": 111,
+      "calibration_starts": 14,
+      "dev_flagged_points": 2787,
+      "dev_starts_without_truth": 98,
+      "threshold": 0.8832884927950604
+    },
+    "innovation_only": {
+      "calibration_flagged_points": 111,
+      "calibration_starts": 89,
+      "dev_flagged_points": 435,
+      "dev_starts_without_truth": 271,
+      "threshold": 1.1477981410574867
+    },
+    "sustained_level": {
+      "calibration_flagged_points": 111,
+      "calibration_starts": 6,
+      "dev_flagged_points": 3019,
+      "dev_starts_without_truth": 76,
+      "threshold": 0.8791697797317455
+    }
+  },
+  "input_sha256": "15dd612e90fbe24d9fcfded390e77841b1816a99bc5ac80a6d735dc354369c02",
+  "joint_all_three_head_cal_and_dev_cpu_seconds": 0.08141379800000026,
+  "label_access": false,
+  "not_standalone_individual_head_cpu": true,
+  "population_scope": "previously exposed publisher train, no normal truth",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "bd193ab5ba2016296d5b0f40308e66e09b40a018"
+}

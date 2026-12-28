@@ -3,7 +3,7 @@
   "campaign": "TITAN GENESIS II",
   "scheduled_utc": "2026-12-28T16:06:00Z",
   "scheduler_recorded_start_utc": "2026-12-28T16:10:34.554726Z",
-  "checkpoint_utc": "2026-12-28T16:26:26.981109+00:00",
+  "checkpoint_utc": "2026-12-28T16:30:37.477349+00:00",
   "source_revision": "377f7b8edb902329054ad6d291a3fc70b5e2a6ce",
   "tree": "514bc92b60bb72bccc296569c272ce6547f04e79",
   "genesis_i_manifest_entries_verified": 59,
@@ -39,25 +39,25 @@
     {
       "role": "W3",
       "scope": "low-latency anomaly detection",
-      "state": "in_progress"
+      "state": "completed_scoped_study"
     },
     {
       "role": "W4",
       "scope": "typed evidence representation matched-budget collective comparison",
-      "state": "in_progress"
+      "state": "completed_scoped_study"
     },
     {
       "role": "W5",
       "scope": "forecast transfer and exact standalone optimization",
-      "state": "in_progress"
+      "state": "completed_primary_and_continuing_exact_state_research"
     },
     {
       "role": "W6",
       "scope": "independent qualification and falsification",
-      "state": "in_progress"
+      "state": "native_complete_ordinary_suite_and_independent_review_in_progress"
     }
   ],
-  "new_scientific_accuracy_results": 2,
+  "new_scientific_accuracy_results": 3,
   "new_data_admitted": {
     "W2": "PSM 50,000 labeled held points, 12,207 positives, 47 episodes from one pooled server population; Wikimedia 10,944 grid hours, 10,936 observed, 2196 common held targets; OPS-Lite 33 new paired planned, DEV 12 complete, CAL9 staged, HELD12 staging",
     "W4": "24 new DEV windows, 169989 gauge rows; 143568 deduplicated measured gauge descriptors in 19291 cards; representation only"
@@ -65,7 +65,8 @@
   "accepted_candidates": [],
   "rejected_candidates_this_cycle": [
     "PSM fast reference: improved event detections and short latency but false alert burden and discrimination regress",
-    "Wikimedia unchanged adaptive candidate: partial MAE/interval performance, strict joint acceptance not met"
+    "Wikimedia unchanged adaptive candidate: partial MAE/interval performance, strict joint acceptance not met",
+    "W4 dependence fusion: better than mean/max, worse than strict majority/historical strongest/native best role; regularized strongly regressed"
   ],
   "promotion_eligible": false,
   "real_world_effect_authorized": false,
@@ -156,6 +157,18 @@
       "failed": 0,
       "pending": 2039,
       "status": "live worker report, final ledger pending"
+    },
+    "native_completed": {
+      "real_PostgreSQL": {
+        "pass": 63,
+        "total": 63
+      },
+      "standalone_Temporal": {
+        "pass": 17,
+        "total": 17
+      },
+      "receipt": "W6_NATIVE_SUCCESSOR.json",
+      "prior_original_failures": "both actual corrective cases passed on frozen source; prior observed first pass status not rewritten"
     }
   },
   "new_development_measurements": {
@@ -179,7 +192,8 @@
         "exact_score_mismatches": 0,
         "fit_fast_cpu_s": 0.99,
         "fit_dual_cpu_s": 0.796
-      }
+      },
+      "next_hypothesis": "same-channel concurrence with sustained level head; DEV nominal proxy only, no new protected cohort; NAB58/58 historical exposure"
     },
     "W4": {
       "typed_card_coverage": "143568 deduplicated samples/169989 raw rows, 19291 cards, 24 DEV windows; native original projected metric count0, not an equal semantic task; no failure asserted",
@@ -194,7 +208,8 @@
       "traced_peak_standalone_bytes": 39684,
       "parity_mismatches": 0,
       "timings_repeats": 7,
-      "held_accuracy": "pending"
+      "held_accuracy": "pending",
+      "delayed_feedback": "DEV artificial receipt schedules on observed values; 3h delayed learning MAE -53.9% vs ignoring late labels; burst6 MAE -2.96% below gate, intervals widen; not actual feed latency or new held accuracy"
     }
   },
   "independent_targeted_tests_later": [
@@ -268,12 +283,39 @@
       "h3_coverage": 0.856557377,
       "parity_slots": 10944,
       "limitations": "Guard MAE gain below 5%, native interval CI crosses zero and below5%, h3 point error and pooled RMSE adversely affected; no third full joint-gate win"
+    },
+    "collective": {
+      "status": "PARTIAL_NO_PROMOTION",
+      "cases": 12,
+      "windows": 24,
+      "same_card_dependence_f1": 0.7,
+      "same_card_mean_f1": 0.6315789,
+      "same_card_max_f1": 0.4705882,
+      "same_card_strict_majority_f1": 0.7407407,
+      "historical_strongest_f1": 0.7368421,
+      "best_native_role_f1": 0.7586207,
+      "core_extended_f1": 0.5217391,
+      "regularized_f1": 0.2857143,
+      "dependence_TP": 7,
+      "dependence_FP": 1,
+      "dependence_FN": 5,
+      "dependence_TN": 11,
+      "paired_difference_mean_CI": [
+        0,
+        0.2368
+      ],
+      "new_exact_graph_answers": 0,
+      "native_actual_investigations": 1104,
+      "held_gauge_raw_rows": 179094,
+      "held_deduped_gauge_samples": 153964,
+      "limitations": "Dependence better than mean/max descriptively, intervals touch zero, stronger simple/native baselines dominate. No gain claim vs different information budgets. Posthoc metric drop diagnostic not chosen."
     }
   },
   "worker_corrections": {
-    "W1": "Two independent DEV mechanism reds fixed; 7 scoped controls pass, no held tuning",
-    "W2": "Blank publisher parent span ID mapped to explicit null previously aliased; corrected before CAL/HELD, preserve originals",
+    "W1": "Two independent DEV mechanism reds fixed; 7 scoped controls pass, no held tuning Four explicitly exposed multi-required cases: set TP0/FP3/FN8, no complete recovery; v4 TP3/FP0/FN5. Not newly held.",
+    "W2": "Blank publisher parent span ID mapped to explicit null previously aliased; corrected before CAL/HELD, preserve originals 370/370 source files, 174268328 bytes, 700/700 projected files, 161578 true W1 empty parent sentinels converted; 3043348 nonempty retained.",
     "W4": "24/24 corrected DEV cards and actual native outputs and fit bytes unchanged, no retuning",
     "W5": "W6 verified exact 13032 DEV horizon outputs and 9.77x replicated family-to-one speedup, no runtime promotion"
-  }
+  },
+  "fresh_worker_registry_at_checkpoint": "four active (W1,W2,W5,W6), W3 and W4 completed unique scoped tasks; six actual overlap earlier"
 }

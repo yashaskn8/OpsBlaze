@@ -1,6 +1,6 @@
 ## PSM development and pre-label configuration decision
 
-Publisher eBay RANSynCoders dataset PSM, pinned revision `948e61eb579815ff2a6bce721332d8220d59ca47`, CC BY4.0 (custodian record). Development input SHA `15dd612e90fbe24d9fcfded390e77841b1816a99bc5ac80a6d735dc354369c02`. Publisher train is nominal unlabeled reference, **not verified normal**. Source code and protocol frozen at `c2c41ab67aebb6fbc1601d08f3ad9c177d64acd8` before development and held feature reads. Fit 22,222 rows, calibration next 11,111, unlabeled reference proxy next 16,667. Reported starts are not false positives; there is no ground truth here.
+Publisher eBay RANSynCoders dataset PSM, pinned revision `948e61eb579815ff2a6bce721332d8220d59ca47`, CC BY4.0 (custodian record). Development input SHA `15dd612e90fbe24d9fcfded390e77841b1816a99bc5ac80a6d735dc354369c02`. Publisher train is nominal unlabeled reference, **not verified normal**. Source code and protocol frozen at `c2c41ab67aebb6fbc1601d08f3ad9c177d64acd8` before DEV scoring (after permitted DEV admission/shape/missingness checks) and before held feature reads. Fit 22,222 rows, calibration next 11,111, unlabeled reference proxy next 16,667. Reported starts are not false positives; there is no ground truth here.
 
 | Arm | DEV flagged points | DEV starts | Calibration flagged points | CPU fit/cal/DEV seconds |
 |---|---:|---:|---:|---:|

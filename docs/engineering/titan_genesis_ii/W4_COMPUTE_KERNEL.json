@@ -1,0 +1,46 @@
+{
+  "benchmark_scope": "24 identical fixed producer score dictionaries; no telemetry/card extraction, reference comparison, fit or scoring labels in timed kernel. FusionModel.predict emits five scores, not standalone dependence/logit. Not matched end-to-end speed.",
+  "effect_authorized": false,
+  "median_seconds": {
+    "all_five_candidate_score_outputs": 0.001170278417,
+    "simple_max": 1.9352924e-05,
+    "simple_mean": 7.350687e-06
+  },
+  "promotion_eligible": false,
+  "python_traced_peak_bytes_for_one_batch": {
+    "all_five_candidate_score_outputs": 1544,
+    "simple_max": 160,
+    "simple_mean": 160
+  },
+  "repeats": {
+    "all_five_candidate_score_outputs": [
+      0.0013854742440000001,
+      0.001170278417,
+      0.001025121242,
+      0.001491392461,
+      0.000876333377,
+      0.000881092505,
+      0.001468119501
+    ],
+    "simple_max": [
+      1.3339944e-05,
+      1.3957307e-05,
+      4.3613451999999994e-05,
+      3.8673850000000006e-05,
+      1.9352924e-05,
+      1.9815337999999997e-05,
+      1.4403849e-05
+    ],
+    "simple_mean": [
+      7.3425920000000004e-06,
+      7.350687e-06,
+      1.5473122e-05,
+      6.10326e-06,
+      4.850962999999999e-06,
+      3.1766859000000004e-05,
+      9.686927999999999e-06
+    ]
+  },
+  "source_population": "corrected 24 held feature-only scores, no held labels consumed",
+  "units": "process CPU seconds per 24-window batch, 1000 iterations; seven alternating order repeats"
+}

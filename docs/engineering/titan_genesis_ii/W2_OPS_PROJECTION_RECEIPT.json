@@ -1,0 +1,64 @@
+{
+  "admission_roster_sha256": "891e017e0dc3b6c90ceb37f92ece688601f020a21d3edbbdea9258519d3a5263",
+  "limits": "No held source label or mapping published until all frozen submissions. Procedural shared cloud custody. Normal vs injected phase is operational-referral test, not ground truth of compromise or externally verified fault effect. Root sentinel null is only source explicit root marker, not observed causal origin. Metric histogram/counter temporality and logs semantics unresolved; raw text omitted.",
+  "prior_projection_correction": {
+    "changed_trace_files": 49,
+    "corrected_parent_rows_across_both_projections": 74662,
+    "receipt_sha256": "29df288013216b315a21153b6dc525145a1e41a62cfa3f65b7fe4abf7072eeaa",
+    "trigger": "W1 discovered zero root spans despite thousands of source traces before any grading. Source literal empty string parent sentinel had been hashed as identifier. Explicit source empty only converted to null, never missing-parent orphans. Original files/scores kept; corrected representation all splits. W4 24/24 DEV evidence/model byte-identical after correction. W1 corrected rerun ungraded original."
+  },
+  "projected_files_verified": 700,
+  "projected_manifest_encoding": "Canonical compact sorted JSON map cache-relative opaque projected path to SHA256, retained in custody",
+  "projected_manifest_sha256": "f3c92e66f5ff7c4d426bc2543ab976b8e67003b3595420e093dd3cbe8e04fb43",
+  "raw_bytes_verified": 174268328,
+  "raw_files_verified": 370,
+  "raw_rows_by_modality": {
+    "logs": 1608415,
+    "metrics": 2382267,
+    "metrics_histogram": 4535378,
+    "metrics_sum": 5849385,
+    "traces": 3204926
+  },
+  "source_revision": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+  "source_time_types": {
+    "timestamp[ns, tz=UTC]": 364,
+    "timestamp[us, tz=UTC]": 6
+  },
+  "split_totals": {
+    "cal": {
+      "cases": 9,
+      "raw_bytes": 32208513,
+      "raw_files": 90,
+      "raw_rows": 2948571,
+      "w1_trace_rows": 684786,
+      "w4_windows": 18
+    },
+    "dev": {
+      "cases": 12,
+      "raw_bytes": 62491347,
+      "raw_files": 120,
+      "raw_rows": 6896442,
+      "w1_trace_rows": 1141078,
+      "w4_windows": 24
+    },
+    "exposed_dev": {
+      "cases": 4,
+      "raw_bytes": 25713601,
+      "raw_files": 40,
+      "raw_rows": 3498014,
+      "w1_trace_rows": 271171,
+      "w4_windows": 0
+    },
+    "held": {
+      "cases": 12,
+      "raw_bytes": 53854867,
+      "raw_files": 120,
+      "raw_rows": 4237344,
+      "w1_trace_rows": 1107891,
+      "w4_windows": 24
+    }
+  },
+  "total_w1_explicit_empty_parent_sentinels_verified": 161578,
+  "total_w1_nonempty_parent_fields_retained": 3043348,
+  "total_w1_original_null_parent_fields": 0
+}

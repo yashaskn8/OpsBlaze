@@ -1,0 +1,314 @@
+{
+  "input_sha256": "00cc300293171b55d9cf4f94e479a6a93796505e60b5ba28bc0f87d0479f6411",
+  "scenarios": [
+    {
+      "scenario": "constant3",
+      "delayed_observed_receipts": 3977,
+      "total_target_slots": 1989,
+      "observed_targets": 1988,
+      "matched_intervals": 1988,
+      "methods": {
+        "learn_late": {
+          "support": {
+            "points": 1988,
+            "intervals": 1988
+          },
+          "matched": {
+            "n": 1988,
+            "mae": 277911.3771051247,
+            "rmse": 377186.5614953747,
+            "winkler90": 1805040.136796423,
+            "width": 1223872.708684705,
+            "coverage90": 0.8762575452716298
+          },
+          "by_horizon": {
+            "1": {
+              "n": 663,
+              "mae": 260401.81277485655,
+              "rmse": 358225.2624098563,
+              "winkler90": 1696063.2645285681,
+              "width": 1197237.9069551367,
+              "coverage90": 0.8929110105580694
+            },
+            "3": {
+              "n": 662,
+              "mae": 283047.4800087356,
+              "rmse": 382813.5223819138,
+              "winkler90": 1809103.0656223462,
+              "width": 1221298.9896696596,
+              "coverage90": 0.8655589123867069
+            },
+            "6": {
+              "n": 663,
+              "mae": 290292.5852933259,
+              "rmse": 389799.9809945353,
+              "winkler90": 1909960.2083361316,
+              "width": 1253077.3475001857,
+              "coverage90": 0.8702865761689291
+            }
+          }
+        },
+        "ignore_late_feedback": {
+          "support": {
+            "points": 1988,
+            "intervals": 1988
+          },
+          "matched": {
+            "n": 1988,
+            "mae": 602219.5649304922,
+            "rmse": 768492.8804517024,
+            "winkler90": 5769382.455703239,
+            "width": 1337420.8522266378,
+            "coverage90": 0.653420523138833
+          },
+          "by_horizon": {
+            "1": {
+              "n": 663,
+              "mae": 1023206.953828878,
+              "rmse": 1133386.8125122294,
+              "winkler90": 13116106.757435951,
+              "width": 884558.546367988,
+              "coverage90": 0.16440422322775264
+            },
+            "3": {
+              "n": 662,
+              "mae": 446515.5785354834,
+              "rmse": 545970.5122543931,
+              "winkler90": 2230300.393195276,
+              "width": 1483725.65393544,
+              "coverage90": 0.8474320241691843
+            },
+            "6": {
+              "n": 663,
+              "mae": 336701.3147854936,
+              "rmse": 434342.35595486197,
+              "winkler90": 1956402.2344837573,
+              "width": 1644199.0272689573,
+              "coverage90": 0.9487179487179487
+            }
+          }
+        },
+        "immediate_reference": {
+          "support": {
+            "points": 1988,
+            "intervals": 1988
+          },
+          "matched": {
+            "n": 1988,
+            "mae": 224280.79951945177,
+            "rmse": 318442.58641326544,
+            "winkler90": 1554414.4988562337,
+            "width": 1081335.5285660138,
+            "coverage90": 0.8873239436619719
+          },
+          "by_horizon": {
+            "1": {
+              "n": 663,
+              "mae": 159532.1556121497,
+              "rmse": 218432.1847936912,
+              "winkler90": 1053434.5449993757,
+              "width": 846753.546865642,
+              "coverage90": 0.9245852187028658
+            },
+            "3": {
+              "n": 662,
+              "mae": 239825.27860096897,
+              "rmse": 335375.93368780136,
+              "winkler90": 1674632.2003785463,
+              "width": 1136940.1916482693,
+              "coverage90": 0.8685800604229608
+            },
+            "6": {
+              "n": 663,
+              "mae": 273508.4100150428,
+              "rmse": 379531.428371546,
+              "winkler90": 1935358.0750241461,
+              "width": 1260396.715454239,
+              "coverage90": 0.8687782805429864
+            }
+          }
+        }
+      },
+      "cpu_s": {
+        "learn_late": 0.6501981450000025,
+        "ignore_late_feedback": 0.5275055990000079,
+        "immediate_reference": 0.40985301300000176
+      },
+      "limits": "Artificial timing on real DEV values, not an independent held experiment or measured arrival latency. Immediate reference has privileged timing and is diagnostic only. No default adoption.",
+      "relative_improvement_vs_same_features_ignoring_late_labels": {
+        "mae": 0.5385215072891213,
+        "winkler90": 0.6871346022463675,
+        "width": 0.0849008323392666
+      },
+      "relative_improvement_vs_immediate_reference_not_comparable": {
+        "mae": -0.2391224647878143,
+        "winkler90": -0.1612347531013152
+      }
+    },
+    {
+      "scenario": "burst6",
+      "delayed_observed_receipts": 498,
+      "total_target_slots": 1989,
+      "observed_targets": 1988,
+      "matched_intervals": 1988,
+      "methods": {
+        "learn_late": {
+          "support": {
+            "points": 1988,
+            "intervals": 1988
+          },
+          "matched": {
+            "n": 1988,
+            "mae": 285671.38734064985,
+            "rmse": 433559.68663997285,
+            "winkler90": 2250800.8683785168,
+            "width": 1431660.7844370175,
+            "coverage90": 0.8878269617706237
+          },
+          "by_horizon": {
+            "1": {
+              "n": 663,
+              "mae": 294582.8280981519,
+              "rmse": 495321.6056521328,
+              "winkler90": 2710079.3804814606,
+              "width": 1687222.6140132926,
+              "coverage90": 0.8989441930618401
+            },
+            "3": {
+              "n": 662,
+              "mae": 281750.0288540875,
+              "rmse": 406499.8792517368,
+              "winkler90": 2054176.3261627632,
+              "width": 1319920.471831791,
+              "coverage90": 0.8912386706948641
+            },
+            "6": {
+              "n": 663,
+              "mae": 280675.39050185715,
+              "rmse": 391538.08809689817,
+              "winkler90": 1987850.3305543493,
+              "width": 1287670.7300412252,
+              "coverage90": 0.8733031674208145
+            }
+          }
+        },
+        "ignore_late_feedback": {
+          "support": {
+            "points": 1988,
+            "intervals": 1988
+          },
+          "matched": {
+            "n": 1988,
+            "mae": 294398.55691400595,
+            "rmse": 463122.57695323817,
+            "winkler90": 2517646.6436702562,
+            "width": 1181549.4946259307,
+            "coverage90": 0.8541247484909457
+          },
+          "by_horizon": {
+            "1": {
+              "n": 663,
+              "mae": 316805.19753703265,
+              "rmse": 565022.0581872783,
+              "winkler90": 3473331.4758182634,
+              "width": 951271.7212200613,
+              "coverage90": 0.8174962292609351
+            },
+            "3": {
+              "n": 662,
+              "mae": 284478.05008334474,
+              "rmse": 412301.6196131711,
+              "winkler90": 2101819.7674742583,
+              "width": 1286971.1733103686,
+              "coverage90": 0.8716012084592145
+            },
+            "6": {
+              "n": 663,
+              "mae": 281897.4600645807,
+              "rmse": 392604.00935603835,
+              "winkler90": 1977161.4978597304,
+              "width": 1306564.5964042016,
+              "coverage90": 0.8733031674208145
+            }
+          }
+        },
+        "immediate_reference": {
+          "support": {
+            "points": 1988,
+            "intervals": 1988
+          },
+          "matched": {
+            "n": 1988,
+            "mae": 224280.79951945177,
+            "rmse": 318442.58641326544,
+            "winkler90": 1554414.4988562337,
+            "width": 1081335.5285660138,
+            "coverage90": 0.8873239436619719
+          },
+          "by_horizon": {
+            "1": {
+              "n": 663,
+              "mae": 159532.1556121497,
+              "rmse": 218432.1847936912,
+              "winkler90": 1053434.5449993757,
+              "width": 846753.546865642,
+              "coverage90": 0.9245852187028658
+            },
+            "3": {
+              "n": 662,
+              "mae": 239825.27860096897,
+              "rmse": 335375.93368780136,
+              "winkler90": 1674632.2003785463,
+              "width": 1136940.1916482693,
+              "coverage90": 0.8685800604229608
+            },
+            "6": {
+              "n": 663,
+              "mae": 273508.4100150428,
+              "rmse": 379531.428371546,
+              "winkler90": 1935358.0750241461,
+              "width": 1260396.715454239,
+              "coverage90": 0.8687782805429864
+            }
+          }
+        }
+      },
+      "cpu_s": {
+        "learn_late": 0.4068643509999963,
+        "ignore_late_feedback": 0.3779085470000174,
+        "immediate_reference": 0.2751355929999806
+      },
+      "limits": "Artificial timing on real DEV values, not an independent held experiment or measured arrival latency. Immediate reference has privileged timing and is diagnostic only. No default adoption.",
+      "relative_improvement_vs_same_features_ignoring_late_labels": {
+        "mae": 0.029644063696634637,
+        "winkler90": 0.10599016186907328,
+        "width": -0.21168075560835486
+      },
+      "relative_improvement_vs_immediate_reference_not_comparable": {
+        "mae": -0.2737219947170453,
+        "winkler90": -0.44800558025848103
+      }
+    }
+  ],
+  "schedule_fixed_before_read": "360 warmup hours; then every receipt delayed exactly3h, or six-hour repeated batches every48h. All event-time outcomes retain observed truth, only inputs delayed. No held labels.",
+  "status": "DEVELOPMENT_ONLY_POSITIVE_MECHANISM_NOT_GENERALIZED",
+  "implementation_revision": "fc188c0c45cb296740c4fa046f6d3140fa6374fd",
+  "receipt_sha256": "13665d8078a13515b0525ee5b3265a0ac4e85d6b660a3b922927c82107e1133e",
+  "tests": {
+    "count": 4,
+    "junit_sha256": "56717ce0ece851a9b9e7ba376536fe6c650b07c1b5e4b4c0a3b99bbd49d8402c",
+    "scope": "Zero-delay exact selected-arm parity including long missing burst; late receipt no update before delivery/no double count; future/stale and duplicate receipt batch rejection without clock mutation; bounded pending, observed history and rank state."
+  },
+  "adjudication": [
+    "Constant3: after 360 ordinary warmup hours all observed outcomes arrive three hours late. Receipt-aware learning improves point/interval over same-feature ignoring-late comparator, which cannot update after warmup. Still substantially worse than undelayed diagnostic; not stronger than all plausible delay-aware baselines.",
+    "Burst6: six receipts per 48 slots delivered together, point gain under 5%, interval gain positive with widened intervals. No claim of dominance.",
+    "Both are constructed arrival schedules on the already exposed DEV chronology; not measured actual publisher delay, not held tests, not field qualification. All 1,988 joint observed target slots in both; no abstention-based success.",
+    "Prototype bounded timestamp API uses latest event-time features and receipt-time label admission/correct matured target mapping. Zero-delay parity maintained. No durability, tenant isolation, out-of-bound late-repair or production API qualification. No promotion."
+  ],
+  "subsequent_admission_correction": {
+    "revision": "cefa9a43b0c51a600b7bc9649d90e933dfe68d08",
+    "description": "Reject unbounded iterables and oversized receipt batches before reading entries; no valid list/tuple forecast arithmetic changed. Original DEV stress remains tied to fc188c0; not rerun or silently relabelled.",
+    "tests_passed": 5,
+    "junit_sha256": "2081d9c439d335b3fd6e6dfe50bccecad96b0aea7857a53e84660e1bc211c1f8"
+  }
+}
