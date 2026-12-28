@@ -1,0 +1,110 @@
+{
+  "aggregate_grade_sha256": "5beffd57453e88d267b2f152704531940b98ac2fd2f96d300fed3147c2fe6186",
+  "limits": "Null comparison is explicitly unavailable, not counted as demonstrated superiority. Four shared retrospective reference regimes; no general deployment or calibrated probability claim. Original rejected DEV complex primaries remain rejected. No post-held tuning or candidate switch.",
+  "scored_cases": 48,
+  "w1": {
+    "empirical_gate_pass": false,
+    "primary": "w1:marginal_reverse_path",
+    "vs_fixed_simple": {
+      "w1:reverse_frontier": {
+        "mrr": false,
+        "top1_count": false
+      },
+      "w1:robust_earliest": {
+        "mrr": true,
+        "top1_count": true
+      },
+      "w1:robust_mad": {
+        "mrr": true,
+        "top1_count": true
+      },
+      "w1:robust_max": {
+        "mrr": true,
+        "top1_count": true
+      },
+      "w1:symptom_correlation": {
+        "mrr": false,
+        "top1_count": false
+      }
+    },
+    "vs_native": {
+      "answered": false,
+      "answered_selected_root_count": true,
+      "mrr_gain_at_least_0.05": true,
+      "top1_gain_at_least_5_cases": true,
+      "top3_count": true,
+      "top5_count": true
+    }
+  },
+  "w4": {
+    "empirical_gate_pass": false,
+    "primary": "w4:matched_borda",
+    "strict_best_overall_both_top1_and_mrr": {
+      "w1:marginal_reverse_path": false,
+      "w1:opsblaze_v4": false,
+      "w1:reverse_frontier": false,
+      "w1:robust_earliest": false,
+      "w1:robust_mad": false,
+      "w1:robust_max": false,
+      "w1:symptom_correlation": false,
+      "w4:borda": true,
+      "w4:family:availability": false,
+      "w4:family:latency": false,
+      "w4:family:requests": true,
+      "w4:graph_local_residual": false,
+      "w4:matched_majority": false,
+      "w4:matched_max": false,
+      "w4:matched_mean": false,
+      "w4:simple_max": false,
+      "w4:simple_mean": false,
+      "w4:strict_majority": false,
+      "w4:weighted_mean": false
+    },
+    "vs_predeclared_strong": {
+      "w1:marginal_reverse_path": {
+        "answered": true,
+        "mrr_gain_at_least_1_over_48": false,
+        "observed_root_coverage_nonworse": null,
+        "selected_root_conditional_accuracy_nonworse": false,
+        "tie_expected_mrr_nonreversal": null,
+        "tie_expected_top1_nonreversal": null,
+        "top1_gain_at_least_1_case": false,
+        "top3_count": false,
+        "top5_count": false
+      },
+      "w4:family:availability": {
+        "answered": true,
+        "mrr_gain_at_least_1_over_48": false,
+        "observed_root_coverage_nonworse": true,
+        "selected_root_conditional_accuracy_nonworse": false,
+        "tie_expected_mrr_nonreversal": false,
+        "tie_expected_top1_nonreversal": false,
+        "top1_gain_at_least_1_case": false,
+        "top3_count": false,
+        "top5_count": false
+      },
+      "w4:family:latency": {
+        "answered": true,
+        "mrr_gain_at_least_1_over_48": false,
+        "observed_root_coverage_nonworse": true,
+        "selected_root_conditional_accuracy_nonworse": false,
+        "tie_expected_mrr_nonreversal": true,
+        "tie_expected_top1_nonreversal": false,
+        "top1_gain_at_least_1_case": false,
+        "top3_count": true,
+        "top5_count": false
+      },
+      "w4:matched_mean": {
+        "answered": true,
+        "mrr_gain_at_least_1_over_48": false,
+        "observed_root_coverage_nonworse": true,
+        "selected_root_conditional_accuracy_nonworse": false,
+        "tie_expected_mrr_nonreversal": false,
+        "tie_expected_top1_nonreversal": false,
+        "top1_gain_at_least_1_case": false,
+        "top3_count": false,
+        "top5_count": false
+      }
+    }
+  }
+}
