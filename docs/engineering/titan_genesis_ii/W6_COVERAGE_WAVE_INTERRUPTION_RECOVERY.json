@@ -1,0 +1,171 @@
+{
+  "first_segment_state": "INTERRUPTED_CLOUD_RESET",
+  "interrupted_harness_internal_errors": 5,
+  "junit_lanes": {
+    "ordinary0": {
+      "internal_errors": [
+        {
+          "name": "internal",
+          "reason": "ledger directory disappeared"
+        }
+      ],
+      "junit_sha256": "00951de9180a2506282419d0de33495036229f345b1e522332cec7cfed3eea73",
+      "named_candidate_counts": {
+        "passed": 618
+      },
+      "partial_coverage": {
+        "arcs": 37847,
+        "files": 259,
+        "has_arcs": "1",
+        "sha256": "68e6b3109040a60c80e99e49b855c40ba43ba2342642f1f6e4e4c6af1659ba2d"
+      },
+      "session": {
+        "exit": 3,
+        "time": 1798479531.7392356
+      }
+    },
+    "ordinary1": {
+      "internal_errors": [
+        {
+          "name": "internal",
+          "reason": "ledger directory disappeared"
+        }
+      ],
+      "junit_sha256": "3b5f192e2dc4b239030d22375775392d8d70762b8adc7b82cefea2a0580cd775",
+      "named_candidate_counts": {
+        "passed": 842,
+        "skipped": 3
+      },
+      "partial_coverage": {
+        "arcs": 36622,
+        "files": 259,
+        "has_arcs": "1",
+        "sha256": "4fb326bae68d8ce613c71741ccbe7beb096a1836133b80d074018dcd166e5c85"
+      },
+      "session": {
+        "exit": 3,
+        "time": 1798479531.3926985
+      }
+    },
+    "ordinary2": {
+      "internal_errors": [
+        {
+          "name": "internal",
+          "reason": "ledger directory disappeared"
+        }
+      ],
+      "junit_sha256": "6ecd541f0a2461d52acd53aca4a5e61ab439820279741ad39753956d1bbe01f4",
+      "named_candidate_counts": {
+        "passed": 683
+      },
+      "partial_coverage": {
+        "arcs": 35147,
+        "files": 259,
+        "has_arcs": "1",
+        "sha256": "b0dfbf55c3b855270b5628219a35f582d8e3bc4855d3830e77b22c7e474ecb9a"
+      },
+      "session": {
+        "exit": 3,
+        "time": 1798479532.6536572
+      }
+    },
+    "ordinary3": {
+      "internal_errors": [
+        {
+          "name": "internal",
+          "reason": "ledger directory disappeared"
+        }
+      ],
+      "junit_sha256": "da1b0a54a5bd864a1870c5fa74cda63c6df8eaa9e466cac08697ebfd82650d73",
+      "named_candidate_counts": {
+        "passed": 645
+      },
+      "partial_coverage": {
+        "arcs": 38687,
+        "files": 259,
+        "has_arcs": "1",
+        "sha256": "c4f1f671b8a44d8543af8a7245418145bc6065709fdb51d0f8fcc4dc0ec97791"
+      },
+      "session": {
+        "exit": 3,
+        "time": 1798479530.7939947
+      }
+    },
+    "postgres": {
+      "internal_errors": [
+        {
+          "name": "internal",
+          "reason": "ledger directory disappeared"
+        }
+      ],
+      "junit_sha256": "98e1797334713c2991b23f54120d0bb36187ef11a0ad55e79652904b1460ad84",
+      "named_candidate_counts": {
+        "passed": 56
+      },
+      "partial_coverage": {
+        "arcs": 19676,
+        "files": 259,
+        "has_arcs": "1",
+        "sha256": "9c1d8e0fd38e46fa8d3832dd1974ddf94e5f2fee4b4f364b7a55857b05c00be1"
+      },
+      "session": {
+        "exit": 3,
+        "time": 1798479531.1320992
+      }
+    }
+  },
+  "original_roster": "61706ca79f3bff44b04288817ccc76ce456cadc81e9f3bae9bb85650798b453a",
+  "portable_evidence": {
+    "arc_lane_receipts": {
+      "ordinary0": {
+        "arc_count": 37847,
+        "portable_arcs_sha256": "c8b486c7367a47ca410d3de5c5155fc9d8bc511adb04e6e142439700883b5884"
+      },
+      "ordinary1": {
+        "arc_count": 36622,
+        "portable_arcs_sha256": "a3db3c680f60d19b96d1a5e3f4f4eeb6c23b51f83d36cd31ab734fe1b1490323"
+      },
+      "ordinary2": {
+        "arc_count": 35147,
+        "portable_arcs_sha256": "d1a35e742c6005697d131846b325bd34e1f5d508446dc46c270c7eefaa78bf9f"
+      },
+      "ordinary3": {
+        "arc_count": 38687,
+        "portable_arcs_sha256": "f4fafdb83bd884e141b9450f20e1bc285cee952444b0f44a9df03fdae7f8fd4c"
+      },
+      "postgres": {
+        "arc_count": 19676,
+        "portable_arcs_sha256": "b6773edf3719dfdccd3897e56e9e5aa91cafddc5330cbff08a347ebc6ded29b3"
+      }
+    },
+    "arc_union_count": 63045,
+    "arc_union_gzip_sha256": "92d7ea6afa7d525562106ce9aa3d638d22638572f7d8a32f12c8f21e3c1a7038",
+    "arc_union_uncompressed_sha256": "cab52537a4a8e9e1867803398f42677ea64b37e88b89d56e538ec068cd57adcf",
+    "file_count": 259,
+    "relative_file_paths_sha256": "89ada7157384fe323131a5563adf51506041309d6e3528066314c1f36a6d7c01",
+    "settled_mapping_gzip_sha256": "1b23a95a5ad415f5c079a6874e2954b33ea664bcdcc1a4f48f7a7e9d8fb3f07a",
+    "settled_mapping_uncompressed_sha256": "9dbf69bdcd80f38186c87786599c2652b96e7ba47f3292b0ce8b0414af1ccbd9",
+    "unresolved_gzip_sha256": "cf41f30f03e27ef603294ea1ab74e16599b8c87747895b75ea1e8a90b9d5098f",
+    "unresolved_uncompressed_sha256": "01fdb98f8ae8d3065e7b40e8702d059c08c428c4db03242031d0ec0cd715044f"
+  },
+  "reconciled_primary": {
+    "ambiguous": 0,
+    "duplicates": 0,
+    "failed": 0,
+    "passed": 2844,
+    "settled": 2847,
+    "total": 3725,
+    "unmatched": 0,
+    "unresolved": 878,
+    "windows_only_skipped": 3
+  },
+  "resume_constraints": "Only unresolved verified roster; exact same product source tree. Report distinct published commit if original local commit is unavailable, no fake Git object. Use same coverage definitions/version and verified portable arcs or untouched raw DBs; do not call interrupted execution complete. Preserve five internal harness red events and three Windows-only skips. No changed-source combination or proven-test rerun.",
+  "source": "26d0173edf156a5b26a7caf35eff411ded5bffae",
+  "tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428",
+  "unnamed_junit_records_excluded": 1,
+  "unresolved_partition_counts": {
+    "ordinary": 852,
+    "pg": 9,
+    "temporal": 17
+  }
+}

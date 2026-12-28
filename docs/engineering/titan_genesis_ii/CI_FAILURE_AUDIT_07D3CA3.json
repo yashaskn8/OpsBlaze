@@ -1,0 +1,307 @@
+{
+  "scope": "All failed jobs identified on four relevant recent push revisions; latest 07d workflow outcomes checked through 17:45 UTC. Original runs preserved, not rerun.",
+  "jobs": [
+    {
+      "commit": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+      "run": 52348869186,
+      "job": 161911011976,
+      "name": "Security regression and adversarial tests",
+      "failed_step": "Adversarial regression tests",
+      "missing_modules": [
+        "numpy",
+        "opentelemetry.proto",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+      "run": 52348869186,
+      "job": 161911012055,
+      "name": "PostgreSQL migrations, isolation and Temporal E2E",
+      "failed_step": "Native PG and Temporal integration",
+      "missing_modules": [
+        "numpy",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+      "run": 52348869186,
+      "job": 161911012073,
+      "name": "Native Temporal workflow and replay tests",
+      "failed_step": "Native integration and synthetic history replay",
+      "missing_modules": [
+        "numpy",
+        "opentelemetry.proto",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+      "run": 52348869186,
+      "job": 161911012131,
+      "name": "Python quality, unit tests and coverage",
+      "failed_step": "Unit and API tests with coverage gate",
+      "missing_modules": [
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+      "run": 52348405564,
+      "job": 161910009142,
+      "name": "public-re1-ob",
+      "failed_step": "Verify RCA coverage and publish accuracy",
+      "missing_modules": [],
+      "classification": "PUBLIC_RCA_REGRESSION"
+    },
+    {
+      "commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+      "run": 52348405479,
+      "job": 161909414419,
+      "name": "Security regression and adversarial tests",
+      "failed_step": "Adversarial regression tests",
+      "missing_modules": [
+        "numpy",
+        "opentelemetry.proto",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+      "run": 52348405479,
+      "job": 161909414595,
+      "name": "Python quality, unit tests and coverage",
+      "failed_step": "Unit and API tests with coverage gate",
+      "missing_modules": [
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+      "run": 52348405479,
+      "job": 161909414632,
+      "name": "Native Temporal workflow and replay tests",
+      "failed_step": "Native integration and synthetic history replay",
+      "missing_modules": [
+        "numpy",
+        "opentelemetry.proto",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+      "run": 52348405479,
+      "job": 161909414874,
+      "name": "PostgreSQL migrations, isolation and Temporal E2E",
+      "failed_step": "Native PG and Temporal integration",
+      "missing_modules": [
+        "numpy",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+      "run": 52348405424,
+      "job": 161909412219,
+      "name": "W1-W6 OMEGA XII tests, architecture, and security gates",
+      "failed_step": "Run TITAN OMEGA XII, XI, X, IX and agentic security suites",
+      "missing_modules": [
+        "opentelemetry.proto"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+      "run": 52348405474,
+      "job": 161909413889,
+      "name": "W1 Repository security posture and OSV-Scanner",
+      "failed_step": "Run W1-W4 qualification with OSV-Scanner ingestion",
+      "missing_modules": [
+        "opentelemetry.proto"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+      "run": 52348405474,
+      "job": 161909414364,
+      "name": "W4 Agent ablation, independent verification and regressions",
+      "failed_step": "Run TITAN OMEGA XI, OMEGA X, OMEGA IX and agentic defense regression suites",
+      "missing_modules": [
+        "opentelemetry.proto"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "83d41544d64f36a3e89f36acb3e30b1932b1dd9f",
+      "run": 52343294536,
+      "job": 161891993317,
+      "name": "PostgreSQL migrations, isolation and Temporal E2E",
+      "failed_step": "Native PG and Temporal integration",
+      "missing_modules": [
+        "numpy",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "83d41544d64f36a3e89f36acb3e30b1932b1dd9f",
+      "run": 52343294536,
+      "job": 161891993364,
+      "name": "Security regression and adversarial tests",
+      "failed_step": "Adversarial regression tests",
+      "missing_modules": [
+        "numpy",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "83d41544d64f36a3e89f36acb3e30b1932b1dd9f",
+      "run": 52343294536,
+      "job": 161891993453,
+      "name": "Python quality, unit tests and coverage",
+      "failed_step": "Unit and API tests with coverage gate",
+      "missing_modules": [
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "83d41544d64f36a3e89f36acb3e30b1932b1dd9f",
+      "run": 52343294536,
+      "job": 161891993467,
+      "name": "Native Temporal workflow and replay tests",
+      "failed_step": "Native integration and synthetic history replay",
+      "missing_modules": [
+        "numpy",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "e7d1750fd3390d1712272948bd275e6803661a35",
+      "run": 52341957912,
+      "job": 161887303775,
+      "name": "Native Temporal workflow and replay tests",
+      "failed_step": "Native integration and synthetic history replay",
+      "missing_modules": [
+        "numpy",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "e7d1750fd3390d1712272948bd275e6803661a35",
+      "run": 52341957912,
+      "job": 161887303897,
+      "name": "PostgreSQL migrations, isolation and Temporal E2E",
+      "failed_step": "Native PG and Temporal integration",
+      "missing_modules": [
+        "numpy",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "e7d1750fd3390d1712272948bd275e6803661a35",
+      "run": 52341957912,
+      "job": 161887303905,
+      "name": "Python quality, unit tests and coverage",
+      "failed_step": "Unit and API tests with coverage gate",
+      "missing_modules": [
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "e7d1750fd3390d1712272948bd275e6803661a35",
+      "run": 52341957912,
+      "job": 161887304074,
+      "name": "Security regression and adversarial tests",
+      "failed_step": "Adversarial regression tests",
+      "missing_modules": [
+        "numpy",
+        "pyarrow"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+      "run": 52348869095,
+      "job": 161912385603,
+      "name": "W1-W6 OMEGA XII tests, architecture, and security gates",
+      "missing_modules": [
+        "opentelemetry.proto"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+      "run": 52348868931,
+      "job": 161912593342,
+      "name": "W1 Repository security posture and OSV-Scanner",
+      "missing_modules": [
+        "opentelemetry.proto"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    },
+    {
+      "commit": "07d3ca366e3754becaa2ec5aefbca7a5c251d299",
+      "run": 52348868931,
+      "job": 161912593649,
+      "name": "W4 Agent ablation, independent verification and regressions",
+      "missing_modules": [
+        "opentelemetry.proto"
+      ],
+      "classification": "DEPENDENCY_IMPORT_COLLECTION_FAILURE"
+    }
+  ],
+  "summary": {
+    "total_jobs": 23,
+    "dependency_import_failures": 22,
+    "public_rca_regressions": 1
+  },
+  "rca": {
+    "gate": {
+      "ranked": 125,
+      "top1_at_least": 116,
+      "loss_top1_at_least": 16
+    },
+    "observed": {
+      "ranked": 75,
+      "top1": 66,
+      "top3": 69,
+      "top5": 75,
+      "loss_top1": 16,
+      "unusable": 50
+    },
+    "note": "Public development aggregate, not hidden holdout or field qualification. CPU/memory unusable; precise parser root cause remains under investigation. No gate reduction or retuning."
+  },
+  "correction": {
+    "scope": "Development/test dependency metadata only; runtime lock and production code unchanged. Pytest imports modules before marker and keyword filtering.",
+    "local_validation": {
+      "python": "3.12.16",
+      "environment": "fresh dev-only editable install (not same as locked primary)",
+      "pip_check": "61 compatible packages",
+      "collection_count": 3725,
+      "identical_frozen_node_id_set": true,
+      "missing": 0,
+      "extra": 0,
+      "focused": 87,
+      "passed": 87,
+      "failed": 0,
+      "skipped": 0
+    },
+    "remote_status": "GitHub Actions correction qualification pending. Local result does not imply all workflow jobs passed."
+  }
+}
