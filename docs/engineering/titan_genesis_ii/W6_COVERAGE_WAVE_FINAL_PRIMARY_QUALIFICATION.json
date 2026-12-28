@@ -1,0 +1,371 @@
+{
+  "as_of_utc": "2026-12-28T17:53:55.125696+00:00",
+  "collection": {
+    "new": 705,
+    "original_retained": 3020,
+    "recovered_matched": 2847,
+    "removed": 0,
+    "resume_plan_sha256": "e12c8f2f5559e9b4415c0e90efd7a659efaa8b8ecb5befefcd29a2dbb20f2e7f",
+    "resumed": 878,
+    "sha256": "61706ca79f3bff44b04288817ccc76ce456cadc81e9f3bae9bb85650798b453a",
+    "total": 3725,
+    "unmatched_duplicates_ambiguous": 0
+  },
+  "counts": {
+    "failed": 1,
+    "passed": 3721,
+    "skipped": 3
+  },
+  "coverage": {
+    "actual_primary": {
+      "branch_pct": 86.5557483046838,
+      "branches": 12682,
+      "covered_branches": 10977,
+      "covered_statements": 31977,
+      "excluded_lines": 6,
+      "missing_branches": 1705,
+      "missing_statements": 2264,
+      "statement_pct": 93.38804357349376,
+      "statements": 34241
+    },
+    "automatic_exclusions": {
+      "backend/identity_evidence.py": [
+        9,
+        10,
+        11
+      ],
+      "backend/repolens_monitoring.py": [
+        24,
+        25,
+        26
+      ]
+    },
+    "branch_target_98_additional": 1452,
+    "combined_coverage_db_sha256": "e6f847f2bda55ac5989d98b12c86174331b3b7ffcb2c27a3934f220bcc23a1dc",
+    "gap_matrix_gzip_sha256": "7b95d6ddeb41d5a7aa5cd18e46785cefaffdfb35fe5d3cd11ee0d4450dd16e41",
+    "gap_matrix_uncompressed_sha256": "e749ba58f2a06dec53d3160039f3b05c6b22a58039c0083b6f047b49dfd9d125",
+    "named_modules": {
+      "backend/api.py": {
+        "prior_full": {
+          "missing_branches": 32,
+          "missing_statements": 101,
+          "report_combined_pct": 89.22204213938411,
+          "statement_pct": 90.1750972762646
+        },
+        "resumed_full": {
+          "branch_pct": 100.0,
+          "branches": 206,
+          "covered_branches": 206,
+          "covered_statements": 1028,
+          "excluded_lines": 0,
+          "missing_branches": 0,
+          "missing_statements": 0,
+          "statement_pct": 100.0,
+          "statements": 1028
+        }
+      },
+      "backend/effects/gateway.py": {
+        "prior_full": {
+          "missing_branches": 10,
+          "missing_statements": 48,
+          "report_combined_pct": 81.81818181818181,
+          "statement_pct": 79.57446808510639
+        },
+        "resumed_full": {
+          "branch_pct": 89.1304347826087,
+          "branches": 92,
+          "covered_branches": 82,
+          "covered_statements": 199,
+          "excluded_lines": 0,
+          "missing_branches": 10,
+          "missing_statements": 48,
+          "statement_pct": 80.56680161943319,
+          "statements": 247
+        }
+      },
+      "backend/investigator/causal_engine.py": {
+        "prior_full": {
+          "missing_branches": 47,
+          "missing_statements": 38,
+          "report_combined_pct": 90.0,
+          "statement_pct": 93.1159420289855
+        },
+        "resumed_full": {
+          "branch_pct": 86.09271523178808,
+          "branches": 302,
+          "covered_branches": 260,
+          "covered_statements": 530,
+          "excluded_lines": 0,
+          "missing_branches": 42,
+          "missing_statements": 30,
+          "statement_pct": 94.64285714285714,
+          "statements": 560
+        }
+      },
+      "backend/investigator/runtime_causal.py": {
+        "prior_full": {
+          "missing_branches": 58,
+          "missing_statements": 88,
+          "report_combined_pct": 78.56093979441997,
+          "statement_pct": 80.57395143487858
+        },
+        "resumed_full": {
+          "branch_pct": 91.21621621621621,
+          "branches": 296,
+          "covered_branches": 270,
+          "covered_statements": 526,
+          "excluded_lines": 0,
+          "missing_branches": 26,
+          "missing_statements": 39,
+          "statement_pct": 93.09734513274336,
+          "statements": 565
+        }
+      },
+      "backend/live_collector.py": {
+        "prior_full": {
+          "missing_branches": 181,
+          "missing_statements": 501,
+          "report_combined_pct": 28.51153039832285,
+          "statement_pct": 30.609418282548475
+        },
+        "resumed_full": {
+          "branch_pct": 82.41758241758242,
+          "branches": 364,
+          "covered_branches": 300,
+          "covered_statements": 986,
+          "excluded_lines": 0,
+          "missing_branches": 64,
+          "missing_statements": 24,
+          "statement_pct": 97.62376237623762,
+          "statements": 1010
+        }
+      },
+      "backend/probes/operational_gateway.py": {
+        "prior_full": {
+          "missing_branches": 60,
+          "missing_statements": 80,
+          "report_combined_pct": 76.06837606837607,
+          "statement_pct": 79.74683544303798
+        },
+        "resumed_full": {
+          "branch_pct": 94.71153846153847,
+          "branches": 208,
+          "covered_branches": 197,
+          "covered_statements": 419,
+          "excluded_lines": 0,
+          "missing_branches": 11,
+          "missing_statements": 14,
+          "statement_pct": 96.76674364896074,
+          "statements": 433
+        }
+      },
+      "backend/security_connectors.py": {
+        "prior_full": {
+          "missing_branches": 51,
+          "missing_statements": 59,
+          "report_combined_pct": 75.1131221719457,
+          "statement_pct": 82.01219512195122
+        },
+        "resumed_full": {
+          "branch_pct": 98.0,
+          "branches": 150,
+          "covered_branches": 147,
+          "covered_statements": 380,
+          "excluded_lines": 0,
+          "missing_branches": 3,
+          "missing_statements": 6,
+          "statement_pct": 98.44559585492227,
+          "statements": 386
+        }
+      },
+      "backend/security_infra_data.py": {
+        "prior_full": {
+          "missing_branches": 56,
+          "missing_statements": 54,
+          "report_combined_pct": 87.01298701298701,
+          "statement_pct": 90.70567986230637
+        },
+        "resumed_full": {
+          "branch_pct": 100.0,
+          "branches": 290,
+          "covered_branches": 290,
+          "covered_statements": 620,
+          "excluded_lines": 0,
+          "missing_branches": 0,
+          "missing_statements": 0,
+          "statement_pct": 100.0,
+          "statements": 620
+        }
+      }
+    },
+    "portable_full_arc_count": 69399,
+    "portable_full_arcs_gzip_sha256": "a28b57cc25a6fb28919076cafdc739c21d0e502a6c0fb28f226a00621e1ef80d",
+    "portable_full_arcs_uncompressed_sha256": "1b4495cafe048e9c7ed459b29573197db5eeb1692539fbfd50ea99c5ddc64b51",
+    "prior_full": {
+      "branch_pct": 81.93242343541944,
+      "branches": 12016,
+      "covered_branches": 9845,
+      "covered_statements": 29326,
+      "excluded_lines": 6,
+      "missing_branches": 2171,
+      "missing_statements": 3330,
+      "statement_pct": 89.80279274865262,
+      "statements": 32656
+    },
+    "raw_json_sha256": "88b583cb51bc584596562d6c2ffa49fa1bafa96d9bf41a7e77dd5b22737eaab4",
+    "source_inventory_current": 259,
+    "source_inventory_prior": 249,
+    "statement_target_98_additional": 1580
+  },
+  "first_segment_commit": "26d0173edf156a5b26a7caf35eff411ded5bffae",
+  "first_segment_counts": {
+    "passed": 2844,
+    "skipped": 3
+  },
+  "identical_product_source_tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428",
+  "measurement_limit": "Coverage7.18.1 exact same definitions, source backend, branch true, greenlet/thread; no subprocess patch, separate child-process internals not necessarily instrumented. No new exclusion manipulation (6 existing TYPE_CHECKING import-only excluded lines), denominator grew with code and discovered source. Includes actually executed partial in-flight test arcs from interrupted prefix; no duplicate primary counts. Temporal archive launcher-harness red remains in primary. No Windows or field acceptance.",
+  "native": {
+    "new_native_repoLens_and_operational_payload": "passed in original retained native JUnit rows",
+    "postgresql": {
+      "failure": 0,
+      "first_segment": 56,
+      "passed": 65,
+      "resumed": 9,
+      "version": "17.12-0+deb13u1"
+    },
+    "standalone_temporal_source_commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+    "temporal": {
+      "failed": 1,
+      "passed": 16,
+      "version": "CLI1.11.0/server1.33.0"
+    }
+  },
+  "original_cloud_interrupt": {
+    "internal_harness_errors": 5,
+    "reason": "shared cloud reset removed phase ledger directories while original processes running; retained read-only JUnit/branch arc databases exactly reconciled to published roster; no named product failures in interrupted segment.",
+    "unnamed_junit_entry_excluded": 1
+  },
+  "primary_failure": {
+    "cause": "resume partition pre-created target archive directory; fail-closed writer explicitly requires a nonexistent directory (exist_ok=False). Real approve/reject/cancel histories completed and were fetched before FileExistsError. This launcher setup red is retained in primary; diagnostic separately reported if measured.",
+    "junit_sha256": "3b626c4c2cb21c8b006adf571d78aec601f5a0dd775e0246d1431b0ccff70aa5",
+    "node": "tests/test_temporal_history_replay.py::test_native_temporal_histories_survive_json_roundtrip_and_replay",
+    "source_or_deadline_changed": false
+  },
+  "prior_four_proxy_reds_now_measured_pass": [
+    "tests/test_live_collector.py::test_otlp_receiver_and_live_airflow_api_collection_roundtrip",
+    "tests/test_live_collector.py::test_proxy_collectors_skip_downstream_blame_when_control_plane_db_unhealthy",
+    "tests/test_live_collector.py::test_dapr_collector_emits_schema_valid_trace_and_skips_state_probe_when_sidecar_down",
+    "tests/test_omega_xix_live_collector.py::test_local_otlp_receiver_and_mocked_http_collectors"
+  ],
+  "resumed_counts": {
+    "failed": 1,
+    "passed": 877
+  },
+  "resumed_equivalent_tree_actual_commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+  "resumed_lanes": {
+    "ordinary0": {
+      ".coverage_sha256": "3b12b32ad5763179165d0da23745d51906ee11861411b93ae74fe1f43726e100",
+      "collection.json_sha256": "86218051883de33b7a51bdc6f92d28a18cbbab9a0a2a25497676a0e8532e711a",
+      "counts": {
+        "passed": 214
+      },
+      "exit": 0,
+      "failed_ids": [],
+      "junit.xml_sha256": "35cb47e60259b21b9531e87363c2bfa9eb21e99e8a502f8cc9efad2dc1a7e637",
+      "pending_ids": [],
+      "selection_sha256": "02d2e01afd795d1e92576985982e4a845f309ec8794481e162a15df5c68d55e4",
+      "session.json_sha256": "fcfcc0501fef34841de3284dada867c5847ef03beec2f7c51f9be5d3fb5176c6",
+      "skipped_ids": []
+    },
+    "ordinary1": {
+      ".coverage_sha256": "e9e4bb37b97f251b12b1d8746e1a734c2aab1777bd7dd9c4a5c5d049d9225b6e",
+      "collection.json_sha256": "14be643f3068a66c83053cb7cae34e09a45464bb1773fa689ccf5bb8edc6eb76",
+      "counts": {
+        "passed": 224
+      },
+      "exit": 0,
+      "failed_ids": [],
+      "junit.xml_sha256": "4829f6edbd5440f71377fed412d16067e8d363adadd625b9dd32766ca6512f3b",
+      "pending_ids": [],
+      "selection_sha256": "32fdb226e944b026cc57fa06c6c45bec8e15f8366f68ffc63d857236aa2217a3",
+      "session.json_sha256": "75b1cb1e703de75bd7d63856cef1c79e1ccbc8782b07abafc9a11c28d7f83ff2",
+      "skipped_ids": []
+    },
+    "ordinary2": {
+      ".coverage_sha256": "4cf7311488f986303f1cf365f96db9d1c884f5c252c761fda1914d574fd396cf",
+      "collection.json_sha256": "76b36923cd5d676d89693a659d358dca528d06c3487d1b200301ade39d13a2c9",
+      "counts": {
+        "passed": 195
+      },
+      "exit": 0,
+      "failed_ids": [],
+      "junit.xml_sha256": "fb6f6a4f9491cd328b57a00f48389dbfb8cf575b7143c230e004d737ec7c776c",
+      "pending_ids": [],
+      "selection_sha256": "2df95300450fe16bec61bb7cf32b36ae3287440cdd0a71e3c5631877c7a0b0b7",
+      "session.json_sha256": "bb68879cdeee8fb9ee993d85a5c0887d498fe01bffec369d24bdf1873e75c7c2",
+      "skipped_ids": []
+    },
+    "ordinary3": {
+      ".coverage_sha256": "581f9ade4432b3ff1d55b3f3a15f7e028bf7dfadec5fca914466effef848ef3d",
+      "collection.json_sha256": "43f190922fffe0bfae05b461a477e8e125a7bb90b0fc751a2c9a930aee22c11b",
+      "counts": {
+        "passed": 219
+      },
+      "exit": 0,
+      "failed_ids": [],
+      "junit.xml_sha256": "0b13807555de053d5976789012bfd2776466c372241417e77e9b3ac3f0bc3727",
+      "pending_ids": [],
+      "selection_sha256": "b2503ec38cce28832a20356703f80d601a1faaa64122e1a01ec833b65958819d",
+      "session.json_sha256": "6cf253c9290053fd85b1861b75e580d84081d8a83a253e8637defbbe0cac2bee",
+      "skipped_ids": []
+    },
+    "postgres": {
+      ".coverage_sha256": "8c799a0dca416ecf1331d08cff4f95a79be5897cd7cb47b9ee2b5991f081c966",
+      "collection.json_sha256": "2868e9797656117716060521c4e8ef9d4db2e6a6826c4e70e19fe69f5f6f9029",
+      "counts": {
+        "passed": 9
+      },
+      "exit": 0,
+      "failed_ids": [],
+      "junit.xml_sha256": "9560cc6a958431abaeb6dc03481f971e9c027b4808e1edd5090f4bcfa2b13f9d",
+      "pending_ids": [],
+      "selection_sha256": "f7de5b7999759eebac198ec1e24b9c3f384eb9a43d2eb30715a50b2bb9fe1e1a",
+      "session.json_sha256": "6289f74e28a39781cb15c67ce4ef1d78a9d2398c098bf358d5e961f572c97919",
+      "skipped_ids": []
+    },
+    "temporal": {
+      ".coverage_sha256": "458a9d40245cbc3fb2a5f6c13ce4e054c187f310f4455af07c1188bef0c43961",
+      "collection.json_sha256": "046890eebdef3ce65abd6eea5005516e53b3b270ae9ed4839905e59ccbb0c6c2",
+      "counts": {
+        "failed": 1,
+        "passed": 16
+      },
+      "exit": 1,
+      "failed_ids": [
+        "tests/test_temporal_history_replay.py::test_native_temporal_histories_survive_json_roundtrip_and_replay"
+      ],
+      "junit.xml_sha256": "3b626c4c2cb21c8b006adf571d78aec601f5a0dd775e0246d1431b0ccff70aa5",
+      "pending_ids": [],
+      "selection_sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e",
+      "session.json_sha256": "3c699c6d5cf49f39b9192445ab1cdecd395006ea534c3cc3ace3753630709f7a",
+      "skipped_ids": []
+    }
+  },
+  "resumed_roster_gzip_sha256": "f58d28bf9709596f273afdfe49c69712ad463c7d50c721d2d31fba00ed59e3d5",
+  "state": "PRIMARY_RECONCILED_COMPLETE_INTERRUPTED_AND_RESUMED",
+  "static_gate": "See same-tree frozen partial static receipt: full backend59804 LOC, zero medium/high, Ruff0, 6/6 import contracts. No product effect, no production release/field accuracy or pinned browser/Windows acceptance.",
+  "windows_skips": [
+    {
+      "id": "tests/test_external_adapter_qualification.py::test_windows_directory_junction_cannot_redirect_trace_reads",
+      "reason": "Windows directory reparse points"
+    },
+    {
+      "id": "tests/test_external_adapter_qualification.py::test_windows_replacement_cannot_redirect_open_trace",
+      "reason": "Windows file sharing enforcement"
+    },
+    {
+      "id": "tests/test_external_adapter_qualification.py::test_windows_trace_reader_pins_directory_and_releases_handles",
+      "reason": "Windows sharing enforcement"
+    }
+  ]
+}

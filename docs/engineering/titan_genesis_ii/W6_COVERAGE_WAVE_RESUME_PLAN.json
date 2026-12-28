@@ -1,0 +1,36 @@
+{
+  "complete_roster_sha256": "61706ca79f3bff44b04288817ccc76ce456cadc81e9f3bae9bb85650798b453a",
+  "first_segment_source": "26d0173edf156a5b26a7caf35eff411ded5bffae",
+  "lanes": {
+    "ordinary0": {
+      "count": 214,
+      "sha256": "02d2e01afd795d1e92576985982e4a845f309ec8794481e162a15df5c68d55e4"
+    },
+    "ordinary1": {
+      "count": 224,
+      "sha256": "32fdb226e944b026cc57fa06c6c45bec8e15f8366f68ffc63d857236aa2217a3"
+    },
+    "ordinary2": {
+      "count": 195,
+      "sha256": "2df95300450fe16bec61bb7cf32b36ae3287440cdd0a71e3c5631877c7a0b0b7"
+    },
+    "ordinary3": {
+      "count": 219,
+      "sha256": "b2503ec38cce28832a20356703f80d601a1faaa64122e1a01ec833b65958819d"
+    },
+    "postgres": {
+      "count": 9,
+      "sha256": "f7de5b7999759eebac198ec1e24b9c3f384eb9a43d2eb30715a50b2bb9fe1e1a"
+    },
+    "temporal": {
+      "count": 17,
+      "sha256": "1fccfe508a303e1bb3bb9fbcc56044de6d9e13fa32bf83234416b728bb891e5e"
+    }
+  },
+  "prior_matched": 2847,
+  "prior_unresolved_sha256": "01fdb98f8ae8d3065e7b40e8702d059c08c428c4db03242031d0ec0cd715044f",
+  "scope": "Only unresolved exact prior primary IDs; original segment interrupted by shared cloud reset. Resumed process on verified same source tree and exact roster; no duplicate primary counts.",
+  "source": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+  "total": 878,
+  "tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428"
+}

@@ -1,0 +1,44 @@
+{
+  "classification": "SEPARATE_CORRECTIVE_DIAGNOSTIC_ONLY",
+  "diagnostic": {
+    "actual_manifest_commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+    "archive_files": [
+      "approve.json",
+      "cancel.json",
+      "manifest.json",
+      "reject.json"
+    ],
+    "archive_files_sha256": {
+      "approve.json": "48915943a60e86aa8d3da2ebf640d0bf4e8fcab648528d49680906368c6c41fa",
+      "cancel.json": "ad53adc2f73e0850e273ab857c41e101a50a904e323d8ece4fa4e93ea7a05db0",
+      "manifest.json": "0ba5625bf29566c02dfc647918490f091c45ce9692a67dd79eb6b2e1b3fc9890",
+      "reject.json": "8170cd1f834a908d0f42ddc3f44567befae3de49fc3c2388ed3ddc54b6674c67"
+    },
+    "corrected_launcher": "fresh nonexistent owned archive destination, explicit actual GITHUB_SHA",
+    "coverage_db_sha256": "6760c4e17efeaceb9d0f07a0bc81c9a9d4650627783a54750ca7cc1da90fa937",
+    "junit_sha256": "682792d129fbface4937fcd3162dc1246df9bbf5229e2a8d221dd5f4ca9f7636",
+    "outcome": "PASSED",
+    "primary_count_added": 0,
+    "same_test_id": true,
+    "source_and_deadlines_unchanged": true,
+    "tests": 1
+  },
+  "no_substitution": "Do not replace original primary red or merge diagnostic coverage into primary metrics. The diagnostic verifies archive target setup correction with actual native CLI1.11.0; no product patch or production assurance.",
+  "original": {
+    "junit_sha256": "3b626c4c2cb21c8b006adf571d78aec601f5a0dd775e0246d1431b0ccff70aa5",
+    "outcome": "FAILED",
+    "primary_id": "tests/test_temporal_history_replay.py::test_native_temporal_histories_survive_json_roundtrip_and_replay",
+    "root_cause": "Resume launcher pre-created empty archive directory. The actual fail-closed archive writer requires a nonexistent target (exist_ok=False). Three real Temporal workflow outcomes/history fetch succeeded before FileExistsError; no product source/deadline change."
+  },
+  "primary_preserved": {
+    "branch_coverage": "10977/12682",
+    "combined_primary_json_sha256": "88b583cb51bc584596562d6c2ffa49fa1bafa96d9bf41a7e77dd5b22737eaab4",
+    "failed": 1,
+    "original_combined_db_sha256": "e6f847f2bda55ac5989d98b12c86174331b3b7ffcb2c27a3934f220bcc23a1dc",
+    "passed": 3721,
+    "statement_coverage": "31977/34241",
+    "windows_only_skipped": 3
+  },
+  "source_actual": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+  "tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428"
+}

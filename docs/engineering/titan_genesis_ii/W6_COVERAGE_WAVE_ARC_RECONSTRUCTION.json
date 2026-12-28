@@ -1,0 +1,46 @@
+{
+  "automatic_source_exclusions": {
+    "backend/identity_evidence.py": [
+      9,
+      10,
+      11
+    ],
+    "backend/repolens_monitoring.py": [
+      24,
+      25,
+      26
+    ]
+  },
+  "coverage_version": "7.18.1",
+  "exact_per_file_coverage_equality": true,
+  "first_segment_commit": "26d0173edf156a5b26a7caf35eff411ded5bffae",
+  "limitations": "Partial snapshot from interrupted first segment only, verified portable arc replay exactly matches the retained raw coverage analysis. Do not compare partial as full baseline or claim final/global target; all resumed tests must be independently measured. Original commit object lost, verified same product source tree; new archive uses actual restored published commit.",
+  "native_restoration": {
+    "debian_client_sha256": "53466b127f3f6e95c7a30352db7fcdd7b83d2143a03efbdcd005032b5047aa83",
+    "debian_server_sha256": "72443dcedfa0bdfa79dafdf414c18498b89929eeee1555e987c87154f3082fea",
+    "temporal_archive_sha256": "aa4f18975ef08c367052549568e06f94038a6c3755c4581fa1556f5eb62fa24f",
+    "temporal_binary_sha256": "0b7d64209a7783f271bddabfb2065bd6022c7137edbd7b0d9acab5f023509c7b",
+    "versions": "PostgreSQL server and client 17.12-0+deb13u1; Temporal CLI1.11.0 Server1.33.0; identical prior pinned artifacts."
+  },
+  "partial_only_totals": {
+    "covered_branches": 9795,
+    "covered_lines": 29378,
+    "excluded_lines": 6,
+    "missing_branches": 2887,
+    "missing_lines": 4863,
+    "num_branches": 12682,
+    "num_partial_branches": 1643,
+    "num_statements": 34241,
+    "percent_branches_covered": 77.23545182147926,
+    "percent_branches_covered_display": "77",
+    "percent_covered": 83.48357948127784,
+    "percent_covered_display": "83",
+    "percent_statements_covered": 85.79772787009725,
+    "percent_statements_covered_display": "86"
+  },
+  "portable_receipt_sha256": "92d7ea6afa7d525562106ce9aa3d638d22638572f7d8a32f12c8f21e3c1a7038",
+  "raw_interrupted_json_sha256": "c28e7efed155d34e79c8f6bea99fa2d5d5aeb4a3a5663228675d2a6affba7ae0",
+  "reconstructed_interrupted_json_sha256": "6e1acc43c478ebd59d9e0aa3ce70b2a8a7fec14e361a3dfdc787cba3f87d8038",
+  "restored_published_commit": "81771e2e8104a40315ffecbfb72bdba5bb487cc0",
+  "verified_same_tree": "d1a21bbe360a7d12745e7b13d99bf2babdb5c428"
+}
