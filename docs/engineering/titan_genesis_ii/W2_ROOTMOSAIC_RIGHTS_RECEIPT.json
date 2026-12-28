@@ -1,0 +1,30 @@
+{
+  "future_action": "Require affirmative data-license statement from publisher before acquiring any observations; do not infer grant from public availability. No external contact initiated. Reassess only new revision/rights evidence.",
+  "retrieval_scope": "Exact public HTTP 206 ranges only: zip EOCD, central directory metadata, small top-level README/license files. No telemetry, answer file, or full archive fetched. No authorization or access bypass.",
+  "revision": "6223d56797f4048e246abaa7756db6671a563bc7",
+  "rm_rs": {
+    "adapter_readme_bytes": 928,
+    "adapter_readme_sha256": "b9d5295c9c453e058b5422b8fb820e37da5c9831de71648f7df034be3b669f06",
+    "archive_publisher_lfs_sha256": "3731c995cac28722a476c07e3b9b862c29968de560367d17c4f9ed47408a1573",
+    "archive_size": 1979061946,
+    "central_directory_bytes": 5559736,
+    "central_directory_entries": 29384,
+    "dataset_readme_bytes": 3188,
+    "dataset_readme_sha256": "2e4eb4216916a48df47adc6e375c2c8a9b3c5357737fa3245798a6a99d39567b",
+    "decision": "NOT ADMITTED",
+    "license_status": "No top-level dataset license file in bounded central-directory review; publisher card also lacks dataset license, neither examined README provides one. Code license does not grant dataset rights."
+  },
+  "rm_tt": {
+    "archive_publisher_lfs_sha256": "dff94cc8f170e3fa8b9237f65a8b51c4ae45b7f92c6eef9cac9f21fc288d73c6",
+    "archive_size": 444371940,
+    "central_directory_bytes": 4182803,
+    "central_directory_entries": 23318,
+    "decision": "NOT ADMITTED",
+    "license_bytes": 207,
+    "license_sha256": "fae461794b4f5b765a36510b24b49920c5a5e691e23a652d09fb063b8849baf2",
+    "license_status": "Explicitly NOT SELECTED. Publisher staging README states package is not yet licensed for public redistribution; maintainers must choose license and confirm authority.",
+    "readme_bytes": 1499,
+    "readme_sha256": "868340b379c597a09308133faec68c3e8b651a0249c6ef1aedda43577bfbd280"
+  },
+  "source": "https://huggingface.co/datasets/RootMosaic/Anonymous/tree/6223d56797f4048e246abaa7756db6671a563bc7"
+}

@@ -23,7 +23,12 @@ def grade(
     expected_cases=18,
     comparison_refs=("fusion:reliable", "native:extended19", "control:row_counts_only"),
 ):
-    gt = {r["window_id"]: r for r in truth if r["split"] == "held"}
+    held_truth = [r for r in truth if r["split"] == "held"]
+    gt = {r["window_id"]: r for r in held_truth}
+    if len(gt) != len(held_truth):
+        raise ValueError("duplicate held truth windows")
+    if not submissions or any(type(r["incident"]) is not bool for r in held_truth):
+        raise ValueError("missing submissions or non-boolean incident truth")
     ids = sorted(gt)
     cases = sorted({r["case_id"] for r in gt.values()})
     if (
@@ -46,6 +51,8 @@ def grade(
         ):
             raise ValueError("unequal held evaluation populations")
         names = set(ss[0]["scores"])
+        if not names:
+            raise ValueError("empty method roster")
         for r in ss:
             v = merged[r["window_id"]]
             if names != set(r["scores"]) or v.keys() & names:
