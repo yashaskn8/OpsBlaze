@@ -7,6 +7,8 @@ import csv
 import hashlib
 import json
 import math
+import os
+import subprocess
 
 import pytest
 
@@ -80,7 +82,19 @@ def test_other_trace_files_cannot_be_admitted_by_a_blind_case(tmp_path, relative
 def test_symlinked_case_directory_does_not_alias_another_cases_evidence(tmp_path):
     real = _case(tmp_path, "case-b", task=TASK)
     (real / "traces.csv").write_bytes(TRACE)
-    (tmp_path / "cases" / "case-a").symlink_to(real, target_is_directory=True)
+    alias = tmp_path / "cases" / "case-a"
+    try:
+        alias.symlink_to(real, target_is_directory=True)
+    except OSError as exc:
+        if os.name != "nt" or exc.winerror != 1314:
+            raise
+        # Windows without the symlink privilege still supports directory junctions.
+        subprocess.run(
+            ["powershell.exe", "-NoProfile", "-NonInteractive", "-Command",
+             "New-Item -ItemType Junction -Path case-a -Target (Resolve-Path case-b).Path -ErrorAction Stop"],
+            cwd=alias.parent, check=True, capture_output=True, timeout=20,
+        )
+    assert alias.samefile(real)
     [(cid, ranks, meta)] = _run(tmp_path, ["case-a"])
     assert cid == "case-a" and ranks == []
     assert meta["state"] == "UNUSABLE_CASE"
@@ -106,6 +120,17 @@ def test_nested_metadata_in_an_otherwise_valid_task_is_quarantined(tmp_path):
     assert cid == "case-a" and ranks == []
     assert meta["state"] == "UNUSABLE_CASE"
     assert "metrics_sha256" not in meta
+
+
+@pytest.mark.parametrize("levels,expected", [(31, "RANKED"), (32, "UNUSABLE_CASE")])
+def test_task_container_budget_is_independent_of_decoder_limit(tmp_path, levels, expected):
+    extra = "[{}]" * 100
+    for i in range(levels):
+        extra = [extra] if i % 2 else {"child": extra}
+    _case(tmp_path, task={**TASK, "extra": extra})
+    _case(tmp_path, "case-b")
+    rows = _run(tmp_path, ["case-a", "case-b"])
+    assert [r[2]["state"] for r in rows] == [expected, "RANKED"]
 
 
 @pytest.mark.parametrize("raw", [

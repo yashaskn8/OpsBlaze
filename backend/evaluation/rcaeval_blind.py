@@ -9,7 +9,9 @@ import hashlib
 import io
 import json
 import math
+import os
 import re
+import stat
 import time
 from collections import defaultdict
 from decimal import Decimal, InvalidOperation
@@ -51,7 +53,13 @@ def confined_file(root, relative):
     path = root
     for part in relative.parts:
         path = path / part
-        if path.is_symlink():
+        try:
+            info = path.lstat()
+        except (FileNotFoundError, NotADirectoryError) as exc:
+            raise ValueError("missing task file") from exc
+        if stat.S_ISLNK(info.st_mode) or (
+            os.name == "nt" and info.st_reparse_tag == stat.IO_REPARSE_TAG_MOUNT_POINT
+        ):
             raise ValueError("task path outside blind view")
     if not path.resolve().is_relative_to(root.resolve()):
         raise ValueError("task path outside blind view")
@@ -730,6 +738,15 @@ def rank_case(task, raw, policy, *, traces_raw: bytes | None = None, counter_vie
     return ranks, meta
 
 
+def _check_task_depth(value, remaining=32):
+    """Bound container depth consistently even when the JSON decoder accepts more."""
+    if isinstance(value, (list, dict)):
+        if not remaining:
+            raise ValueError("task metadata exceeds JSON nesting limit")
+        for child in value.values() if isinstance(value, dict) else value:
+            _check_task_depth(child, remaining - 1)
+
+
 def run(root, output, manifest_sha256, policy):
     strategy = policy.get("strategy", "temporal")
     window_mode = policy.get("window_mode", "fixed")
@@ -817,6 +834,7 @@ def run(root, output, manifest_sha256, policy):
                     task = parse_json(task_bytes)
                 except RecursionError as exc:
                     raise ValueError("task metadata exceeds JSON nesting limit") from exc
+                _check_task_depth(task)
                 if (task["schema_version"] != 1 or task["case_id"] != cid
                         or task["dataset"] != manifest["dataset"] or task["files"]["metrics"] != "metrics.csv"):
                     raise ValueError("case metadata mismatch")

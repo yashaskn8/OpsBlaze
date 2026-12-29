@@ -57,7 +57,7 @@ def test_collector_state_persistence_bounds_and_freshness(tmp_path):
     assert report["sources"]["missing-src"]["status"] == "MISSING"
 
 
-def test_log_tail_rotation_host_network_and_dedup(tmp_path):
+def test_log_tail_rotation_host_network_and_dedup(tmp_path, readable_proc):
     log_file = tmp_path / "app.log"
     log_file.write_text(
         "2026-12-28 INFO healthy startup\n"

@@ -44,6 +44,10 @@ def control(method, fit, cal, obs, graphs):
 
     center = np.median(fit, axis=0)
     scale = 1.4826 * np.median(abs(fit - center), axis=0)
+    # Sparse counts can vary while their median absolute deviation is zero.
+    scale = np.where(scale > 0, scale, fit.std(axis=0))
+    if np.any(scale <= 0):
+        raise ValueError("constant reference channel")
     z = abs(np.concatenate([cal, obs[None]]) - center) / scale
     peaks = z.max(axis=1)
     score = peaks[-1]

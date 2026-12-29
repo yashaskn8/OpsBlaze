@@ -1,0 +1,75 @@
+{
+  "seed": 310239,
+  "draws": 2000,
+  "unit": "complete capture or pair",
+  "anomaly": {
+    "multivariate_quad": {
+      "f1_delta": [
+        -0.2844030738846407,
+        0.02555642633929967
+      ],
+      "ap_delta": [
+        -0.015592946424566398,
+        0.08969021196377629
+      ],
+      "shared_hits": 4,
+      "candidate_median_s": 25.5,
+      "control_median_s": 27.5,
+      "paired_median_delta_s": -4.5
+    },
+    "marginal": {
+      "f1_delta": [
+        -0.2621810708088904,
+        0.09969031492536608
+      ],
+      "ap_delta": [
+        -0.032237579765358584,
+        0.08103136416402537
+      ],
+      "shared_hits": 1,
+      "candidate_median_s": 22.0,
+      "control_median_s": 18.0,
+      "paired_median_delta_s": 4.0
+    },
+    "signed_root": {
+      "f1_delta": [
+        -0.2660147103059833,
+        0.03426852387509608
+      ],
+      "ap_delta": [
+        0.011545987380596432,
+        0.12253352830431355
+      ],
+      "shared_hits": 4,
+      "candidate_median_s": 25.5,
+      "control_median_s": 26.5,
+      "paired_median_delta_s": -3.5
+    }
+  },
+  "collective_f1": [
+    0.918918918918919,
+    1.0
+  ],
+  "collective_f1_delta": {
+    "matched_single": [
+      0.0,
+      0.0
+    ],
+    "pooled_single": [
+      0.0,
+      0.0
+    ],
+    "mean": [
+      0.0,
+      0.0
+    ],
+    "max_family": [
+      0.0,
+      0.1282051282051282
+    ],
+    "best_individual": [
+      0.0,
+      0.0854700854700855
+    ]
+  }
+}

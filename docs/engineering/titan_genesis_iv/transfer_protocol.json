@@ -1,0 +1,39 @@
+{
+  "frozen": "2026-12-29T14:44:13.123991+00:00",
+  "ledger": "e0639d6e9cbd76480fac31b3c75bb2512039dfb7629a53ef36f9ed00f11c0c05",
+  "rev": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+  "manifest": "b73137ea8daf0e86b7728250d32a48c3334a70f07a0e0028917d31c62d988a0e",
+  "cases": {
+    "hs": [
+      "0076fcac909f816ad85347e0b3cfc9846e94527f263caf7a941a95850eba45a8",
+      "0173a74f703b09b07cb5e94cab9aa478c2c76d48b27ae0379d8ae7dd43241ff0",
+      "0202150cb5fedd77fbafdee075cff7e4dd7336cddc4af1a2a68bce2d510aa6ea",
+      "02bb09c6a268fbd1b93ff23ba0968398e71aad4c884a1186111d17b87f82d59b",
+      "02ed404ca2dd4e559e060d9dac24a2ded748b0bd3c7bdd3dec119929b0252bf8",
+      "033e8504c285dbbf22eb72bff60f306cc6ca5d2d33f651eafbca89387833e61f",
+      "045e7d345537e139e38f2561016143b21f21f98eb7c940b89c16e3eb12fa0074"
+    ],
+    "otel-demo": [
+      "00877947b660fcb7621fee7d6bc2cf1bd0d618cc236c32d24ecf1aaf593426ab",
+      "0889103fb3a83d1d86840417cf1491ec7c7e26a73b4a4a5053865368fdff5bd5",
+      "3cce322e9c8d98d2b71a127258b04555ba2ee4ae4d507b2faa3ebb677cc70505",
+      "5cd05f3216ef65ac3697395e0872723ee02ddc4cb39fc69f0ceeeaadfaafb3ba",
+      "88a76fed069ca197eaee7af0b2291700a13f95746c513eb203f1f057c7356904",
+      "c24f48495827732b3bf181bcdb7ea75ce8beb96a8682c5fd5ee9c47c02e6217e",
+      "df77599da1a927efa3bc6408522124476be33a184e11dbb8317b01d8d74a88e5"
+    ],
+    "ts": [
+      "011bdf7d5abaf5bc65df456ac8dedd338ce05ee1d3560ab630df0a5de1215f92",
+      "02456e45f57ff9ded5adc43cd8aa7f0847401153128ae015b2afd574c2eae5d1",
+      "02def3f0418216d5fa76f588ec727911f667f5d6cf5a30098d12373ee8822cea",
+      "030c331946a940ad7e8b046e97c4fb82e796e88d2562f98800777ba5351e5070",
+      "03ab8dcf09f295742e54699fbf8ec8dc536817e75917e235db5ad2f5e5819112",
+      "04286ce90142eb265c6d406591c209dad148eec0ae3a793d783bab207baa2a67",
+      "04549da14816266d5a201a7545be003d1a55c6e07b9c5093990fb2908182d4e7"
+    ]
+  },
+  "scope": "Follow-up operational telemetry transfer. Exclude every previously selected case hash. First seven by SHA256 per system, all remaining in the smallest. No replacement. Three already inspected normal schemas and window bounds, no label lookup for scoring until predictions pinned. Public manifest used only for system and case name in selection.",
+  "causal": "Per-service log1p counts of captured span starts per second. Top 64 varying normal services ordered by normal count. No answer graph or assumed influence edges. Final 216 normal seconds, 96 fit and twenty 6-second calibration blocks. Compare first 60 seconds during injection as ten nonoverlapping 6-second decisions. Report modal selected set, prefer smaller on ties, reciprocal-rank fusion across ranked blocks. Weight cases equally. No true cardinality. Score required roots with aliases, optional tolerated. Noisy proxy, no causal certification.",
+  "collective": "Transfer OpenStack frozen training and calibration, same operational horizons. Use first minute of the final 120 normal seconds for both references and next minute as negative. First injected minute positive. Log volume and errors, trace span count, server HTTP failures, trace duration if units supported, bytes absent. No label-specific calibration. Phase is a proxy, not an event onset guarantee.",
+  "decision": "No promotion on fewer than all cases, no single-root tradeoff, no worse worst-system accuracy than strongest baseline, and previous primary gates still apply. Preserve misses on absent services."
+}

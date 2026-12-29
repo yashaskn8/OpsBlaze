@@ -1,0 +1,16 @@
+{
+  "original": "8652f41cb23a28dc160aa99cc845f41dbf48af18df7c2502731e42620d4fced5",
+  "design": "715d8c8dbacaaf9199a709aa797369152b381d9dd254a9a7febb39de2f875713",
+  "seed": 711130718,
+  "two_root_correct": 450,
+  "two_root_cases": 1440,
+  "by_condition": {
+    "braid": 107,
+    "heavy_tail": 101,
+    "serial": 10,
+    "nonlinear": 73,
+    "hidden_driver": 97,
+    "orientation": 62
+  },
+  "ordered_selection_ambiguity_sha256": "796d4039204bf4b818599f40afd48d7dc01a845d8650eebd97e1c3bc35c6577e"
+}

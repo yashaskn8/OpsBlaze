@@ -1,0 +1,37 @@
+{
+  "frozen": "2026-12-29T14:49:15.578088+00:00",
+  "cases": {
+    "hs": [
+      "04e567fd8d8d630d670c735dad84fa7f6a23746fe4cacfc3b23147a60ab52a78",
+      "097a7d820e7823bcbe7dcaf49ca274922fccd043ad71b935d45afd721b485e9f",
+      "0a1502bb8c24776acbd9c7784e25ce28d7b4c491ba3ad4dbc65a813a81bf89d3",
+      "0b4c5bf87ace39fe2d5b587d2c7e0eea316c1155d839b5f762b884b10e18a7d5",
+      "0bbdbecbc59fed9e3c9b9ed3558aea111048777fbc6784c60c8bbfe4ed5dad7c",
+      "0ceaf648906e8ce327c751d351f39c7ae2787135a35cba79fb40301dd6d0915c",
+      "0defbd6ad376c5e38718c74337180b44f921c1156b09abbf74d6e4d1a339120b",
+      "0edd7578a21e7f3f67a198caaa4c387b4f21e4230f02bab718ccb38b362db09d",
+      "0f3deb05637e88b80fe6f5be7a80f917cb96228a5612ad940a894d9d87aac56c",
+      "128e8db1fa8153ce022ed0abddf0326f3fde68a0222ad1db14e6589f963c0bc7",
+      "13bbf0d365b50fa759c46e715f19aa98d9cceb9b17183bc09e60585499ce01d6",
+      "1424f1a72a21d333e048ef110188d6e29ece7d9f8f9d076026be033ee94d0651"
+    ],
+    "ts": [
+      "059df66d8eb2a1a1b60d7d0adaed962f0b86e66115dc5e85b68d552b13b4cea3",
+      "0753f46041a9202cf23432fbe30d5c9a87eb8f058d464d4ec712430fdb15d918",
+      "0782f243a9b8b97aa83b3143e09a49d8df1e7426f546ee03151118245aa9d503",
+      "0a55131c8101787f13ef8edbeb43f0fc31bc206e90bd9473a44c2e210e03c827",
+      "0a6df79869f7c304edbd7a09c63bb9e1bfa002a3a4fd7035288d4211ed2f33f7",
+      "0bcf64976a6a19f875f35d9d267a53fa3460122099d5ea1d270128f61a5dcf12",
+      "0c10d4c2ec4f38698adc00bfd87287b88a3825bdd8503f287581a1a5c325d787",
+      "0dc1a5d8863569d12baa522cd3c03d11ee2f6b575b2dd8c9a2cc118a4527863b",
+      "0f2bcaecda00f457ff3b565cf89f347be360e9107b5dc18ea881d434499708aa",
+      "0f6b6d546cb8062bc1b80cbc2cbec38f3cd81b71865e6fb134d9282776e3a0fc",
+      "13d08f9c9031bb9f2893bdb0b5070608f7283fb9f958b6b34a21429a1f567347",
+      "1519db1627fdd7cba8ea1ad0a2ba68078d96f8e04fc03d04b5ac58d8554c0835"
+    ]
+  },
+  "base_protocol": "c8eb48ed7ad11d6d22433ae26ad4b573f89f87328334ff69dfecba8812267d7b",
+  "rationale": "Follow-up to exposed span-count transfer. Raw volume conflates traffic shifts with local faults. Contrast stable service share and within-service empirical latency rank against raw counts using normal data only. No root count or answer graph.",
+  "design": "Next twelve unselected hashes per system after the first transfer. No otel-demo cases left. Normal final 216s and first 60s of injection. First 96s reference, 60s calibration, 60s negative, 60s positive. Ten six-second blocks per comparison. Count of observed spans, share among all captured starts, and mean historical percentile of observed duration. Missing latency remains unknown. Compare two-sided rank-sum change per service with per-family Bonferroni and Holm across services. Scores are ordering statistics, not calibrated probabilities. Always retain the abstentions.",
+  "decision": "Compare peer share plus duration against count, share, duration, raw count plus duration and maximum over all three. Exact required-service recovery, any Top-1, micro F1, negative referral burden, AP. No qualifications without superiority to all controls in both environments or with earlier failed gates."
+}

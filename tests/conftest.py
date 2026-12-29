@@ -2,12 +2,50 @@ import os
 import secrets
 from collections.abc import AsyncIterator
 from functools import partial
+from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from backend.models import Base
 from backend.settings import get_settings
+
+
+@pytest.fixture
+def readable_proc(monkeypatch, tmp_path):
+    """Use live Linux counters on Linux. On Windows require native missingness
+    before exercising the real parser on an explicit Linux fixture.
+    """
+    if os.name != "nt":
+        return
+    from backend import live_collector as collector
+
+    state = collector.CollectorState()
+    metrics, network, snapshot = collector.collect_host_and_network_observations(
+        tenant="t-local", metric_source="host", net_source="net", state=state,
+    )
+    assert metrics == network == []
+    assert snapshot["proc"]["cpu_ratio"] is snapshot["proc"]["memory_ratio"] is None
+    assert snapshot["tcp"] == {"established": None, "listen": None}
+    assert state.last_success_by_source == {}
+    assert state.consecutive_failures == {"host": 1, "net": 1}
+
+    proc = tmp_path / "fixture-proc"
+    (proc / "42").mkdir(parents=True)
+    (proc / "42" / "statm").write_text("100 20\n")
+    (proc / "meminfo").write_text("MemTotal: 800 kB\n")
+    (proc / "net").mkdir()
+    (proc / "net" / "tcp").write_text("sl local_address rem_address st\n0: 0100007F:1538 00000000:0000 0A\n")
+
+    def path(value):
+        return proc / value[6:] if isinstance(value, str) and value.startswith("/proc/") else Path(value)
+
+    monkeypatch.setattr(collector, "Path", path)
+    monkeypatch.setattr(collector, "os", SimpleNamespace(
+        name="posix", getpid=lambda: 42, getloadavg=lambda: (1., 1., 1.), cpu_count=lambda: 4,
+        sysconf=lambda key: 4096, replace=os.replace, open=os.open, fstat=os.fstat,
+    ))
 
 
 @pytest.fixture

@@ -72,7 +72,7 @@ async def test_collector_state_restart_recovery_log_tail_and_freshness(tmp_path:
 
 
 @pytest.mark.asyncio
-async def test_otlp_receiver_and_live_airflow_api_collection_roundtrip() -> None:
+async def test_otlp_receiver_and_live_airflow_api_collection_roundtrip(readable_proc) -> None:
     # 1. Start genuine local OTLP HTTP/JSON metrics receiver and send a real OTLP payload
     rx = LocalOTLPMetricsReceiver(host="127.0.0.1", port=0)
     port = await rx.start()
@@ -287,7 +287,7 @@ def test_five_minute_boundary_event_alignment_preserves_disjoint_multi_incident(
     assert verdict["distinct_incidents"] == 2
 
 
-def test_host_and_network_collector_updates_both_metric_and_net_freshness() -> None:
+def test_host_and_network_collector_updates_both_metric_and_net_freshness(readable_proc) -> None:
     """Regression for OMEGA7-Gitea F01: distinct metric_source and net_source must both report FRESH."""
     now = datetime(2026, 12, 22, 11, 0, 0, tzinfo=UTC)
     state = CollectorState()
@@ -308,7 +308,7 @@ def test_host_and_network_collector_updates_both_metric_and_net_freshness() -> N
     assert fresh["missing_or_stale_sources"] == []
 
 
-def test_subsecond_consecutive_polls_never_drop_observations(tmp_path: Path) -> None:
+def test_subsecond_consecutive_polls_never_drop_observations(tmp_path: Path, readable_proc) -> None:
     """Regression for OMEGA7-Gitea F02: two consecutive live polls in the same UTC second keep distinct IDs."""
     now = datetime(2026, 12, 22, 11, 5, 0, tzinfo=UTC)
     state = CollectorState()
