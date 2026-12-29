@@ -23,9 +23,6 @@ MAX_FORECAST_ABS = 1e100
 MAX_FORECAST_SLOTS = 4096
 MAX_HORIZON = 24
 MAX_FORECAST_STEP_SECONDS = 31_622_400
-# Bound the opt-in unit reference so the smallest dimensional jump floor
-# remains representable. The existing input/cadence limits are unchanged.
-MIN_FORECAST_REFERENCE = 1e-300
 
 
 def _operational_number(value: object) -> bool:
@@ -66,18 +63,11 @@ def _calendar_grid(values: list[float | None]) -> tuple[list[float], list[bool]]
     return grid, observed
 
 
-def _detect_concept_drift(
-    residuals: list[float], *, reference_scale: float | None = None,
-) -> bool:
+def _detect_concept_drift(residuals: list[float]) -> bool:
     """Detect abrupt residual regime shift via split-half median shift."""
     n = len(residuals)
     if n < 16:
         return False
-    # Explicitly declared reference units make the numerical MAD/noise floors
-    # dimensional. The reference is fixed before issue, never fit to these
-    # residuals or to the backtest's eventual evaluation outcomes.
-    if reference_scale is not None:
-        residuals = [r / reference_scale for r in residuals]
     half = n >> 1
     old_abs = sorted(abs(r) for r in residuals[:half])
     m_old = half >> 1
@@ -146,16 +136,11 @@ def _holt_damped_origin_preds(
     return preds
 
 
-def _detect_seasonality(
-    values: list[float], candidate_periods: tuple[int, ...] = (12, 24, 6),
-    *, reference_scale: float | None = None,
-) -> int | None:
+def _detect_seasonality(values: list[float], candidate_periods: tuple[int, ...] = (12, 24, 6)) -> int | None:
     n = len(values)
     if n < 16:
         return None
     # Remove linear trend before computing lag autocorrelation so ramps are not misclassified as seasonal.
-    if reference_scale is not None:
-        values = [v / reference_scale for v in values]
     t_mean = (n - 1) / 2.0
     y_mean = sum(values) / n
     t_centered = [i - t_mean for i in range(n)]
@@ -213,7 +198,6 @@ class _Calibration:
     # All lists are bounded by the rolling backtest (at most 48 origins).
     residuals: list[float] = field(default_factory=list)
     alpha: float = 0.10
-    reference_scale: float | None = None
 
     def admit(self, error: float, covered: bool | None) -> None:
         self.residuals.append(error)
@@ -230,17 +214,14 @@ class _Calibration:
         if self.alpha < 0.085 or sum(tail) / len(tail) > 1.25 * sum(errors) / len(errors):
             radius = max(radius, _conformal_quantile(tail, level))
         jump = max(errors[-4:])
-        floor = 1e-9 if self.reference_scale is None else 1e-9 * self.reference_scale
-        if jump > 1.35 * max(radius, floor):
+        if jump > 1.35 * max(radius, 1e-9):
             radius = max(radius, 1.20 * jump)
-        drift = _detect_concept_drift(self.residuals, reference_scale=self.reference_scale)
-        return radius * (1.25 if drift else 1.0)
+        return radius * (1.25 if _detect_concept_drift(self.residuals) else 1.0)
 
 
 def _rolling_origin_backtest(
     grid: list[float], observed: list[bool], predictor: Predictor, *, horizon: int,
     start: int, split: int, lower: float | None = None, upper: float | None = None,
-    reference_scale: float | None = None,
 ) -> dict[str, Any] | None:
     """At origin t only slots <t are known; h-step truth is at t+h-1.
 
@@ -255,7 +236,7 @@ def _rolling_origin_backtest(
         predictions = (grid[t - 1] for t in origins)
     else:
         predictions = (predictor(grid[:t], horizon) for t in origins)
-    state = _Calibration(reference_scale=reference_scale)
+    state = _Calibration()
     pending: deque[tuple[int, float, bool | None]] = deque()
     selection: list[float] = []
     errors: list[float] = []
@@ -304,7 +285,7 @@ def _rolling_origin_backtest(
         "rmse": math.hypot(*errors) / math.sqrt(n),
         "q90_radius": state.radius(), "coverage_90": round(covered / n, 4),
         "mean_width_90": sum(widths) / n, "winkler_score_90": sum(scores) / n,
-        "drift": _detect_concept_drift(state.residuals, reference_scale=reference_scale),
+        "drift": _detect_concept_drift(state.residuals),
     }
 
 
@@ -320,7 +301,7 @@ def _relative_to_persistence(value: float, reference: float, *, improvement: boo
     return round(ratio, 4) if math.isfinite(ratio) else None
 
 
-def _forecast_series(
+def forecast_series(
     values: list[float | None],
     *,
     step_seconds: int = 300,
@@ -328,9 +309,8 @@ def _forecast_series(
     seasonal_period: int | None = None,
     lower_bound: float | None = 0.0,
     upper_bound: float | None = None,
-    reference_scale: float | None = None,
 ) -> dict[str, Any]:
-    """Shared rolling evaluation; optional externally fixed unit reference."""
+    """Run rolling-origin evaluation and select an advanced model only if it beats persistence."""
     grid, observed = _calendar_grid(values)
     points = sum(observed)
     missing_ratio = 1.0 - points / len(values)
@@ -338,15 +318,6 @@ def _forecast_series(
         raise ValueError("forecast bounds exceed finite operational range")
     if lower_bound is not None and upper_bound is not None and lower_bound > upper_bound:
         raise ValueError("lower_bound exceeds upper_bound")
-    if reference_scale is not None:
-        # Guard both the raw operational range above and relative arithmetic
-        # before doing a fit. Never silently drop a nonzero observed reading
-        # or reinterpret a missing slot as a measured zero.
-        for value in (*grid, lower_bound, upper_bound):
-            if value is not None:
-                relative = value / reference_scale
-                if not _operational_number(relative) or (value != 0 and relative == 0):
-                    raise ValueError("forecast observation/bound exceeds representable reference units")
     if type(step_seconds) is not int or not 1 <= step_seconds <= MAX_FORECAST_STEP_SECONDS:
         raise ValueError("step_seconds must be between one second and one year")
     if seasonal_period is not None and (type(seasonal_period) is not int or seasonal_period < 2):
@@ -365,10 +336,7 @@ def _forecast_series(
     observed_slots = [i for i, present in enumerate(observed) if present]
     start = max(observed_slots[15] + 1, len(grid) - 48)
     split = start + max(6, (len(grid) - start) // 2)
-    detected_period = (
-        seasonal_period if seasonal_period is not None
-        else _detect_seasonality(grid[:start], reference_scale=reference_scale)
-    )
+    detected_period = seasonal_period if seasonal_period is not None else _detect_seasonality(grid[:start])
     candidates: dict[str, Predictor] = {
         "persistence": _persistence_predict, "holt_damped": _holt_damped_predict,
 
@@ -391,8 +359,7 @@ def _forecast_series(
             if h != 1 and name not in {"persistence", selected}:
                 continue
             result = _rolling_origin_backtest(grid, observed, fn, horizon=h, start=start, split=split,
-                                              lower=lower_bound, upper=upper_bound,
-                                              reference_scale=reference_scale)
+                                              lower=lower_bound, upper=upper_bound)
             if result is not None:
                 scores[name] = result
         if not scores:
@@ -461,56 +428,3 @@ def _forecast_series(
         "candidate_h1_mae": h1_mae,
         "horizons": horizon_reports,
     }
-
-
-def forecast_series(
-    values: list[float | None],
-    *,
-    step_seconds: int = 300,
-    horizons: tuple[int, ...] = (1, 3, 6),
-    seasonal_period: int | None = None,
-    lower_bound: float | None = 0.0,
-    upper_bound: float | None = None,
-) -> dict[str, Any]:
-    """Run incumbent rolling-origin evaluation in native measurement units."""
-    return _forecast_series(
-        values, step_seconds=step_seconds, horizons=horizons, seasonal_period=seasonal_period,
-        lower_bound=lower_bound, upper_bound=upper_bound,
-    )
-
-
-def forecast_series_with_reference(
-    values: list[float | None],
-    *,
-    reference_scale: float,
-    step_seconds: int = 300,
-    horizons: tuple[int, ...] = (1, 3, 6),
-    seasonal_period: int | None = None,
-    lower_bound: float | None = 0.0,
-    upper_bound: float | None = None,
-) -> dict[str, Any]:
-    """Opt-in local numerical reference, not wired to any public endpoint.
-
-    The caller must supply a positive physical reference in the same units as
-    values and bounds, fixed independently before issue (e.g. an instrument
-    calibration). It is not estimated from future values or evaluation
-    residuals. Only numerical seasonality, drift and jump floors are adjusted.
-    Estimates, empirical scores, bounds and missing-data policy remain in the
-    original physical units. Does not verify source timing/provenance, confer
-    prediction guarantees, authorize effects, or retain anything across calls.
-    """
-    if type(reference_scale) not in (float, int) or not (
-        MIN_FORECAST_REFERENCE <= reference_scale <= MAX_FORECAST_ABS
-    ):
-        raise ValueError("reference_scale must be a finite positive numerical reference")
-    # Keep this optional local path within the existing HTTP request bound.
-    if not isinstance(values, list) or len(values) > 500:
-        raise ValueError("reference-unit forecasting accepts at most 500 calendar slots")
-    if not isinstance(horizons, (list, tuple)) or len(horizons) > 6:
-        raise ValueError("reference-unit forecasting accepts at most six horizons")
-    scale = float(reference_scale)
-    result = _forecast_series(
-        values, step_seconds=step_seconds, horizons=horizons, seasonal_period=seasonal_period,
-        lower_bound=lower_bound, upper_bound=upper_bound, reference_scale=scale,
-    )
-    return dict(result, reference_scale=scale)

@@ -4,7 +4,8 @@ import math
 import random
 import unittest
 
-from backend import security_forecasting as fc
+from backend import security_forecasting as legacy_fc
+from backend.evaluation import genesis5_reference_units as fc
 
 
 class TestDeclaredForecastReference(unittest.TestCase):
@@ -17,7 +18,7 @@ class TestDeclaredForecastReference(unittest.TestCase):
         # Existing tests require nonzero error for small alternating signals;
         # opt-in reference must not silently replace that existing contract.
         scaled = [v * 1e-6 for v in self.values]
-        legacy = fc.forecast_series(scaled)
+        legacy = legacy_fc.forecast_series(scaled)
         self.assertIsNone(legacy["detected_seasonal_period"])
         self.assertNotIn("reference_scale", legacy)
         self.assertEqual(legacy["selected_method"], "persistence")
@@ -25,12 +26,12 @@ class TestDeclaredForecastReference(unittest.TestCase):
         self.assertEqual(corrected["detected_seasonal_period"], 24)
         self.assertEqual(corrected["selected_method"], "seasonal_trend")
         for unit in (1e-11, 1e-200, 1e-300):
-            row = fc.forecast_series([unit * (-1)**i for i in range(120)],
+            row = legacy_fc.forecast_series([unit * (-1)**i for i in range(120)],
                                      horizons=(1,), lower_bound=None)["horizons"]["300s"]
             self.assertTrue(row["backtest_rmse"] >= row["backtest_mae"] > 0)
 
     def test_all_dimensional_metrics_remain_in_physical_units(self):
-        normal = fc.forecast_series(self.values, step_seconds=3600)
+        normal = legacy_fc.forecast_series(self.values, step_seconds=3600)
         for scale in (1., 1e-6, 1e-150, 1e-300, 1e95):
             kwargs = dict(reference_scale=scale, step_seconds=3600)
             with self.subTest(reference=scale):
@@ -63,7 +64,7 @@ class TestDeclaredForecastReference(unittest.TestCase):
 
     def test_preserves_bounds_horizons_missing_and_default_rollback(self):
         values = [None if i % 11 == 0 else (v - 2) * 1e-12 for i, v in enumerate(self.values)]
-        baseline = fc.forecast_series(values, lower_bound=None)
+        baseline = legacy_fc.forecast_series(values, lower_bound=None)
         copy = values.copy()
         current = fc.forecast_series_with_reference(
             values, reference_scale=1e-12, lower_bound=-.3e-12, upper_bound=.3e-12,
@@ -75,7 +76,7 @@ class TestDeclaredForecastReference(unittest.TestCase):
         self.assertEqual(set(current["horizons"]), {"21600s", "86400s"})
         for row in current["horizons"].values():
             self.assertTrue(-.3e-12 <= row["lower_90"] <= row["estimate"] <= row["upper_90"] <= .3e-12)
-        self.assertEqual(fc.forecast_series(values, lower_bound=None), baseline)
+        self.assertEqual(legacy_fc.forecast_series(values, lower_bound=None), baseline)
         few = fc.forecast_series_with_reference([None] * 499 + [0.], reference_scale=1.)
         self.assertEqual(few["state"], "insufficient_data")
         self.assertFalse(few["horizons"])

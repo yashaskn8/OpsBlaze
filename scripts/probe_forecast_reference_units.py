@@ -10,15 +10,16 @@ import hashlib
 import json
 import math
 import random
-import subprocess
 import sys
 import time
 import types
 from pathlib import Path
 
-from backend import security_forecasting as corrected
+from backend import security_forecasting as native
+from backend.evaluation import genesis5_reference_units as corrected
 
 BASE = "345862b71dda4c760470af1fec85cd2e8d328e14"
+LEGACY_SHA256_LF = "2b1c390976b6d463d7def5fab89e39785aa8fc5540214c3fbce5b09a91671d8b"
 SCALE = 1e-6
 FAMILIES = ("daily", "weekly", "trend", "level_shift", "noise", "constant")
 POINT_FIELDS = ("estimate", "lower_90", "upper_90", "backtest_mae", "backtest_rmse",
@@ -29,7 +30,9 @@ DISCRETE_FIELDS = ("method_used", "concept_drift", "causal_eval_samples", "selec
 
 
 def old_module():
-    source = subprocess.check_output(["git", "show", BASE + ":backend/security_forecasting.py"])
+    source = Path(native.__file__).read_text(encoding="utf-8").encode()
+    if hashlib.sha256(source).hexdigest() != LEGACY_SHA256_LF:
+        raise ValueError("historical native forecasting source pin mismatch")
     name = "_frozen_native_forecast"
     module = types.ModuleType(name)
     sys.modules[name] = module
