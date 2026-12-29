@@ -67,7 +67,20 @@ def _terms(x, prior, kind):
     return x
 
 
-def _contrasts(errors, reference, parents, parent_reference, phi):
+def _prediction_design(parents, reference, phi):
+    """Factor the shared predictive variance induced by an estimated normal fit."""
+    fit = np.column_stack((np.ones(len(reference)), reference))
+    blocks = np.concatenate((np.ones((*parents.shape[:2], 1)), parents), axis=-1)
+    if phi:
+        # Sensitivities use the same innovation operator as the errors.
+        for x in (fit, blocks):
+            x[..., 1:, :] -= phi*x[..., :-1, :]
+            x[..., 0, :] *= np.sqrt(1-phi**2)
+    r = np.linalg.qr(fit, mode="r")
+    return blocks @ np.linalg.solve(r, np.eye(len(r)))
+
+
+def _contrasts(errors, reference, parents, parent_reference, phi, prediction_variance):
     """Contrast persistent and partial changes, with their serial innovation filters."""
     width = errors.shape[1]
     scale = max(reference.std(), 1e-6)
@@ -84,6 +97,7 @@ def _contrasts(errors, reference, parents, parent_reference, phi):
     x = np.clip(parents, -3, 3)
     x = x - np.clip(parent_reference, -3, 3).mean(axis=0)
     initial = np.sqrt(1 - phi**2)
+    design = _prediction_design(parents, parent_reference, phi) if prediction_variance else None
     windows = [(0, width)]
     if width >= 8:
         windows += [(0, width//2), (width//2, width)]
@@ -94,7 +108,12 @@ def _contrasts(errors, reference, parents, parent_reference, phi):
         response = e[:, start:end]
         step = np.full(end-start, 1.-phi)
         step[0] = initial if start == 0 else 1.
+        # Repeated extrapolation errors share coefficient uncertainty. For a
+        # projection w the additional variance is ||w' X_query R^-1||^2.
         location = (response @ step / np.linalg.norm(step)) ** 2
+        if design is not None:
+            local = design[:, start:end]
+            location /= 1 + np.sum((step @ local)**2, axis=1) / (step @ step)
         spread = energy[:, start:end].sum(axis=1)**2 / (end-start)
         stats = [location, spread]
         if x.shape[-1]:
@@ -105,7 +124,11 @@ def _contrasts(errors, reference, parents, parent_reference, phi):
                 instrument[:, 0] *= initial
             norm = np.maximum(np.linalg.norm(instrument, axis=1), 1e-6)
             projected = (response[:, :, None]*instrument).sum(axis=1)/norm
-            stats.extend(projected.T**2)
+            slopes = projected**2
+            if design is not None:
+                shared = instrument.swapaxes(1, 2) @ local
+                slopes /= 1 + np.sum(shared**2, axis=2) / norm**2
+            stats.extend(slopes.T)
         # Mix alternatives over contrasts and locations without selecting a
         # fault family or giving high-dimensional nodes extra tests for free.
         evidence.append(np.logaddexp.reduce(0.5*np.asarray(stats), axis=0)-log(len(stats)))
@@ -121,7 +144,7 @@ class Mechanism:
     supported_parents: tuple[int, ...]
 
 
-def _fit_mechanism(fit, blocks, target, parents):
+def _fit_mechanism(fit, blocks, target, parents, prediction_variance):
     x = fit[:, parents]
     y = fit[1:, target]
     n = len(y)
@@ -154,7 +177,7 @@ def _fit_mechanism(fit, blocks, target, parents):
     innovations = reference[1:] - phi*reference[:-1]
     error[:, 1:] -= phi*error[:, :-1]
     error[:, 0] *= np.sqrt(1-phi**2)
-    scores = _contrasts(error, innovations, features, predictors, phi)
+    scores = _contrasts(error, innovations, features, predictors, phi, prediction_variance)
     influence = predictors.std(axis=0)*np.abs(coef[1:])
     if len(influence) > len(parents):
         influence = influence.reshape(-1, len(parents)).sum(axis=0)
@@ -188,7 +211,7 @@ def _onset(values):
     return int(indices[0]) if len(indices) else None
 
 
-def localize(fit, calibration, observed, graphs) -> Localization:
+def localize(fit, calibration, observed, graphs, *, prediction_variance=True) -> Localization:
     family = validate(fit, calibration, observed, graphs)
     scale = fit.std(axis=0, dtype=float)
     if np.any(scale == 0):
@@ -202,7 +225,7 @@ def localize(fit, calibration, observed, graphs) -> Localization:
     cache = {}
     marginal = []
     for node in range(d):
-        model = _fit_mechanism(fit, blocks, node, ())
+        model = _fit_mechanism(fit, blocks, node, (), prediction_variance)
         cache[node, ()] = model
         marginal.append(model.scores)
     panels, options, mechanisms = [], [], []
@@ -210,7 +233,7 @@ def localize(fit, calibration, observed, graphs) -> Localization:
         models = []
         for node, parents in enumerate(graph):
             if (node, parents) not in cache:
-                cache[node, parents] = _fit_mechanism(fit, blocks, node, parents)
+                cache[node, parents] = _fit_mechanism(fit, blocks, node, parents, prediction_variance)
             models.append(cache[node, parents])
         panel = np.column_stack([model.scores for model in models])
         if not np.isfinite(panel).all():
@@ -232,7 +255,18 @@ def localize(fit, calibration, observed, graphs) -> Localization:
         order = orders[-1]
         size = int(np.argmax(utilities[-1])) if active else 0
         roots = tuple(sorted(order[:size].tolist()))
-        winners.append(set(roots))
+        agreed = set(roots)
+        if prediction_variance:
+            # A second intervention and a change in extrapolated response
+            # are observationally confounded outside normal parent support.
+            for child in roots:
+                for parent in graph[child]:
+                    history = fit[:, parent]
+                    typical = np.median(blocks[-1, :, parent])
+                    if not history.min() <= typical <= history.max():
+                        agreed.discard(child)
+            alternatives.add(tuple(sorted(agreed)))
+        winners.append(agreed)
         alternatives.add(roots)
         if active:
             # Keep the nearest alternative cardinalities and the best swap

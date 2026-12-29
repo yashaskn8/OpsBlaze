@@ -10,8 +10,8 @@ from pathlib import Path
 import numpy as np
 
 DOCS = Path("docs/engineering/titan_genesis_iv")
-PLAN = DOCS / "protocol.json"
-PIN = "f90100a5d693b8f588834e8f491a3eeae0ce574f05fd0a978d46aca52b00accf"
+PLAN = DOCS / "recheck_protocol.json"
+PIN = "c9cf56310ddf1836878b94f172cc86ac1c9591f0a0a7fc5cad3d0fc18b3e5c33"
 
 
 def digest(data):

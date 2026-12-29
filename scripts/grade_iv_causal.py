@@ -11,7 +11,7 @@ from scripts.genesis4_causal import Localization, localize
 from scripts.genesis4_causal_controls import localize_control
 from scripts.grade_iv import Timer, check, encoded, memory, save
 
-METHODS = ("candidate", "sparse", "likelihood", "default", "v4", "robust_max", "earliest", "dependency")
+METHODS = ("candidate", "first_pass", "sparse", "likelihood", "default", "v4", "robust_max", "earliest", "dependency")
 FAMILIES = design.PLAN["families"]
 
 
@@ -31,6 +31,8 @@ def propagation(normal, actual, graphs, roots):
 def control(method, fit, cal, obs, graphs):
     if method == "candidate":
         return localize(fit, cal, obs, graphs)
+    if method == "first_pass":
+        return localize(fit, cal, obs, graphs, prediction_variance=False)
     if method in ("default", "v4"):
         return localize_control(fit, cal, obs, graphs, version=method)
     if method == "sparse":
@@ -144,7 +146,31 @@ def study(seed, reps):
     return predictions.hexdigest(), dict(data_sha256=dataset.hexdigest(), methods=results, paired95=paired)
 
 
+def twins(seed, reps):
+    """Contrast identical observations under a latent shift or two direct shifts."""
+    result = {}
+    for shared in (False, True):
+        exact, ambiguous, complete = 0, 0, 0
+        for r in range(reps):
+            rng = np.random.default_rng([seed, 101, r])
+            x = rng.normal(size=(512+40*24, 4))
+            # In the shared case the very same shift could be applied once
+            # before broadcasting the driver or twice to its measurements.
+            if shared:
+                x[:, :2] += 2.5*rng.normal(size=(len(x), 1))
+            x[-24:, :2] += 6.
+            out = localize(x[:512], x[512:-24].reshape(39, 24, 4), x[-24:], ((),))
+            exact += out.selected == (0, 1)
+            ambiguous += not out.complete and {(0, 1), ()} <= set(out.alternatives)
+            complete += out.complete
+        result["shared" if shared else "independent"] = dict(
+            n=reps, named_pair=exact, both_explanations=ambiguous, complete=complete)
+    return result
+
+
 if __name__ == "__main__":
     with threadpool_limits(limits=1):
         plan = check()
-        save("causal", __file__, *study(plan["seed"], plan["replicates"]))
+        pin, report = study(plan["recheck_seed"], plan["replicates"])
+        report["twins"] = twins(plan["recheck_seed"], plan["replicates"])
+        save("causal_recheck", __file__, pin, report)
