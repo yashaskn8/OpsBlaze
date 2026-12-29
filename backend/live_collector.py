@@ -313,8 +313,8 @@ async def collect_airflow_api_observations(
                     st_str, en_str = dr.get("start_date"), dr.get("end_date")
                     if st_str and en_str:
                         try:
-                            d_s = (datetime.fromisoformat(en_str.replace("Z", "+00:00"))
-                                   - datetime.fromisoformat(st_str.replace("Z", "+00:00"))).total_seconds()
+                            d_s = (datetime.fromisoformat(en_str)
+                                   - datetime.fromisoformat(st_str)).total_seconds()
                             if d_s >= 0:
                                 durations.append(round(d_s, 3))
                         except ValueError:

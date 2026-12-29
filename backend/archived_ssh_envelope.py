@@ -61,7 +61,7 @@ def _timestamp(value):
     ):
         return False
     try:
-        t = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        t = datetime.fromisoformat(value)
     except ValueError:
         return False
     return t.tzinfo is not None and t.utcoffset() is not None

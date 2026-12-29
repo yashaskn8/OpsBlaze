@@ -1,0 +1,97 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "cases": [
+    {
+      "additional_windows_checks": {
+        "tests.test_xvii_native::test_archive_rejects_hardlinks_to_files_outside_root[anomaly_labels.txt]": "passed",
+        "tests.test_xvii_native::test_archive_rejects_hardlinks_to_files_outside_root[other.log]": "passed"
+      },
+      "implementation": "Use the original symlink when permitted. On WinError 1314 create and verify an actual hardlink. Reject multiply linked files including the label file.",
+      "original": {
+        "tests.test_omega_xiii_regime_context.RegimeContracts::test_invalid_archive_cannot_reach_outside_directory": "passed"
+      },
+      "requirement": "Deny filesystem link entries and enforce 64-log limit."
+    },
+    {
+      "additional_windows_checks": {},
+      "implementation": "Write and verify a real Git mode 120000 blob at the index without a filesystem symlink.",
+      "original": {
+        "tests.test_release_chronology_publisher_boundary::test_chronology_rejects_a_non_blob_advisory_entry": "passed"
+      },
+      "requirement": "Reject linked entries in signed history."
+    },
+    {
+      "additional_windows_checks": {},
+      "implementation": "Original assertions using the native Windows reader.",
+      "original": {
+        "tests.test_external_adapter_qualification::test_sealed_provider_evidence_has_three_distinct_review_signatures": "passed"
+      },
+      "requirement": "Verify separate pins and signatures with no provider authority."
+    },
+    {
+      "additional_windows_checks": {},
+      "implementation": "Original changed and absent checks and real Windows hardlink. POSIX symlink branch retained.",
+      "original": {
+        "tests.test_external_adapter_qualification::test_modified_or_missing_provider_traces_fail_closed": "passed"
+      },
+      "requirement": "Reject changed, absent or linked data."
+    },
+    {
+      "additional_windows_checks": {},
+      "implementation": "Original CLI assertions using native Windows files.",
+      "original": {
+        "tests.test_external_adapter_qualification::test_cli_reports_only_non_authorizing_evidence_and_denies_tampering": "passed"
+      },
+      "requirement": "CLI output and integrity denial."
+    },
+    {
+      "additional_windows_checks": {},
+      "implementation": "Original authority checks using Windows handles.",
+      "original": {
+        "tests.test_external_adapter_qualification::test_redteam_adapter_evidence_cannot_grant_external_capabilities": "passed"
+      },
+      "requirement": "Review cannot authorize execution."
+    },
+    {
+      "additional_windows_checks": {},
+      "implementation": "Original format assertions using Windows handles.",
+      "original": {
+        "tests.test_external_adapter_qualification::test_trace_event_format_uses_no_raw_payloads": "passed"
+      },
+      "requirement": "Keep traces redacted and enforce event schema."
+    },
+    {
+      "additional_windows_checks": {
+        "tests.test_external_adapter_qualification::test_windows_replacement_cannot_redirect_open_trace": "passed"
+      },
+      "implementation": "Separate real NTFS file sharing and replacement test. Exact POSIX O_NOFOLLOW test retained.",
+      "original": {
+        "tests.test_external_adapter_qualification::test_redteam_symlink_race_bypass_cannot_redirect_evidence_read": "skipped"
+      },
+      "requirement": "Reject redirection even if preliminary symlink checks are unreliable."
+    },
+    {
+      "additional_windows_checks": {
+        "tests.test_external_adapter_qualification::test_windows_directory_junction_cannot_redirect_trace_reads": "passed"
+      },
+      "implementation": "Reject Windows junction and deny rename while open. Original POSIX symlink case retained.",
+      "original": {
+        "tests.test_external_adapter_qualification::test_redteam_symlinked_trace_directory_is_not_read": "skipped"
+      },
+      "requirement": "Prevent a directory alias from redirecting the read."
+    }
+  ],
+  "design": "Windows fixed local drives only. CreateFileW, explicit reparse-point handling, handle-derived path checks before read, bounded reads, one regular-file link, deny delete and write sharing. The Windows test proved a directory needs list access for sharing enforcement. The POSIX reader continues to use directory-relative descriptors.",
+  "first_windows_failures": [
+    "tests.test_external_adapter_qualification::test_windows_trace_reader_pins_directory_and_releases_handles"
+  ],
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "limitations": "No POSIX behavior certified on Windows. Two exact symlink variants require an external platform. Network shares and path aliases are intentionally refused. No OS policy changes or virtual machines. The initial sandbox denied ordinary hardlinks. Repeated with the normal account and user-owned test directories. No attempt to start alternate systems after the Windows-only instruction.",
+  "original_statuses": {
+    "passed": 7,
+    "skipped": 2
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c"
+}

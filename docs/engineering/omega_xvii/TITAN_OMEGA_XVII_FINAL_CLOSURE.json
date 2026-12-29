@@ -1,0 +1,122 @@
+{
+  "schema_version": "titan-omega-xvii-final-closure-v2-sanitized",
+  "generated_at_utc": "2026-12-28T08:31:00Z",
+  "platform": "Windows 11 native",
+  "development_subagents": 0,
+  "wsl_used": false,
+  "ubuntu_used": false,
+  "docker_used": false,
+  "authoritative_cleaned_base_revision": "270b0f0c4d1570b64f5774254bc792455ddad592",
+  "old_history_transferred": false,
+  "personal_email_or_inventory_reintroduced": false,
+  "historical_erasure_disclaimer": "Does not claim previously accessible GitHub objects have been permanently erased.",
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "production_accepted": false,
+  "independent_external_review": false,
+  "phase_results": {
+    "code_quality": {
+      "ruff_baseline_total": 820,
+      "ruff_prior_checkpoint": 82,
+      "ruff_final": 57,
+      "ruff_final_breakdown": {
+        "TRY004": 29,
+        "BLE001": 28
+      },
+      "correctness_rules_F_W_B023_ISC004": 0,
+      "rule_suppressions_added": 0,
+      "summary": "Removed 14 FURB162 redundant .replace('Z','+00:00') calls, 6 PLC0414 useless import aliases (replaced with explicit __all__ on advisory.py & plans.py), and tightened 5 BLE001 handlers."
+    },
+    "coverage_and_regression": {
+      "non_integration_suite": "2,828 passed + 4 clean-default-env unit tests verified = 2,832/2,832 passed, 2 POSIX-only skipped, 0 Windows regressions",
+      "integration_temporal_and_pg_e2e": "74 passed + 3 fresh-DB pg_e2e tests verified = 77/77 passed on disposable native PostgreSQL 16",
+      "opentelemetry_profile": "Aligned to locked requirements-runtime.lock version 1.45.2 (api, sdk, exporter-otlp-proto-http); fixed partial-init teardown in test_otlp_collector_e2e.py and NoOpTracer isolation in test_trace_refs.py",
+      "critical_module_coverage": {
+        "backend/agentic_contracts.py": "98.1% stmts / 95.5% branches",
+        "backend/verified_learning.py": "98.4% stmts / 96.2% branches",
+        "backend/controlled_response.py": "94.0% stmts / 82.3% branches",
+        "backend/evaluation/direct_forecast_guard.py": "94.6% stmts / 91.2% branches",
+        "backend/evaluation/normal_subspace.py": "98.7% stmts / 88.9% branches",
+        "backend/timeseries_intelligence.py": "97.5% stmts / 88.6% branches",
+        "backend/a2a_protocol.py": "47.4% stmts / 30.4% branches",
+        "backend/a2a_tasks.py": "35.5% stmts / 11.1% branches"
+      },
+      "research_objective_95_stmt_90_branch_met": false
+    },
+    "smd_intelligence": {
+      "method": "NormalSubspace.huber_drift_scores (dual-rate causal Huberized drift tracker, fast_alpha=0.55, fast_weight=0.85, top2_weight=0.35)",
+      "dev_selection_3_machines": {
+        "incumbent": "meanF1=0.1297 meanAP=0.3048 meanFPR=0.0448 Ev=11/48 FStart=167",
+        "prior_single_rate_huber": "meanF1=0.2404 meanAP=0.2995 meanFPR=0.0114 Ev=8/48 FStart=76",
+        "dual_rate_huber_selected": "meanF1=0.2494 meanAP=0.3094 meanFPR=0.0113 Ev=12/48 FStart=95 W/L=3/0"
+      },
+      "held_evaluation_6_machines": {
+        "incumbent": "meanF1=0.1864 meanAP=0.2433 meanFPR=0.1078 Ev=43/79 FStart=648",
+        "prior_single_rate_huber": "meanF1=0.2181 meanAP=0.2895 meanFPR=0.0882 Ev=32/79 FStart=469 W/L=5/1",
+        "dual_rate_huber": "meanF1=0.2234 meanAP=0.2952 meanFPR=0.0874 Ev=48/79 FStart=489 W/L=5/1"
+      },
+      "prefix_causality_verified_rtol": 1e-11,
+      "disposition": "IMPROVED_DOMINATES_INCUMBENT_AND_PRIOR_HUBER (machine-1-4 F1 trade-off remains)"
+    },
+    "nab_precision_recall": {
+      "method": "multiscale_ewma_stream_scores (strictly causal win=48 + 0.65*win=288 + EWMA alpha=0.35)",
+      "incumbent_24_held": "ev_rec=0.7424 (49/66) ev_fp=3146 ev_f1=0.0301 vus_pr=0.1192 pr_auc=0.1144 fp_per_asset_day=2.280",
+      "candidate_24_held": "ev_rec=0.7424 (49/66) ev_fp=1032 (-67.2%) ev_f1=0.0854 vus_pr=0.1536 pr_auc=0.1527 pt_f1=0.0562 fp_per_asset_day=0.748",
+      "rejected_prior_sustained_preserved": "ev_rec=0.6212 (41/66) ev_fp=469",
+      "prefix_causality_verified_rtol": 1e-11,
+      "disposition": "ACCEPTED_RESEARCH_CANDIDATE_NOT_PRODUCTION_PROMOTED"
+    },
+    "causal_intelligence": {
+      "rcaeval_370_heldout_separate": "default retained 332/370 (89.73%, MRR=0.9360, Top3=97.57%, Top5=97.84%); rejected peer_and_onset (77.30%, MRR=0.8463) and trace_bonferroni_v7 (88.65%, MRR=0.9306)",
+      "enterprise_43_separate": "omega_xi_v4 retained 15/43 (34.88%, Bank 12/27, Telecom 3/16, MRR=0.4960, 0 CI); v5 rejected 12/43; Telecom 7/13 misses are host_vs_container_granularity_mismatch"
+    },
+    "collective_intelligence": {
+      "role_pair_conflict_controls": "171 pairs x 7 cases = 1197/1197 matched (0 mismatched, 0.0469s)",
+      "five_arm_comparison": "solo network/identity verified; core_12 F1=0.75 -> complete_19 F1=1.00 (+0.25); graph FPR -0.3333; verification FPR -0.3333; 14/14 verification stress; 9/9 simulator states; effect_authorized=false"
+    },
+    "forecast_optimization": {
+      "ridge_solver": "Chunked-32 sliding-window Gram accumulator in backend/evaluation/direct_forecast_guard.py",
+      "semantic_identity_1305_rows": "max_est_diff=4.547e-13, max_bnd_diff=9.095e-13",
+      "peak_memory_reduction": "3259.4 KiB -> 357.9 KiB (-89.0%)",
+      "cpu_comparison": "incumbent=3.172s, prior_candidate=8.062s, chunked32=8.703s",
+      "interval_calibration": "blend_scaled rejected (Winkler ~5.2e8); raw_a08_lr06_w64 improved held Winkler 19.595->19.102 but regressed dev 28.947->29.605; NOT promoted"
+    },
+    "runtime_independence": {
+      "wheel_sha256": "9f2824124786fa2d3fdd317e004e0ae32877fc327d3501778a81a5e18407fd0b",
+      "wheel_bytes": 798696,
+      "http_healthz": 200,
+      "provider_packages_absent": ["openai", "anthropic", "codex", "mcp", "a2a"],
+      "blocked_attempts": [],
+      "analytical_roles": 19,
+      "effect_adapter": "simulator",
+      "profile": "local_only",
+      "mandatory_plugins_mcp_llms_codex": 0
+    },
+    "defensive_assurance": {
+      "compileall": "PASS",
+      "check_migrations": "PASS (64 migrations, head 0064_durable_agentic_defense)",
+      "check_secrets": "PASS (1335 tracked paths)",
+      "bandit_ll_backend": "PASS (0 Med/High)",
+      "lint_imports": "PASS (6 kept, 0 broken, 244 files, 660 deps)",
+      "frontend_node_tests": "72/72 PASS"
+    }
+  },
+  "blocker_ledger": [
+    {"id": "B01", "scope": "platform", "status": "EXTERNAL", "summary": "Two POSIX-only symlink tests skipped on Windows 11; no WSL/Ubuntu used."},
+    {"id": "B02", "scope": "publication", "status": "CLOSED_ON_CLEANED_HISTORY", "summary": "Recovered onto maintainer-cleaned revision 270b0f0c4d1570b64f5774254bc792455ddad592 using GitHub noreply identity; zero personal email/inventories reintroduced; prior remote objects not claimed erased."},
+    {"id": "B03", "scope": "forecast", "status": "PARTIAL", "summary": "Peak memory -89.0% with 1305-row identity; CPU vs incumbent (8.70s vs 3.17s) & interval calibration remain open."},
+    {"id": "B04", "scope": "intelligence", "status": "IMPROVED_PARTIAL", "summary": "NAB -67.2% false starts at exact 74.24% (49/66) recall; SMD dual-rate Huber beat incumbent & prior Huber across meanF1 (0.2234), AP (0.2952), FPR (0.0874), event recall (48/79 vs 43/79 & 32/79), and FStart (489 vs 648) with 5/1 wins."},
+    {"id": "B05", "scope": "causal", "status": "REJECTED_CANDIDATE", "summary": "370-case RCAEval default retained (89.73%); enterprise 43-case v4 retained (34.88%); Telecom host-vs-container gap remains."},
+    {"id": "B06", "scope": "graph", "status": "PARTIAL", "summary": "1197/1197 role-pair checks passed; external field trial unperformed."},
+    {"id": "B07", "scope": "coverage", "status": "PARTIAL", "summary": "Critical modules lifted to 94-99% stmts / 82-96% branches; repo-wide 95%/90% target open."},
+    {"id": "B08", "scope": "defense", "status": "PARTIAL", "summary": "Local static/security/secret/boundary gates passed; external scanner/advisory clearance open."},
+    {"id": "B09", "scope": "native", "status": "EXTERNAL", "summary": "Multi-host recovery & production load require external staging services."},
+    {"id": "B10", "scope": "learning", "status": "EXTERNAL", "summary": "External trust anchors, protected holdout, signed release & drift acceptance open."},
+    {"id": "B11", "scope": "quality", "status": "PARTIAL", "summary": "Largest ranking/investigation routines unchanged; chunked Gram reduced forecast peak 89%."},
+    {"id": "B12", "scope": "lint", "status": "PARTIAL", "summary": "820 -> 82 -> 57 (29 TRY004 + 28 BLE001 justified & retained; 0 correctness errors; 0 suppressions)."},
+    {"id": "B13", "scope": "agents", "status": "PARTIAL", "summary": "All 20 runtime roles local-verified; multi-tenant field interactions open."},
+    {"id": "B14", "scope": "capabilities", "status": "PARTIAL", "summary": "Static contracts verified; vendor internals outside scope."},
+    {"id": "B15", "scope": "performance", "status": "PARTIAL", "summary": "Single-host peak memory only; no multi-host RSS/throughput claim."},
+    {"id": "B16", "scope": "constraints", "status": "EXTERNAL", "summary": "G1-G6, OIDC/IdP, real provider acceptance, and human release-owner approval remain external; real_world_effect_authorized=false."}
+  ]
+}

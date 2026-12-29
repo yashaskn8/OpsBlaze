@@ -1,0 +1,183 @@
+{
+  "archive_inputs": {
+    "audit": "7b91f2f06bb3e0476efe0e45c95894a6d6c38e9a1606f93c0859417cc5ae1dc9",
+    "source": "992270b312da92e36c7b1d3300542c41d9d2150150040230e5b70c9f66445042"
+  },
+  "archived_enterprise_v5": {
+    "Bank": {
+      "abstentions": 6,
+      "answered_correct": 8,
+      "brier_top1": 0.21562754814814813,
+      "in_candidates": 1.0,
+      "mrr": 0.5666827000160334,
+      "n": 27,
+      "top1": 0.3333333333333333,
+      "top3": 0.7407407407407407,
+      "top5": 0.8888888888888888
+    },
+    "Telecom": {
+      "abstentions": 4,
+      "answered_correct": 3,
+      "brier_top1": 0.12307117625,
+      "in_candidates": 1.0,
+      "mrr": 0.2652728485723307,
+      "n": 16,
+      "top1": 0.1875,
+      "top3": 0.3125,
+      "top5": 0.375
+    },
+    "all": {
+      "abstentions": 10,
+      "answered_correct": 11,
+      "brier_top1": 0.18118796790697675,
+      "in_candidates": 1.0,
+      "mrr": 0.45453019715326026,
+      "n": 43,
+      "top1": 0.27906976744186046,
+      "top3": 0.5813953488372093,
+      "top5": 0.6976744186046512
+    }
+  },
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "decision": "REJECTED_CANDIDATE",
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "limit": "Recomputed historical ranks only for enterprise component localization. No fresh Banking or Telecom raw replay. Do not pool either with RCAEval or promote on a service benchmark.",
+  "paired_top1": {
+    "improved": 11,
+    "mean_delta": -0.12432432432432433,
+    "n": 370,
+    "paired_resample_95": [
+      -0.16756756756756758,
+      -0.08108108108108109
+    ],
+    "unit": "case or whole stream, 2000 resamples seed 1729. Descriptive only. Shared systems can induce dependence.",
+    "worse": 57
+  },
+  "predictions_sha256": "80906b445c55dc437b2e285e8efdcbfc686bb7d92564a398ea73fcea9fd7d577",
+  "promotion_eligible": false,
+  "protocol": "370 previously exposed service cases. Scores sealed before reading answers. Optional onset, boundary, peer and edge controls scored against the default policy. Forced ranks include abstentions. Brier uses reported confidence as top-one probability proxy.",
+  "real_world_effect_authorized": false,
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c",
+  "windows_rcaeval": {
+    "RE1-SS": {
+      "default": {
+        "abstentions": 4,
+        "answered_correct": 116,
+        "brier_top1": 0.15086402248,
+        "in_candidates": 1.0,
+        "mrr": 0.9758095238095238,
+        "n": 125,
+        "top1": 0.96,
+        "top3": 0.992,
+        "top5": 0.992
+      },
+      "peer_and_onset": {
+        "abstentions": 18,
+        "answered_correct": 90,
+        "brier_top1": 0.16384213479999998,
+        "in_candidates": 1.0,
+        "mrr": 0.8736,
+        "n": 125,
+        "top1": 0.776,
+        "top3": 0.976,
+        "top5": 1.0
+      }
+    },
+    "RE1-TT": {
+      "default": {
+        "abstentions": 23,
+        "answered_correct": 87,
+        "brier_top1": 0.24917874864,
+        "in_candidates": 1.0,
+        "mrr": 0.8910877192982456,
+        "n": 125,
+        "top1": 0.816,
+        "top3": 0.976,
+        "top5": 0.984
+      },
+      "peer_and_onset": {
+        "abstentions": 25,
+        "answered_correct": 76,
+        "brier_top1": 0.22801010096,
+        "in_candidates": 1.0,
+        "mrr": 0.7636171863563168,
+        "n": 125,
+        "top1": 0.68,
+        "top3": 0.816,
+        "top5": 0.888
+      }
+    },
+    "RE2-TT": {
+      "default": {
+        "abstentions": 5,
+        "answered_correct": 77,
+        "brier_top1": 0.22227532366666666,
+        "in_candidates": 1.0,
+        "mrr": 0.9219498910675381,
+        "n": 90,
+        "top1": 0.8888888888888888,
+        "top3": 0.9444444444444444,
+        "top5": 0.9444444444444444
+      },
+      "peer_and_onset": {
+        "abstentions": 5,
+        "answered_correct": 73,
+        "brier_top1": 0.2523954073333333,
+        "in_candidates": 1.0,
+        "mrr": 0.8721258006126427,
+        "n": 90,
+        "top1": 0.8222222222222222,
+        "top3": 0.9,
+        "top5": 0.9222222222222223
+      }
+    },
+    "RE3-TT": {
+      "default": {
+        "abstentions": 0,
+        "answered_correct": 30,
+        "brier_top1": 0.24870570566666667,
+        "in_candidates": 1.0,
+        "mrr": 1.0,
+        "n": 30,
+        "top1": 1.0,
+        "top3": 1.0,
+        "top5": 1.0
+      },
+      "peer_and_onset": {
+        "abstentions": 1,
+        "answered_correct": 29,
+        "brier_top1": 0.267843494,
+        "in_candidates": 1.0,
+        "mrr": 1.0,
+        "n": 30,
+        "top1": 1.0,
+        "top3": 1.0,
+        "top5": 1.0
+      }
+    },
+    "all": {
+      "default": {
+        "abstentions": 32,
+        "answered_correct": 310,
+        "brier_top1": 0.20938188294594595,
+        "in_candidates": 1.0,
+        "mrr": 0.936047690769053,
+        "n": 370,
+        "top1": 0.8972972972972973,
+        "top3": 0.9756756756756757,
+        "top5": 0.9783783783783784
+      },
+      "peer_and_onset": {
+        "abstentions": 49,
+        "answered_correct": 268,
+        "brier_top1": 0.2154930295945946,
+        "in_candidates": 1.0,
+        "mrr": 0.8463337036477768,
+        "n": 370,
+        "top1": 0.772972972972973,
+        "top3": 0.9054054054054054,
+        "top5": 0.9432432432432433
+      }
+    }
+  }
+}

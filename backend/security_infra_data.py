@@ -186,7 +186,7 @@ def assess_threat_intelligence(
                 validated_advisories.append(validated)
             else:
                 rejected_advisories.append({"index": idx, "reason": "advisory_not_available_as_of_cutoff"})
-        except Exception as exc:
+        except (ValueError, TypeError, KeyError, AttributeError) as exc:
             rejected_advisories.append({"index": idx, "reason": str(exc)})
 
     def _advisory_ref(advisory: TrustedAdvisoryRecord) -> str:

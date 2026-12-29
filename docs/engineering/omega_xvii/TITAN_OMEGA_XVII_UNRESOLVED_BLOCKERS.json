@@ -1,0 +1,108 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "development_subagents": 0,
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "independent_external_review": false,
+  "open": [
+    {
+      "id": "B01",
+      "reason": "Two exact POSIX symlink cases require a separate POSIX platform. Neither is an observed Windows application failure.",
+      "scope": "platform",
+      "status": "EXTERNAL"
+    },
+    {
+      "id": "B02",
+      "reason": "Inventory in the unpublished ancestor prevents safe publication of this history.",
+      "scope": "publication",
+      "status": "BLOCKED"
+    },
+    {
+      "id": "B03",
+      "reason": "Point accuracy preserved. Interval score, additional memory and remaining CPU ratio prevent release.",
+      "scope": "forecast",
+      "status": "REJECTED_CANDIDATE"
+    },
+    {
+      "id": "B04",
+      "reason": "NAB recall declined. Five SMD machines lost F1. Other named datasets retain historical decisions only.",
+      "scope": "intelligence",
+      "status": "REJECTED_CANDIDATE"
+    },
+    {
+      "id": "B05",
+      "reason": "Peer/onset experiment reduced overall service accuracy. No new blind enterprise component comparison.",
+      "scope": "causal",
+      "status": "REJECTED_CANDIDATE"
+    },
+    {
+      "id": "B06",
+      "reason": "No general improvement over the qualified extended group or representative external trial.",
+      "scope": "graph",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "B07",
+      "reason": "Backend coverage measured. No cross-language coverage consolidation, matched baseline improvement or broad mutation score.",
+      "scope": "coverage",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "B08",
+      "reason": "Full scanner and advisory qualification unperformed. No conclusion about absence of vulnerabilities.",
+      "scope": "defense",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "B09",
+      "reason": "Multi-host recovery and production load require independently controlled local services.",
+      "scope": "native",
+      "status": "EXTERNAL"
+    },
+    {
+      "id": "B10",
+      "reason": "Validate trust anchors, new labels, protected holdout, signed release decisions and drift monitoring independently.",
+      "scope": "learning",
+      "status": "EXTERNAL"
+    },
+    {
+      "id": "B11",
+      "reason": "Long ranking and investigation routines, exceptions and semantic duplicates remain.",
+      "scope": "quality",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "B12",
+      "reason": "82 reviewed diagnostics remain in the established ruleset.",
+      "scope": "lint",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "B13",
+      "reason": "Synthetic checks do not qualify all failure, availability or tenant interactions in the field.",
+      "scope": "agents",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "B14",
+      "reason": "No vendor internals, full symbol dispatch, personal service access or attribution beyond available metadata certified.",
+      "scope": "capabilities",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "B15",
+      "reason": "No production RSS and capacity comparison, complete serialization accounting or database gain.",
+      "scope": "performance",
+      "status": "PARTIAL"
+    },
+    {
+      "id": "B16",
+      "reason": "Retain all G1-G6 obligations, production identity, protected evaluation, adapter qualification, real provider acceptance, operational recovery and release-owner review. No manual assistive-technology signoff.",
+      "scope": "constraints",
+      "status": "EXTERNAL"
+    }
+  ],
+  "production_accepted": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c"
+}

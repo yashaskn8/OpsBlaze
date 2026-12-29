@@ -91,7 +91,7 @@ def parse_source_timestamp(
     if not isinstance(value, str) or not 1 <= len(value) <= 40:
         return None, "INVALID_TIMESTAMP"
     try:
-        ts = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        ts = datetime.fromisoformat(value)
     except ValueError:
         return None, "INVALID_TIMESTAMP"
     if ts.tzinfo is None or ts.utcoffset() is None:

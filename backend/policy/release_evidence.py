@@ -192,9 +192,7 @@ def verify_release_evidence(
                 not isinstance(signed, str)
                 or not 20 <= len(signed) <= 35
                 or not signed.endswith("Z")
-                or datetime.fromisoformat(
-                    signed.replace("Z", "+00:00"),
-                ).utcoffset() != timedelta(0)
+                or datetime.fromisoformat(signed).utcoffset() != timedelta(0)
             ):
                 raise ValueError("invalid UTC signing claim")
             sig = record["signature"]

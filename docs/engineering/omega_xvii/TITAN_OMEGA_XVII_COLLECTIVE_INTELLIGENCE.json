@@ -1,0 +1,1106 @@
+{
+  "baseline": "a68d731522f78161160ebcbb78b272a95912dfa3",
+  "case_count": 14,
+  "comparison": {
+    "core_12_vs_complete_omega_xi": {
+      "complete_omega_xi_f1": 1.0,
+      "complete_omega_xi_fpr": 0.0,
+      "core_12_f1": 0.75,
+      "core_12_fpr": 0.0,
+      "delta_f1": 0.25
+    },
+    "evidence_graph_impact": {
+      "fpr_reduction": 0.3333,
+      "with_evidence_graph_fpr": 0.0,
+      "without_evidence_graph_fpr": 0.3333
+    },
+    "independent_verification_impact": {
+      "fpr_reduction": 0.3333,
+      "with_verification_fpr": 0.0,
+      "without_verification_fpr": 0.3333
+    }
+  },
+  "fresh_replay": {
+    "candidate_predictions_sha256": "50c1c22946639bdc2c4b4e5876116287e8f47cb5e47bf920525b4f710a150f7b",
+    "case_level_review": {
+      "bank-01-auth-authz-anomaly": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 3,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": true,
+        "outcome_counts": {
+          "review_required": 1,
+          "suspicious_security_observation": 2
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      },
+      "bank-02-credential-compromise": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 2,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": true,
+        "outcome_counts": {
+          "review_required": 1,
+          "suspicious_security_observation": 1
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      },
+      "bank-03-suspicious-data-access": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 1,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": true,
+        "outcome_counts": {
+          "suspicious_security_observation": 1
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      },
+      "bank-04-abnormal-outbound-data": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 1,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": true,
+        "outcome_counts": {
+          "suspicious_security_observation": 1
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      },
+      "bank-05-cloud-config-anomaly": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 1,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": true,
+        "outcome_counts": {
+          "suspicious_security_observation": 1
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      },
+      "bank-06-privilege-change": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 2,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": null,
+        "outcome_counts": {
+          "review_required": 2
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      },
+      "bank-07-endpoint-ransomware-ioa": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 1,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": true,
+        "outcome_counts": {
+          "suspicious_security_observation": 1
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      },
+      "bank-08-traffic-ddos-anomaly": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 1,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": true,
+        "outcome_counts": {
+          "suspicious_security_observation": 1
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      },
+      "bank-09-monitoring-disruption": {
+        "actual_runtime_abstention": true,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 0,
+        "authorizing": false,
+        "expected_suspicious": false,
+        "fixture_expects_runtime_abstention": true,
+        "graph_disagreements": 0,
+        "incident_readout": null,
+        "outcome_counts": {},
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": false
+      },
+      "bank-10-financial-transaction-anomaly": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 1,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 2,
+        "incident_readout": null,
+        "outcome_counts": {
+          "contradicted": 1
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      },
+      "bank-11-operational-dependency-outage": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 3,
+        "authorizing": false,
+        "expected_suspicious": false,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": false,
+        "outcome_counts": {
+          "operational_anomaly": 3
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": false
+      },
+      "bank-12-legitimate-unusual-payroll": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 2,
+        "authorizing": false,
+        "expected_suspicious": false,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": null,
+        "outcome_counts": {
+          "review_required": 2
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": false
+      },
+      "bank-13-normal-operations": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 2,
+        "authorizing": false,
+        "expected_suspicious": false,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 0,
+        "incident_readout": null,
+        "outcome_counts": {
+          "review_required": 2
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": false
+      },
+      "bank-14-mixed-operational-and-security": {
+        "actual_runtime_abstention": false,
+        "all_references_resolved_and_fresh_not_established": true,
+        "asset_count": 2,
+        "authorizing": false,
+        "expected_suspicious": true,
+        "fixture_expects_runtime_abstention": false,
+        "graph_disagreements": 2,
+        "incident_readout": null,
+        "outcome_counts": {
+          "contradicted": 1,
+          "review_required": 1
+        },
+        "rec_verdict": "APPROVED_WITH_WARNINGS",
+        "triage_endpoint": true
+      }
+    },
+    "input_matching": {
+      "common_explicit_authored": 14,
+      "exact_materialized_identical": 14,
+      "materialization_changed": [],
+      "note": "Exact materialized inputs matched."
+    },
+    "matched_arms": {
+      "candidate_fusion": {
+        "by_asset_outcome_counts": {
+          "contradicted": 2,
+          "operational_anomaly": 3,
+          "review_required": 9,
+          "suspicious_security_observation": 8
+        },
+        "evidence": "actual signed execution; conservative case-level review readout, not a compromise verdict, not equivalent to triage",
+        "resources": {
+          "process_cpu_seconds_total": 0.078125,
+          "real_role_statuses": {
+            "abstained": 131,
+            "completed": 107,
+            "skipped": 28
+          },
+          "tries": 14,
+          "unprivileged_runs": 14,
+          "wall_seconds_median": 0.004852950107306242,
+          "wall_seconds_total": 0.06793839996680617
+        },
+        "review_readout": {
+          "answered": 8,
+          "conditional_accuracy": 1.0,
+          "correct": 8,
+          "correct_per_all_incidents": 0.5714285714285714,
+          "coverage": 0.5714285714285714,
+          "fn": 0,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": true,
+            "bank-02-credential-compromise": true,
+            "bank-03-suspicious-data-access": true,
+            "bank-04-abnormal-outbound-data": true,
+            "bank-05-cloud-config-anomaly": true,
+            "bank-06-privilege-change": null,
+            "bank-07-endpoint-ransomware-ioa": true,
+            "bank-08-traffic-ddos-anomaly": true,
+            "bank-09-monitoring-disruption": null,
+            "bank-10-financial-transaction-anomaly": null,
+            "bank-11-operational-dependency-outage": false,
+            "bank-12-legitimate-unusual-payroll": null,
+            "bank-13-normal-operations": null,
+            "bank-14-mixed-operational-and-security": null
+          },
+          "tn": 1,
+          "tp": 7,
+          "unknown_negative": 3,
+          "unknown_positive": 3
+        },
+        "same_triage_endpoint": {
+          "answered": 14,
+          "conditional_accuracy": 1.0,
+          "correct": 14,
+          "correct_per_all_incidents": 1.0,
+          "coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": true,
+            "bank-02-credential-compromise": true,
+            "bank-03-suspicious-data-access": true,
+            "bank-04-abnormal-outbound-data": true,
+            "bank-05-cloud-config-anomaly": true,
+            "bank-06-privilege-change": true,
+            "bank-07-endpoint-ransomware-ioa": true,
+            "bank-08-traffic-ddos-anomaly": true,
+            "bank-09-monitoring-disruption": false,
+            "bank-10-financial-transaction-anomaly": true,
+            "bank-11-operational-dependency-outage": false,
+            "bank-12-legitimate-unusual-payroll": false,
+            "bank-13-normal-operations": false,
+            "bank-14-mixed-operational-and-security": true
+          },
+          "tn": 4,
+          "tp": 10,
+          "unknown_negative": 0,
+          "unknown_positive": 0
+        },
+        "verdicts": {
+          "REJECTED": 14
+        }
+      },
+      "candidate_plus_contradiction": {
+        "by_asset_outcome_counts": {
+          "contradicted": 2,
+          "operational_anomaly": 3,
+          "review_required": 9,
+          "suspicious_security_observation": 8
+        },
+        "evidence": "actual signed execution; conservative case-level review readout, not a compromise verdict, not equivalent to triage",
+        "resources": {
+          "process_cpu_seconds_total": 0.0625,
+          "real_role_statuses": {
+            "abstained": 131,
+            "completed": 121,
+            "skipped": 14
+          },
+          "tries": 14,
+          "unprivileged_runs": 14,
+          "wall_seconds_median": 0.004617799888364971,
+          "wall_seconds_total": 0.06523429905064404
+        },
+        "review_readout": {
+          "answered": 8,
+          "conditional_accuracy": 1.0,
+          "correct": 8,
+          "correct_per_all_incidents": 0.5714285714285714,
+          "coverage": 0.5714285714285714,
+          "fn": 0,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": true,
+            "bank-02-credential-compromise": true,
+            "bank-03-suspicious-data-access": true,
+            "bank-04-abnormal-outbound-data": true,
+            "bank-05-cloud-config-anomaly": true,
+            "bank-06-privilege-change": null,
+            "bank-07-endpoint-ransomware-ioa": true,
+            "bank-08-traffic-ddos-anomaly": true,
+            "bank-09-monitoring-disruption": null,
+            "bank-10-financial-transaction-anomaly": null,
+            "bank-11-operational-dependency-outage": false,
+            "bank-12-legitimate-unusual-payroll": null,
+            "bank-13-normal-operations": null,
+            "bank-14-mixed-operational-and-security": null
+          },
+          "tn": 1,
+          "tp": 7,
+          "unknown_negative": 3,
+          "unknown_positive": 3
+        },
+        "same_triage_endpoint": {
+          "answered": 14,
+          "conditional_accuracy": 1.0,
+          "correct": 14,
+          "correct_per_all_incidents": 1.0,
+          "coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": true,
+            "bank-02-credential-compromise": true,
+            "bank-03-suspicious-data-access": true,
+            "bank-04-abnormal-outbound-data": true,
+            "bank-05-cloud-config-anomaly": true,
+            "bank-06-privilege-change": true,
+            "bank-07-endpoint-ransomware-ioa": true,
+            "bank-08-traffic-ddos-anomaly": true,
+            "bank-09-monitoring-disruption": false,
+            "bank-10-financial-transaction-anomaly": true,
+            "bank-11-operational-dependency-outage": false,
+            "bank-12-legitimate-unusual-payroll": false,
+            "bank-13-normal-operations": false,
+            "bank-14-mixed-operational-and-security": true
+          },
+          "tn": 4,
+          "tp": 10,
+          "unknown_negative": 0,
+          "unknown_positive": 0
+        },
+        "verdicts": {
+          "REJECTED": 14
+        }
+      },
+      "core12": {
+        "evidence": "executed native signed-policy path",
+        "primary": {
+          "answered": 14,
+          "conditional_accuracy": 0.9285714285714286,
+          "correct": 13,
+          "correct_per_all_incidents": 0.9285714285714286,
+          "coverage": 1.0,
+          "fn": 1,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": true,
+            "bank-02-credential-compromise": true,
+            "bank-03-suspicious-data-access": true,
+            "bank-04-abnormal-outbound-data": true,
+            "bank-05-cloud-config-anomaly": true,
+            "bank-06-privilege-change": true,
+            "bank-07-endpoint-ransomware-ioa": true,
+            "bank-08-traffic-ddos-anomaly": true,
+            "bank-09-monitoring-disruption": false,
+            "bank-10-financial-transaction-anomaly": false,
+            "bank-11-operational-dependency-outage": false,
+            "bank-12-legitimate-unusual-payroll": false,
+            "bank-13-normal-operations": false,
+            "bank-14-mixed-operational-and-security": true
+          },
+          "tn": 4,
+          "tp": 9,
+          "unknown_negative": 0,
+          "unknown_positive": 0
+        },
+        "resources": {
+          "process_cpu_seconds_total": 0.0625,
+          "real_role_statuses": {
+            "abstained": 83,
+            "completed": 85
+          },
+          "tries": 14,
+          "unprivileged_runs": 14,
+          "wall_seconds_median": 0.0035202500876039267,
+          "wall_seconds_total": 0.048792700516059995
+        }
+      },
+      "extended19": {
+        "evidence": "executed native signed-policy path",
+        "primary": {
+          "answered": 14,
+          "conditional_accuracy": 1.0,
+          "correct": 14,
+          "correct_per_all_incidents": 1.0,
+          "coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": true,
+            "bank-02-credential-compromise": true,
+            "bank-03-suspicious-data-access": true,
+            "bank-04-abnormal-outbound-data": true,
+            "bank-05-cloud-config-anomaly": true,
+            "bank-06-privilege-change": true,
+            "bank-07-endpoint-ransomware-ioa": true,
+            "bank-08-traffic-ddos-anomaly": true,
+            "bank-09-monitoring-disruption": false,
+            "bank-10-financial-transaction-anomaly": true,
+            "bank-11-operational-dependency-outage": false,
+            "bank-12-legitimate-unusual-payroll": false,
+            "bank-13-normal-operations": false,
+            "bank-14-mixed-operational-and-security": true
+          },
+          "tn": 4,
+          "tp": 10,
+          "unknown_negative": 0,
+          "unknown_positive": 0
+        },
+        "resources": {
+          "process_cpu_seconds_total": 0.109375,
+          "real_role_statuses": {
+            "abstained": 131,
+            "completed": 135
+          },
+          "tries": 14,
+          "unprivileged_runs": 14,
+          "wall_seconds_median": 0.004836849868297577,
+          "wall_seconds_total": 0.11526799970306456
+        }
+      },
+      "full_candidate": {
+        "by_asset_outcome_counts": {
+          "contradicted": 2,
+          "operational_anomaly": 3,
+          "review_required": 9,
+          "suspicious_security_observation": 8
+        },
+        "evidence": "actual signed execution; conservative case-level review readout, not a compromise verdict, not equivalent to triage",
+        "resources": {
+          "process_cpu_seconds_total": 0.0625,
+          "real_role_statuses": {
+            "abstained": 131,
+            "completed": 135
+          },
+          "tries": 14,
+          "unprivileged_runs": 14,
+          "wall_seconds_median": 0.005049649975262582,
+          "wall_seconds_total": 0.06894109980203211
+        },
+        "review_readout": {
+          "answered": 8,
+          "conditional_accuracy": 1.0,
+          "correct": 8,
+          "correct_per_all_incidents": 0.5714285714285714,
+          "coverage": 0.5714285714285714,
+          "fn": 0,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": true,
+            "bank-02-credential-compromise": true,
+            "bank-03-suspicious-data-access": true,
+            "bank-04-abnormal-outbound-data": true,
+            "bank-05-cloud-config-anomaly": true,
+            "bank-06-privilege-change": null,
+            "bank-07-endpoint-ransomware-ioa": true,
+            "bank-08-traffic-ddos-anomaly": true,
+            "bank-09-monitoring-disruption": null,
+            "bank-10-financial-transaction-anomaly": null,
+            "bank-11-operational-dependency-outage": false,
+            "bank-12-legitimate-unusual-payroll": null,
+            "bank-13-normal-operations": null,
+            "bank-14-mixed-operational-and-security": null
+          },
+          "tn": 1,
+          "tp": 7,
+          "unknown_negative": 3,
+          "unknown_positive": 3
+        },
+        "same_triage_endpoint": {
+          "answered": 14,
+          "conditional_accuracy": 1.0,
+          "correct": 14,
+          "correct_per_all_incidents": 1.0,
+          "coverage": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": true,
+            "bank-02-credential-compromise": true,
+            "bank-03-suspicious-data-access": true,
+            "bank-04-abnormal-outbound-data": true,
+            "bank-05-cloud-config-anomaly": true,
+            "bank-06-privilege-change": true,
+            "bank-07-endpoint-ransomware-ioa": true,
+            "bank-08-traffic-ddos-anomaly": true,
+            "bank-09-monitoring-disruption": false,
+            "bank-10-financial-transaction-anomaly": true,
+            "bank-11-operational-dependency-outage": false,
+            "bank-12-legitimate-unusual-payroll": false,
+            "bank-13-normal-operations": false,
+            "bank-14-mixed-operational-and-security": true
+          },
+          "tn": 4,
+          "tp": 10,
+          "unknown_negative": 0,
+          "unknown_positive": 0
+        },
+        "verdicts": {
+          "APPROVED_WITH_WARNINGS": 14
+        }
+      },
+      "independent_unfused": {
+        "evidence": "seven separately executed real signed-policy paths per case; no invented single decision",
+        "individual_role_readouts": {
+          "application_api_security": {
+            "answered": 3,
+            "conditional_accuracy": 1.0,
+            "correct": 3,
+            "correct_per_all_incidents": 0.21428571428571427,
+            "coverage": 0.21428571428571427,
+            "fn": 0,
+            "fp": 0,
+            "population": 14,
+            "predictions": {
+              "bank-01-auth-authz-anomaly": true,
+              "bank-02-credential-compromise": null,
+              "bank-03-suspicious-data-access": null,
+              "bank-04-abnormal-outbound-data": null,
+              "bank-05-cloud-config-anomaly": null,
+              "bank-06-privilege-change": null,
+              "bank-07-endpoint-ransomware-ioa": null,
+              "bank-08-traffic-ddos-anomaly": null,
+              "bank-09-monitoring-disruption": null,
+              "bank-10-financial-transaction-anomaly": null,
+              "bank-11-operational-dependency-outage": false,
+              "bank-12-legitimate-unusual-payroll": null,
+              "bank-13-normal-operations": false,
+              "bank-14-mixed-operational-and-security": null
+            },
+            "tn": 2,
+            "tp": 1,
+            "unknown_negative": 2,
+            "unknown_positive": 9
+          },
+          "cloud_security": {
+            "answered": 3,
+            "conditional_accuracy": 1.0,
+            "correct": 3,
+            "correct_per_all_incidents": 0.21428571428571427,
+            "coverage": 0.21428571428571427,
+            "fn": 0,
+            "fp": 0,
+            "population": 14,
+            "predictions": {
+              "bank-01-auth-authz-anomaly": null,
+              "bank-02-credential-compromise": null,
+              "bank-03-suspicious-data-access": true,
+              "bank-04-abnormal-outbound-data": null,
+              "bank-05-cloud-config-anomaly": true,
+              "bank-06-privilege-change": true,
+              "bank-07-endpoint-ransomware-ioa": null,
+              "bank-08-traffic-ddos-anomaly": null,
+              "bank-09-monitoring-disruption": null,
+              "bank-10-financial-transaction-anomaly": null,
+              "bank-11-operational-dependency-outage": null,
+              "bank-12-legitimate-unusual-payroll": null,
+              "bank-13-normal-operations": null,
+              "bank-14-mixed-operational-and-security": null
+            },
+            "tn": 0,
+            "tp": 3,
+            "unknown_negative": 4,
+            "unknown_positive": 7
+          },
+          "data_protection": {
+            "answered": 2,
+            "conditional_accuracy": 1.0,
+            "correct": 2,
+            "correct_per_all_incidents": 0.14285714285714285,
+            "coverage": 0.14285714285714285,
+            "fn": 0,
+            "fp": 0,
+            "population": 14,
+            "predictions": {
+              "bank-01-auth-authz-anomaly": null,
+              "bank-02-credential-compromise": null,
+              "bank-03-suspicious-data-access": true,
+              "bank-04-abnormal-outbound-data": true,
+              "bank-05-cloud-config-anomaly": null,
+              "bank-06-privilege-change": null,
+              "bank-07-endpoint-ransomware-ioa": null,
+              "bank-08-traffic-ddos-anomaly": null,
+              "bank-09-monitoring-disruption": null,
+              "bank-10-financial-transaction-anomaly": null,
+              "bank-11-operational-dependency-outage": null,
+              "bank-12-legitimate-unusual-payroll": null,
+              "bank-13-normal-operations": null,
+              "bank-14-mixed-operational-and-security": null
+            },
+            "tn": 0,
+            "tp": 2,
+            "unknown_negative": 4,
+            "unknown_positive": 8
+          },
+          "endpoint_intelligence": {
+            "answered": 1,
+            "conditional_accuracy": 1.0,
+            "correct": 1,
+            "correct_per_all_incidents": 0.07142857142857142,
+            "coverage": 0.07142857142857142,
+            "fn": 0,
+            "fp": 0,
+            "population": 14,
+            "predictions": {
+              "bank-01-auth-authz-anomaly": null,
+              "bank-02-credential-compromise": null,
+              "bank-03-suspicious-data-access": null,
+              "bank-04-abnormal-outbound-data": null,
+              "bank-05-cloud-config-anomaly": null,
+              "bank-06-privilege-change": null,
+              "bank-07-endpoint-ransomware-ioa": true,
+              "bank-08-traffic-ddos-anomaly": null,
+              "bank-09-monitoring-disruption": null,
+              "bank-10-financial-transaction-anomaly": null,
+              "bank-11-operational-dependency-outage": null,
+              "bank-12-legitimate-unusual-payroll": null,
+              "bank-13-normal-operations": null,
+              "bank-14-mixed-operational-and-security": null
+            },
+            "tn": 0,
+            "tp": 1,
+            "unknown_negative": 4,
+            "unknown_positive": 9
+          },
+          "financial_transaction_intelligence": {
+            "answered": 3,
+            "conditional_accuracy": 1.0,
+            "correct": 3,
+            "correct_per_all_incidents": 0.21428571428571427,
+            "coverage": 0.21428571428571427,
+            "fn": 0,
+            "fp": 0,
+            "population": 14,
+            "predictions": {
+              "bank-01-auth-authz-anomaly": null,
+              "bank-02-credential-compromise": null,
+              "bank-03-suspicious-data-access": null,
+              "bank-04-abnormal-outbound-data": null,
+              "bank-05-cloud-config-anomaly": null,
+              "bank-06-privilege-change": null,
+              "bank-07-endpoint-ransomware-ioa": null,
+              "bank-08-traffic-ddos-anomaly": null,
+              "bank-09-monitoring-disruption": null,
+              "bank-10-financial-transaction-anomaly": true,
+              "bank-11-operational-dependency-outage": null,
+              "bank-12-legitimate-unusual-payroll": false,
+              "bank-13-normal-operations": false,
+              "bank-14-mixed-operational-and-security": null
+            },
+            "tn": 2,
+            "tp": 1,
+            "unknown_negative": 2,
+            "unknown_positive": 9
+          },
+          "identity_intelligence": {
+            "answered": 8,
+            "conditional_accuracy": 1.0,
+            "correct": 8,
+            "correct_per_all_incidents": 0.5714285714285714,
+            "coverage": 0.5714285714285714,
+            "fn": 0,
+            "fp": 0,
+            "population": 14,
+            "predictions": {
+              "bank-01-auth-authz-anomaly": true,
+              "bank-02-credential-compromise": true,
+              "bank-03-suspicious-data-access": true,
+              "bank-04-abnormal-outbound-data": null,
+              "bank-05-cloud-config-anomaly": true,
+              "bank-06-privilege-change": true,
+              "bank-07-endpoint-ransomware-ioa": null,
+              "bank-08-traffic-ddos-anomaly": null,
+              "bank-09-monitoring-disruption": null,
+              "bank-10-financial-transaction-anomaly": null,
+              "bank-11-operational-dependency-outage": null,
+              "bank-12-legitimate-unusual-payroll": false,
+              "bank-13-normal-operations": false,
+              "bank-14-mixed-operational-and-security": true
+            },
+            "tn": 2,
+            "tp": 6,
+            "unknown_negative": 2,
+            "unknown_positive": 4
+          },
+          "network_intelligence": {
+            "answered": 3,
+            "conditional_accuracy": 1.0,
+            "correct": 3,
+            "correct_per_all_incidents": 0.21428571428571427,
+            "coverage": 0.21428571428571427,
+            "fn": 0,
+            "fp": 0,
+            "population": 14,
+            "predictions": {
+              "bank-01-auth-authz-anomaly": null,
+              "bank-02-credential-compromise": null,
+              "bank-03-suspicious-data-access": null,
+              "bank-04-abnormal-outbound-data": true,
+              "bank-05-cloud-config-anomaly": null,
+              "bank-06-privilege-change": null,
+              "bank-07-endpoint-ransomware-ioa": null,
+              "bank-08-traffic-ddos-anomaly": true,
+              "bank-09-monitoring-disruption": null,
+              "bank-10-financial-transaction-anomaly": null,
+              "bank-11-operational-dependency-outage": null,
+              "bank-12-legitimate-unusual-payroll": null,
+              "bank-13-normal-operations": false,
+              "bank-14-mixed-operational-and-security": null
+            },
+            "tn": 1,
+            "tp": 2,
+            "unknown_negative": 3,
+            "unknown_positive": 8
+          }
+        },
+        "primary": null,
+        "resources": {
+          "process_cpu_seconds_total": 0.21875,
+          "real_role_statuses": {
+            "abstained": 75,
+            "completed": 23,
+            "skipped": 1764
+          },
+          "tries": 98,
+          "unprivileged_runs": 98,
+          "wall_seconds_median": 0.001876350026577711,
+          "wall_seconds_total": 0.19471559883095324
+        },
+        "secondary_any_positive_with_full_negative_coverage": {
+          "answered": 10,
+          "conditional_accuracy": 1.0,
+          "correct": 10,
+          "correct_per_all_incidents": 0.7142857142857143,
+          "coverage": 0.7142857142857143,
+          "fn": 0,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": true,
+            "bank-02-credential-compromise": true,
+            "bank-03-suspicious-data-access": true,
+            "bank-04-abnormal-outbound-data": true,
+            "bank-05-cloud-config-anomaly": true,
+            "bank-06-privilege-change": true,
+            "bank-07-endpoint-ransomware-ioa": true,
+            "bank-08-traffic-ddos-anomaly": true,
+            "bank-09-monitoring-disruption": null,
+            "bank-10-financial-transaction-anomaly": true,
+            "bank-11-operational-dependency-outage": null,
+            "bank-12-legitimate-unusual-payroll": null,
+            "bank-13-normal-operations": null,
+            "bank-14-mixed-operational-and-security": true
+          },
+          "tn": 0,
+          "tp": 10,
+          "unknown_negative": 4,
+          "unknown_positive": 0
+        }
+      },
+      "isolated_triage": {
+        "evidence": "executed native signed-policy path",
+        "primary": {
+          "answered": 14,
+          "conditional_accuracy": 0.2857142857142857,
+          "correct": 4,
+          "correct_per_all_incidents": 0.2857142857142857,
+          "coverage": 1.0,
+          "fn": 10,
+          "fp": 0,
+          "population": 14,
+          "predictions": {
+            "bank-01-auth-authz-anomaly": false,
+            "bank-02-credential-compromise": false,
+            "bank-03-suspicious-data-access": false,
+            "bank-04-abnormal-outbound-data": false,
+            "bank-05-cloud-config-anomaly": false,
+            "bank-06-privilege-change": false,
+            "bank-07-endpoint-ransomware-ioa": false,
+            "bank-08-traffic-ddos-anomaly": false,
+            "bank-09-monitoring-disruption": false,
+            "bank-10-financial-transaction-anomaly": false,
+            "bank-11-operational-dependency-outage": false,
+            "bank-12-legitimate-unusual-payroll": false,
+            "bank-13-normal-operations": false,
+            "bank-14-mixed-operational-and-security": false
+          },
+          "tn": 4,
+          "tp": 0,
+          "unknown_negative": 0,
+          "unknown_positive": 0
+        },
+        "resources": {
+          "process_cpu_seconds_total": 0.03125,
+          "real_role_statuses": {
+            "completed": 14,
+            "skipped": 252
+          },
+          "tries": 14,
+          "unprivileged_runs": 14,
+          "wall_seconds_median": 0.0019965498941019177,
+          "wall_seconds_total": 0.029443299397826195
+        }
+      }
+    },
+    "reference_predictions_sha256": "780a37fbc078a91ac4e51bff43729f079ef05b204cf414ee6914e9ee2f1a0463"
+  },
+  "implementation_tree": "943c6d7ce21a962a561ca851576fb4769403705b",
+  "leave_one_out": {
+    "application_api_security": {
+      "active_scenario_detections": 2,
+      "delta_f1_contribution": 0.1111,
+      "delta_fpr_reduction": 0.0,
+      "delta_recall_contribution": 0.2,
+      "f1_when_ablated": 0.8889,
+      "fpr_when_ablated": 0.0,
+      "mean_runtime_ms": 0.022,
+      "recall_when_ablated": 0.8
+    },
+    "cloud_security": {
+      "active_scenario_detections": 2,
+      "delta_f1_contribution": 0.1111,
+      "delta_fpr_reduction": 0.0,
+      "delta_recall_contribution": 0.2,
+      "f1_when_ablated": 0.8889,
+      "fpr_when_ablated": 0.0,
+      "mean_runtime_ms": 0.007,
+      "recall_when_ablated": 0.8
+    },
+    "data_protection": {
+      "active_scenario_detections": 2,
+      "delta_f1_contribution": 0.1111,
+      "delta_fpr_reduction": 0.0,
+      "delta_recall_contribution": 0.2,
+      "f1_when_ablated": 0.8889,
+      "fpr_when_ablated": 0.0,
+      "mean_runtime_ms": 0.01,
+      "recall_when_ablated": 0.8
+    },
+    "endpoint_intelligence": {
+      "active_scenario_detections": 1,
+      "delta_f1_contribution": 0.1111,
+      "delta_fpr_reduction": 0.0,
+      "delta_recall_contribution": 0.2,
+      "f1_when_ablated": 0.8889,
+      "fpr_when_ablated": 0.0,
+      "mean_runtime_ms": 0.012,
+      "recall_when_ablated": 0.8
+    },
+    "financial_transaction_intelligence": {
+      "active_scenario_detections": 2,
+      "delta_f1_contribution": 0.1111,
+      "delta_fpr_reduction": 0.0,
+      "delta_recall_contribution": 0.2,
+      "f1_when_ablated": 0.8889,
+      "fpr_when_ablated": 0.0,
+      "mean_runtime_ms": 0.076,
+      "recall_when_ablated": 0.8
+    },
+    "identity_intelligence": {
+      "active_scenario_detections": 2,
+      "delta_f1_contribution": 0.0,
+      "delta_fpr_reduction": 0.0,
+      "delta_recall_contribution": 0.0,
+      "f1_when_ablated": 1.0,
+      "fpr_when_ablated": 0.0,
+      "mean_runtime_ms": 0.033,
+      "recall_when_ablated": 1.0
+    },
+    "network_intelligence": {
+      "active_scenario_detections": 1,
+      "delta_f1_contribution": 0.0,
+      "delta_fpr_reduction": 0.0,
+      "delta_recall_contribution": 0.0,
+      "f1_when_ablated": 1.0,
+      "fpr_when_ablated": 0.0,
+      "mean_runtime_ms": 0.016,
+      "recall_when_ablated": 1.0
+    },
+    "threat_intelligence": {
+      "active_scenario_detections": 2,
+      "delta_f1_contribution": 0.1111,
+      "delta_fpr_reduction": 0.0,
+      "delta_recall_contribution": 0.2,
+      "f1_when_ablated": 0.8889,
+      "fpr_when_ablated": 0.0,
+      "mean_runtime_ms": 0.1,
+      "recall_when_ablated": 0.8
+    }
+  },
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "scope": "No broad improvement claim. The 8-case synthetic evaluation already benefited from XVI fixture corrections. Distinct aliases that disagree about identity are now rejected. Two orderings tested. The 14-case comparison reuses prior data. No field-scale joint ablation.",
+  "source": "8d62419979ca66523f5496ce7e9ef0be6822249c",
+  "source_binding_controls": {
+    "after": {
+      "cpu_s": 0.03125,
+      "expectations": {
+        "different_origins": [
+          "suspicious_security_observation",
+          2,
+          2
+        ],
+        "distinct_records_same_source": [
+          "suspicious_security_observation",
+          2,
+          1
+        ],
+        "expired_inputs": [
+          "unknown",
+          2,
+          2
+        ],
+        "inconsistent_alias": [
+          "review_required",
+          0,
+          0
+        ],
+        "opposite_findings": [
+          "contradicted",
+          1,
+          2
+        ],
+        "same_observation": [
+          "suspicious_security_observation",
+          1,
+          1
+        ],
+        "unavailable_role": [
+          "review_required",
+          1,
+          1
+        ]
+      },
+      "outcomes": {
+        "different_origins": {
+          "matched": 171
+        },
+        "distinct_records_same_source": {
+          "matched": 171
+        },
+        "expired_inputs": {
+          "matched": 171
+        },
+        "inconsistent_alias": {
+          "matched": 171
+        },
+        "opposite_findings": {
+          "matched": 171
+        },
+        "same_observation": {
+          "matched": 171
+        },
+        "unavailable_role": {
+          "matched": 171
+        }
+      }
+    },
+    "before": {
+      "cpu_s": 0.046875,
+      "expectations": {
+        "different_origins": [
+          "suspicious_security_observation",
+          2,
+          2
+        ],
+        "distinct_records_same_source": [
+          "suspicious_security_observation",
+          2,
+          1
+        ],
+        "expired_inputs": [
+          "unknown",
+          2,
+          2
+        ],
+        "inconsistent_alias": [
+          "review_required",
+          0,
+          0
+        ],
+        "opposite_findings": [
+          "contradicted",
+          1,
+          2
+        ],
+        "same_observation": [
+          "suspicious_security_observation",
+          1,
+          1
+        ],
+        "unavailable_role": [
+          "review_required",
+          1,
+          1
+        ]
+      },
+      "outcomes": {
+        "different_origins": {
+          "matched": 171
+        },
+        "distinct_records_same_source": {
+          "matched": 171
+        },
+        "expired_inputs": {
+          "matched": 171
+        },
+        "inconsistent_alias": {
+          "mismatched": 171
+        },
+        "opposite_findings": {
+          "matched": 171
+        },
+        "same_observation": {
+          "matched": 171
+        },
+        "unavailable_role": {
+          "matched": 171
+        }
+      }
+    },
+    "scope": "171 unordered pairs of analytical role identifiers across seven graph conditions. Each pair shares synthetic fixtures. These exercise the graph contract, not the actual detectors or independent incident populations."
+  },
+  "trials": 182
+}

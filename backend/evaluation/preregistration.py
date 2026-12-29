@@ -86,7 +86,7 @@ def verify_preregistration(
             or not time_value.endswith("Z")
         ):
             raise ValueError("malformed signing time claim")
-        signed_at = datetime.fromisoformat(time_value.replace("Z", "+00:00"))
+        signed_at = datetime.fromisoformat(time_value)
         if signed_at.utcoffset() != timedelta(0):
             raise ValueError("signing time claim must be UTC")
 

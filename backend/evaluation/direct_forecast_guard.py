@@ -68,45 +68,67 @@ def _feature(values, origin, horizon, period, last, scale, age):
 
 def _ridge_path(features: np.ndarray, origins: np.ndarray, horizon: int,
                 responses: np.ndarray) -> list[float | None]:
-    """Batch the same chronological ridge solves, using only matured targets.
+    """Batch the same chronological ridge solves in bounded low-memory chunks.
 
     Rows correspond to increasing valid forecast origins. A label first becomes
     observable at its own origin + horizon. An unobserved target never trains.
-    Allocate at most one horizon's bounded replay workspace at a time.
+    Maintains a single O(D^2) sliding-window Gram accumulator and solves in
+    32-row chunks (~64 KiB scratch instead of ~3.8 MiB 4D allocation).
     """
     result: list[float | None] = [None] * len(features)
     observed = np.isfinite(responses)
+    if not np.any(observed):
+        return result
     arrivals = origins[observed] + horizon
     counts = np.searchsorted(arrivals, origins, side="right")
     active = np.flatnonzero(counts >= 20)
     if not len(active):
         return result
-    x = features[observed]
-    # Last column holds X'y. Interleave eviction before admission in the same
-    # order as the online recurrence to avoid changing floating point decisions.
-    updates = np.zeros((len(x), 2, _DIM, _DIM + 1))
-    updates[:, 1, :, :-1] = x[:, :, None] * x[:, None, :]
-    updates[:, 1, :, -1] = x * responses[observed, None]
-    updates[_TRAIN:, 0] = -updates[:-_TRAIN, 1]
-    steps = updates.reshape(-1, _DIM, _DIM + 1)
-    np.add.accumulate(steps, axis=0, out=steps)
-    systems = updates[counts[active] - 1, 1]
-    matrices = systems[:, :, :-1] + _PENALTY
-    targets = systems[:, :, -1:]
-    try:
-        coefficients = np.linalg.solve(matrices, targets)[:, :, 0]
-    except np.linalg.LinAlgError:
-        # A bad later system must not cancel an earlier usable forecast.
-        coefficients = np.full((len(active), _DIM), np.nan)
-        for i in range(len(active)):
-            try:
-                coefficients[i] = np.linalg.solve(matrices[i], targets[i, :, 0])
-            except np.linalg.LinAlgError:
-                continue
-    for i, coeff in zip(active, coefficients, strict=True):
-        change = float(features[i] @ coeff)
-        if math.isfinite(change):
-            result[i] = max(-6.0, min(6.0, change))
+    x_obs = features[observed]
+    xy_obs = x_obs * responses[observed, None]
+    gram_xtx = np.zeros((_DIM, _DIM), dtype=np.float64)
+    gram_xty = np.zeros(_DIM, dtype=np.float64)
+    outer_buf = np.empty((_DIM, _DIM), dtype=np.float64)
+    chunk_size = 32
+    mat_chunk = np.empty((chunk_size, _DIM, _DIM), dtype=np.float64)
+    rhs_chunk = np.empty((chunk_size, _DIM, 1), dtype=np.float64)
+    cur_count = 0
+    for start in range(0, len(active), chunk_size):
+        batch = active[start:start + chunk_size]
+        m = len(batch)
+        for pos, idx in enumerate(batch):
+            target_count = int(counts[idx])
+            while cur_count < target_count:
+                # Interleave eviction before admission in the exact online order.
+                if cur_count >= _TRAIN:
+                    old_x = x_obs[cur_count - _TRAIN]
+                    np.outer(old_x, old_x, out=outer_buf)
+                    gram_xtx -= outer_buf
+                    gram_xty -= xy_obs[cur_count - _TRAIN]
+                new_x = x_obs[cur_count]
+                np.outer(new_x, new_x, out=outer_buf)
+                gram_xtx += outer_buf
+                gram_xty += xy_obs[cur_count]
+                cur_count += 1
+            np.add(gram_xtx, _PENALTY, out=mat_chunk[pos])
+            rhs_chunk[pos, :, 0] = gram_xty
+        mats = mat_chunk[:m]
+        rhss = rhs_chunk[:m]
+        try:
+            coefficients = np.linalg.solve(mats, rhss)[:, :, 0]
+        except np.linalg.LinAlgError:
+            # A bad later system must not cancel an earlier usable forecast.
+            coefficients = np.full((m, _DIM), np.nan)
+            for pos in range(m):
+                try:
+                    coefficients[pos] = np.linalg.solve(mats[pos], rhss[pos, :, 0])
+                except np.linalg.LinAlgError:
+                    continue
+        changes = np.einsum("ij,ij->i", features[batch], coefficients)
+        for idx, ch in zip(batch, changes, strict=True):
+            change = float(ch)
+            if math.isfinite(change):
+                result[idx] = max(-6.0, min(6.0, change))
     return result
 
 
