@@ -1,0 +1,25 @@
+{
+  "classification_before_evaluation": "RESEARCH-ONLY",
+  "source_base": "345862b71dda4c760470af1fec85cd2e8d328e14",
+  "pins_sha256": {
+    "scripts/genesis5_forecast.py": "d5416de01fb5aed3e8d81e550db68d8d0ff9e4f9cd449862d6c854cc8356a4c7",
+    "scripts/genesis4_forecast.py": "dbc7ea221992f0fa902540f5da36e9d337e675bc567467432636bc0dda2bce72",
+    "scripts/genesis3_window.py": "e26639ae30d547c555a504aef43f52955f8833c1045977cc40b50ab2c072ab00",
+    "scripts/genesis3_window_grade.py": "bc09db4a64c5ac89af9a6d2a238546bd7b1b34ce45dd22be2bb1f4e60bdd0488"
+  },
+  "development": "Frozen Genesis IV mathematical model. Synthetic precision and allocation controls only; no fitting, selection, calibration or threshold tuning on NESO.",
+  "proposed_data": {
+    "operator": "National Energy System Operator, Great Britain",
+    "resource": "f6d02c0f-957b-48cb-82ee-09003f2ba759",
+    "metadata": "https://www.neso.energy/data-portal/historic-demand-data/historic_demand_data_2024",
+    "licence": "https://www.neso.energy/data-portal/neso-open-licence",
+    "attribution": "Supported by National Energy SO Open Data",
+    "columns_allowed": ["SETTLEMENT_DATE", "SETTLEMENT_PERIOD", "ND"],
+    "semantics": "meter-based national demand in MW, averaged within consecutive UTC hours. Actual-only indicator if present. Published 21 days in arrears; ex-post adjustments possible. No historical as-of availability or live integration claim.",
+    "admission": "One CSV <=8MiB via official download; hash before inspecting contents. Source is live, not immutable. Require 17568 unique half hours in exactly the UK 2024 settlement year (46/48/50 half-hour days), no missing/duplicate/nonfinite/negative ND. No imputation or resampling across gaps. Root custody. These criteria cannot prove timely upstream receipt."
+  },
+  "evaluation": "Existing origins(8784): rotating four origin blocks per week over the last 24 complete 168h weeks; 96 requests of exactly 500 finalized observations, 288 hourly targets per method, 864 candidate endpoints. Earlier chronology not used for candidate development or calibration. Overlap of issue histories allowed, never future targets. Do not claim new multi-domain evidence.",
+  "engineering_gates": "All V/IV points and endpoints differ by <=1e-9 * max(1,max(request)). All finite, ordered, complete. Warm process: V traced peak <=0.5x IV, V median and p95 wall <=1.25x IV; disclose time order, CPU affinity, first request, whole-process memory separately if measured, and no process-start inference from imported modules.",
+  "separate_accuracy_gates": "Use bounded III, adaptive, native, and every prior matched simple/control model in scripts.genesis3_window_grade. Weekly paired resamples (4000, existing seed) upper 95% bounds strictly negative for MAE and Winkler90 against each nonequivalent control; per-horizon AND overall 85..95% coverage; p95 <= native; worst horizon MAE <= native. Compact/dense parity assessed as equivalence, not superiority or a new intelligence gain. Failed screens are retained.",
+  "runtime": "No route change, new retention, effect, response activation, production promotion, claimed verified-outcome source or mandatory NumPy dependency."
+}

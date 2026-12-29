@@ -1,0 +1,41 @@
+{
+  "base": "345862b71dda4c760470af1fec85cd2e8d328e14",
+  "candidate": "scripts.genesis5_causal.localize",
+  "development_controls": {
+    "accuracy_evaluation": false,
+    "checks": 6,
+    "failures": 0,
+    "method": "standard-library unittest"
+  },
+  "field_qualification": false,
+  "frozen_files": {
+    "docs/engineering/titan_genesis_v/w2_iv_parent_scope.patch": "e71956c00050f24ec6f4dde1253f6a8e5ccb4a725d224038e8da2b9d5c78aee9",
+    "scripts/genesis3_sparse.py": "8652f41cb23a28dc160aa99cc845f41dbf48af18df7c2502731e42620d4fced5",
+    "scripts/genesis4_causal.py": "1bc69be644b5208379a9849c58d382093e0a4ac4a791ab8267a27de0c87915d2",
+    "scripts/genesis5_causal.py": "ca12d75c5105227c49dc00935b4934d9f1c732b4697ecc5c64edba4e044f9cbb",
+    "tests/test_genesis5_causal.py": "30e7722321e500f3d2815d423c080dfa2c76cf38a25f18df60ca458c959837c3"
+  },
+  "gate": {
+    "edge_micro_F1_strictly_above": 0.4,
+    "grading": "independent W6, disjoint unseen simulator seed, resample graphs, all failures and abstentions",
+    "nonregression": [
+      "single_exact",
+      "null_false_positive_rate"
+    ],
+    "paired_positive_intervals": [
+      "two_exact",
+      "root_micro_F1"
+    ],
+    "primary_topology": "graph_hypotheses(fit) supplied identically to all compatible estimators; no generating graphs or root labels",
+    "production_promotion": false,
+    "root_micro_F1_strictly_above": 0.8,
+    "two_exact_strictly_above": 0.6
+  },
+  "iv_support_corrected_sha256": "1fdf886b7a450dbdea8a5ac9702de09fa1d399d1bbc8597526794f94077fa515",
+  "operational_candidate_eligibility": {
+    "available_preincident_W1_ten_second_fit_windows": 12,
+    "eligible": false,
+    "required_fit_rows": 64,
+    "required_independent_normal_cal_windows": 19
+  }
+}

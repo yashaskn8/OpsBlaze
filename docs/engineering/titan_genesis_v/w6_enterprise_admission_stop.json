@@ -1,0 +1,22 @@
+{
+  "acquisition": "16 fixed slots, 112 expected files, 106 publisher-validated blobs present (90/96 Parquet plus 16 envelopes), 13/16 complete. One bounded fetch raised URLError timed out. No substitution, no complete predictions, no protected label joins, no accuracy estimate.",
+  "code": {
+    "w1": "ccaa207dd814406726cb1dee76800f1c8fb4df125cf3abb29bb8282fb33bc32a",
+    "w3": "fecb391393bd937a76e27866eb004524d4ad7358b5c49d79cc6b98462b8d4f0c"
+  },
+  "complete_cases": 13,
+  "decision": "INCONCLUSIVE / no admissible new enterprise or collective score; full source identity roster lost. No grades for 14 remaining as a selected subset. Independently preregister after exact history or an entirely different documented source.",
+  "known_preview_overlap_by_system": {
+    "hs": 1,
+    "ts": 1
+  },
+  "later_recovery_cohort": 44,
+  "original_117": 117,
+  "partial_source_manifest_sha256": "294c3a4e99dcc677b89ee08e574b5d13647617d7dbe5fffbbd6761580610a51a",
+  "prior_disjointness_unknown": true,
+  "prior_record": "docs/engineering/titan_genesis_ii/ACCURACY_RESEARCH_RECOVERY_CHECKPOINT.md:31 documents 16 DEV/8 CAL/20 held, 12/16 complete before cloud recycle, raw source and original identifiers lost; no earlier grade. Genesis III reused earlier aggregate only.",
+  "protocol": "d85971cc3395d97736aaa8eae22fefd803b4d191e92293a1be745820ce2cc2f9",
+  "selected": 16,
+  "unique_after_full_first100_union": 169,
+  "verified_inputs": 106
+}

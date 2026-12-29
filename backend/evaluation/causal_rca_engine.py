@@ -71,6 +71,9 @@ class CausalEngineConfig:
     # before interpreting slow fan-out as a caller-side fault. Historical
     # version factories deliberately retain their frozen ranking semantics.
     require_observed_fanout_evidence: bool = False
+    # Opt-in research challenger. The matching extractor supplies measured
+    # operation-conditioned changes without historical missingness heuristics.
+    require_observed_trace_comparability: bool = False
 
     @classmethod
     def omega_x_v3(
@@ -370,6 +373,58 @@ def _v2_log_scores(
             earliest_onset[svc] = min(onsets)
 
     return err_score, behav_score, drop_score, earliest_onset, reasons, mostly_remote
+
+
+def _observed_operation_trace_scores(
+    candidates: list[str], trace: dict[str, Any]
+) -> tuple[dict[str, float], dict[str, float], dict[str, float | None], dict[str, list[str]]]:
+    """Score operation-conditioned symptom change, not proof of span origin.
+
+    Scope: summaries from extract_observed_trace_features. Missing operation,
+    phase, status support or invalid numeric fields are not negative evidence.
+    A complete observed span roster is not a complete request or dependency roster.
+    """
+    from backend.evaluation.observation_bounds import observed_rate_bounds
+
+    scores = dict.fromkeys(candidates, 0.0)
+    novelty = dict.fromkeys(candidates, 0.0)
+    onset = dict.fromkeys(candidates)
+    reasons: dict[str, list[str]] = {svc: [] for svc in candidates}
+    stats = trace.get("service_stats")
+    counts = trace.get("observation_counts")
+    if (not isinstance(counts, dict) or type(counts.get("row_budget_reached")) is not int
+            or counts["row_budget_reached"] != 0 or not isinstance(stats, dict)):
+        return scores, novelty, onset, reasons
+    for svc in candidates:
+        row = stats.get(svc)
+        if not isinstance(row, dict):
+            continue
+        pre, post = row.get("pre_spans"), row.get("post_spans")
+        if not all(type(n) is int and 5 <= n <= 10**12 for n in (pre, post)):
+            continue
+        # Invariants constrain aggregate claims, without pretending arbitrary
+        # supplied summaries are authenticated raw span observations.
+        counts_bound = min(pre, post) // 5
+        pre_status = observed_rate_bounds(row.get("pre_errors"), row.get("pre_known_statuses"), pre)
+        post_status = observed_rate_bounds(row.get("post_errors"), row.get("post_known_statuses"), post)
+        support = row.get("matched_op_status_bounds")
+        delta = row.get("max_op_err_delta_lower_bound")
+        if (
+            pre_status is not None and post_status is not None and row["post_errors"] >= 3
+            and type(support) is int and 1 <= support <= counts_bound
+            and finite_number(delta) and 0.15 <= delta <= 1.0
+        ):
+            scores[svc] += min(7.0, 12.0 * delta)
+            reasons[svc].append(f"trace_matched_operation_observed_error_lower_bound({delta:.2f})")
+        duration_support = row.get("matched_op_duration_comparisons")
+        ratio = row.get("max_matched_op_duration_ratio")
+        if (
+            type(duration_support) is int and 1 <= duration_support <= counts_bound
+            and finite_number(ratio) and 2.2 <= ratio <= 2**53 / 500
+        ):
+            scores[svc] += min(7.5, 2.2 * math.log1p(ratio))
+            reasons[svc].append(f"trace_matched_operation_inclusive_latency({ratio:.1f}x)")
+    return scores, novelty, onset, reasons
 
 
 def _v2_trace_scores(
@@ -880,6 +935,8 @@ def rank_causal_case(
 ) -> dict[str, Any]:
     """Run the modular large-mesh causal RCA engine with competing hypotheses & calibration."""
     cfg = config or CausalEngineConfig()
+    if cfg.require_observed_trace_comparability and (cfg.cal_slope is not None or cfg.cal_intercept is not None):
+        raise ValueError("observed operation trace mode requires separately qualified calibration")
     if cfg.enable_directional_peer_control:
         if precomputed_metrics is not None:
             raise ValueError("v6 requires source metrics, not unbound precomputed scores")
@@ -1010,7 +1067,11 @@ def rank_causal_case(
             if d_pts > 0.0 or s_pts > 0.0:
                 log_reasons[s] = list(raw_r)
 
-    if is_v2_trace:
+    if cfg.require_observed_trace_comparability:
+        tr_errlat_s, tr_novop_s, tr_onset, tr_reasons = _observed_operation_trace_scores(
+            candidates, use_trace_src or {}
+        )
+    elif is_v2_trace:
         tr_errlat_s, tr_novop_s, tr_onset, tr_reasons = _v2_trace_scores(
             candidates,
             use_trace_src or {},
@@ -1037,7 +1098,7 @@ def rank_causal_case(
     fwd_adj: dict[str, set[str]] = defaultdict(set)
     rev_adj: dict[str, set[str]] = defaultdict(set)
     edge_meta: dict[tuple[str, str], dict[str, Any]] = {}
-    if cfg.use_topology and use_trace_src:
+    if cfg.use_topology and use_trace_src and not cfg.require_observed_trace_comparability:
         for em in use_trace_src.get("edges_v2") or []:
             u, v = em.get("caller"), em.get("callee")
             if u in cand_set and v in cand_set and u != v:
@@ -1427,6 +1488,10 @@ def rank_causal_case(
             lims.append("no_observed_topology")
         elif dep_notes[svc] == "call_graph_blind_spot_isolated_node":
             lims.append("uninstrumented_call_graph_blind_spot")
+        if cfg.require_observed_trace_comparability and use_trace_src:
+            lims.append("matched_observed_operation_symptoms_not_proof_of_causality")
+            if cfg.use_topology:
+                lims.append("trace_graph_not_qualified_for_attribution")
         if abstain:
             lims.append(f"abstain:{abstain_reason}")
 

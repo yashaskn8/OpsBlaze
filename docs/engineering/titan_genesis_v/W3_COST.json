@@ -1,0 +1,47 @@
+{
+  "scope": "fully observed controlled resource parity; no labels or accuracy",
+  "timing": "warmed interpreter; one CPU BLAS thread; peak is Python-traced, not RSS",
+  "shape": [
+    180,
+    6
+  ],
+  "seed": 142233,
+  "arms": 18,
+  "results": {
+    "candidate": {
+      "calls": 31,
+      "cpu_ms_per_call": 0.8243868387096766,
+      "p50_ms": 0.7823910000297474,
+      "p95_ms": 1.2278684999955658,
+      "peak_python_traced_bytes": 26596
+    },
+    "matched_single": {
+      "calls": 31,
+      "cpu_ms_per_call": 0.751543419354839,
+      "p50_ms": 0.7215960000621635,
+      "p95_ms": 0.8801894999805882,
+      "peak_python_traced_bytes": 26596
+    },
+    "max_family": {
+      "calls": 31,
+      "cpu_ms_per_call": 0.6612965161290314,
+      "p50_ms": 0.6268079999927068,
+      "p95_ms": 0.8906039999487803,
+      "peak_python_traced_bytes": 26596
+    },
+    "all_18_arms": {
+      "calls": 31,
+      "cpu_ms_per_call": 2.8848541290322576,
+      "p50_ms": 2.433203999999023,
+      "p95_ms": 4.7960680000187494,
+      "peak_python_traced_bytes": 43544
+    },
+    "both_native_profiles": {
+      "calls": 31,
+      "cpu_ms_per_call": 29.217026709677413,
+      "p50_ms": 25.480558000026576,
+      "p95_ms": 57.98023999994939,
+      "peak_python_traced_bytes": 235102
+    }
+  }
+}

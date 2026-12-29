@@ -280,6 +280,15 @@ def _corroborated_runtime_fault(
     return cause, [runtime.evidence_id, current_health.evidence_id]
 
 
+def _finite_observed_number(value: object) -> bool:
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value)
+    except OverflowError:
+        return False
+
+
 def _infer_service_fault_signals(
     service: str,
     records: list[OperationalEvidenceRecord],
@@ -473,12 +482,11 @@ def _infer_service_fault_signals(
     for rec in by_kind.get("timeseries_metrics", []):
         p = rec.payload
         shift = p.get("max_shift_score", 0.0)
-        if (p.get("anomalous") is not True or type(shift) not in (int, float)
-                or not math.isfinite(shift) or shift < 2.5):
+        if (p.get("anomalous") is not True or not _finite_observed_number(shift) or shift < 2.5):
             continue
         offset = p.get("earliest_onset_offset")
         if (
-            (type(offset) in (int, float) and math.isfinite(offset) and offset >= 0)
+            (_finite_observed_number(offset) and offset >= 0)
             and (earliest_onset_offset is None or offset < earliest_onset_offset)
         ):
             earliest_onset_offset = float(offset)
@@ -489,8 +497,7 @@ def _infer_service_fault_signals(
         mechanisms: dict[FaultClass, float] = {}
         for indicator, detail in scores.items() if isinstance(scores, dict) else ():
             value = detail.get("score") if isinstance(detail, dict) else None
-            if (not isinstance(indicator, str) or type(value) not in (int, float)
-                    or not math.isfinite(value) or value < 2.5):
+            if (not isinstance(indicator, str) or not _finite_observed_number(value) or value < 2.5):
                 continue
             name = indicator.lower()
             if any(token in name for token in ("cpu", "mem", "queue", "pool")):
@@ -572,6 +579,94 @@ def _conflicting_citations(
     return conflicts
 
 
+@dataclass(frozen=True)
+class SampledChange:
+    domain: str
+    start: datetime
+    end: datetime
+    prior: datetime
+    run_start: datetime
+    run_end: datetime
+    evidence_ids: tuple[str, ...]
+
+
+def _sampled_change(records: Sequence[OperationalEvidenceRecord]) -> SampledChange | None:
+    """Require consistent clock-bound windows for all qualifying metric snapshots.
+
+    This binds a retrospective run selected using the whole observed block,
+    not the time the detector could warn or the onset of a physical failure. A digest binds the stated clock, not its authenticity.
+    """
+    found: list[SampledChange] = []
+    for r in records:
+        p = r.payload
+        score = p.get("max_shift_score")
+        if r.source_kind != "timeseries_metrics" or p.get("anomalous") is not True:
+            continue
+        if not _finite_observed_number(score) or score < 2.5:
+            return None
+        w = p.get("sampled_change_window")
+        if not isinstance(w, dict) or p.get("out_of_range_indicator_count"):
+            return None
+        domain = w.get("clock_domain")
+        offset, count = w.get("offset_steps"), w.get("sample_count")
+        if (not isinstance(domain, str) or not 1 <= len(domain) <= 80 or domain != domain.strip()
+                or not domain.isprintable() or type(offset) is not int or type(count) is not int
+                or type(p.get("earliest_onset_offset")) is not int
+                or offset != p["earliest_onset_offset"] or not 1 <= offset < count <= 10000):
+            return None
+        indicators = p.get("indicator_scores")
+        if not isinstance(indicators, dict):
+            return None
+        positions = [
+            item["onset_offset_steps"] for item in indicators.values()
+            if (isinstance(item, dict) and type(item.get("score")) in (int, float)
+                and _finite_observed_number(item["score"])
+                and 2.5 <= item["score"] <= score and type(item.get("onset_offset_steps")) is int)
+        ]
+        if not positions or min(positions) != offset:
+            return None
+        interval, persistence = w.get("sample_interval_microseconds"), w.get("persistence_samples")
+        if (type(interval) is not int or not 0 < interval <= 86_400_000_000
+                or type(persistence) is not int or persistence != min(5, count)
+                or offset + persistence > count):
+            return None
+        start, end, prior, run_start, run_end = (
+            _parse_iso(w.get(k)) for k in ("window_start", "window_end", "prior_sample",
+                                          "retrospective_run_start_sample", "run_end_sample")
+        )
+        step = timedelta(microseconds=interval)
+        if (any(t is None for t in (start, end, prior, run_start, run_end))
+                or not start <= prior < run_start <= run_end <= end <= r.observed_at
+                or prior-start != step*(offset-1) or run_start-start != step*offset
+                or run_end-start != step*(offset+persistence-1) or end-start != step*(count-1)):
+            return None
+        found.append(SampledChange(domain, start, end, prior, run_start, run_end, (r.evidence_id,)))
+    if not found:
+        return None
+    first = found[0]
+    identity = (first.domain, first.start, first.end, first.prior, first.run_start, first.run_end)
+    if any((w.domain, w.start, w.end, w.prior, w.run_start, w.run_end) != identity for w in found):
+        return None
+    return SampledChange(*identity, tuple(sorted({eid for w in found for eid in w.evidence_ids})))
+
+
+def _measured_precedence(caller: SampledChange | None, dep: SampledChange | None) -> str:
+    """Order two retrospectively chosen run-start intervals only on a shared declared clock.
+
+    The observed windows must cover both detections. Leave a two-second
+    deadband in actual UTC time, not in a number of samples.
+    """
+    if (caller is None or dep is None or caller.domain != dep.domain
+            or max(caller.start, dep.start) > min(caller.prior, dep.prior)
+            or min(caller.end, dep.end) < max(caller.run_end, dep.run_end)):
+        return "unknown"
+    if caller.prior - dep.run_start > timedelta(seconds=2):
+        return "dependency_earlier"
+    if dep.prior - caller.run_start > timedelta(seconds=2):
+        return "caller_earlier"
+    return "unknown"
+
+
 def analyze_operational_evidence(
     records: Sequence[OperationalEvidenceRecord],
     *,
@@ -579,8 +674,15 @@ def analyze_operational_evidence(
     onset_time: datetime | None = None,
     calibrator: Callable[[float], float] | None = None,
     runtime_diagnostics_service: str | None = None,
+    require_measured_dependency_order: bool = False,
 ) -> InvestigationReport:
-    """Perform dependency-aware, multi-hypothesis causal investigation over provenance-bearing records."""
+    """Investigate evidence, optionally requiring comparable sampled clocks for ancestry.
+
+    The opt-in mode has no production selection path. It declines directional
+    attribution on missing clocks rather than interpreting sample indices as seconds.
+    """
+    if type(require_measured_dependency_order) is not bool:
+        raise ValueError("require_measured_dependency_order must be boolean")
     ref_now = (now or datetime.now(UTC)).astimezone(UTC)
     valid_records: list[OperationalEvidenceRecord] = []
     stale_records: list[OperationalEvidenceRecord] = []
@@ -728,6 +830,10 @@ def analyze_operational_evidence(
     service_roles: dict[str, HypothesisRole] = {}
     root_services: set[str] = set()
     symptom_services: set[str] = set()
+    unresolved_order: set[str] = set()
+    measured_changes = ({svc: _sampled_change(by_service[svc]) for svc in services}
+                        if require_measured_dependency_order else {})
+    witnessed_callers: dict[str, set[str]] = {}
 
     # Pass 1: Determine which degraded services are explained by a failing downstream dependency.
     for svc in services:
@@ -738,6 +844,38 @@ def analyze_operational_evidence(
         explained_by_dep = False
         ambiguous_cycle = False
         for dep in failing_deps:
+            if require_measured_dependency_order:
+                caller_clock, dep_clock = measured_changes[svc], measured_changes[dep]
+                order = _measured_precedence(caller_clock, dep_clock)
+                if order == "caller_earlier":
+                    # This sampled evidence does not support the downstream
+                    # candidate explaining the already-measured caller change.
+                    continue
+                if (order != "dependency_earlier" or (svc, dep) not in trace_error_edges
+                        or caller_clock is None or dep_clock is None):
+                    if fault_cls == "application_failure":
+                        unresolved_order.add(svc)
+                    continue
+                # One observed direct failed edge plus compatible clocked
+                # changes is only a path hypothesis; do not bridge unobserved
+                # intermediate nodes or claim a counterfactual intervention.
+                temporal_relations.append({
+                    "relation": "DEPENDENCY_PROPAGATION",
+                    "claim_kind": "direct_retrospective_dependency_hypothesis",
+                    "root_candidate": dep,
+                    "affected_caller": svc,
+                    "clock_domain": dep_clock.domain,
+                    "dep_run_start_sample": dep_clock.run_start.isoformat(),
+                    "dep_run_end_sample": dep_clock.run_end.isoformat(),
+                    "caller_run_start_sample": caller_clock.run_start.isoformat(),
+                    "caller_run_end_sample": caller_clock.run_end.isoformat(),
+                    "supporting_evidence_ids": sorted({*caller_clock.evidence_ids, *dep_clock.evidence_ids,
+                                                       trace_error_edges[(svc, dep)][1]}),
+                })
+                witnessed_callers.setdefault(dep, set()).add(svc)
+                if fault_cls == "application_failure":
+                    explained_by_dep = True
+                continue
             svc_off = signals[svc]["earliest_onset_offset"]
             dep_off = signals[dep]["earliest_onset_offset"]
             if svc in downstream_map[dep]:
@@ -765,7 +903,7 @@ def analyze_operational_evidence(
         if explained_by_dep:
             service_roles[svc] = "SYMPTOM"
             symptom_services.add(svc)
-        elif ambiguous_cycle:
+        elif ambiguous_cycle or svc in unresolved_order:
             service_roles[svc] = "INSUFFICIENT_EVIDENCE"
         else:
             service_roles[svc] = "ROOT_CAUSE"
@@ -785,10 +923,11 @@ def analyze_operational_evidence(
         if svc in primary_local:
             primary_fault, base_score, sup_ids, ctr_ids = primary_local[svc]
             role = service_roles[svc]
-            corroborating_callers = [
-                c for c in sorted(callers_of.get(svc, set()))
-                if c in symptom_services or bool(signals[c]["degraded_ids"])
-            ]
+            corroborating_callers = (
+                sorted(witnessed_callers.get(svc, set())) if require_measured_dependency_order else
+                [c for c in sorted(callers_of.get(svc, set()))
+                 if c in symptom_services or bool(signals[c]["degraded_ids"])]
+            )
             caller_boost = min(2.5, 1.0 * len(corroborating_callers)) if role == "ROOT_CAUSE" else 0.0
             final_score = round(base_score + caller_boost, 4)
             if role == "SYMPTOM":
@@ -807,7 +946,8 @@ def analyze_operational_evidence(
             elif role == "SYMPTOM":
                 precedence = "explained_by_downstream_dependency"
             elif role == "INSUFFICIENT_EVIDENCE":
-                precedence = "unresolved_dependency_cycle"
+                precedence = ("unresolved_measured_dependency_order" if svc in unresolved_order
+                              else "unresolved_dependency_cycle")
             else:
                 precedence = "local_primary_observation"
 
@@ -823,7 +963,9 @@ def analyze_operational_evidence(
                 missing_evidence_kinds=missing_kinds,
                 temporal_precedence=precedence,
                 rationale=(
-                    f"Failing dependencies form a cycle around {svc} without a clear onset order."
+                    (f"Available observations do not resolve dependency order for {svc}."
+                     if svc in unresolved_order else
+                     f"Failing dependencies form a cycle around {svc} without a clear onset order.")
                     if role == "INSUFFICIENT_EVIDENCE"
                     else f"{svc} exhibits corroborated {primary_fault} ({len(sup_ids)} fresh evidence records"
                     + (f", corroborated by callers {corroborating_callers}" if corroborating_callers and role == "ROOT_CAUSE" else "")
@@ -917,6 +1059,10 @@ def analyze_operational_evidence(
 
     # Detect uncorroborated degradation or missing telemetry -> ABSTAIN safely.
     any_degraded = any(bool(sig["degraded_ids"]) for sig in signals.values())
+    if require_measured_dependency_order and any(
+        service_roles.get(svc) == "INSUFFICIENT_EVIDENCE" for svc in unresolved_order
+    ):
+        abstention_reasons.append("UNRESOLVED_MEASURED_DEPENDENCY_ORDER")
     if not valid_records:
         abstention_reasons.append("NO_VALID_FRESH_EVIDENCE")
     if any_degraded and not root_services and not abstention_reasons:
@@ -1012,6 +1158,8 @@ def analyze_operational_evidence(
             "corrupted": len(corrupted_ids),
             "missing": len(missing_records),
             "unavailable": len(unavailable_records),
+            **({"root_set_complete": False, "root_set_scope": "measured_dependency_order_hypotheses"}
+               if require_measured_dependency_order else {}),
             **({"conflicting_identities": len(conflicting_ids),
                 "conflicting_identity_records": conflicting_identity_records,
                 "identity_conflict_digest_overlap": conflict_digest_overlap} if conflicting_ids else {}),

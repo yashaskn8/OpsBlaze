@@ -1,0 +1,1158 @@
+{
+  "bootstrap_defined": 2000,
+  "candidate_sha256": "8bb13339f19e17ffd30a3df12eafb1f4c3cac4bacc18a136802468c587bd69e0",
+  "declared_events": 30,
+  "evaluated_arms": 10,
+  "event_source_sha256": "74b06ec08f52805b9066cc9e5f5cc74b9e7c7463b18c93e9c17c5dbca2912978",
+  "evidence_scope": "Previously ungraded scheduled-building-event proxy; not technical fault or enterprise transfer.",
+  "gates": {
+    "average_precision": false,
+    "cpu_budget": false,
+    "event_margin": false,
+    "median_common_delay": true,
+    "outside_starts": false,
+    "point_f1": false,
+    "point_fpr": false,
+    "positive_paired_lower": false,
+    "process_rss_budget": true,
+    "strict_absolute": false,
+    "vus_pr": false,
+    "worst_week_common_delay": true
+  },
+  "grade": "rejected",
+  "judge_sha256": "318e0117a71a7e3c1ddf009d521667806345543dfde3195612f4e6c8ba0ce0c6",
+  "limitations": "Seven chronological weeks on one building, scheduled events not system faults; calendar clock has no verified timezone offset and no DST correction. Procedurally blind under common OS.",
+  "median_shared_delays_seconds_candidate_baseline": [
+    1800.0,
+    1800.0
+  ],
+  "methods": {
+    "dual_huber": {
+      "average_precision": 0.2260116655932812,
+      "duplicate_starts": 1,
+      "event_precision": 0.35714285714285715,
+      "event_recall": 0.4166666666666667,
+      "events": 12,
+      "false_starts_per_observed_day": 0.16326530612244897,
+      "hits": 5,
+      "median_hit_delay_seconds": 0.0,
+      "misses": 7,
+      "negative_slots": 2294,
+      "outside_starts": 8,
+      "point_f1": 0.3584905660377358,
+      "point_fpr": 0.012641673931996512,
+      "positive_slots": 58,
+      "starts": 14,
+      "strict_event_f1": 0.38461538461538464,
+      "vus_pr": 0.3674,
+      "week_alert_starts": [
+        1,
+        0,
+        3,
+        2,
+        1,
+        4,
+        3
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        1,
+        0,
+        2,
+        1,
+        0,
+        1,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        12600.0,
+        null,
+        0.0,
+        0.0,
+        null,
+        7200.0,
+        null
+      ],
+      "week_outside_starts": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        2,
+        3
+      ],
+      "worst_week_false_starts": 3
+    },
+    "fast_reference": {
+      "average_precision": 0.10785652783225633,
+      "duplicate_starts": 0,
+      "event_precision": 0.047619047619047616,
+      "event_recall": 0.08333333333333333,
+      "events": 12,
+      "false_starts_per_observed_day": 0.40816326530612246,
+      "hits": 1,
+      "median_hit_delay_seconds": 5400.0,
+      "misses": 11,
+      "negative_slots": 2294,
+      "outside_starts": 20,
+      "point_f1": 0.021505376344086023,
+      "point_fpr": 0.014821272885789015,
+      "positive_slots": 58,
+      "starts": 21,
+      "strict_event_f1": 0.06060606060606061,
+      "vus_pr": 0.1877,
+      "week_alert_starts": [
+        8,
+        1,
+        0,
+        2,
+        3,
+        3,
+        4
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        5400.0,
+        null
+      ],
+      "week_outside_starts": [
+        8,
+        1,
+        0,
+        2,
+        3,
+        2,
+        4
+      ],
+      "worst_week_false_starts": 8
+    },
+    "fast_reference_gate": {
+      "average_precision": 0.10785652783225633,
+      "duplicate_starts": 0,
+      "event_precision": 0.05555555555555555,
+      "event_recall": 0.08333333333333333,
+      "events": 12,
+      "false_starts_per_observed_day": 0.3469387755102041,
+      "hits": 1,
+      "median_hit_delay_seconds": 5400.0,
+      "misses": 11,
+      "negative_slots": 2294,
+      "outside_starts": 17,
+      "point_f1": 0.03508771929824561,
+      "point_fpr": 0.023539668700959023,
+      "positive_slots": 58,
+      "starts": 18,
+      "strict_event_f1": 0.06666666666666667,
+      "vus_pr": 0.1877,
+      "week_alert_starts": [
+        5,
+        1,
+        0,
+        2,
+        3,
+        3,
+        4
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        1,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        5400.0,
+        null
+      ],
+      "week_outside_starts": [
+        5,
+        1,
+        0,
+        2,
+        3,
+        2,
+        4
+      ],
+      "worst_week_false_starts": 5
+    },
+    "fixed_conditional": {
+      "average_precision": 0.08555423620022691,
+      "duplicate_starts": 0,
+      "event_precision": 0.029411764705882353,
+      "event_recall": 0.08333333333333333,
+      "events": 12,
+      "false_starts_per_observed_day": 0.673469387755102,
+      "hits": 1,
+      "median_hit_delay_seconds": 7200.0,
+      "misses": 11,
+      "negative_slots": 2294,
+      "outside_starts": 33,
+      "point_f1": 0.017857142857142856,
+      "point_fpr": 0.023103748910200523,
+      "positive_slots": 58,
+      "starts": 34,
+      "strict_event_f1": 0.043478260869565216,
+      "vus_pr": 0.1674,
+      "week_alert_starts": [
+        7,
+        0,
+        5,
+        3,
+        5,
+        8,
+        6
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        0,
+        0,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        null,
+        null,
+        null,
+        7200.0,
+        null,
+        null,
+        null
+      ],
+      "week_outside_starts": [
+        7,
+        0,
+        5,
+        2,
+        5,
+        8,
+        6
+      ],
+      "worst_week_false_starts": 8
+    },
+    "iv": {
+      "average_precision": 0.20410976450701973,
+      "duplicate_starts": 1,
+      "event_precision": 0.3333333333333333,
+      "event_recall": 0.25,
+      "events": 12,
+      "false_starts_per_observed_day": 0.10204081632653061,
+      "hits": 3,
+      "median_hit_delay_seconds": 10800.0,
+      "misses": 9,
+      "negative_slots": 2294,
+      "outside_starts": 5,
+      "point_f1": 0.15384615384615385,
+      "point_fpr": 0.006102877070619006,
+      "positive_slots": 58,
+      "starts": 9,
+      "strict_event_f1": 0.2857142857142857,
+      "vus_pr": 0.3135,
+      "week_alert_starts": [
+        2,
+        0,
+        1,
+        0,
+        0,
+        2,
+        4
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        14400.0,
+        null,
+        0.0,
+        null,
+        null,
+        10800.0,
+        null
+      ],
+      "week_outside_starts": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      "worst_week_false_starts": 4
+    },
+    "marginal": {
+      "average_precision": 0.17157573169954615,
+      "duplicate_starts": 0,
+      "event_precision": 0.45454545454545453,
+      "event_recall": 0.4166666666666667,
+      "events": 12,
+      "false_starts_per_observed_day": 0.12244897959183673,
+      "hits": 5,
+      "median_hit_delay_seconds": 3600.0,
+      "misses": 7,
+      "negative_slots": 2294,
+      "outside_starts": 6,
+      "point_f1": 0.2831858407079646,
+      "point_fpr": 0.017000871839581516,
+      "positive_slots": 58,
+      "starts": 11,
+      "strict_event_f1": 0.43478260869565216,
+      "vus_pr": 0.302,
+      "week_alert_starts": [
+        1,
+        0,
+        3,
+        2,
+        1,
+        1,
+        3
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        1,
+        0,
+        2,
+        1,
+        0,
+        1,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        14400.0,
+        null,
+        1800.0,
+        1800.0,
+        null,
+        7200.0,
+        null
+      ],
+      "week_outside_starts": [
+        0,
+        0,
+        1,
+        1,
+        1,
+        0,
+        3
+      ],
+      "worst_week_false_starts": 3
+    },
+    "multivariate_quad": {
+      "average_precision": 0.21968213914303772,
+      "duplicate_starts": 0,
+      "event_precision": 0.3333333333333333,
+      "event_recall": 0.3333333333333333,
+      "events": 12,
+      "false_starts_per_observed_day": 0.16326530612244897,
+      "hits": 4,
+      "median_hit_delay_seconds": 5400.0,
+      "misses": 8,
+      "negative_slots": 2294,
+      "outside_starts": 8,
+      "point_f1": 0.3333333333333333,
+      "point_fpr": 0.00959023539668701,
+      "positive_slots": 58,
+      "starts": 12,
+      "strict_event_f1": 0.3333333333333333,
+      "vus_pr": 0.347,
+      "week_alert_starts": [
+        2,
+        0,
+        2,
+        1,
+        0,
+        2,
+        5
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        1,
+        0,
+        2,
+        0,
+        0,
+        1,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        12600.0,
+        null,
+        0.0,
+        null,
+        null,
+        10800.0,
+        null
+      ],
+      "week_outside_starts": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        1,
+        5
+      ],
+      "worst_week_false_starts": 5
+    },
+    "phase_only": {
+      "average_precision": 0.14829590537572704,
+      "duplicate_starts": 0,
+      "event_precision": 0.12121212121212122,
+      "event_recall": 0.3333333333333333,
+      "events": 12,
+      "false_starts_per_observed_day": 0.5918367346938775,
+      "hits": 4,
+      "median_hit_delay_seconds": 900.0,
+      "misses": 8,
+      "negative_slots": 2294,
+      "outside_starts": 29,
+      "point_f1": 0.17777777777777778,
+      "point_fpr": 0.08195292066259809,
+      "positive_slots": 58,
+      "starts": 33,
+      "strict_event_f1": 0.17777777777777778,
+      "vus_pr": 0.2154,
+      "week_alert_starts": [
+        4,
+        7,
+        6,
+        2,
+        4,
+        5,
+        5
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        0,
+        0,
+        1,
+        0,
+        1,
+        2,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        null,
+        null,
+        0.0,
+        null,
+        1800.0,
+        3600.0,
+        null
+      ],
+      "week_outside_starts": [
+        4,
+        7,
+        5,
+        2,
+        3,
+        3,
+        5
+      ],
+      "worst_week_false_starts": 7
+    },
+    "phase_scan": {
+      "average_precision": 0.10871932881078035,
+      "duplicate_starts": 0,
+      "event_precision": 0.15384615384615385,
+      "event_recall": 0.3333333333333333,
+      "events": 12,
+      "false_starts_per_observed_day": 0.4489795918367347,
+      "hits": 4,
+      "median_hit_delay_seconds": 900.0,
+      "misses": 8,
+      "negative_slots": 2294,
+      "outside_starts": 22,
+      "point_f1": 0.11059907834101383,
+      "point_fpr": 0.24280732345248474,
+      "positive_slots": 58,
+      "starts": 26,
+      "strict_event_f1": 0.21052631578947367,
+      "vus_pr": 0.2003,
+      "week_alert_starts": [
+        3,
+        5,
+        2,
+        3,
+        5,
+        4,
+        4
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        0,
+        0,
+        1,
+        1,
+        0,
+        2,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        null,
+        null,
+        0.0,
+        1800.0,
+        null,
+        2700.0,
+        null
+      ],
+      "week_outside_starts": [
+        3,
+        5,
+        1,
+        2,
+        5,
+        2,
+        4
+      ],
+      "worst_week_false_starts": 5
+    },
+    "signed_root": {
+      "average_precision": 0.2536549353569243,
+      "duplicate_starts": 1,
+      "event_precision": 0.42857142857142855,
+      "event_recall": 0.25,
+      "events": 12,
+      "false_starts_per_observed_day": 0.061224489795918366,
+      "hits": 3,
+      "median_hit_delay_seconds": 10800.0,
+      "misses": 9,
+      "negative_slots": 2294,
+      "outside_starts": 3,
+      "point_f1": 0.19753086419753085,
+      "point_fpr": 0.006538796861377506,
+      "positive_slots": 58,
+      "starts": 7,
+      "strict_event_f1": 0.3157894736842105,
+      "vus_pr": 0.3762,
+      "week_alert_starts": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        2,
+        3
+      ],
+      "week_event_counts": [
+        2,
+        0,
+        3,
+        2,
+        2,
+        3,
+        0
+      ],
+      "week_event_hits": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        1,
+        0
+      ],
+      "week_median_hit_delay_seconds": [
+        14400.0,
+        null,
+        0.0,
+        null,
+        null,
+        10800.0,
+        null
+      ],
+      "week_outside_starts": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        3
+      ],
+      "worst_week_false_starts": 3
+    }
+  },
+  "paired_week_bootstrap_delta_f1_ci95": [
+    -0.41680672268907565,
+    -0.029297924297924337
+  ],
+  "predict_sha256": "064c233d0dd3f1f2bfb5b7c844b68bf52b173f80a581c4ba06c844c47ba44506",
+  "promotion_eligible": false,
+  "resource": {
+    "dual_huber": {
+      "cpu_s": 0.03991124800000012,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.014932423999999944,
+          "rows": 336,
+          "wall_s": 0.014934308000079
+        },
+        {
+          "cpu_s": 0.017307688999999904,
+          "rows": 672,
+          "wall_s": 0.017309522000005018
+        },
+        {
+          "cpu_s": 0.023879360000000016,
+          "rows": 1008,
+          "wall_s": 0.023882615000047736
+        },
+        {
+          "cpu_s": 0.026649673999999957,
+          "rows": 1344,
+          "wall_s": 0.026651638999965144
+        },
+        {
+          "cpu_s": 0.03611786000000006,
+          "rows": 1680,
+          "wall_s": 0.03612209499999608
+        },
+        {
+          "cpu_s": 0.031994352999999975,
+          "rows": 2016,
+          "wall_s": 0.03199576100007562
+        },
+        {
+          "cpu_s": 0.03935387900000009,
+          "rows": 2352,
+          "wall_s": 0.03936793100001523
+        }
+      ],
+      "linux_process_peak_rss_kib": 107548,
+      "parameters": {
+        "entry": 4.381499485453373,
+        "release": 4.381499485453373
+      },
+      "wall_s": 0.039913634999948044
+    },
+    "fast_reference": {
+      "cpu_s": 0.005327587999999883,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.003175159000000205,
+          "rows": 336,
+          "wall_s": 0.003175207000026603
+        },
+        {
+          "cpu_s": 0.003198151999999954,
+          "rows": 672,
+          "wall_s": 0.0031996629999184734
+        },
+        {
+          "cpu_s": 0.003334014999999857,
+          "rows": 1008,
+          "wall_s": 0.0033346269999583456
+        },
+        {
+          "cpu_s": 0.003708335000000007,
+          "rows": 1344,
+          "wall_s": 0.003710783999963496
+        },
+        {
+          "cpu_s": 0.003845369999999848,
+          "rows": 1680,
+          "wall_s": 0.003847680000035325
+        },
+        {
+          "cpu_s": 0.004083564999999956,
+          "rows": 2016,
+          "wall_s": 0.004085658000008152
+        },
+        {
+          "cpu_s": 0.004682044000000163,
+          "rows": 2352,
+          "wall_s": 0.004682450000018434
+        }
+      ],
+      "linux_process_peak_rss_kib": 105024,
+      "parameters": {
+        "entry": 1.4676991606591465,
+        "release": 1.4676991606591465
+      },
+      "wall_s": 0.005326609999997345
+    },
+    "fast_reference_gate": {
+      "cpu_s": 0.007077877000000177,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.0028899869999998717,
+          "rows": 336,
+          "wall_s": 0.002890673000024435
+        },
+        {
+          "cpu_s": 0.003132599999999819,
+          "rows": 672,
+          "wall_s": 0.0031338289999212066
+        },
+        {
+          "cpu_s": 0.003900585000000012,
+          "rows": 1008,
+          "wall_s": 0.0039023240000233272
+        },
+        {
+          "cpu_s": 0.0033135670000001838,
+          "rows": 1344,
+          "wall_s": 0.0033166530000698913
+        },
+        {
+          "cpu_s": 0.00847290299999992,
+          "rows": 1680,
+          "wall_s": 0.008472935000099824
+        },
+        {
+          "cpu_s": 0.007438950999999916,
+          "rows": 2016,
+          "wall_s": 0.00743852000005063
+        },
+        {
+          "cpu_s": 0.00692728499999995,
+          "rows": 2352,
+          "wall_s": 0.006930103000058807
+        }
+      ],
+      "linux_process_peak_rss_kib": 107328,
+      "parameters": {
+        "entry": 1.4676991606591465,
+        "release": 1.2654961545194356
+      },
+      "wall_s": 0.007078403000036815
+    },
+    "fixed_conditional": {
+      "cpu_s": 0.005217553000000041,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.0031507229999998554,
+          "rows": 336,
+          "wall_s": 0.003151402999947095
+        },
+        {
+          "cpu_s": 0.0030773980000000645,
+          "rows": 672,
+          "wall_s": 0.0030783359999304594
+        },
+        {
+          "cpu_s": 0.003600172000000068,
+          "rows": 1008,
+          "wall_s": 0.0036015790000192283
+        },
+        {
+          "cpu_s": 0.0036628699999998737,
+          "rows": 1344,
+          "wall_s": 0.0036638259999790534
+        },
+        {
+          "cpu_s": 0.0036536029999998387,
+          "rows": 1680,
+          "wall_s": 0.0036545480000995667
+        },
+        {
+          "cpu_s": 0.0037542600000000093,
+          "rows": 2016,
+          "wall_s": 0.003755639000019073
+        },
+        {
+          "cpu_s": 0.004005829000000016,
+          "rows": 2352,
+          "wall_s": 0.004007322000006752
+        }
+      ],
+      "linux_process_peak_rss_kib": 104592,
+      "parameters": {
+        "entry": 1.656006915207515,
+        "release": 1.656006915207515
+      },
+      "wall_s": 0.005217515999902389
+    },
+    "iv": {
+      "cpu_s": 0.014051457999999961,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.005291863000000063,
+          "rows": 336,
+          "wall_s": 0.005292837000069994
+        },
+        {
+          "cpu_s": 0.005104561999999868,
+          "rows": 672,
+          "wall_s": 0.005151071000000229
+        },
+        {
+          "cpu_s": 0.005094853999999982,
+          "rows": 1008,
+          "wall_s": 0.0050964089999752105
+        },
+        {
+          "cpu_s": 0.007552141999999984,
+          "rows": 1344,
+          "wall_s": 0.007554518999995707
+        },
+        {
+          "cpu_s": 0.0077188729999999595,
+          "rows": 1680,
+          "wall_s": 0.00772186199992575
+        },
+        {
+          "cpu_s": 0.010120477999999933,
+          "rows": 2016,
+          "wall_s": 0.010120661999962977
+        },
+        {
+          "cpu_s": 0.010622386999999955,
+          "rows": 2352,
+          "wall_s": 0.010623256000030779
+        }
+      ],
+      "linux_process_peak_rss_kib": 107340,
+      "parameters": {
+        "entry": 0.9292915621242185
+      },
+      "wall_s": 0.014053292999960831
+    },
+    "marginal": {
+      "cpu_s": 0.0031464760000001757,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.004281796000000115,
+          "rows": 336,
+          "wall_s": 0.004285284000047795
+        },
+        {
+          "cpu_s": 0.002716603000000095,
+          "rows": 672,
+          "wall_s": 0.002717747000019699
+        },
+        {
+          "cpu_s": 0.002680895999999988,
+          "rows": 1008,
+          "wall_s": 0.0026816189999863127
+        },
+        {
+          "cpu_s": 0.002090195999999933,
+          "rows": 1344,
+          "wall_s": 0.0020903109999608205
+        },
+        {
+          "cpu_s": 0.0021753920000000537,
+          "rows": 1680,
+          "wall_s": 0.002176380999912908
+        },
+        {
+          "cpu_s": 0.004808519000000011,
+          "rows": 2016,
+          "wall_s": 0.004809580000028291
+        },
+        {
+          "cpu_s": 0.0027665459999999253,
+          "rows": 2352,
+          "wall_s": 0.0027695359999597713
+        }
+      ],
+      "linux_process_peak_rss_kib": 107224,
+      "parameters": {
+        "entry": 4.219041568085105,
+        "release": 4.219041568085105
+      },
+      "wall_s": 0.003145872999994026
+    },
+    "multivariate_quad": {
+      "cpu_s": 0.44573289699999985,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.04404921500000003,
+          "rows": 336,
+          "wall_s": 0.04405085100006545
+        },
+        {
+          "cpu_s": 0.047481642999999796,
+          "rows": 672,
+          "wall_s": 0.04748315900008038
+        },
+        {
+          "cpu_s": 0.04303968699999983,
+          "rows": 1008,
+          "wall_s": 0.043057269999962955
+        },
+        {
+          "cpu_s": 0.05044481799999989,
+          "rows": 1344,
+          "wall_s": 0.050456629999985125
+        },
+        {
+          "cpu_s": 0.05192248799999977,
+          "rows": 1680,
+          "wall_s": 0.05192645199997514
+        },
+        {
+          "cpu_s": 0.08576375200000008,
+          "rows": 2016,
+          "wall_s": 0.0857769519999465
+        },
+        {
+          "cpu_s": 0.07576010000000011,
+          "rows": 2352,
+          "wall_s": 0.07575709000002462
+        }
+      ],
+      "linux_process_peak_rss_kib": 140348,
+      "parameters": {
+        "entry": 3.8770851179857253,
+        "release": 3.8770851179857253
+      },
+      "wall_s": 0.4457721080000283
+    },
+    "phase_only": {
+      "cpu_s": 0.005968785999999948,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.010398957999999903,
+          "rows": 336,
+          "wall_s": 0.010399274999940644
+        },
+        {
+          "cpu_s": 0.0039986860000000846,
+          "rows": 672,
+          "wall_s": 0.00399999800004025
+        },
+        {
+          "cpu_s": 0.004178782999999964,
+          "rows": 1008,
+          "wall_s": 0.004180728000051204
+        },
+        {
+          "cpu_s": 0.003870046999999932,
+          "rows": 1344,
+          "wall_s": 0.003870845000051304
+        },
+        {
+          "cpu_s": 0.00835063399999969,
+          "rows": 1680,
+          "wall_s": 0.008351956999945287
+        },
+        {
+          "cpu_s": 0.005971801000000276,
+          "rows": 2016,
+          "wall_s": 0.0059725759999764705
+        },
+        {
+          "cpu_s": 0.019536671999999644,
+          "rows": 2352,
+          "wall_s": 0.01953811099997438
+        }
+      ],
+      "linux_process_peak_rss_kib": 104564,
+      "parameters": {
+        "entry": 1.3120811998332902,
+        "period": 336,
+        "release": 0.5160595296635447
+      },
+      "wall_s": 0.005970190000084585
+    },
+    "phase_scan": {
+      "cpu_s": 0.029234461000000156,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.011463506000000123,
+          "rows": 336,
+          "wall_s": 0.011465639999983068
+        },
+        {
+          "cpu_s": 0.009331985999999848,
+          "rows": 672,
+          "wall_s": 0.009333852999930059
+        },
+        {
+          "cpu_s": 0.01014480399999984,
+          "rows": 1008,
+          "wall_s": 0.010145668999939517
+        },
+        {
+          "cpu_s": 0.00900955399999992,
+          "rows": 1344,
+          "wall_s": 0.00901298900009806
+        },
+        {
+          "cpu_s": 0.011254145000000104,
+          "rows": 1680,
+          "wall_s": 0.01125726800000848
+        },
+        {
+          "cpu_s": 0.019389888000000077,
+          "rows": 2016,
+          "wall_s": 0.0194004520000135
+        },
+        {
+          "cpu_s": 0.01513230799999965,
+          "rows": 2352,
+          "wall_s": 0.015133301999981086
+        }
+      ],
+      "linux_process_peak_rss_kib": 107600,
+      "parameters": {
+        "entry": 1.483717702855437,
+        "period": 336,
+        "release": 0.7813931003975613
+      },
+      "wall_s": 0.029237309999984973
+    },
+    "signed_root": {
+      "cpu_s": 0.0025239360000000044,
+      "fit_cal_issue_prefix_costs": [
+        {
+          "cpu_s": 0.0007868699999999951,
+          "rows": 336,
+          "wall_s": 0.0007875899999589819
+        },
+        {
+          "cpu_s": 0.00210089400000002,
+          "rows": 672,
+          "wall_s": 0.0021514740000156962
+        },
+        {
+          "cpu_s": 0.0008545559999999508,
+          "rows": 1008,
+          "wall_s": 0.0008551170000146158
+        },
+        {
+          "cpu_s": 0.0010727930000000718,
+          "rows": 1344,
+          "wall_s": 0.0010729370000035487
+        },
+        {
+          "cpu_s": 0.0012380419999999948,
+          "rows": 1680,
+          "wall_s": 0.0012387379999836412
+        },
+        {
+          "cpu_s": 0.0009506950000000014,
+          "rows": 2016,
+          "wall_s": 0.000950647000081517
+        },
+        {
+          "cpu_s": 0.0010976199999999103,
+          "rows": 2352,
+          "wall_s": 0.0010977329999377616
+        }
+      ],
+      "linux_process_peak_rss_kib": 105800,
+      "parameters": {
+        "entry": 1.7888688935783956
+      },
+      "wall_s": 0.002523885999949016
+    }
+  },
+  "screen_pass": false,
+  "shared_hits": 3,
+  "sites": 1,
+  "source_data_sha256": "7c5b1d6af36488ba42b6fd89d8d0c63721cdc13143be2acdc4c9da0f5d83d12a",
+  "strongest_matched_event_f1": "marginal",
+  "worst_week_shared_medians_seconds_candidate_baseline": [
+    5400.0,
+    7200.0
+  ]
+}

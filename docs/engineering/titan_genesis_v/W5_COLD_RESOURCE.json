@@ -1,0 +1,80 @@
+{
+  "scope": "new interpreter process imports only the chosen method, builds the same 500-hour synthetic input, issues one request, exits; not installed HTTP API latency or field accuracy",
+  "candidate_source_sha256": "d5416de01fb5aed3e8d81e550db68d8d0ff9e4f9cd449862d6c854cc8356a4c7",
+  "affinity": [
+    6
+  ],
+  "blas_env": "1",
+  "rotated_fresh_processes": {
+    "native": [
+      {
+        "import_ms": 57.164853,
+        "first_call_ms": 41.230207,
+        "total_process_cpu_s": 0.154169329,
+        "peak_process_rss_kib": 12032,
+        "parent_process_to_exit_ms": 166.822913
+      },
+      {
+        "import_ms": 26.874814,
+        "first_call_ms": 38.119571,
+        "total_process_cpu_s": 0.092249592,
+        "peak_process_rss_kib": 12160,
+        "parent_process_to_exit_ms": 104.634926
+      },
+      {
+        "import_ms": 32.977605,
+        "first_call_ms": 43.960891,
+        "total_process_cpu_s": 0.114474115,
+        "peak_process_rss_kib": 12160,
+        "parent_process_to_exit_ms": 125.165485
+      }
+    ],
+    "IV": [
+      {
+        "import_ms": 131.780548,
+        "first_call_ms": 28.55363,
+        "total_process_cpu_s": 0.185866008,
+        "peak_process_rss_kib": 28908,
+        "parent_process_to_exit_ms": 219.674748
+      },
+      {
+        "import_ms": 106.147919,
+        "first_call_ms": 23.960648,
+        "total_process_cpu_s": 0.161758898,
+        "peak_process_rss_kib": 28924,
+        "parent_process_to_exit_ms": 188.876869
+      },
+      {
+        "import_ms": 109.317576,
+        "first_call_ms": 24.421424,
+        "total_process_cpu_s": 0.1637139,
+        "peak_process_rss_kib": 27284,
+        "parent_process_to_exit_ms": 187.421183
+      }
+    ],
+    "V": [
+      {
+        "import_ms": 105.183446,
+        "first_call_ms": 19.37081,
+        "total_process_cpu_s": 0.159846228,
+        "peak_process_rss_kib": 26672,
+        "parent_process_to_exit_ms": 181.444198
+      },
+      {
+        "import_ms": 108.257164,
+        "first_call_ms": 24.524648,
+        "total_process_cpu_s": 0.165783544,
+        "peak_process_rss_kib": 26780,
+        "parent_process_to_exit_ms": 189.231516
+      },
+      {
+        "import_ms": 94.244245,
+        "first_call_ms": 25.45735,
+        "total_process_cpu_s": 0.153352675,
+        "peak_process_rss_kib": 28196,
+        "parent_process_to_exit_ms": 180.786322
+      }
+    ]
+  },
+  "os_cache": "not flushed"
+}

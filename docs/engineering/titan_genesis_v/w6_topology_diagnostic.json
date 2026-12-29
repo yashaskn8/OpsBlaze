@@ -1,0 +1,57 @@
+{
+  "by_condition": {
+    "braid": {
+      "any_oriented_edges": 738,
+      "common_directed_edges": 0,
+      "empty_common_directed_skeleton": 32,
+      "exactly_two_variants": 32,
+      "graphs": 32,
+      "representative_edges": 369
+    },
+    "heavy_tail": {
+      "any_oriented_edges": 718,
+      "common_directed_edges": 0,
+      "empty_common_directed_skeleton": 32,
+      "exactly_two_variants": 32,
+      "graphs": 32,
+      "representative_edges": 359
+    },
+    "hidden_driver": {
+      "any_oriented_edges": 690,
+      "common_directed_edges": 0,
+      "empty_common_directed_skeleton": 32,
+      "exactly_two_variants": 32,
+      "graphs": 32,
+      "representative_edges": 345
+    },
+    "nonlinear": {
+      "any_oriented_edges": 590,
+      "common_directed_edges": 0,
+      "empty_common_directed_skeleton": 32,
+      "exactly_two_variants": 32,
+      "graphs": 32,
+      "representative_edges": 295
+    },
+    "orientation": {
+      "any_oriented_edges": 586,
+      "common_directed_edges": 0,
+      "empty_common_directed_skeleton": 32,
+      "exactly_two_variants": 32,
+      "graphs": 32,
+      "representative_edges": 293
+    },
+    "serial": {
+      "any_oriented_edges": 678,
+      "common_directed_edges": 0,
+      "empty_common_directed_skeleton": 32,
+      "exactly_two_variants": 32,
+      "graphs": 32,
+      "representative_edges": 339
+    }
+  },
+  "kind": "Postscore diagnostic; no new independent accuracy; recompute normal-fitted graphs only. Never tune on this panel again.",
+  "note": "Opposite orientations can lead to no commonly supportable direction, even when the undirected adjacency is visible. Complete asserted only when model emits complete=True.",
+  "source_private_sha256": "7b847af291b7dc6d6a3f3001558511e08d82dd4d62faaa3f3818b3cfc3891bb3",
+  "source_public_sha256": "12ff374088496284f795b5b1bbc70ab10df0adc3e1393b05bf9765218fe03529",
+  "target_definition": "Simulator counterfactual changed-node and traversed structural edge proxy; not edge-specific causal certification."
+}

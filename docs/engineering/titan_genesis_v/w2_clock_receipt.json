@@ -1,0 +1,61 @@
+{
+  "HAI_20_07": {
+    "disclosed_points_per_second": 59,
+    "license": "CC BY-SA 4.0 (publisher)",
+    "metadata_only": true,
+    "raw_values_or_labels_accessed": false,
+    "reason": "exact observed target-point mapping unverified; chronology/overlap/constant columns need independent checks",
+    "reported_episodes": 38,
+    "reported_normal_hours": 177,
+    "reported_test_hours": 123,
+    "source_revision": "2a814cebc9a66b06c9e5cd545e2d72e65d383737",
+    "status": "NOT_ADMITTED"
+  },
+  "baseline": "345862b71dda4c760470af1fec85cd2e8d328e14",
+  "classification": "OPTIONAL_RESEARCH_ONLY_NOT_DEFAULT",
+  "controlled_numerical_defect": {
+    "client_cadence_s": 1,
+    "client_run_start_relative_s": 12,
+    "client_run_start_step": 12,
+    "legacy_roots": [
+      "store"
+    ],
+    "legacy_symptoms": [
+      "client"
+    ],
+    "same_utc_start": true,
+    "store_cadence_s": 10,
+    "store_run_start_relative_s": 50,
+    "store_run_start_step": 5,
+    "strict_asserted_complete_set": false,
+    "strict_candidate_roots": [
+      "client",
+      "store"
+    ],
+    "strict_directional_relations": 0
+  },
+  "files": {
+    "backend/investigator/causal_engine.py": "7bafd2fcdbd37149b58b0264986b367cd1bbef8b242ce9e34bd03ca3947bdca0",
+    "backend/probes/read_only_collectors.py": "1a733e3f870f798616603bcb7f1eec7bf5240eae60bb2c7387a65400e4d4b0d0",
+    "docs/engineering/titan_genesis_v/W2_CLOCK_AND_ARCHIVE_ADMISSION.md": "4b21c4de622583c37c66ecf7fe58123be06a3078bd3fd813f6c66a61be27cf1b",
+    "tests/test_genesis5_dependency_clock.py": "d8d733698d112f7ac4207b626c33a5f941357d4c2634e5f7b2cf448abc27df25"
+  },
+  "held_simulator_rejection_preserved": true,
+  "new_causal_candidate_sha256": "ca12d75c5105227c49dc00935b4934d9f1c732b4697ecc5c64edba4e044f9cbb",
+  "operational_actions": false,
+  "previous_research_commit": "e7600e10c200dbdd2750be1c46f0f2638bf5e017",
+  "published_iv_sha256": "1bc69be644b5208379a9849c58d382093e0a4ac4a791ab8267a27de0c87915d2",
+  "real_accuracy_gain_claimed": false,
+  "scoped_checks": {
+    "full_pytest": false,
+    "import_scan": {
+      "cycles": 0,
+      "edges": 2810,
+      "modules": 996
+    },
+    "legacy_plain_failures": 0,
+    "legacy_plain_functions_direct": 28,
+    "opt_in_failures": 0,
+    "opt_in_unittest": 5
+  }
+}

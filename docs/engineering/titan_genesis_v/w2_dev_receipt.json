@@ -1,0 +1,80 @@
+{
+  "alternatives": "(1->2) and (2->0), not true causal graphs",
+  "baseline": "345862b71dda4c760470af1fec85cd2e8d328e14",
+  "classification": "DETERMINISTIC_DEVELOPMENT_CONTROL_ONLY",
+  "decision": "out-of-reference parent makes node 2 unsupported under one proposed orientation",
+  "input": "seed17, iid Gaussian n500,d3,cal45x24 and obs24, shift +7 columns1,2",
+  "numpy": "2.3.5",
+  "outcomes": {
+    "iv_parent_scope_corrected": {
+      "alternatives": [
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "ambiguous": [
+        2
+      ],
+      "complete": false,
+      "fifteen_calls_cpu_ms": 300.878,
+      "selected": [
+        1
+      ],
+      "traced_peak_bytes": 201519,
+      "wall_median_ms": 17.055,
+      "wall_p95_ms": 37.924
+    },
+    "iv_published": {
+      "alternatives": [
+        [
+          1,
+          2
+        ]
+      ],
+      "ambiguous": [],
+      "complete": true,
+      "fifteen_calls_cpu_ms": 218.76,
+      "selected": [
+        1,
+        2
+      ],
+      "traced_peak_bytes": 201519,
+      "wall_median_ms": 12.467,
+      "wall_p95_ms": 22.726
+    },
+    "v_joint_repair": {
+      "alternatives": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          1
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "ambiguous": [
+        0,
+        2
+      ],
+      "complete": false,
+      "fifteen_calls_cpu_ms": 453.454,
+      "selected": [
+        1
+      ],
+      "traced_peak_bytes": 167988,
+      "wall_median_ms": 16.082,
+      "wall_p95_ms": 91.42
+    }
+  },
+  "python": "3.12.16",
+  "runtime": "single BLAS thread, shared host; no timing precision guarantee"
+}

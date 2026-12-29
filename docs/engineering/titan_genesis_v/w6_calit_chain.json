@@ -1,0 +1,11 @@
+{
+  "authority": "No true event names/clocks, raw features or predictions in Git. Common OS owner; procedural blindness only.",
+  "feature_projection": "numpy NPY little endian int64, C contiguous, shape (5040,2), columns [out sensor 7, in sensor 9], chronological local half-hour ending labels, ignore only 2 empty CSV lines",
+  "feature_projection_sha256": "342703683932b3b41536b7c2ab37818c4f3b06e222af4fd9113397fce5a0056e",
+  "predict_manifest_sha256": "b30ffe10ca8f4fe78c4b5307a13dd27cea2d4ddc339d13a19422e8692ca3e378",
+  "raw_data_member_sha256": "7c5b1d6af36488ba42b6fd89d8d0c63721cdc13143be2acdc4c9da0f5d83d12a",
+  "raw_event_member_sha256": "74b06ec08f52805b9066cc9e5f5cc74b9e7c7463b18c93e9c17c5dbca2912978",
+  "result_sha256": "f5ef694922ef5874a81dabbe551e9ae3e16abe2b2c6265390543478af78c33b1",
+  "sealed_npz_sha256": "064c233d0dd3f1f2bfb5b7c844b68bf52b173f80a581c4ba06c844c47ba44506",
+  "source_archive": "19cc7b40a4c44defe674f409862785fd65534c78e9ac144582373ec35848a4f1"
+}

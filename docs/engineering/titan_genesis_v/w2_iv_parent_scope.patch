@@ -1,0 +1,11 @@
+--- a/scripts/genesis4_causal.py
++++ b/scripts/genesis4_causal.py
+@@ -251,7 +251,7 @@
+     changed = marginal[-1] > np.quantile(marginal[:-1], .95, axis=0)
+     starts = [_onset(blocks[-1, :, i]) for i in range(d)]
+     serial, nonlinear = set(), set()
+-    for (orders, utilities), models, panel in zip(options, mechanisms, panels, strict=True):
++    for graph, (orders, utilities), models, panel in zip(family, options, mechanisms, panels, strict=True):
+         order = orders[-1]
+         size = int(np.argmax(utilities[-1])) if active else 0
+         roots = tuple(sorted(order[:size].tolist()))

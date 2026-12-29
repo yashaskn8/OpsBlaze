@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import asyncio
 import math
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.evaluation.telemetry_benchmark import (
+    MAX_SAMPLES,
     MetricScoreOverflow,
     sustained_shift_indicator_score,
 )
@@ -279,6 +280,51 @@ def collect_log_evidence(
     )
 
 
+def _sampled_change_window(
+    indicators: dict[str, tuple[list[float], list[float]]],
+    times: tuple[datetime, ...] | list[datetime] | None,
+    domain: str | None,
+    observed: datetime,
+    earliest: int | None,
+) -> dict[str, Any]:
+    """Bind a sampled detection position to supplied measurements, not probe wall time.
+
+    The run's start is retrospective: the scorer uses the entire post block.
+    Neither it nor the end of its persistence run is an online alert time.
+    The first post sample is left-censored. Missing or irregular coordinates keep
+    the numerical score available but cannot license a temporal assertion.
+    """
+    if (not isinstance(times, (list, tuple)) or not 2 <= len(times) <= MAX_SAMPLES
+            or not isinstance(domain, str) or not 1 <= len(domain) <= 80
+            or domain != domain.strip() or not domain.isprintable()
+            or type(earliest) is not int or not 1 <= earliest < len(times)
+            or any(len(post) != len(times) for _, post in indicators.values())
+            or any(not isinstance(t, datetime) or t.tzinfo is None or t.utcoffset() is None for t in times)):
+        return {}
+    try:
+        timeline = [t.astimezone(UTC) for t in times]
+    except (ValueError, OverflowError):
+        return {}
+    cadence = timeline[1] - timeline[0]
+    persistence = min(5, len(timeline))
+    if (timeline[-1] > observed or not timedelta(0) < cadence <= timedelta(days=1)
+            or any(b-a != cadence for a, b in zip(timeline, timeline[1:], strict=False))
+            or earliest + persistence > len(timeline)):
+        return {}
+    return {"sampled_change_window": {
+        "clock_domain": domain,
+        "window_start": timeline[0].isoformat(),
+        "window_end": timeline[-1].isoformat(),
+        "prior_sample": timeline[earliest-1].isoformat(),
+        "retrospective_run_start_sample": timeline[earliest].isoformat(),
+        "run_end_sample": timeline[earliest+persistence-1].isoformat(),
+        "sample_interval_microseconds": cadence // timedelta(microseconds=1),
+        "offset_steps": earliest,
+        "sample_count": len(times),
+        "persistence_samples": persistence,
+    }}
+
+
 def collect_metrics_evidence(
     service: str,
     indicators: dict[str, tuple[list[float], list[float]]],
@@ -286,8 +332,14 @@ def collect_metrics_evidence(
     source_id: str = "ts-metrics-collector",
     observed_at: datetime | None = None,
     freshness_window_seconds: int = DEFAULT_FRESHNESS_SECONDS,
+    post_sample_times: tuple[datetime, ...] | list[datetime] | None = None,
+    clock_domain: str | None = None,
 ) -> OperationalEvidenceRecord:
-    """Score pre/post metric series with the frozen sustained_shift_indicator_score."""
+    """Score pre/post series, optionally binding detections to measured post samples.
+
+    The optional clock domain denotes a declared common measurement timebase;
+    it does not establish source authenticity, clock synchronization or fault onset.
+    """
     observed = (observed_at or datetime.now(UTC)).astimezone(UTC)
     scored: dict[str, dict[str, Any]] = {}
     max_score = 0.0
@@ -350,6 +402,8 @@ def collect_metrics_evidence(
             "max_shift_score": round(max_score, 4),
             "earliest_onset_offset": earliest_onset,
             "anomalous": max_score >= anomaly_score,
+            **(_sampled_change_window(indicators, post_sample_times, clock_domain, observed, earliest_onset)
+               if not out_of_range else {}),
             **({"out_of_range_indicator_count": out_of_range} if out_of_range else {}),
         },
     )

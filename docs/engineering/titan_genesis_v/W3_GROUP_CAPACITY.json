@@ -1,0 +1,38 @@
+{
+  "0.0": {
+    "attainable_score_ceiling": 0.9880952380952381,
+    "calibration_at_ceiling": 2,
+    "best_attainable_rank": [
+      3,
+      100
+    ],
+    "can_ever_refer": true
+  },
+  "0.5": {
+    "attainable_score_ceiling": 0.9880952380952381,
+    "calibration_at_ceiling": 2,
+    "best_attainable_rank": [
+      3,
+      100
+    ],
+    "can_ever_refer": true
+  },
+  "0.9": {
+    "attainable_score_ceiling": 0.9880952380952381,
+    "calibration_at_ceiling": 3,
+    "best_attainable_rank": [
+      4,
+      100
+    ],
+    "can_ever_refer": true
+  },
+  "0.98": {
+    "attainable_score_ceiling": 0.9880952380952381,
+    "calibration_at_ceiling": 12,
+    "best_attainable_rank": [
+      13,
+      100
+    ],
+    "can_ever_refer": false
+  }
+}

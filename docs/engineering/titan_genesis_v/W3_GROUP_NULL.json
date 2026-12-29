@@ -1,0 +1,129 @@
+{
+  "seed": 781462,
+  "fresh_simulation_only": true,
+  "calibration_per_regime": 99,
+  "frozen_c1_sha256": "fecb391393bd937a76e27866eb004524d4ad7358b5c49d79cc6b98462b8d4f0c",
+  "frozen_c2_sha256": "5f7d5ed142f8897836a1187f77c8694ebd5e654dd19c696b8570b01b085b3af6",
+  "results": {
+    "0.0": {
+      "uncalibrated_blocks": {
+        "false_referrals": 14,
+        "healthy_total": 300,
+        "fraction": 0.04666666666666667,
+        "wilson95_conditional_on_realized_calibration": [
+          0.027998933682334012,
+          0.07679736022792105
+        ]
+      },
+      "matched_groups": {
+        "false_referrals": 10,
+        "healthy_total": 300,
+        "fraction": 0.03333333333333333,
+        "wilson95_conditional_on_realized_calibration": [
+          0.01820494733885481,
+          0.06026182580405482
+        ]
+      },
+      "incorrectly_assumed_iid_groups": {
+        "false_referrals": 10,
+        "healthy_total": 300,
+        "fraction": 0.03333333333333333,
+        "wilson95_conditional_on_realized_calibration": [
+          0.01820494733885481,
+          0.06026182580405482
+        ]
+      }
+    },
+    "0.5": {
+      "uncalibrated_blocks": {
+        "false_referrals": 17,
+        "healthy_total": 300,
+        "fraction": 0.056666666666666664,
+        "wilson95_conditional_on_realized_calibration": [
+          0.03567747646328951,
+          0.08886595802247463
+        ]
+      },
+      "matched_groups": {
+        "false_referrals": 23,
+        "healthy_total": 300,
+        "fraction": 0.07666666666666666,
+        "wilson95_conditional_on_realized_calibration": [
+          0.051627611786607464,
+          0.1124101038501748
+        ]
+      },
+      "incorrectly_assumed_iid_groups": {
+        "false_referrals": 14,
+        "healthy_total": 300,
+        "fraction": 0.04666666666666667,
+        "wilson95_conditional_on_realized_calibration": [
+          0.027998933682334012,
+          0.07679736022792105
+        ]
+      }
+    },
+    "0.9": {
+      "uncalibrated_blocks": {
+        "false_referrals": 37,
+        "healthy_total": 300,
+        "fraction": 0.12333333333333334,
+        "wilson95_conditional_on_realized_calibration": [
+          0.09081731429366795,
+          0.1653737240288234
+        ]
+      },
+      "matched_groups": {
+        "false_referrals": 13,
+        "healthy_total": 300,
+        "fraction": 0.043333333333333335,
+        "wilson95_conditional_on_realized_calibration": [
+          0.025496448084407246,
+          0.07271746563401146
+        ]
+      },
+      "incorrectly_assumed_iid_groups": {
+        "false_referrals": 32,
+        "healthy_total": 300,
+        "fraction": 0.10666666666666667,
+        "wilson95_conditional_on_realized_calibration": [
+          0.07657584904594214,
+          0.14670328831736743
+        ]
+      }
+    },
+    "0.98": {
+      "uncalibrated_blocks": {
+        "false_referrals": 82,
+        "healthy_total": 300,
+        "fraction": 0.2733333333333333,
+        "wilson95_conditional_on_realized_calibration": [
+          0.22600557283569578,
+          0.3263925741194317
+        ]
+      },
+      "matched_groups": {
+        "false_referrals": 0,
+        "healthy_total": 300,
+        "fraction": 0.0,
+        "wilson95_conditional_on_realized_calibration": [
+          8.673617379884035e-19,
+          0.012642971224546034
+        ]
+      },
+      "incorrectly_assumed_iid_groups": {
+        "false_referrals": 70,
+        "healthy_total": 300,
+        "fraction": 0.23333333333333334,
+        "wilson95_conditional_on_realized_calibration": [
+          0.18902823823172718,
+          0.28438134642136403
+        ]
+      }
+    }
+  },
+  "positive_examples": 0,
+  "incident_accuracy": null,
+  "field_support": null,
+  "note": "Conditional Wilson intervals reflect evaluation sampling given a fixed 99-group reference; not uncertainty over repeated calibration sets. Cross-regime arm intentionally violates exchangeability."
+}

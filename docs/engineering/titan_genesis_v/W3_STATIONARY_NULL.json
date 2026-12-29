@@ -1,0 +1,176 @@
+{
+  "design": "all-normal simulation: 300 independent stationary runs per arm, matched inputs across methods; synchronized randomizations need not be exchangeable under serial dependence",
+  "roles": "read-only scoring; entirely separate from protected real data",
+  "seed": 6142972,
+  "runs_per_rho": 300,
+  "results": {
+    "0.0": {
+      "candidate": {
+        "false_referrals": 17,
+        "fraction": 0.056666666666666664,
+        "wilson95_over_independent_runs": [
+          0.03567747646328951,
+          0.08886595802247463
+        ]
+      },
+      "matched_single": {
+        "false_referrals": 17,
+        "fraction": 0.056666666666666664,
+        "wilson95_over_independent_runs": [
+          0.03567747646328951,
+          0.08886595802247463
+        ]
+      },
+      "max_family": {
+        "false_referrals": 16,
+        "fraction": 0.05333333333333334,
+        "wilson95_over_independent_runs": [
+          0.03309191251909646,
+          0.08486914177483133
+        ]
+      },
+      "mean_family": {
+        "false_referrals": 21,
+        "fraction": 0.07,
+        "wilson95_over_independent_runs": [
+          0.046236944827176336,
+          0.10463601042593323
+        ]
+      },
+      "simple_max": {
+        "false_referrals": 26,
+        "fraction": 0.08666666666666667,
+        "wilson95_over_independent_runs": [
+          0.05982889751804311,
+          0.12395595869424827
+        ]
+      }
+    },
+    "0.5": {
+      "candidate": {
+        "false_referrals": 20,
+        "fraction": 0.06666666666666667,
+        "wilson95_over_independent_runs": [
+          0.043567515545158274,
+          0.10072305951611496
+        ]
+      },
+      "matched_single": {
+        "false_referrals": 20,
+        "fraction": 0.06666666666666667,
+        "wilson95_over_independent_runs": [
+          0.043567515545158274,
+          0.10072305951611496
+        ]
+      },
+      "max_family": {
+        "false_referrals": 16,
+        "fraction": 0.05333333333333334,
+        "wilson95_over_independent_runs": [
+          0.03309191251909646,
+          0.08486914177483133
+        ]
+      },
+      "mean_family": {
+        "false_referrals": 22,
+        "fraction": 0.07333333333333333,
+        "wilson95_over_independent_runs": [
+          0.04892399383922859,
+          0.10853134160571733
+        ]
+      },
+      "simple_max": {
+        "false_referrals": 24,
+        "fraction": 0.08,
+        "wilson95_over_independent_runs": [
+          0.054346855395144764,
+          0.11627324043347391
+        ]
+      }
+    },
+    "0.9": {
+      "candidate": {
+        "false_referrals": 30,
+        "fraction": 0.1,
+        "wilson95_over_independent_runs": [
+          0.07094791459501532,
+          0.1391664623846215
+        ]
+      },
+      "matched_single": {
+        "false_referrals": 30,
+        "fraction": 0.1,
+        "wilson95_over_independent_runs": [
+          0.07094791459501532,
+          0.1391664623846215
+        ]
+      },
+      "max_family": {
+        "false_referrals": 35,
+        "fraction": 0.11666666666666667,
+        "wilson95_over_independent_runs": [
+          0.08509313461466292,
+          0.15793314332415567
+        ]
+      },
+      "mean_family": {
+        "false_referrals": 33,
+        "fraction": 0.11,
+        "wilson95_over_independent_runs": [
+          0.07940528531126051,
+          0.15045623224388538
+        ]
+      },
+      "simple_max": {
+        "false_referrals": 59,
+        "fraction": 0.19666666666666666,
+        "wilson95_over_independent_runs": [
+          0.1556446341979055,
+          0.24535876834498568
+        ]
+      }
+    },
+    "0.98": {
+      "candidate": {
+        "false_referrals": 92,
+        "fraction": 0.30666666666666664,
+        "wilson95_over_independent_runs": [
+          0.2572057600770161,
+          0.3610161887964749
+        ]
+      },
+      "matched_single": {
+        "false_referrals": 92,
+        "fraction": 0.30666666666666664,
+        "wilson95_over_independent_runs": [
+          0.2572057600770161,
+          0.3610161887964749
+        ]
+      },
+      "max_family": {
+        "false_referrals": 95,
+        "fraction": 0.31666666666666665,
+        "wilson95_over_independent_runs": [
+          0.26662835068573615,
+          0.37134073876326396
+        ]
+      },
+      "mean_family": {
+        "false_referrals": 88,
+        "fraction": 0.29333333333333333,
+        "wilson95_over_independent_runs": [
+          0.24468634082804494,
+          0.34720608727810065
+        ]
+      },
+      "simple_max": {
+        "false_referrals": 130,
+        "fraction": 0.43333333333333335,
+        "wilson95_over_independent_runs": [
+          0.3784513181454693,
+          0.48990107801780347
+        ]
+      }
+    }
+  }
+}

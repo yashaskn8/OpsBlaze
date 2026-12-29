@@ -491,6 +491,8 @@ def _trace_features(
     post_op_known: dict[str, Counter[str]] = defaultdict(Counter)
     pre_op_self: dict[tuple[str, str], list[float]] = defaultdict(list)
     post_op_self: dict[tuple[str, str], list[float]] = defaultdict(list)
+    pre_op_total: dict[tuple[str, str], list[float]] = defaultdict(list)
+    post_op_total: dict[tuple[str, str], list[float]] = defaultdict(list)
     first_post_op_ts: dict[tuple[str, str], float] = {}
     first_leaf_err_ts: dict[str, float] = {}
 
@@ -509,6 +511,8 @@ def _trace_features(
                 pre_op_cnt[svc][op] += 1
                 if observed and is_err is not None:
                     pre_op_known[svc][op] += 1
+                if observed:
+                    pre_op_total[(svc, op)].append(d_us)
                 pre_op_self[(svc, op)].append(self_us)
             if is_err is True:
                 pre_errs[svc] += 1
@@ -526,6 +530,8 @@ def _trace_features(
                 post_op_cnt[svc][op] += 1
                 if observed and is_err is not None:
                     post_op_known[svc][op] += 1
+                if observed:
+                    post_op_total[(svc, op)].append(d_us)
                 post_op_self[(svc, op)].append(self_us)
                 ok = (svc, op)
                 if ok not in first_post_op_ts or start_s < first_post_op_ts[ok]:
@@ -575,6 +581,8 @@ def _trace_features(
         max_op_err_delta = 0.0
         max_op_err_delta_lower_bound = 0.0
         matched_op_status_bounds = 0
+        matched_op_duration_comparisons = 0
+        max_matched_op_duration_ratio = 1.0
         for op in set(pre_op_cnt[svc]) & set(post_op_cnt[svc]):
             pn = pre_op_cnt[svc][op]
             qn = post_op_cnt[svc][op]
@@ -589,6 +597,17 @@ def _trace_features(
             if post_op_err[svc][op] >= 3 and post_er > pre_er:
                 max_op_err_delta = max(max_op_err_delta, post_er - pre_er)
             if observed:
+                # Compare like operations; service-wide pooled percentiles can
+                # jump purely because the request mix changes. Inclusive span
+                # latency does not prove local CPU or exclusive causal time.
+                pre_total_med = median(pre_op_total[(svc, op)])
+                post_total_med = median(post_op_total[(svc, op)])
+                if pre_total_med >= 500.0:
+                    matched_op_duration_comparisons += 1
+                    if post_total_med > pre_total_med + 2000.0:
+                        max_matched_op_duration_ratio = max(
+                            max_matched_op_duration_ratio, post_total_med / pre_total_med
+                        )
                 pre_bounds = observed_rate_bounds(pre_op_err[svc][op], pre_op_known[svc][op], pn)
                 post_bounds = observed_rate_bounds(post_op_err[svc][op], post_op_known[svc][op], qn)
                 if pre_bounds is not None and post_bounds is not None:
@@ -623,7 +642,9 @@ def _trace_features(
             # missing-outcome bound for explicitly qualified future scoring.
             "max_op_err_delta": round(max_op_err_delta, 4),
             **({"max_op_err_delta_lower_bound": max_op_err_delta_lower_bound,
-                "matched_op_status_bounds": matched_op_status_bounds} if observed else {}),
+                "matched_op_status_bounds": matched_op_status_bounds,
+                "matched_op_duration_comparisons": matched_op_duration_comparisons,
+                "max_matched_op_duration_ratio": max_matched_op_duration_ratio} if observed else {}),
             "first_leaf_err_onset_s": (
                 round(max(0.0, first_leaf_err_ts[svc] - inject_time), 2)
                 if svc in first_leaf_err_ts

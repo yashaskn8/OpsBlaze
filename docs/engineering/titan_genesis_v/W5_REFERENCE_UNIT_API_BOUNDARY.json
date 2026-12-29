@@ -1,0 +1,14 @@
+{
+  "scope": "Local authenticated ASGI principal and schema isolation, no database rows or effects",
+  "legacy_status": 200,
+  "legacy_effect_authorized": false,
+  "legacy_report_has_reference_scale": false,
+  "legacy_detected_period": null,
+  "opt_in_local_helper_seasonality": 24,
+  "public_schema_has_reference_scale": false,
+  "public_reference_scale_rejected": 422,
+  "over_500_rejected": 422,
+  "missing_local_credential_rejected": 422,
+  "wrong_local_credential_rejected": 401,
+  "first_probe_outcome": "Failed incorrect expectation of HTTP 401 for omitted dev auth headers; existing get_principal explicitly uses 422 for missing and 401 for wrong local token. No authorization code changed."
+}

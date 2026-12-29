@@ -1,0 +1,47 @@
+{
+  "scope": "authenticated local ASGI /v1/security/forecast; synthetic scale metamorphism, not empirical accuracy",
+  "baseline_revision": "345862b71dda4c760470af1fec85cd2e8d328e14",
+  "samples": 500,
+  "series": "1 + 0.25*sin(t*2*pi/24); t=0..499; scored next actual t=500,502,505",
+  "units": {
+    "1.0": {
+      "http": 200,
+      "selected": "seasonal_trend",
+      "detected_period": 24,
+      "physical_absolute_errors": {
+        "1": 1.1102230246251565e-16,
+        "3": 3.552713678800501e-15,
+        "6": 3.552713678800501e-15
+      },
+      "effect_authorized": false
+    },
+    "0.001": {
+      "http": 200,
+      "selected": "seasonal_trend",
+      "detected_period": 24,
+      "physical_absolute_errors": {
+        "1": 1.1102230246251565e-16,
+        "3": 3.219646771412954e-15,
+        "6": 3.774758283725532e-15
+      },
+      "effect_authorized": false
+    },
+    "1e-06": {
+      "http": 200,
+      "selected": "persistence",
+      "detected_period": null,
+      "physical_absolute_errors": {
+        "1": 0.02497510562615768,
+        "3": 0.11648145657227071,
+        "6": 0.3061862178478938
+      },
+      "effect_authorized": false
+    }
+  },
+  "501_slots_http": 422,
+  "offline_drift_equivalence": {
+    "1.0": true,
+    "0.001": false
+  },
+  "decision": "Unchanged native negative evidence. The period detector uses an absolute energy floor in native squared units, and interval drift has absolute floors. A dimensional fix could alter an existing near-zero-error regression. Requires independent source and guardrail design; no default or threshold change."
+}

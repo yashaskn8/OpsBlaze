@@ -1,0 +1,78 @@
+{
+  "calit": {
+    "archive_sha256": "19cc7b40a4c44defe674f409862785fd65534c78e9ac144582373ec35848a4f1",
+    "clock": "local half-hour close as published; point target [start,end), any intervals crossing split enumerated; no counts for future interval; labels mark scheduled events only",
+    "creator": "Jon Hutchins",
+    "doi": "10.24432/C5NG78",
+    "features_sha256": "7c5b1d6af36488ba42b6fd89d8d0c63721cdc13143be2acdc4c9da0f5d83d12a",
+    "labels_opened": false,
+    "license": "CC BY 4.0",
+    "shape": [
+      5040,
+      2
+    ],
+    "split_intervals": [
+      1680,
+      1008,
+      2352
+    ]
+  },
+  "causal": {
+    "arms_per_graph": 6,
+    "families": 6,
+    "freeze": "Paired IV old, IV historical corrected, IV support-binding correction, III sparse, native, simple controls; clustered graph resampling within each family. No tuning, no gate credit for abstention. Independent private simulated innovations; not fresh production.",
+    "replicates_per_family": 32,
+    "seed_commitment": "bfd63103f2f324457206c568106876aa97de0389d0fd3f00189b7a2621548fb0"
+  },
+  "historical_protocols": {
+    "COLLECTIVE.md": "faaf249802224eb1c47ec5647a73353aac7396f51b07d380a5cf47f567fd8648",
+    "CUSTODY.md": "b97ac99539db43b83d2fecf59037fbfc515d92036ae25eef189290e347e2ed36",
+    "QUALIFICATION.md": "ae4d3dc0de6f88eaa855617ec845742f8a540eea8309b97eed0a6a4323025fc1",
+    "RESULTS.md": "90fbd7a47157f81e2389efe4dac544861b5d3e467f47d949f332e8121d1ea1ae",
+    "anomaly.json": "06fae125e1e8d3e2f2cccc615573b52ec16dfed85a3f7c1577bd2be6eb6887a5",
+    "baseline_replay.json": "4ad84ad59a4b0b914cf44030fa61c6197f188130514435be5733eb8f68b406e0",
+    "causal.json": "4b12d6af3db041273bcd6238c52fba12121266a7f47b95d121910d2806c5c082",
+    "causal_recheck.json": "67ad375d7cda0586c7418c92dee004ae574289b268bfe68e5677bbc6b9f3b6b3",
+    "collective.json": "e96897d076e181a017558eba94fa569af82ca169bfd44d4c3dab5280dc11ebe8",
+    "demand.json": "ec9c08ef67587880f44c3d707b267728793b585b70272f76fee117ee73ad9ab9",
+    "network.json": "67197dd75e607d5ed511f169cd7786ecbed499b9c3e483f3c19c8b32b24fcdf7",
+    "paired.json": "bc592846e6201e8a7eb614fac25178d27dbf17d16787e7e2e7913b5aa30bab5c",
+    "peer.json": "4a00c20b291df203f24f21db47b0a7b533a4cdd994b0b9eb77d650fda3c93c6a",
+    "peer_protocol.json": "45f03a387790a3e8a99ef609862e4667a83c256b357347d1ceba3378650a236a",
+    "protocol.json": "f90100a5d693b8f588834e8f491a3eeae0ce574f05fd0a978d46aca52b00accf",
+    "recheck_protocol.json": "c9cf56310ddf1836878b94f172cc86ac1c9591f0a0a7fc5cad3d0fc18b3e5c33",
+    "transfer.json": "fba7a6015d6afadd4b15e410676ec03a604cfd2eb260945f1cd7427b7569de0c",
+    "transfer_protocol.json": "c8eb48ed7ad11d6d22433ae26ad4b573f89f87328334ff69dfecba8812267d7b"
+  },
+  "ops": {
+    "cases": {
+      "hs": [
+        "1970c966db74062ebe7bbefa5784422dba4803a1d401cfa71f34340465e419d5",
+        "1dbad3329c10f99991ca3ff82b8f12f6b54def5dfb2ba03f505f0464e7db683a",
+        "1dbaec0b629ac550c4bb45069857c4599248a832076931f5210f1b7955cc8ecb",
+        "26c3eeaf9ee5a750161c9b5e8544e7661862d3faeba104f9381774b57f5934d1",
+        "28154cb9603523e647167396d535215b93ab8150d1c89bf82bc342e56fc5115b",
+        "28fb423cba612ee7379c2b117a6b509554ea4f7c42bcbe3f2d81c9c9525049c5",
+        "2aa21445e6bdd580c5cbb841dbb0891c05e02cef7243cd99501e41e8bc3aa728",
+        "2b566ca81321a3e674849e1bae39a70935e6b96c348e65f1bafcda0fcb8ecd40"
+      ],
+      "ts": [
+        "1769ae1cdd802ac066215db76d9a307e588446e184e6128d1776030865416031",
+        "17d0ec5012843b12b6a1badca228231b50da34c5f64ac8900897e53d2ecc4593",
+        "17f451580c1ca9c706303125bc8b1898c4440c3c525aa4bdd1e4c4a7954023b3",
+        "18619795b40a9c99615932e2d4b7131648f07abb761dcc365857509ff3d09557",
+        "18835c0d10c0f4d5cfb7e6ed3b8364f2e6f4c99e686cfb5b90a5b93828df87d2",
+        "18be601c2f559af608d20d77f3bc9ab38e8c4a36cc8ae47671f84a98bf1977d8",
+        "1b36fa8d83332c71dce9cc025b3c5f82528a7638d2a26077d207db6900e7710a",
+        "1b9442cd9bab7ff98e1edf4876b7260ffa0cbe7efbee3af8dfe0c3e83b1d82c4"
+      ]
+    },
+    "manifest_sha256": "b73137ea8daf0e86b7728250d32a48c3334a70f07a0e0028917d31c62d988a0e",
+    "rev": "581eba39d0bfd2d397eded6cd7cbe3303255521a",
+    "scope": "public same-testbed capture; retrospective phase-aligned 120s reference + last 60s normal vs first 60s after injection; no fresh enterprise or fault-domain certification",
+    "selection": "smallest 8 unexposed SHA-256 name digests per HS/TS; exclude II 117, IV 21+24, and pinned README example. III used prior II aggregate, no further roster in III record. No replacement or incomplete grades."
+  },
+  "separation": "Custodian and model developers share one OS principal; procedural separation only. Never label this external independence.",
+  "source_commit": "345862b71dda4c760470af1fec85cd2e8d328e14",
+  "source_tree": "17f912af4a29a11d38bfdd6289f0c464c2503074"
+}
