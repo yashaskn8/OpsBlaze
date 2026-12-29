@@ -20,6 +20,7 @@ from numbers import Real
 from typing import Any, Literal
 
 from backend.investigator.evidence_model import (
+    EVIDENCE_SOURCE_KINDS,
     EvidenceSourceKind,
     FreshnessState,
     OperationalEvidenceRecord,
@@ -290,6 +291,96 @@ def _finite_observed_number(value: object) -> bool:
         return False
 
 
+def _health_outcome(record: OperationalEvidenceRecord, now: datetime) -> str:
+    """Classify a typed health observation, without treating absence or 4xx as local failure."""
+    p = record.payload
+    code, healthy, state = p.get("status_code"), p.get("healthy"), p.get("health_state")
+    transport = p.get("transport_error")
+    if (record.availability != "OBSERVED" or record.observed_at > now or record.observed_at > record.ingested_at
+            or (healthy is not None and type(healthy) is not bool)
+            or state not in (None, "HEALTHY", "DEGRADED", "UNREACHABLE", "UNKNOWN")
+            or state == "UNKNOWN"):
+        return "UNKNOWN"
+    if code is None:
+        if (isinstance(transport, str) and transport.strip() and healthy is not True
+                and state in (None, "UNREACHABLE")):
+            return "UNREACHABLE"
+        return "UNKNOWN"
+    if type(code) is not int or not 100 <= code <= 599 or transport:
+        return "UNKNOWN"
+    if code == 200 and healthy is True and state in (None, "HEALTHY"):
+        return "HEALTHY"
+    if (state in (None, "DEGRADED") and healthy is False and (code == 200 or code >= 500)):
+        return "DEGRADED"
+    return "UNKNOWN"
+
+
+def _current_health_observations(
+    records: Sequence[OperationalEvidenceRecord], now: datetime,
+) -> tuple[list[OperationalEvidenceRecord], list[tuple[datetime, str]], tuple[str, ...]]:
+    """Select latest exact source/revision heads, retaining conflict and recovery context.
+
+    A later sample may supersede a fault only from the same measurement source
+    and target revision. A newly healthy head after a recent failure is not by
+    itself a demonstrated stable recovery. Conflicting current known states
+    cannot supply a health-only root or an all-clear.
+    """
+    groups: dict[tuple[str,str,str | None], list[OperationalEvidenceRecord]] = {}
+    ambiguous: list[tuple[datetime,str]] = []
+    superseded: set[str] = set()
+    for rec in records:
+        if (not isinstance(rec.source_id,str) or not rec.source_id
+                or not isinstance(rec.source_version,str) or not rec.source_version
+                or (rec.target_version is not None and
+                    (not isinstance(rec.target_version,str) or not rec.target_version))):
+            ambiguous.append((rec.observed_at,rec.evidence_id))
+            continue
+        groups.setdefault((rec.source_id,rec.source_version,rec.target_version),[]).append(rec)
+    heads: list[OperationalEvidenceRecord] = []
+    known_states: set[str] = set()
+    for rows in groups.values():
+        if not any(r.availability == "OBSERVED" for r in rows):
+            # Unavailable parallel sources do not disprove a measured fault.
+            # This view only resolves a previously observed stream's head.
+            continue
+        latest = max(r.observed_at for r in rows)
+        current = [r for r in rows if r.observed_at == latest]
+        measured = [r for r in current if r.availability == "OBSERVED"]
+        if measured:
+            # A matching-time absence is not a conflicting measurement.
+            current = measured
+        prior = [r for r in rows if r.observed_at < latest]
+        superseded.update(r.evidence_id for r in prior)
+        states = {_health_outcome(r,now) for r in current}
+        if len(states)!=1:
+            ambiguous.extend((r.observed_at,r.evidence_id) for r in current)
+            continue
+        state = next(iter(states))
+        if state == "UNKNOWN":
+            ambiguous.extend((r.observed_at,r.evidence_id) for r in current)
+            continue
+        if state == "HEALTHY" and any(_health_outcome(r,now) in {"DEGRADED","UNREACHABLE"} for r in prior):
+            # One new good poll is current evidence but cannot clear a
+            # recently observed failure without a stable recovery window.
+            ambiguous.extend((r.observed_at,r.evidence_id) for r in current)
+        known_states.add(state)
+        heads.extend(current)
+    if len(known_states)>1:
+        # Different source heads may describe distinct vantage points or an
+        # unstable service. Neither licenses a definite mechanism.
+        ambiguous.extend((r.observed_at,r.evidence_id) for r in heads)
+        heads = []
+    # A conflicting/unknown latest receipt cannot be replaced by an older
+    # retained head from another observation stream of the same service.
+    if heads and max((stamp for stamp,_ in ambiguous),default=datetime.min.replace(tzinfo=UTC)) >= max(
+        r.observed_at for r in heads
+    ):
+        # Preserve a measured healthy current poll as counterevidence; never
+        # retain an equally old fault as the basis for health-only attribution.
+        heads = [r for r in heads if _health_outcome(r,now)=="HEALTHY"]
+    return heads, ambiguous, tuple(sorted(superseded))
+
+
 def _infer_service_fault_signals(
     service: str,
     records: list[OperationalEvidenceRecord],
@@ -297,6 +388,7 @@ def _infer_service_fault_signals(
     now: datetime,
     onset_time: datetime | None,
     needs_runtime_evidence: bool,
+    health_barriers: Sequence[OperationalEvidenceRecord] = (),
 ) -> dict[str, Any]:
     """Extract typed local fault support, local counter-evidence, and missing kinds per service."""
     by_kind: dict[str, list[OperationalEvidenceRecord]] = {}
@@ -322,17 +414,16 @@ def _infer_service_fault_signals(
     earliest_onset_offset: float | None = None
     change_witness: tuple[datetime, str] | None = None
 
-    # Repeated health polls can observe the same signal, not independent
-    # corroboration. Retain the receipts and use the strongest health signal
-    # per mechanism; other evidence kinds can still corroborate separately.
-    for rec in by_kind.get("service_health", []):
+    # Repeated polls are observations on a source clock, not independent
+    # causal votes. Only coherent current heads support local health; retain
+    # historical receipt identities and unresolved states for review.
+    current_health, ambiguous_health, superseded_health = _current_health_observations(
+        [*by_kind.get("service_health", []), *health_barriers], now
+    )
+    for rec in current_health:
         p = rec.payload
-        health_state = p.get("health_state")
-        if health_state == "UNKNOWN" or (p.get("healthy") is None and not p.get("transport_error")):
-            # Preserve the unknown result so a healthy peer cannot clear it.
-            ambiguous_health.append((rec.observed_at, rec.evidence_id))
-            continue
-        if p.get("healthy") is True and p.get("status_code") == 200 and health_state in (None, "HEALTHY"):
+        outcome = _health_outcome(rec,now)
+        if outcome == "HEALTHY":
             if latest_http_health is None or rec.observed_at > latest_http_health:
                 latest_http_health = rec.observed_at
             healthy_ids.append(rec.evidence_id)
@@ -340,11 +431,11 @@ def _infer_service_fault_signals(
             fault_counter["application_failure"].append(rec.evidence_id)
         else:
             degraded_ids.append(rec.evidence_id)
-            if p.get("transport_error") or p.get("status_code") is None:
+            if outcome == "UNREACHABLE":
                 if not needs_runtime_evidence:
                     fault_support["dependency_unavailable"].append(rec.evidence_id)
                     fault_strength["dependency_unavailable"] = 4.5
-            elif (p.get("status_code") or 0) >= 500 or p.get("healthy") is False:
+            elif outcome == "DEGRADED":
                 body = p.get("body_fields") or {}
                 err_text = str(body.get("error", "")).lower()
                 db_field = str(body.get("database", "")).lower()
@@ -363,7 +454,7 @@ def _infer_service_fault_signals(
                     fault_strength["application_failure"] = 3.5
 
     if needs_runtime_evidence:
-        runtime = _corroborated_runtime_fault(by_kind.get("runtime_diagnostics", []), by_kind.get("service_health", []))
+        runtime = _corroborated_runtime_fault(by_kind.get("runtime_diagnostics", []), current_health)
         if runtime is not None:
             fault, evidence_ids = runtime
             fault_support[fault].extend(evidence_ids)
@@ -528,8 +619,9 @@ def _infer_service_fault_signals(
         "fault_counter": fault_counter,
         "fault_strength": fault_strength,
         "healthy_ids": healthy_ids,
-        "ambiguous_health_ids": [evidence_id for observed_at, evidence_id in ambiguous_health
-                                 if latest_http_health is None or observed_at >= latest_http_health],
+        "ambiguous_health_ids": sorted({evidence_id for observed_at, evidence_id in ambiguous_health
+                                        if latest_http_health is None or observed_at >= latest_http_health}),
+        "superseded_health_ids": superseded_health,
         "degraded_ids": degraded_ids,
         "earliest_onset_offset": earliest_onset_offset,
         "change_witness": change_witness,
@@ -539,14 +631,43 @@ def _infer_service_fault_signals(
 def _valid_citation_scope(record: OperationalEvidenceRecord) -> bool:
     """An auditable artifact reference and a named sub-observation target."""
     return (
-        isinstance(record.evidence_id, str) and 0 < len(record.evidence_id) <= 256
+        isinstance(record, OperationalEvidenceRecord)
+        and isinstance(record.evidence_id, str) and 0 < len(record.evidence_id) <= 256
         and record.evidence_id == record.evidence_id.strip() and record.evidence_id.isprintable()
-        and isinstance(record.target_service, str) and bool(record.target_service)
+        and isinstance(record.target_service, str) and 0 < len(record.target_service) <= 128
     )
 
 
+AdmissionState = FreshnessState | Literal["INVALID_ENVELOPE"]
+
+
+def _valid_evidence_envelope(record: OperationalEvidenceRecord) -> bool:
+    """Integrity of payload bytes does not authenticate a malformed source envelope.
+
+    Match the normalized builder's source/availability/freshness types and
+    require an ordered aware evidence clock. This is not external provenance.
+    """
+    if (not isinstance(record.source_kind,str) or record.source_kind not in EVIDENCE_SOURCE_KINDS
+            or not isinstance(record.source_id,str) or not 0 < len(record.source_id) <= 128
+            or not isinstance(record.source_version,str) or not 0 < len(record.source_version) <= 256
+            or (record.target_version is not None and
+                (not isinstance(record.target_version,str) or not 0 < len(record.target_version) <= 256))
+            or not isinstance(record.availability,str) or record.availability not in ("OBSERVED","MISSING","UNAVAILABLE")
+            or type(record.freshness_window_seconds) is not int
+            or not 1 <= record.freshness_window_seconds <= 86400
+            or not isinstance(record.payload,dict)
+            or not isinstance(record.observed_at,datetime) or not isinstance(record.ingested_at,datetime)):
+        return False
+    try:
+        return (record.observed_at.tzinfo is not None and record.ingested_at.tzinfo is not None
+                and record.observed_at.utcoffset() is not None and record.ingested_at.utcoffset() is not None
+                and record.observed_at <= record.ingested_at)
+    except (TypeError, ValueError, OverflowError):
+        return False
+
+
 def _conflicting_citations(
-    classified: list[tuple[OperationalEvidenceRecord, FreshnessState]],
+    classified: list[tuple[OperationalEvidenceRecord, AdmissionState]],
 ) -> set[str]:
     """Quarantine IDs that cannot uniquely identify an auditable observation.
 
@@ -556,7 +677,7 @@ def _conflicting_citations(
     payload. No other receipt may masquerade as a multi-target or cross-kind
     observation. This is an internal consistency check, not source authority.
     """
-    groups: dict[str, list[tuple[OperationalEvidenceRecord, FreshnessState]]] = {}
+    groups: dict[str, list[tuple[OperationalEvidenceRecord, AdmissionState]]] = {}
     for rec, state in classified:
         groups.setdefault(rec.evidence_id, []).append((rec, state))
     conflicts: set[str] = set()
@@ -567,7 +688,7 @@ def _conflicting_citations(
         envelope = (origin.source_kind, origin.source_id, origin.source_version, origin.ingested_at)
         cells: dict[str, tuple[Any, ...]] = {}
         for rec, state in group:
-            if state == "CORRUPTED" or (rec.source_kind, rec.source_id, rec.source_version, rec.ingested_at) != envelope:
+            if state in {"CORRUPTED", "INVALID_ENVELOPE"} or (rec.source_kind, rec.source_id, rec.source_version, rec.ingested_at) != envelope:
                 conflicts.add(citation)
                 break
             observed = (rec.observed_at, rec.availability, rec.sha256, rec.freshness_window_seconds, rec.target_version)
@@ -690,12 +811,18 @@ def analyze_operational_evidence(
     corrupted_ids: list[str] = []
     missing_records: list[tuple[str, str]] = []
     unavailable_records: list[tuple[str, str]] = []
+    health_barriers: dict[str, list[OperationalEvidenceRecord]] = {}
 
-    classified = []
+    classified: list[tuple[OperationalEvidenceRecord, AdmissionState]] = []
     invalid_identity_records = 0
+    invalid_envelope_ids: list[str] = []
     for rec in records:
         if not _valid_citation_scope(rec):
             invalid_identity_records += 1
+            continue
+        if not _valid_evidence_envelope(rec):
+            invalid_envelope_ids.append(rec.evidence_id)
+            classified.append((rec,"INVALID_ENVELOPE"))
             continue
         classified.append((rec, rec.freshness(ref_now)))
     conflicting_ids = _conflicting_citations(classified)
@@ -707,14 +834,25 @@ def analyze_operational_evidence(
             conflicting_identity_records += 1
             conflict_digest_overlap += state == "CORRUPTED"
             continue
-        if state == "CORRUPTED":
+        if state in {"CORRUPTED","INVALID_ENVELOPE"}:
             continue
         if state == "STALE":
             stale_records.append(rec)
-        elif state == "MISSING":
-            missing_records.append((rec.target_service, rec.source_kind))
-        elif state == "UNAVAILABLE":
-            unavailable_records.append((rec.target_service, rec.source_kind))
+        elif state in ("MISSING", "UNAVAILABLE"):
+            missing = missing_records if state == "MISSING" else unavailable_records
+            missing.append((rec.target_service, rec.source_kind))
+            if rec.source_kind == "service_health":
+                # A later failed collection on the same source invalidates
+                # an older health snapshot as current state. It never supplies
+                # a positive or negative health observation.
+                try:
+                    valid_clock = (rec.observed_at <= rec.ingested_at and
+                                   timedelta(seconds=-5) <= ref_now-rec.observed_at
+                                   <= timedelta(seconds=rec.freshness_window_seconds))
+                except (TypeError, ValueError, OverflowError):
+                    valid_clock = False
+                if valid_clock:
+                    health_barriers.setdefault(rec.target_service, []).append(rec)
         else:
             valid_records.append(rec)
 
@@ -731,6 +869,8 @@ def analyze_operational_evidence(
         abstention_reasons.append("CONFLICTING_EVIDENCE_IDENTITY")
     if invalid_identity_records:
         abstention_reasons.append("INVALID_EVIDENCE_IDENTITY")
+    if invalid_envelope_ids:
+        abstention_reasons.append("INVALID_EVIDENCE_ENVELOPE")
     if stale_records and not valid_records:
         abstention_reasons.append("ALL_EVIDENCE_STALE")
     elif stale_records:
@@ -790,22 +930,35 @@ def analyze_operational_evidence(
         svc: _infer_service_fault_signals(
             svc, by_service[svc], now=ref_now, onset_time=onset_time,
             needs_runtime_evidence=svc == runtime_diagnostics_service,
+            health_barriers=health_barriers.get(svc, ()),
         )
         for svc in services
     }
 
-    # Add trace error corroboration to callee (downstream) when caller->callee spans error.
-    for (_, callee), (err_cnt, trace_ev_id) in sorted(trace_error_edges.items()):
-        if callee in signals:
-            if signals[callee]["fault_strength"]["dependency_unavailable"] > 0:
-                signals[callee]["fault_support"]["dependency_unavailable"].append(trace_ev_id)
-                signals[callee]["fault_strength"]["dependency_unavailable"] += min(4, err_cnt) * 0.5
-            elif signals[callee]["fault_strength"]["database_contention"] > 0:
-                signals[callee]["fault_support"]["database_contention"].append(trace_ev_id)
-                signals[callee]["fault_strength"]["database_contention"] += min(4, err_cnt) * 0.5
-            elif signals[callee]["degraded_ids"]:
-                signals[callee]["fault_support"]["application_failure"].append(trace_ev_id)
-                signals[callee]["fault_strength"]["application_failure"] += min(1.5, min(4, err_cnt) * 0.4)
+    # A failed child request is a symptom on that observed edge, not new
+    # evidence of its local mechanism. Many callers can share one failure and
+    # one receipt; cap the trace modality at its strongest direct edge rather
+    # than manufacture a generic application fault or count fan-out as votes.
+    strongest_trace: dict[str, tuple[int,str]] = {}
+    for (_,callee), witness in trace_error_edges.items():
+        if callee not in strongest_trace or witness > strongest_trace[callee]:
+            strongest_trace[callee] = witness
+    for callee, (err_cnt, trace_ev_id) in sorted(strongest_trace.items()):
+        sig = signals.get(callee)
+        if sig is None:
+            continue
+        fault, strength = min(sig["fault_strength"].items(), key=lambda item: (-item[1],item[0]))
+        if (strength <= 0 or not sig["fault_support"][fault]
+                or fault not in {"dependency_unavailable","database_contention","application_failure"}):
+            continue
+        if (fault == "application_failure" and any(
+            value >= 3.0 for kind,value in sig["fault_strength"].items() if kind != fault
+        )):
+            # Correlated errors do not arbitrate between independently measured
+            # typed local mechanisms and a generic application symptom.
+            continue
+        sig["fault_support"][fault].append(trace_ev_id)
+        sig["fault_strength"][fault] += min(1.5,min(4,err_cnt)*.4) if fault == "application_failure" else min(4,err_cnt)*.5
 
     # Identify each service's strongest local fault signal.
     primary_local: dict[str, tuple[FaultClass, float, list[str], list[str]]] = {}
@@ -1085,6 +1238,8 @@ def analyze_operational_evidence(
         service_roles.get(svc) == "INSUFFICIENT_EVIDENCE" for svc in unresolved_order
     ):
         abstention_reasons.append("UNRESOLVED_MEASURED_DEPENDENCY_ORDER")
+    if not root_services and any(sig["ambiguous_health_ids"] for sig in signals.values()):
+        abstention_reasons.append("AMBIGUOUS_PRIMARY_HEALTH")
     if not valid_records:
         abstention_reasons.append("NO_VALID_FRESH_EVIDENCE")
     if any_degraded and not root_services and not abstention_reasons:
@@ -1191,6 +1346,12 @@ def analyze_operational_evidence(
             "corrupted": len(corrupted_ids),
             "missing": len(missing_records),
             "unavailable": len(unavailable_records),
+            **({"superseded_health_evidence_ids": sorted({eid for sig in signals.values()
+                                                        for eid in sig["superseded_health_ids"]})}
+               if any(sig["superseded_health_ids"] for sig in signals.values()) else {}),
+            **({"unresolved_health_evidence_ids": sorted({eid for sig in signals.values()
+                                                        for eid in sig["ambiguous_health_ids"]})}
+               if any(sig["ambiguous_health_ids"] for sig in signals.values()) else {}),
             **({"calibration_status": calibration_status,
                 "calibration_scope": "per_hypothesis_not_complete_root_set"} if calibrator is not None else {}),
             **({"root_set_complete": False, "root_set_scope": "measured_dependency_order_hypotheses"}
@@ -1199,6 +1360,8 @@ def analyze_operational_evidence(
                 "conflicting_identity_records": conflicting_identity_records,
                 "identity_conflict_digest_overlap": conflict_digest_overlap} if conflicting_ids else {}),
             **({"invalid_identity_records": invalid_identity_records} if invalid_identity_records else {}),
+            **({"invalid_envelope_ids": sorted(set(invalid_envelope_ids)),
+                "invalid_envelope_records": len(invalid_envelope_ids)} if invalid_envelope_ids else {}),
         },
         temporal_relations=tuple(temporal_relations),
         dependency_edges=tuple([a, b] for a, b in edges),

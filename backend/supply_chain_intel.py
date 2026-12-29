@@ -199,6 +199,64 @@ def unique_exposure_records(records: list[_Record]) -> list[_Record]:
     return [by_ref[ref] for ref in sorted(by_ref)]
 
 
+def advisory_identity(record: TrustedAdvisoryRecord) -> tuple[str, str, str, str]:
+    return (record.source_feed, record.advisory_id, *package_identity(record.ecosystem, record.package))
+
+
+def _advisory_semantics(record: TrustedAdvisoryRecord) -> tuple[Any, ...]:
+    # One typed native record contains the admitted package-specific coverage.
+    # Transport digests, ordering and equivalent package spelling alone do not
+    # create a conflicting applicability or priority claim.
+    def version(value: str | None) -> Any:
+        if value is None:
+            return None
+        parsed = parse_pypi_version(value) if record.ecosystem == "pypi" else None
+        # The tagged representation distinguishes invalid literals from valid
+        # normalized versions and avoids ordering incomparable values.
+        return (1, parsed) if parsed is not None else (0, value)
+
+    intervals = frozenset(
+        (None if rng.introduced == "0" else version(rng.introduced),
+         version(rng.fixed), version(rng.last_affected))
+        for rng in record.pypi_ranges
+    )
+    return (
+        frozenset(version(v) for v in record.affected_versions), intervals,
+        version(record.fixed_version), record.severity_score, record.known_exploited,
+        utc_instant(record.published_at),
+    )
+
+
+def admit_trusted_advisories(
+    records: list[TrustedAdvisoryRecord],
+) -> tuple[list[TrustedAdvisoryRecord], dict[tuple[str, str, str, str], tuple[TrustedAdvisoryRecord, ...]]]:
+    """Reconcile immutable publisher identities before a native exposure claim.
+
+    No verified revision sequence is present. Conflicting typed copies therefore
+    cannot acquire authority merely by arriving later or by matching individually.
+    Raw self-digest hints must never be passed into this typed custody function.
+    """
+    groups: dict[tuple[str, str, str, str], list[TrustedAdvisoryRecord]] = {}
+    for record in unique_exposure_records(records):
+        groups.setdefault(advisory_identity(record), []).append(record)
+    admitted: list[TrustedAdvisoryRecord] = []
+    conflicts: dict[tuple[str, str, str, str], tuple[TrustedAdvisoryRecord, ...]] = {}
+    for key, copies in sorted(groups.items()):
+        if len({_advisory_semantics(record) for record in copies}) > 1:
+            conflicts[key] = tuple(copies)
+        else:
+            admitted.append(copies[0])
+    return admitted, conflicts
+
+
+def advisory_conflict_receipts(
+    conflicts: dict[tuple[str, str, str, str], tuple[TrustedAdvisoryRecord, ...]],
+) -> list[dict[str, Any]]:
+    return [{"source_feed": feed, "advisory_id": advisory_id, "ecosystem": ecosystem, "package": package,
+             "record_count": len(copies), "references": [exposure_source_ref(r) for r in copies]}
+            for (feed, advisory_id, ecosystem, package), copies in sorted(conflicts.items())]
+
+
 class PreparedDigestManifest:
     """Normalize trusted pin keys once, quarantining ambiguous canonical identities."""
     def __init__(self, expected: dict[tuple[str, str, str], str] | None) -> None:
@@ -261,7 +319,17 @@ def exposure_claim_supported(
     primary = local[0]
     if category == "known_vulnerability_exposure" and isinstance(primary, SoftwareComponent) and len(records) == 2:
         advisory = next((r for r in records if isinstance(r, TrustedAdvisoryRecord)), None)
-        return bool(advisory and advisory_applicability(primary, advisory) == "affected"
+        if advisory is None:
+            return False
+        # The verifier sees the complete authoritative roster, including a
+        # disputed copy omitted by a producer. Recomputing only the cited
+        # favorable record would silently bless conflicting publisher data.
+        _, conflicts = admit_trusted_advisories([
+            r for ref, r in authoritative_sources.items()
+            if isinstance(r, TrustedAdvisoryRecord) and exposure_source_ref(r) == ref
+        ])
+        return bool(advisory_identity(advisory) not in conflicts
+                    and advisory_applicability(primary, advisory) == "affected"
                     and observation.get("advisory_id") == advisory.advisory_id
                     and (primary.asset, advisory.advisory_id) not in (remediated_keys or ())
                     and observation.get("package") == primary.package
@@ -300,7 +368,7 @@ class ExposureFinding:
     fixed_version: str | None
     evidence: tuple[str, ...]
     citations: tuple[str, ...]
-    remediation_status: Literal["open", "mitigated_verified", "remediated_verified"] = "open"
+    remediation_status: Literal["open", "mitigated_verified", "remediated_verified", "verification_required"] = "open"
     effect_authorized: bool = False
 
 
@@ -424,15 +492,20 @@ def correlate_exposures(
 
     # Duplicate transport deliveries are not extra independent findings.
     components = unique_exposure_records(components)
-    advisories = unique_exposure_records(advisories)
+    submitted_advisories = unique_exposure_records(advisories)
+    advisories, conflicts = admit_trusted_advisories(submitted_advisories)
     sa_list = unique_exposure_records(sa_list)
     cc_list = unique_exposure_records(cc_list)
     remediated = remediated_keys or set()
-    pair_count = advisory_pair_count(components, advisories)
+    pair_count = advisory_pair_count(components, submitted_advisories)
     join_omitted = pair_count > MAX_ADVISORY_PAIRS
     adv_index: dict[tuple[str, str], list[TrustedAdvisoryRecord]] = {}
     for adv in advisories:
         adv_index.setdefault(package_identity(adv.ecosystem, adv.package), []).append(adv)
+
+    conflicts_by_pkg: dict[tuple[str, str], list[tuple[str, tuple[TrustedAdvisoryRecord, ...]]]] = {}
+    for (_, advisory_id, ecosystem, package), copies in conflicts.items():
+        conflicts_by_pkg.setdefault((ecosystem, package), []).append((advisory_id, copies))
 
     digest_manifest = PreparedDigestManifest(expected_digests)
     findings: list[ExposureFinding] = []
@@ -453,6 +526,13 @@ def correlate_exposures(
                     evidence=(f"sha256_mismatch:{comp.package}@{comp.version}",),
                     citations=(exposure_source_ref(comp), exposure_source_ref(pin)),
                 ))
+        if not join_omitted:
+            for advisory_id, copies in conflicts_by_pkg.get(package_identity(comp.ecosystem, comp.package), ()):
+                unresolved_applicability.append({
+                    "asset": comp.asset, "advisory_id": advisory_id,
+                    "reason": "conflicting_publisher_advisory_identity",
+                    "citations": [exposure_source_ref(comp), *(exposure_source_ref(a) for a in copies)],
+                })
         for adv in (() if join_omitted else adv_index.get(package_identity(comp.ecosystem, comp.package), ())):
             state = advisory_applicability(comp, adv)
             if state == "unknown":
@@ -474,7 +554,11 @@ def correlate_exposures(
                     package=comp.package, current_version=comp.version, fixed_version=adv.fixed_version,
                     evidence=(f"feed:{adv.source_feed}", f"kev:{adv.known_exploited}", f"pkg:{comp.package}@{comp.version}"),
                     citations=(exposure_source_ref(comp), exposure_source_ref(adv)),
-                    remediation_status="remediated_verified" if is_rem else "open",
+                    # A claimed historical remediation key is not a current
+                    # corrected artifact receipt. The current inventory still
+                    # matches the affected package. Do not declare closure or
+                    # automatically bypass the existing recommendation gate.
+                    remediation_status="verification_required" if is_rem else "open",
                 ))
 
     for sa in sa_list:
@@ -516,17 +600,41 @@ def correlate_exposures(
     churn_alerts = detect_rapid_supply_chain_churn(components)
     findings.sort(key=lambda f: (-f.score, f.finding_id))
     open_count = sum(1 for f in findings if f.remediation_status == "open")
-    remediated_count = sum(1 for f in findings if f.remediation_status != "open")
+    remediated_count = sum(1 for f in findings if f.remediation_status in ("mitigated_verified", "remediated_verified"))
+    disputed_remediation = [
+        {"asset": f.asset, "advisory_id": f.advisory_id, "finding_id": f.finding_id,
+         "reason": "asserted_remediation_conflicts_with_current_affected_inventory",
+         "citations": list(f.citations)}
+        for f in findings if f.remediation_status == "verification_required"
+    ]
     return {
         "tenant": tenant,
         "assets_assessed": len({c.asset for c in components} | {s.asset for s in sa_list} | {c.asset for c in cc_list}),
         "total_findings": len(findings),
         "open_findings": open_count,
         "verified_remediated_findings": remediated_count,
-        "exposure_reduction_ratio": round(remediated_count / len(findings), 4) if findings else 1.0,
+        "unresolved_remediation_findings": len(disputed_remediation),
+        "remediation_conflicts": disputed_remediation,
+        # This is a current-inventory correlation, not an independently
+        # attested before/after baseline or verified response outcome. A
+        # zero-denominator ratio is undefined, never 100% improvement.
+        "remediation_verification_complete": False,
+        "exposure_reduction_ratio": round(remediated_count / len(findings), 4) if findings else None,
+        "verified_exposure_reduction_ratio": None,
+        "exposure_reduction_qualification": {
+            "status": "descriptive_only_no_independent_baseline" if findings else "undefined_no_admitted_findings",
+            "scope": "native_current_inventory_findings",
+            "denominator_count": len(findings),
+            "verified_numerator_count": remediated_count,
+            "arithmetic_ratio_defined": bool(findings),
+            "independent_baseline_available": False,
+            "independent_verification_receipt_available": False,
+            "qualified": False,
+        },
         "priority_counts": dict(Counter(f.priority for f in findings if f.remediation_status == "open")),
         "rapid_churn_alerts": churn_alerts,
         "unresolved_applicability": unresolved_applicability,
+        "conflicting_advisory_identities": advisory_conflict_receipts(conflicts),
         "advisory_join": {"candidate_pairs": pair_count, "limit": MAX_ADVISORY_PAIRS,
                           "status": "abstained_budget" if join_omitted else "assessed" if components and advisories else "missing_counterpart"},
         "advisory_applicability_complete": bool(components and advisories) and not join_omitted and not unresolved_applicability,

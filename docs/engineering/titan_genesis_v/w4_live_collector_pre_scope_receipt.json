@@ -1,0 +1,126 @@
+{
+  "baseline_commit": "9ff4ce44772fbe595a256c0bdb092697703a6acc",
+  "baseline_source_sha256": "527c75402c32f288f3c2c28a386da647b0850cab61d9389feaade73373c86fbd",
+  "candidate_source_sha256": "1b644ea7909761b8ca71e3618f9168a1559de907ecfcf359ad4de461d8b6342a",
+  "external_actions": false,
+  "judge_sha256": "adcbda18052980f38cdea82f6e2d2039258fcd1fec7ae15fd388a496970dc4ac",
+  "production_acceptance": false,
+  "results": {
+    "corrected": {
+      "cancellation": {
+        "freshness_advanced_without_return": false,
+        "remembered_ids_without_return": 0,
+        "scheduler_fact_on_retry": true
+      },
+      "logs": {
+        "complete_poll": {
+          "counts": {
+            "config_changes": 0,
+            "emission_budget_per_file": 200,
+            "errors": 1,
+            "files_complete": 2,
+            "files_expected": 2,
+            "files_pending": 0,
+            "files_readable": 2,
+            "files_rotated": 0,
+            "files_unavailable": 0,
+            "lines_scanned": 2,
+            "oversized_lines_dropped": 0,
+            "retries": 0
+          },
+          "facts": 1,
+          "fresh": true,
+          "unique_facts": 2
+        },
+        "partial_poll": {
+          "bytes_processed": 12,
+          "bytes_total": 25,
+          "counts": {
+            "config_changes": 0,
+            "emission_budget_per_file": 1,
+            "errors": 1,
+            "files_complete": 0,
+            "files_expected": 2,
+            "files_pending": 1,
+            "files_readable": 1,
+            "files_rotated": 0,
+            "files_unavailable": 1,
+            "lines_scanned": 1,
+            "oversized_lines_dropped": 0,
+            "retries": 0
+          },
+          "facts": 1,
+          "fresh": false
+        },
+        "reordered_rejected": true
+      },
+      "one_traced_python_allocation_peak_bytes": 70152,
+      "task_trials": {
+        "all_requests_per_trial": 10.0,
+        "completion_status": "INCOMPLETE",
+        "first_offsets": [
+          0,
+          2,
+          0,
+          2
+        ],
+        "new_retry_facts_first_poll": 3,
+        "new_retry_facts_second_poll": 0,
+        "task_requests_per_trial": 4.0,
+        "trials": 100
+      },
+      "task_trials_cpu_s": 0.5569257860000001,
+      "task_trials_wall_s": 0.558341874000007
+    },
+    "incumbent": {
+      "cancellation": {
+        "freshness_advanced_without_return": true,
+        "remembered_ids_without_return": 2,
+        "scheduler_fact_on_retry": false
+      },
+      "logs": {
+        "complete_poll": {
+          "counts": {
+            "config_changes": 0,
+            "errors": 1,
+            "lines_scanned": 2,
+            "oversized_lines_dropped": 0,
+            "retries": 0
+          },
+          "facts": 1,
+          "fresh": true,
+          "unique_facts": 2
+        },
+        "partial_poll": {
+          "bytes_processed": 12,
+          "bytes_total": 25,
+          "counts": {
+            "config_changes": 0,
+            "errors": 1,
+            "lines_scanned": 1,
+            "oversized_lines_dropped": 0,
+            "retries": 0
+          },
+          "facts": 1,
+          "fresh": true
+        },
+        "reordered_rejected": false
+      },
+      "one_traced_python_allocation_peak_bytes": 45164,
+      "task_trials": {
+        "all_requests_per_trial": 7.0,
+        "completion_status": "UNREPORTED",
+        "first_offsets": [
+          0
+        ],
+        "new_retry_facts_first_poll": 1,
+        "new_retry_facts_second_poll": 0,
+        "task_requests_per_trial": 1.0,
+        "trials": 100
+      },
+      "task_trials_cpu_s": 0.5038375989999999,
+      "task_trials_wall_s": 0.5550191390000236
+    }
+  },
+  "scope": "owned files and in-memory MockTransport only; mechanism not field accuracy"
+}

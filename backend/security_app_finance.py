@@ -803,6 +803,11 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
         # Monotone ceilings from the last failed, fully populated top-25
         # check: smallest top-25 amount and largest live denied amount.
         failed_amount_bound: tuple[Decimal, Decimal] | None = None
+        # Same monotone argument for a legitimate amount-only witness: if
+        # the highest 25 live positive amounts cannot establish the volume,
+        # evictions and arrivals no larger than that old kth amount cannot
+        # establish it either.
+        failed_legitimate_floor: Decimal | None = None
 
         def qualifies_structure(row: FinancialTransactionObservation, bucket_currency: str | None) -> bool:
             return (
@@ -841,6 +846,8 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
                 # Keep the amount proof index until an exact bounded monetary
                 # witness has actually succeeded, not merely been attempted.
                 amount = Decimal(str(row.amount))
+                if failed_legitimate_floor is not None and amount > failed_legitimate_floor:
+                    failed_legitimate_floor = None
                 if failed_amount_bound is not None and (
                     amount > failed_amount_bound[0]
                     or (row.mfa_verified is False and amount > failed_amount_bound[1])
@@ -862,9 +869,52 @@ def _activity_windows(rows: list[FinancialTransactionObservation]) -> tuple[
                 supported["transaction_structuring_indicator"] = _bounded_window_witness(witness)
             count_velocity = len(recent) >= 6 and len(counterparties) >= 4
             total_velocity = currency == "USD" and positive_total >= _USD_WINDOW_TOTAL
-            if (count_velocity or total_velocity) and verified_documented == len(recent) and not legitimate:
-                # Preserve the first explicitly documented, reconciled, verified unusual window.
-                legitimate = _bounded_window_witness(list(recent)[:_MAX_FINANCE_WITNESSES])
+            if (count_velocity or total_velocity) and verified_documented == len(recent) and not legitimate and not supported:
+                # A legitimate unusual-window citation is still a claim about
+                # actual observed behavior. Preserve the old prefix if it
+                # establishes either qualifying predicate; otherwise find a
+                # bounded witness that really does.
+                if count_velocity or failed_legitimate_floor is None:
+                    prefix = list(itertools.islice(recent, _MAX_FINANCE_WITNESSES))
+                    prefix_count = len(prefix) >= 6 and len({
+                        item.counterparty_hash for item in prefix if item.counterparty_hash is not None
+                    }) >= 4
+                    prefix_total = total_velocity and sum(
+                        (Decimal(str(item.amount)) for item in prefix), Decimal(0)
+                    ) >= _USD_WINDOW_TOTAL
+                    if prefix_count or prefix_total:
+                        legitimate = _bounded_window_witness(prefix)
+                    elif count_velocity:
+                        peers: dict[str, FinancialTransactionObservation] = {}
+                        for item in recent:
+                            if item.counterparty_hash is not None:
+                                peers.setdefault(item.counterparty_hash, item)
+                            if len(peers) == 4:
+                                break
+                        chosen_legitimate = {transaction_ref(item): item for item in peers.values()}
+                        for item in recent:
+                            chosen_legitimate.setdefault(transaction_ref(item), item)
+                            if len(chosen_legitimate) >= 6:
+                                break
+                        legitimate = _bounded_window_witness(list(chosen_legitimate.values()))
+                    elif total_velocity:
+                        # No prior supported signal means the existing USD
+                        # proof index has not been stopped/cleared. The highest
+                        # 25 are the exact maximum positive bounded sum.
+                        largest_legitimate = _largest_current_amounts(amounts, now, _MAX_FINANCE_WITNESSES)
+                        if sum((Decimal(str(item.amount)) for item in largest_legitimate), Decimal(0)) >= _USD_WINDOW_TOTAL:
+                            legitimate = _bounded_window_witness(largest_legitimate)
+                        elif len(largest_legitimate) == _MAX_FINANCE_WITNESSES:
+                            failed_legitimate_floor = Decimal(str(largest_legitimate[-1].amount))
+                if not legitimate:
+                    # Do not classify an unsupported bounded witness as
+                    # evidence of legitimate unusual activity.
+                    unqualified_velocity = True
+            if total_velocity and not denied_mfa and verified_documented != len(recent):
+                # Monetary-only unusual volume without denied MFA or documented
+                # reconciled context is just as unresolved as count-velocity.
+                # Do not emit fraud or quietly label the activity consistent.
+                unqualified_velocity = True
             if count_velocity and not considered_velocity:
                 if denied_mfa:
                     # Select four actually different counterparties, at least six actual

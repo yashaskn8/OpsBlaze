@@ -166,6 +166,7 @@ async def set_state(
         if state == "SENT" and plan_id is not None:
             from datetime import datetime
 
+            from backend.adapters.conformance import current_simulator_is_conformant
             from backend.plan_evidence import current_plan_evidence_is_intact
             from backend.settings import get_settings
 
@@ -204,6 +205,13 @@ async def set_state(
             ):
                 record_effect_blocked("approval_expired_or_revoked")
                 raise EffectConflict("approval expired, revoked or evidence changed")
+            # The plan path checked qualification before reserving the target.
+            # A newer failure or expiration can already be visible at this
+            # dispatch boundary. Require the same current qualification now,
+            # before consuming the approval or recording any dispatch attempt.
+            if not await current_simulator_is_conformant(session):
+                record_effect_blocked("adapter_disabled")
+                raise EffectConflict("simulator qualification no longer current")
             # Approval and SENT cross the dispatch boundary atomically.
             approval.state = "CONSUMED"
             approval.consumed_at = datetime.now(UTC)
@@ -455,7 +463,14 @@ async def execute_simulator_effect(
     try:
         observed_version = await adapter.apply(effect_id, permit)
     except (TimeoutError, ConnectionError):
-        await set_state(sessions, effect_id, "UNKNOWN")
+        try:
+            await set_state(sessions, effect_id, "UNKNOWN")
+        except EffectConflict:
+            # The mutating call was already dispatched once. An independent
+            # status reconciler may have confirmed or verified it before an
+            # acknowledgment failed. Never downgrade that durable receipt or
+            # retry apply; only reconcile its original identity.
+            return await reconcile_effect(sessions, adapter, effect_id)
         return "UNKNOWN"
     except EffectIdentityConflict:
         await set_state(sessions, effect_id, "NEEDS_REVIEW")

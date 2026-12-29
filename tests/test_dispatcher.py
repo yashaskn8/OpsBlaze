@@ -322,8 +322,28 @@ async def test_batch_claim_persists_lease_covering_dispatch_budget(sessions_fixt
     assert await claim_intent(sessions_fixture) is None
 
 
+@pytest.fixture
+async def persistent_dispatcher_sessions_fixture(tmp_path):
+    # This single cancellation test checks durable outbox state after a
+    # timed-out connection. An in-memory SQLite database is destroyed if
+    # SQLAlchemy invalidates its only connection during cancellation.
+    # Use disposable file-backed SQLite so reconnecting preserves the schema
+    # and rows. All timeout values and delivery/ack assertions stay intact.
+    from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
+    from backend.models import Base
+
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'dispatcher.sqlite'}")
+    try:
+        async with engine.begin() as conn:
+            await conn.run_sync(Base.metadata.create_all)
+        yield async_sessionmaker(engine, expire_on_commit=False)
+    finally:
+        await engine.dispose()
+
+
 @pytest.mark.asyncio
-async def test_stalled_ack_does_not_block_remaining_batch(sessions_fixture, monkeypatch):
+async def test_stalled_ack_does_not_block_remaining_batch(persistent_dispatcher_sessions_fixture, monkeypatch):
+    sessions_fixture = persistent_dispatcher_sessions_fixture
     from backend.schemas import IncidentCreate
     from backend.services import admit_incident
     from backend.workers import dispatcher

@@ -47,7 +47,10 @@ from backend.supply_chain_intel import (
     ServiceAccountRecord,
     SoftwareComponent,
     TrustedAdvisoryRecord,
+    admit_trusted_advisories,
     advisory_applicability,
+    advisory_conflict_receipts,
+    advisory_identity,
     advisory_pair_count,
     artifact_digest_pin,
     correlate_exposures,
@@ -148,8 +151,10 @@ def assess_threat_intelligence(
 
     as_of = AsOfEvidence(until)
     comps = unique_exposure_records(as_of.admit("components", comps, lambda c: c.deployed_at))
-    validated_advisories: list[TrustedAdvisoryRecord] = as_of.admit("advisories", advisories, lambda a: a.published_at)
+    submitted_advisories: list[TrustedAdvisoryRecord] = as_of.admit("advisories", advisories, lambda a: a.published_at)
+    validated_advisories, conflicts = admit_trusted_advisories(submitted_advisories)
     admitted_advisory_refs = {exposure_source_ref(a) for a in validated_advisories}
+    submitted_for_budget = list(submitted_advisories)
     rejected_advisories: list[dict[str, Any]] = []
     quarantined_advisories: list[dict[str, Any]] = []
     stale_advisories: list[str] = []
@@ -170,7 +175,13 @@ def assess_threat_intelligence(
         try:
             validated = validate_untrusted_advisory(raw)
             if as_of.admit("raw_advisory", [validated], lambda a: a.published_at):
-                validated_advisories.append(validated)
+                submitted_for_budget.append(validated)
+                if advisory_identity(validated) in conflicts:
+                    rejected_advisories.append({"index": idx, "reason": "conflicting_typed_publisher_advisory_identity"})
+                else:
+                    # A raw copy is a hint only and never participates in typed
+                    # identity reconciliation, even if its checksum is valid.
+                    validated_advisories.append(validated)
             else:
                 rejected_advisories.append({"index": idx, "reason": "advisory_not_available_as_of_cutoff"})
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
@@ -200,8 +211,16 @@ def assess_threat_intelligence(
     matched_threats: list[dict[str, Any]] = []
     unresolved_applicability: list[dict[str, Any]] = []
     hypotheses: list[dict[str, Any]] = []
-    pair_count = advisory_pair_count(comps, validated_advisories)
+    pair_count = advisory_pair_count(comps, unique_exposure_records(submitted_for_budget))
     join_omitted = pair_count > MAX_ADVISORY_PAIRS
+    if not join_omitted:
+        for (_, advisory_id, ecosystem, package), copies in conflicts.items():
+            for comp in comp_by_pkg.get((ecosystem, package), ()):
+                unresolved_applicability.append({
+                    "asset": comp.asset, "advisory_id": advisory_id,
+                    "reason": "conflicting_publisher_advisory_identity",
+                    "citations": [exposure_source_ref(comp), *(exposure_source_ref(a) for a in copies)],
+                })
     for adv in (() if join_omitted else validated_advisories):
         adv_ref = _advisory_ref(adv)
         for comp in comp_by_pkg.get(package_identity(adv.ecosystem, adv.package), ()):
@@ -295,6 +314,8 @@ def assess_threat_intelligence(
         conf_lims.append("advisory_applicability_unavailable_due_to_join_budget")
         if not churn_alerts and not digest_mismatches:
             status, conf = "abstained", 0.0
+    if conflicts:
+        conf_lims.append("conflicting_publisher_advisory_identities")
     if unresolved_applicability:
         conf_lims.append("unresolved_advisory_version_applicability")
         if not hypotheses and not churn_alerts and not digest_mismatches:
@@ -302,6 +323,7 @@ def assess_threat_intelligence(
     duration_ms = (time.perf_counter() - started) * 1000.0
     payload = {
         "unresolved_applicability": unresolved_applicability,
+        "conflicting_advisory_identities": advisory_conflict_receipts(conflicts),
         "advisory_join": {"candidate_pairs": pair_count, "limit": MAX_ADVISORY_PAIRS,
                           "status": "abstained_budget" if join_omitted else "assessed" if comps and admitted_advisory_refs else "missing_authoritative_counterpart"},
         "advisory_applicability_complete": bool(comps and admitted_advisory_refs) and not join_omitted and not unresolved_applicability,
@@ -863,6 +885,8 @@ def analyze_exposure_posture(
     conf_lims: list[str] = []
     if exposure["unresolved_applicability"]:
         conf_lims.append("unresolved_advisory_version_applicability")
+    if exposure["remediation_conflicts"]:
+        conf_lims.append("asserted_remediation_conflicts_with_current_affected_inventory")
     if exposure["advisory_join"]["status"] == "abstained_budget":
         conf_lims.append("advisory_applicability_unavailable_due_to_join_budget")
     if repolens_bundle is not None:
@@ -912,6 +936,8 @@ def analyze_exposure_posture(
     status: Literal["completed", "abstained"] = "completed" if has_inputs else "abstained"
     if (exposure["unresolved_applicability"] or exposure["advisory_join"]["status"] == "abstained_budget") and not exposure["findings"]:
         status = "abstained"
+    if exposure["remediation_conflicts"] and not exposure["open_findings"]:
+        status = "abstained"
     if not has_inputs:
         conf_lims.append("no_inventory_or_exposure_inputs_supplied")
 
@@ -926,9 +952,12 @@ def analyze_exposure_posture(
         counterevidence=(),
         confidence=0.85 if status == "completed" else 0.0,
         confidence_limitations=tuple(conf_lims),
-        missing_information=(() if has_inputs else ("sbom_and_posture_inventory_absent",)),
+        missing_information=(("current_remediation_verification_receipt_required",) if exposure["remediation_conflicts"]
+                             else () if has_inputs else ("sbom_and_posture_inventory_absent",)),
         recommended_next_step=(
-            "Prioritize verified remediation for open critical/high exposures."
+            "Reconcile the affected inventory and claimed remediation before reporting closure."
+            if exposure["remediation_conflicts"]
+            else "Prioritize verified remediation for open critical/high exposures."
             if exposure["open_findings"] > 0 else "No open exposure findings in scope."
         ),
         execution_status=status,

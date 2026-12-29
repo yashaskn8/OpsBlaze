@@ -1,0 +1,226 @@
+{
+  "base": "9ff4ce44772fbe595a256c0bdb092697703a6acc",
+  "baseline_role_sha256": "75ab1ca266665db12cc97d8a95166a6c083ba0e01963d7a53943c17b09b6473d",
+  "baseline_central_sha256": "0528056f356c4618842e09eed2e72d07c29dac374e95c9bd92f1fd91ebfbc1bd",
+  "current_role_sha256": "b5a7a8a51a3e0b099f087c4ed75bc245740b9c10ad92b0e0e971df6dba9f1f69",
+  "current_central_sha256": "6f6dc89eb1194affb7158c99d1168797cdba2720d848dbe287d2804ad27d5ec4",
+  "scope": "controlled local native forecast evidence behavior; eight preexisting synthetic repository ablation fixtures and matched resource controls, not real field predictive accuracy",
+  "exact_resolved_preexisting_repository_fixtures": [
+    {
+      "scenario_id": "ABL-01-identity-api-finance",
+      "records": 4,
+      "central_exact": true,
+      "role_exact_except_additive_metadata_and_elapsed": true
+    },
+    {
+      "scenario_id": "ABL-02-cloud-data-exfil",
+      "records": 3,
+      "central_exact": true,
+      "role_exact_except_additive_metadata_and_elapsed": true
+    },
+    {
+      "scenario_id": "ABL-03-threat-intel-endpoint",
+      "records": 3,
+      "central_exact": true,
+      "role_exact_except_additive_metadata_and_elapsed": true
+    },
+    {
+      "scenario_id": "ABL-04-benign-db-outage",
+      "records": 3,
+      "central_exact": true,
+      "role_exact_except_additive_metadata_and_elapsed": true
+    },
+    {
+      "scenario_id": "ABL-05-advisory-only-no-compromise",
+      "records": 1,
+      "central_exact": true,
+      "role_exact_except_additive_metadata_and_elapsed": true
+    },
+    {
+      "scenario_id": "ABL-06-single-auth-typo",
+      "records": 2,
+      "central_exact": true,
+      "role_exact_except_additive_metadata_and_elapsed": true
+    },
+    {
+      "scenario_id": "ABL-07-api-finance-business-logic",
+      "records": 1,
+      "central_exact": true,
+      "role_exact_except_additive_metadata_and_elapsed": true
+    },
+    {
+      "scenario_id": "ABL-08-cloud-data-governance",
+      "records": 1,
+      "central_exact": true,
+      "role_exact_except_additive_metadata_and_elapsed": true
+    }
+  ],
+  "correction": {
+    "before_unknown_failure": {
+      "steps": 1,
+      "horizon_seconds": 300,
+      "method_used": "persistence",
+      "estimate": 0.0,
+      "lower_90": 0.0,
+      "upper_90": 0.0,
+      "interval_width_90": 0.0,
+      "mean_backtest_width_90": 0.0,
+      "persistence_mean_width_90": 0.0,
+      "width_ratio_vs_persistence": null,
+      "winkler_score_90": 0.0,
+      "persistence_winkler_score_90": 0.0,
+      "winkler_improvement_vs_persistence": null,
+      "backtest_mae": 0.0,
+      "backtest_rmse": 0.0,
+      "persistence_mae": 0.0,
+      "mae_improvement_vs_persistence": null,
+      "empirical_coverage_90": 1.0,
+      "persistence_coverage_90": 1.0,
+      "backtest_origins_total": 32,
+      "selection_samples": 16,
+      "causal_eval_samples": 16,
+      "selection_embargoed_origins": 0,
+      "causal_evaluation": true,
+      "concept_drift": false
+    },
+    "before_unknown_heuristic": 0.8,
+    "before_unknown_missing": [],
+    "after_failure_report": {
+      "state": "insufficient_data",
+      "observed_points": 0,
+      "missing_ratio": 1.0,
+      "selected_method": null,
+      "horizons": {}
+    },
+    "after_record_state": "empirical",
+    "after_unknown_heuristic": 0.4,
+    "after_unknown_missing": [
+      "insufficient_observed_forecast_windows",
+      "unresolved_outcomes_prevent_complete_failure_counts"
+    ],
+    "native_extended_after_failure_state": "insufficient_data",
+    "native_extended_after_effect_authorized": false,
+    "central_before_signals": [
+      "failures"
+    ],
+    "central_before_failure_deviation": 6.0,
+    "central_after_signals": [],
+    "central_after_category": "unknown",
+    "central_after_failure_observation_coverage": {
+      "outcome_incomplete_observed_windows": 47,
+      "unresolved_outcome_receipts": 282,
+      "current_unresolved_outcome_receipts": 0,
+      "current_known_failure_lower_bound": 6,
+      "current_failure_count_complete": true
+    },
+    "exact_known_control_signals": [
+      "failures"
+    ],
+    "exact_known_control_deviation": 6.0,
+    "authenticated_route_red_before_and_green_after": "HTTP200, effects false, failure-baseline unsupported signal present before only"
+  },
+  "resource": {
+    "resolved": {
+      "exact_resolved_cases": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "methods": {
+        "old": {
+          "median_ms": 8.0363225,
+          "cpu_total_ms": 120.676531,
+          "peak_traced_bytes_first_case": 71038,
+          "elapsed_ms": [
+            32.083147,
+            6.363392,
+            7.165513,
+            7.909824,
+            6.493848,
+            5.369451,
+            11.361395,
+            8.162821,
+            6.294903,
+            8.287186,
+            9.788172,
+            11.309056
+          ]
+        },
+        "new": {
+          "median_ms": 9.56148,
+          "cpu_total_ms": 124.793186,
+          "peak_traced_bytes_first_case": 76046,
+          "elapsed_ms": [
+            17.027744,
+            7.226228,
+            8.564668,
+            10.981499,
+            5.86279,
+            5.547867,
+            12.408366,
+            8.077982,
+            6.079668,
+            21.552365,
+            10.558292,
+            10.857245
+          ]
+        }
+      }
+    },
+    "unresolved": {
+      "exact_resolved_cases": [],
+      "methods": {
+        "old": {
+          "median_ms": 10.530199,
+          "cpu_total_ms": 148.719194,
+          "peak_traced_bytes_first_case": 70670,
+          "elapsed_ms": [
+            10.068179,
+            10.992219,
+            8.110773,
+            8.748804,
+            8.282827,
+            7.650397,
+            8.477734,
+            13.102633,
+            12.179265,
+            18.88387,
+            30.868938,
+            11.320988
+          ]
+        },
+        "new": {
+          "median_ms": 6.377244,
+          "cpu_total_ms": 86.731661,
+          "peak_traced_bytes_first_case": 67552,
+          "elapsed_ms": [
+            6.769017,
+            5.923275,
+            12.067493,
+            6.804123,
+            4.728424,
+            5.853322,
+            5.985471,
+            7.316227,
+            5.264975,
+            5.775205,
+            12.793171,
+            7.420493
+          ]
+        }
+      }
+    }
+  },
+  "first_test_failure": "Stale fixture id -1-0 violated the existing identifier pattern. Corrected only fixture id prefix.",
+  "first_route_probe": "Verbose 384 model_dump JSON included null optional fields and hit 413 body cap; bounded compact 288-row actual route subsequently reproduced baseline issue within cap.",
+  "limitations": "No historical receipt completeness claim, new predictive model, calibrated confidence, production security effectiveness, Windows or cumulative CI. Traced memory is not RSS. Observation completeness cannot certify unseen upstream events."
+}

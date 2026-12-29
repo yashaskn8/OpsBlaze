@@ -1,0 +1,284 @@
+{
+  "baseline": "9ff4ce44772fbe595a256c0bdb092697703a6acc",
+  "classification": "CONTROLLED_NATIVE_SOURCE_FAILURES_NOT_FIELD_ACCURACY",
+  "combined_wave3_native_engine_expected_sha256": "3600aa104f2d15e01b9665e71cbd85f050a0b91a2e81e6f4871d8fb486536186",
+  "controlled_outcomes": {
+    "legacy": {
+      "complete_measured": {
+        "after": {
+          "confidence": 0.1393,
+          "quality": 0.35,
+          "ranking": [
+            "quiet",
+            "target"
+          ],
+          "trace_scores": {
+            "quiet": 9.5583,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.1393,
+          "quality": 0.35,
+          "ranking": [
+            "quiet",
+            "target"
+          ],
+          "trace_scores": {
+            "quiet": 9.5583,
+            "target": 0.0
+          }
+        }
+      },
+      "metadata_only": {
+        "after": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.296,
+          "quality": 0.35,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        }
+      },
+      "no_trace": {
+        "after": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        }
+      },
+      "truncated_metadata": {
+        "after": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.296,
+          "quality": 0.35,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        }
+      },
+      "truncated_prefix": {
+        "after": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.1393,
+          "quality": 0.35,
+          "ranking": [
+            "quiet",
+            "target"
+          ],
+          "trace_scores": {
+            "quiet": 9.5583,
+            "target": 0.0
+          }
+        }
+      }
+    },
+    "observed": {
+      "complete_measured": {
+        "after": {
+          "confidence": 0.0942,
+          "quality": 0.35,
+          "ranking": [
+            "quiet",
+            "target"
+          ],
+          "trace_scores": {
+            "quiet": 8.4525,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.0942,
+          "quality": 0.35,
+          "ranking": [
+            "quiet",
+            "target"
+          ],
+          "trace_scores": {
+            "quiet": 8.4525,
+            "target": 0.0
+          }
+        }
+      },
+      "metadata_only": {
+        "after": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.296,
+          "quality": 0.35,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        }
+      },
+      "no_trace": {
+        "after": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        }
+      },
+      "truncated_metadata": {
+        "after": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.296,
+          "quality": 0.35,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        }
+      },
+      "truncated_prefix": {
+        "after": {
+          "confidence": 0.256,
+          "quality": 0.1,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        },
+        "before": {
+          "confidence": 0.296,
+          "quality": 0.35,
+          "ranking": [
+            "target",
+            "quiet"
+          ],
+          "trace_scores": {
+            "quiet": 0.0,
+            "target": 0.0
+          }
+        }
+      }
+    }
+  },
+  "files": {
+    "backend/evaluation/causal_rca_engine.py": "b39cbb3e1102c3472a4f3c42c851ab61ad808c5017151dd5a40205460c74ef91",
+    "tests/test_genesis5_trace_presence_integrity.py": "b54525f6d7542b49bc5431944b0566717b9f5da12b26f874835983cd952c981d"
+  },
+  "real_accuracy_claim": false,
+  "scoped_pytest": {
+    "coverage_tool_available": false,
+    "failed": 0,
+    "full_global": false,
+    "passed": 110,
+    "subtests_passed": 2
+  },
+  "wave3_compatibility_overlay_sha256": "e13343ae016548d117c754849a050c2825153eb3a5396c2944759696b7a4def9"
+}

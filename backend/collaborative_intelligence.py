@@ -28,6 +28,7 @@ from backend.agentic_contracts import (
 )
 from backend.data_access_evidence import DataAccessObservation, access_claim_supported
 from backend.identity_evidence import unique_observations
+from backend.outcome_counts import count_outcomes
 from backend.security_correlation import correlate_incidents
 from backend.security_forecasting import forecast_series
 from backend.security_ingest import AnySecurityEvent
@@ -1049,6 +1050,8 @@ def forecast_observable_escalation(
     drift_detected_series: list[str] = []
     insufficient_series: list[str] = []
     partial_horizon_series: list[str] = []
+    unresolved_outcome_series: list[str] = []
+    unresolved_outcomes = 0
 
     for (asset, source), bmap in sorted(buckets.items()):
         # Colon is both a valid identifier character and the display separator.
@@ -1056,10 +1059,20 @@ def forecast_observable_escalation(
         # and ordinary asset:source keys retain their existing spelling.
         key = f"{asset.replace(':', '%3A')}:{source.replace(':', '%3A')}"
         # Build explicit None-preserving series across 48 slots so missing data is never zero-filled!
-        rec_series: list[float | None] = [float(len(bmap[i])) if i in bmap else None for i in range(48)]
-        fail_series: list[float | None] = [
-            float(sum(1 for e in bmap[i] if e.outcome == "failure")) if i in bmap else None for i in range(48)
-        ]
+        rec_series: list[float | None] = [None] * 48
+        fail_series: list[float | None] = [None] * 48
+        unresolved = incomplete_buckets = known_failure_lower_bound = complete_buckets = 0
+        for i, rows in bmap.items():
+            tally = count_outcomes(rows)
+            rec_series[i] = float(tally.records)
+            count = tally.complete_failures
+            if count is not None:
+                fail_series[i] = float(count)
+                complete_buckets += 1
+            if tally.unresolved:
+                unresolved += tally.unresolved
+                incomplete_buckets += 1
+            known_failure_lower_bound += tally.known_failures
         fc_rec = forecast_series(rec_series, horizons=(1, 3, 6), lower_bound=0.0)
         fc_fail = forecast_series(fail_series, horizons=(1, 3, 6), lower_bound=0.0)
         forecasts_out[key] = {
@@ -1068,6 +1081,15 @@ def forecast_observable_escalation(
             "failures": fc_fail,
             "predicts_zero_day_attacks": False,
         }
+        if unresolved:
+            unresolved_outcome_series.append(key)
+            unresolved_outcomes += unresolved
+            forecasts_out[key]["failure_observation_coverage"] = {
+                "outcome_incomplete_observed_buckets": incomplete_buckets,
+                "unresolved_outcome_receipts": unresolved,
+                "known_failure_observations_lower_bound": known_failure_lower_bound,
+                "complete_failure_count_buckets": complete_buckets,
+            }
         if any(result.get("state") == "insufficient_data" for result in (fc_rec, fc_fail)):
             insufficient_series.append(key)
         if any(result.get("state") == "empirical" and result.get("unscored_horizons")
@@ -1077,6 +1099,7 @@ def forecast_observable_escalation(
             drift_detected_series.append(key)
 
     empirical_count = sum(1 for v in forecasts_out.values() if v["records"].get("state") == "empirical")
+    empirical_failure_count = sum(1 for v in forecasts_out.values() if v["failures"].get("state") == "empirical")
     conf_lims = [
         "forecasts_observable_metrics_only_never_zero_day_attacks",
         "role_confidence_is_heuristic_not_calibrated_prediction_probability",
@@ -1092,24 +1115,42 @@ def forecast_observable_escalation(
     if partial_horizon_series:
         conf_lims.append(f"unscored_horizon_series:{len(partial_horizon_series)}")
         missing_forecasts.append("unscored_forecast_horizons")
+    if unresolved_outcome_series:
+        missing_forecasts.append("unresolved_outcomes_prevent_complete_failure_counts")
+        conf_lims.append(f"outcome_incomplete_failure_series:{len(unresolved_outcome_series)}")
+        conf_lims.append("receipt_count_evidence_does_not_establish_missing_outcomes")
     if drift_detected_series:
         conf_lims.append(f"regime_shift_concept_drift:{','.join(sorted(drift_detected_series)[:5])}")
 
+    # Existing role score is expressly heuristic, not probability. With
+    # unresolved outcomes the record-count channel still has measured receipt
+    # evidence, but only a fraction of that evidence supports the second
+    # (failure-count) channel. Equal-channel completeness discount, not a
+    # change to any selected forecaster or empirical prediction interval.
+    confidence = 0.80 if empirical_count > 0 else 0.25
+    if empirical_count and unresolved_outcomes:
+        known_fraction = (len(admitted) - unresolved_outcomes) / len(admitted)
+        confidence = round(confidence * (1.0 + known_fraction) / 2.0, 3)
     duration_ms = (time.perf_counter() - started) * 1000.0
     out = AgentOutput(
         agent_id="predictive_intelligence",
         investigation_id=investigation_id,
         tenant=tenant,
         input_evidence_refs=tuple(sorted(admitted_refs)[:80]),
-        observations=({"series_evaluated": len(forecasts_out), "empirical_forecasts": empirical_count, "drift_series": drift_detected_series},),
+        observations=({"series_evaluated": len(forecasts_out), "empirical_forecasts": empirical_count,
+                       "empirical_failure_forecasts": empirical_failure_count,
+                       "drift_series": drift_detected_series},),
         hypotheses=(),
         counterevidence=(),
-        confidence=0.80 if empirical_count > 0 else 0.25,
+        confidence=confidence,
         confidence_limitations=tuple(conf_lims),
         missing_information=tuple(missing_forecasts),
         recommended_next_step=(
             "Monitor regime-shifting streams with widened conformal intervals."
-            if drift_detected_series else "Retain rolling-origin forecast baselines for escalation monitoring."
+            if drift_detected_series else (
+                "Collect unresolved outcome evidence before interpreting complete failure forecasts."
+                if unresolved_outcome_series else "Retain rolling-origin forecast baselines for escalation monitoring."
+            )
         ),
         execution_status="completed" if empirical_count else "abstained",
         audit_id=audit_id,

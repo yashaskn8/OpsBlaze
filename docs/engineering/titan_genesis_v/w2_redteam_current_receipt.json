@@ -1,0 +1,369 @@
+{
+  "authority_changed": false,
+  "baseline": "9ff4ce44772fbe595a256c0bdb092697703a6acc",
+  "classification": "CONTROLLED_SOURCE_FAILURES_NOT_FIELD_ACCURACY",
+  "controlled_outcomes": {
+    "equal_time_conflict": {
+      "after": {
+        "abstention_reasons": [
+          "AMBIGUOUS_PRIMARY_HEALTH"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            3.5
+          ]
+        ]
+      }
+    },
+    "healthy_authorization_unobserved": {
+      "after": {
+        "abstention_reasons": [
+          "AMBIGUOUS_PRIMARY_HEALTH"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            3.5
+          ]
+        ]
+      }
+    },
+    "malformed_availability": {
+      "after": {
+        "abstention_reasons": [
+          "INVALID_EVIDENCE_ENVELOPE",
+          "NO_VALID_FRESH_EVIDENCE"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            3.5
+          ]
+        ]
+      }
+    },
+    "malformed_clock": {
+      "after": {
+        "abstention_reasons": [
+          "INVALID_EVIDENCE_ENVELOPE",
+          "NO_VALID_FRESH_EVIDENCE"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "raised": "ValueError"
+      }
+    },
+    "malformed_freshness": {
+      "after": {
+        "abstention_reasons": [
+          "INVALID_EVIDENCE_ENVELOPE",
+          "NO_VALID_FRESH_EVIDENCE"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "raised": "OverflowError"
+      }
+    },
+    "malformed_source_kind": {
+      "after": {
+        "abstention_reasons": [
+          "INVALID_EVIDENCE_ENVELOPE",
+          "NO_VALID_FRESH_EVIDENCE"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "raised": "TypeError"
+      }
+    },
+    "newer_unavailable": {
+      "after": {
+        "abstention_reasons": [
+          "AMBIGUOUS_PRIMARY_HEALTH",
+          "CRITICAL_OBSERVATIONS_UNAVAILABLE"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            3.5
+          ]
+        ]
+      }
+    },
+    "newer_unknown": {
+      "after": {
+        "abstention_reasons": [
+          "AMBIGUOUS_PRIMARY_HEALTH"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            3.5
+          ]
+        ]
+      }
+    },
+    "real_local_application_plus_12_callers": {
+      "after": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            5.0
+          ]
+        ]
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            21.5
+          ]
+        ]
+      }
+    },
+    "recent_recovery_same_source": {
+      "after": {
+        "abstention_reasons": [
+          "AMBIGUOUS_PRIMARY_HEALTH"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            3.5
+          ]
+        ]
+      }
+    },
+    "resource_plus_12_callers": {
+      "after": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "resource_pressure",
+            4.75
+          ]
+        ]
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            18.0
+          ]
+        ]
+      }
+    },
+    "stale_failure_current_healthy": {
+      "after": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "NO_FAULT_CONFIRMED",
+        "roots": []
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "NO_FAULT_CONFIRMED",
+        "roots": []
+      }
+    },
+    "traces_only": {
+      "after": {
+        "abstention_reasons": [
+          "INSUFFICIENT_OBSERVATION_COVERAGE"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      },
+      "before": {
+        "abstention_reasons": [
+          "INSUFFICIENT_OBSERVATION_COVERAGE"
+        ],
+        "auto_effect_authorized": false,
+        "decision": "ABSTAIN",
+        "roots": []
+      }
+    },
+    "typed_resource_only": {
+      "after": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "resource_pressure",
+            4.75
+          ]
+        ]
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "resource_pressure",
+            4.75
+          ]
+        ]
+      }
+    },
+    "typed_transport_plus_12_callers": {
+      "after": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "dependency_unavailable",
+            6.5
+          ]
+        ]
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "dependency_unavailable",
+            28.5
+          ]
+        ]
+      }
+    },
+    "valid_newer_failure": {
+      "after": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            3.5
+          ]
+        ]
+      },
+      "before": {
+        "abstention_reasons": [],
+        "auto_effect_authorized": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "roots": [
+          [
+            "store",
+            "application_failure",
+            3.5
+          ]
+        ]
+      }
+    }
+  },
+  "files": {
+    "backend/investigator/causal_engine.py": "7ff85dcd10f4cef5a18981708d4316f4efcb1b7194c29cd05acee5911b507396",
+    "tests/test_genesis5_causal_current_evidence.py": "ef21b7d3b07bd0b830509e7700bb6cc0aee068305c600fb6f11bc9914867ab69"
+  },
+  "real_accuracy_claim": false,
+  "resource_probe": {
+    "after": {
+      "cpu_ms_30_calls": 11.666125,
+      "median_ms": 0.386728
+    },
+    "before": {
+      "cpu_ms_30_calls": 12.085957,
+      "median_ms": 0.37396949999999995
+    },
+    "scope": "30 calls to fixed local fixture, not production SLA"
+  },
+  "scoped_pytest": {
+    "coverage_tool_available": false,
+    "failed": 0,
+    "full_global": false,
+    "includes_local_runtime_integration": true,
+    "passed": 134,
+    "subtests_passed": 41
+  }
+}

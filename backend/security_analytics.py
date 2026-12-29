@@ -18,6 +18,7 @@ import asyncpg
 
 from backend.evaluation.security_model import load_release, shadow_score
 from backend.identity_evidence import credential_pattern_assets
+from backend.outcome_counts import OutcomeCounts, count_outcomes
 from backend.security_correlation import correlate_incidents
 from backend.security_forecasting import forecast_series
 from backend.security_ingest import AnySecurityEvent, connect, read_events
@@ -76,9 +77,17 @@ _OPERATIONAL_SIGNALS = frozenset({
 
 
 def features(rows):
-    """Absent windows are unknown. Incomplete optional metrics stay absent."""
-    result = {"records": len(rows), "failures": sum(e.outcome == "failure" for e in rows),
-              "denials": sum(e.action in ("deny", "rate_limit") for e in rows)}
+    """Absent windows are unknown. Incomplete measurements stay absent."""
+    return _features(rows, count_outcomes(rows))
+
+
+def _features(rows, counts: OutcomeCounts):
+    if not rows:
+        return {}
+    result = {"records": counts.records}
+    if counts.complete_failures is not None:
+        result["failures"] = counts.complete_failures
+    result["denials"] = sum(e.action in ("deny", "rate_limit") for e in rows)
     if all(e.peer is not None for e in rows):
         result["peers"] = len({e.peer for e in rows})
     for field in FEATURES[4:]:
@@ -285,8 +294,31 @@ def analyze(events: list[AnySecurityEvent], tenant: str, until: datetime, *, sha
             result["signals"].append("monitoring_gap")
             result["category"] = "operational_failure"
             continue
-        current = features(latest)
+        current_counts = count_outcomes(latest)
+        current = _features(latest, current_counts)
         result["current"] = current
+        incomplete = int(bool(current_counts.unresolved))
+        unresolved = current_counts.unresolved
+        history = []
+        # Avoid a second full tally roster. Complete clocks receive features
+        # once; partial histories retain only the outcome-evidence counts.
+        for i in sorted(series):
+            if i == HISTORY - 1:
+                continue
+            tally = count_outcomes(series[i])
+            if tally.unresolved:
+                incomplete += 1
+                unresolved += tally.unresolved
+            if len(series) == HISTORY:
+                history.append(_features(series[i], tally))
+        if incomplete:
+            result["failure_observation_coverage"] = {
+                "outcome_incomplete_observed_windows": incomplete,
+                "unresolved_outcome_receipts": unresolved,
+                "current_unresolved_outcome_receipts": current_counts.unresolved,
+                "current_known_failure_lower_bound": current_counts.known_failures,
+                "current_failure_count_complete": current_counts.complete_failures is not None,
+            }
         context = [{
             "event_id": ev.event_id, "outcome": ev.outcome,
             "packets_per_second": getattr(ev, "packets_per_second", None),
@@ -296,7 +328,6 @@ def analyze(events: list[AnySecurityEvent], tenant: str, until: datetime, *, sha
             result["mitigation_context"] = context
         deviations: dict[str, float] = {}
         if len(series) == HISTORY:
-            history = [features(series[i]) for i in range(HISTORY - 1)]
             result.update(novelty(history, current))
             deviations = result["deviation"]
             for key, cap in (("loss_ratio", 1), ("severity", 10), ("latency_ms", 3600000)):

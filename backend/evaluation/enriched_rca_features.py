@@ -26,9 +26,11 @@ import math
 import re
 from collections import Counter, defaultdict
 from collections.abc import Iterable
+from itertools import islice
 from statistics import median
 from typing import Any
 
+from backend.evaluation.causal_evidence_contract import valid_identifier
 from backend.evaluation.observation_bounds import observed_rate_bounds
 from backend.evaluation.observed_spans import (
     Span,
@@ -41,6 +43,10 @@ from backend.evaluation.observed_spans import (
 MAX_LOG_ROWS = 500_000
 MAX_SPAN_ROWS = 500_000
 MAX_TEMPLATES_PER_SERVICE = 4096
+MAX_LOG_MESSAGE_CHARS = 65_536
+MAX_LOG_TEXT_CHARS = 128_000_000
+MAX_LOG_SERVICES = 10_000
+LOG_TEMPLATE_PREFIX = 160
 
 _ISO_TS_RE = re.compile(r"\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:?\d{2})?")
 _CLF_TS_RE = re.compile(r"\d{2}/[A-Za-z]{3}/\d{4}:\d{2}:\d{2}:\d{2}\s+[+-]\d{4}")
@@ -65,6 +71,38 @@ _REMOTE_CLIENT_ERR_RE = re.compile(
     r"\b50[234]\b|status[=:\s]+50[0234])",
     re.IGNORECASE,
 )
+# Preserve the original compiled comparator for source-equivalence tests;
+# the expensive wildcard branch is evaluated by a cached linear scan.
+_UPSTREAM_BRANCH = r"upstream\s+.*(error|timeout|failed)|"
+_REMOTE_DIRECT_ERR_RE = re.compile(_REMOTE_CLIENT_ERR_RE.pattern.replace(_UPSTREAM_BRANCH, ""), re.IGNORECASE)
+_UPSTREAM_PREFIX_RE = re.compile(r"upstream\s+", re.IGNORECASE)
+_UPSTREAM_OUTCOME_RE = re.compile(r"error|timeout|failed", re.IGNORECASE)
+
+
+def _remote_client_error(message: str) -> bool:
+    if _REMOTE_DIRECT_ERR_RE.search(message):
+        return True
+    outcomes = _UPSTREAM_OUTCOME_RE.finditer(message)
+    target = next(outcomes, None)
+    if target is None:
+        return False
+    line_end = -1
+    for upstream in _UPSTREAM_PREFIX_RE.finditer(message):
+        end = upstream.end()
+        while target is not None and target.start() < end:
+            target = next(outcomes, None)
+        if target is None:
+            break
+        # The original dot does not cross LF. Greedy initial whitespace
+        # can contain LF; its end is the start of the wildcard region.
+        if end >= line_end:
+            newline = message.find("\n", end)
+            line_end = len(message) if newline == -1 else newline
+        if target.start() < line_end:
+            return True
+    return False
+
+
 _LOCAL_INTERNAL_ERR_RE = re.compile(
     r"(NullPointerException|ZeroDivisionError|IndexOutOfBounds|ArrayIndexOutOfBounds|"
     r"IllegalArgumentException|IllegalStateException|ClassCastException|KeyError|"
@@ -85,6 +123,10 @@ _COMBINED_TOKEN_RE = re.compile(
     r"|(?P<hex>\b[0-9a-fA-F]{8,}\b)"
     r"|(?P<num>\b\d+(?:\.\d+)?\b)"
 )
+_BRACKET_BRANCH = r"|(?P<brk>\[[^\]]{4,}\])"
+# Bracket scanning is linear even with many unclosed '[' characters. All
+# other token families retain the original combined regex semantics.
+_NONBRACKET_TOKEN_RE = re.compile(_COMBINED_TOKEN_RE.pattern.replace(_BRACKET_BRANCH, ""))
 _TOKEN_REPL = {
     "ts": "<TS>",
     "uuid": "<UUID>",
@@ -101,16 +143,71 @@ def _repl_token(match: re.Match[str]) -> str:
     return _TOKEN_REPL[match.lastgroup or "num"]
 
 
-def normalize_log_template(message: str) -> str:
-    """Reduce a raw log line to a bounded structural template in a single regex pass."""
-    if not message:
+def _next_bracket(text: str, pos: int) -> tuple[int, int] | None:
+    """First historical bracket-list match, without repeated suffix searches."""
+    while (left := text.find("[", pos)) != -1:
+        right = text.find("]", left + 1)
+        if right == -1:
+            return None
+        if right - left >= 5:  # original pattern: at least four interior chars
+            return left, right + 1
+        # Any later '[' before this same ']' has still fewer interior chars.
+        pos = right + 1
+    return None
+
+
+def normalize_log_template(message: str | None) -> str:
+    """Bound input work and preserve the historical first 160 normalized chars."""
+    if message is None:
         return ""
-    stripped = str(message).strip()
+    if not isinstance(message, str) or len(message) > MAX_LOG_MESSAGE_CHARS:
+        raise ValueError("invalid or oversized log template text")
+    stripped = message.strip()
     if not stripped:
         return ""
     nl = stripped.find("\n")
-    first_line = stripped[:nl] if nl >= 0 else stripped
-    return _COMBINED_TOKEN_RE.sub(_repl_token, first_line)[:160]
+    text = stripped[:nl] if nl >= 0 else stripped
+    pos = length = 0
+    pieces: list[str] = []
+    bracket = _next_bracket(text, pos)
+    other = _NONBRACKET_TOKEN_RE.search(text, pos)
+    while pos < len(text) and length < LOG_TEMPLATE_PREFIX:
+        if bracket is None and other is None:
+            pieces.append(text[pos:pos + LOG_TEMPLATE_PREFIX - length])
+            break
+        # A bracket-list token always begins with '['; the other families
+        # cannot begin at that character. Leftmost match order is unchanged.
+        if bracket is not None and (other is None or bracket[0] < other.start()):
+            start, end = bracket
+            replacement = _TOKEN_REPL["brk"]
+        else:
+            start, end = other.span()
+            replacement = _repl_token(other)
+        literal = text[pos:min(start, pos + LOG_TEMPLATE_PREFIX - length)]
+        pieces.append(literal)
+        length += len(literal)
+        if length == LOG_TEMPLATE_PREFIX:
+            break
+        replacement = replacement[:LOG_TEMPLATE_PREFIX - length]
+        pieces.append(replacement)
+        length += len(replacement)
+        pos = end
+        if length == LOG_TEMPLATE_PREFIX:
+            break
+        # A cached match outside the consumed token remains valid. An
+        # overlapping discarded match must be re-searched from the new pos.
+        if bracket is not None and bracket[0] < pos:
+            bracket = _next_bracket(text, pos)
+        if other is not None and other.start() < pos:
+            other = _NONBRACKET_TOKEN_RE.search(text, pos)
+    return "".join(pieces)
+
+
+def _count_template(counter: Counter[str], template: str) -> bool:
+    if len(counter) >= MAX_TEMPLATES_PER_SERVICE and template not in counter:
+        return False
+    counter[template] += 1
+    return True
 
 
 def _quantile(sorted_vals: list[float], q: float) -> float:
@@ -168,6 +265,15 @@ def extract_enriched_log_features(
 
     ``rows`` yields ``(timestamp_seconds, service_name, message)``.
     """
+    if (type(max_rows) is not int or not 1 <= max_rows <= MAX_LOG_ROWS
+            or type(inject_time) not in (int, float) or not -253402300799 <= inject_time <= 253402300799
+            or not math.isfinite(inject_time)):
+        raise ValueError("invalid log observation boundary or row budget")
+    if candidate_services is not None and (
+        not isinstance(candidate_services, (set, frozenset)) or len(candidate_services) > MAX_LOG_SERVICES
+        or not all(valid_identifier(s, 512) for s in candidate_services)
+    ):
+        raise ValueError("invalid log candidate roster")
     pre_all: dict[str, Counter[str]] = defaultdict(Counter)
     post_all: dict[str, Counter[str]] = defaultdict(Counter)
     pre_err: dict[str, Counter[str]] = defaultdict(Counter)
@@ -181,34 +287,60 @@ def extract_enriched_log_features(
     post_local_err: Counter[str] = Counter()
     pre_local_err: Counter[str] = Counter()
     first_post_tmpl_ts: dict[tuple[str, str], float] = {}
+    first_post_err_tmpl_ts: dict[tuple[str, str], float] = {}
+    pre_all_incomplete: set[str] = set()
+    post_all_incomplete: set[str] = set()
+    pre_err_incomplete: set[str] = set()
+    post_err_incomplete: set[str] = set()
+    services: set[str] = set()
+    incomplete_text: set[str] = set()
+    # An explicit built-in collection can establish its supplied length
+    # without probing beyond budget; a generic iterator cannot.
+    known_size = len(rows) if type(rows) in (list, tuple) else None
+    scanned = text_chars = 0
     pre_min_ts = math.inf
     pre_max_ts = -math.inf
     post_min_ts = math.inf
     post_max_ts = -math.inf
 
-    for idx, (ts_sec, svc, msg) in enumerate(rows):
-        if idx >= max_rows:
-            break
-        if not svc or (candidate_services is not None and svc not in candidate_services):
+    if known_size is not None and known_size > max_rows:
+        raise ValueError("log row budget exceeded")
+    for row in islice(rows, max_rows):
+        scanned += 1
+        if not isinstance(row, (tuple, list)) or len(row) != 3:
+            raise ValueError("invalid log observation row")
+        ts_sec, svc, msg = row
+        if not valid_identifier(svc, 512):
+            raise ValueError("invalid log observation entity")
+        if candidate_services is not None and svc not in candidate_services:
             continue
-        if not math.isfinite(ts_sec):
-            continue
-        raw_msg = str(msg or "")
+        if (type(ts_sec) not in (int, float) or not -253402300799 <= ts_sec <= 253402300799
+                or not math.isfinite(ts_sec) or (msg is not None and not isinstance(msg, str))):
+            raise ValueError("invalid log observation timestamp or text")
+        raw_msg = msg or ""
+        text_chars += len(raw_msg)
+        if len(raw_msg) > MAX_LOG_MESSAGE_CHARS or text_chars > MAX_LOG_TEXT_CHARS:
+            raise ValueError("log observation text budget exceeded")
+        services.add(svc)
+        if len(services) > MAX_LOG_SERVICES:
+            raise ValueError("log observation service budget exceeded")
         tmpl = normalize_log_template(raw_msg)
         is_err = bool(_ERROR_LOG_RE.search(raw_msg))
-        is_remote = is_err and bool(_REMOTE_CLIENT_ERR_RE.search(raw_msg))
+        is_remote = is_err and _remote_client_error(raw_msg)
         is_local = is_err and bool(_LOCAL_INTERNAL_ERR_RE.search(raw_msg)) and not is_remote
+        if not tmpl:
+            incomplete_text.add(svc)
 
         if ts_sec < inject_time:
             pre_min_ts = min(pre_min_ts, ts_sec)
             pre_max_ts = max(pre_max_ts, ts_sec)
             pre_tot[svc] += 1
-            if len(pre_all[svc]) < MAX_TEMPLATES_PER_SERVICE or tmpl in pre_all[svc]:
-                pre_all[svc][tmpl] += 1
+            if tmpl and not _count_template(pre_all[svc], tmpl):
+                pre_all_incomplete.add(svc)
             if is_err:
                 pre_err_tot[svc] += 1
-                if len(pre_err[svc]) < MAX_TEMPLATES_PER_SERVICE or tmpl in pre_err[svc]:
-                    pre_err[svc][tmpl] += 1
+                if not _count_template(pre_err[svc], tmpl):
+                    pre_err_incomplete.add(svc)
                 if is_remote:
                     pre_remote_err[svc] += 1
                 if is_local:
@@ -217,25 +349,47 @@ def extract_enriched_log_features(
             post_min_ts = min(post_min_ts, ts_sec)
             post_max_ts = max(post_max_ts, ts_sec)
             post_tot[svc] += 1
-            if len(post_all[svc]) < MAX_TEMPLATES_PER_SERVICE or tmpl in post_all[svc]:
-                post_all[svc][tmpl] += 1
             key = (svc, tmpl)
-            if key not in first_post_tmpl_ts or ts_sec < first_post_tmpl_ts[key]:
-                first_post_tmpl_ts[key] = ts_sec
+            if tmpl and _count_template(post_all[svc], tmpl):
+                first_post_tmpl_ts[key] = min(first_post_tmpl_ts.get(key, math.inf), ts_sec)
+            elif tmpl:
+                post_all_incomplete.add(svc)
             if is_err:
                 post_err_tot[svc] += 1
-                if len(post_err[svc]) < MAX_TEMPLATES_PER_SERVICE or tmpl in post_err[svc]:
-                    post_err[svc][tmpl] += 1
+                if _count_template(post_err[svc], tmpl):
+                    # The earliest occurrence of the same structural template
+                    # can be benign; it is not the onset of this error witness.
+                    first_post_err_tmpl_ts[key] = min(first_post_err_tmpl_ts.get(key, math.inf), ts_sec)
+                else:
+                    post_err_incomplete.add(svc)
                 if is_remote:
                     post_remote_err[svc] += 1
                 if is_local:
                     post_local_err[svc] += 1
 
+    # A full prefix cannot establish the remainder of a one-pass iterator.
+    # Never derive counts, crash-like silence, or novelty from that prefix.
+    if scanned == max_rows and known_size != scanned:
+        raise ValueError("log row budget reached; observation completeness unknown")
+    if known_size is not None and (known_size != scanned or len(rows) != scanned):
+        raise ValueError("source log collection changed during extraction")
+    # A supplied collection may be complete as an iterable without proving
+    # per-service phase collection enrollment. A missing phase is not a
+    # measured zero-event normal phase and cannot certify traffic collapse.
+    all_svcs = sorted(set(pre_tot) | set(post_tot))
+    phase_incomplete = {s for s in all_svcs if not pre_tot[s] or not post_tot[s]}
+    if candidate_services is not None:
+        # A named candidate with no records on either side is also unknown.
+        # Count it in possible peer occurrences without fabricating a row.
+        phase_incomplete.update(candidate_services.difference(all_svcs))
+    err_incomplete = pre_err_incomplete | post_err_incomplete | incomplete_text | phase_incomplete
+    behav_incomplete = (pre_all_incomplete | post_all_incomplete | post_err_incomplete
+                        | incomplete_text | phase_incomplete)
+
     pre_span_s = max(1.0, (pre_max_ts - pre_min_ts) if math.isfinite(pre_min_ts) else 1.0)
     post_span_s = max(1.0, (post_max_ts - post_min_ts) if math.isfinite(post_min_ts) else 1.0)
     rate_scale = pre_span_s / post_span_s
 
-    all_svcs = sorted(set(pre_tot) | set(post_tot))
     if not all_svcs:
         return {}
 
@@ -245,17 +399,19 @@ def extract_enriched_log_features(
     surge_err_df: Counter[str] = Counter()
 
     for svc in all_svcs:
-        for t, c in post_err[svc].items():
-            pre_c = pre_err[svc][t]
-            if pre_c == 0 and c >= 2:
-                novel_err_df[t] += 1
-            elif pre_c > 0 and c >= 3 and (c * rate_scale) >= 2.5 * pre_c:
-                surge_err_df[t] += 1
-        for t, c in post_all[svc].items():
-            if t in post_err[svc]:
-                continue
-            if pre_all[svc][t] == 0 and c >= 2:
-                novel_behav_df[t] += 1
+        if svc not in err_incomplete:
+            for t, c in post_err[svc].items():
+                pre_c = pre_err[svc][t]
+                if pre_c == 0 and c >= 2:
+                    novel_err_df[t] += 1
+                elif pre_c > 0 and c >= 3 and (c * rate_scale) >= 2.5 * pre_c:
+                    surge_err_df[t] += 1
+        if svc not in behav_incomplete:
+            for t, c in post_all[svc].items():
+                if t in post_err[svc]:
+                    continue
+                if pre_all[svc][t] == 0 and c >= 2:
+                    novel_behav_df[t] += 1
 
     out: dict[str, dict[str, Any]] = {}
     for svc in all_svcs:
@@ -265,8 +421,12 @@ def extract_enriched_log_features(
         q_err = post_err_tot[svc]
         pre_rate = p_tot / pre_span_s
         post_rate = q_tot / post_span_s
-        drop_ratio = (pre_rate - post_rate) / pre_rate if pre_rate > 0 else 0.0
-        err_surge_ratio = ((q_err / post_span_s) / max(1.0 / pre_span_s, p_err / pre_span_s)) if q_err > 0 else 0.0
+        drop_ratio = ((pre_rate - post_rate) / pre_rate
+                      if pre_rate > 0 and svc not in phase_incomplete else 0.0)
+        # Counts of observed positive lexical errors remain descriptive; a
+        # missing message body cannot prove an absent baseline error.
+        err_surge_ratio = (((q_err / post_span_s) / max(1.0 / pre_span_s, p_err / pre_span_s))
+                           if q_err > 0 and svc not in incomplete_text and svc not in phase_incomplete else 0.0)
 
         # Pre-onset template cardinality ratio guards against high-cardinality dynamic INFO logs
         pre_card_ratio = len(pre_all[svc]) / max(1, p_tot) if p_tot >= 20 else 0.0
@@ -277,27 +437,29 @@ def extract_enriched_log_features(
         nov_err_uniq_cnt = 0
         nov_err_uniq_events = 0
         earliest_err_onset: float | None = None
-        for t, c in post_err[svc].items():
+        error_templates = post_err[svc] if svc not in err_incomplete else {}
+        behavior_templates = post_all[svc] if svc not in behav_incomplete else {}
+        for t, c in error_templates.items():
             if pre_err[svc][t] == 0 and c >= 2:
-                df = max(1, novel_err_df[t])
+                df = max(1, novel_err_df[t] + len(err_incomplete))
                 nov_err_idf += math.log1p(c) / (df ** 2)
                 nov_err_cnt += 1
                 if df == 1:
                     nov_err_uniq_cnt += 1
                     nov_err_uniq_events += c
-                ts0 = first_post_tmpl_ts.get((svc, t))
+                ts0 = first_post_err_tmpl_ts.get((svc, t))
                 if ts0 is not None:
                     onset_s = max(0.0, ts0 - inject_time)
                     earliest_err_onset = onset_s if earliest_err_onset is None else min(earliest_err_onset, onset_s)
 
         surge_err_idf = 0.0
-        for t, c in post_err[svc].items():
+        for t, c in error_templates.items():
             pre_c = pre_err[svc][t]
             if pre_c > 0 and c >= 3 and (c * rate_scale) >= 2.5 * pre_c:
-                df = max(1, surge_err_df[t])
+                df = max(1, surge_err_df[t] + len(err_incomplete))
                 ratio = (c * rate_scale) / pre_c
                 surge_err_idf += math.log1p(ratio) / (df ** 2)
-                ts0 = first_post_tmpl_ts.get((svc, t))
+                ts0 = first_post_err_tmpl_ts.get((svc, t))
                 if ts0 is not None:
                     onset_s = max(0.0, ts0 - inject_time)
                     earliest_err_onset = onset_s if earliest_err_onset is None else min(earliest_err_onset, onset_s)
@@ -306,11 +468,11 @@ def extract_enriched_log_features(
         nov_behav_uniq_cnt = 0
         nov_behav_uniq_events = 0
         earliest_behav_onset: float | None = None
-        for t, c in post_all[svc].items():
+        for t, c in behavior_templates.items():
             if t in post_err[svc]:
                 continue
             if pre_all[svc][t] == 0 and c >= 2:
-                df = max(1, novel_behav_df[t])
+                df = max(1, novel_behav_df[t] + len(behav_incomplete))
                 nov_behav_idf += (math.log1p(c) / (df ** 2)) * behav_reliability
                 if df == 1:
                     nov_behav_uniq_cnt += 1
@@ -320,10 +482,24 @@ def extract_enriched_log_features(
                     onset_s = max(0.0, ts0 - inject_time)
                     earliest_behav_onset = onset_s if earliest_behav_onset is None else min(earliest_behav_onset, onset_s)
 
-        remote_err_delta = max(0, post_remote_err[svc] - round(pre_remote_err[svc] / rate_scale))
-        local_err_delta = max(0, post_local_err[svc] - round(pre_local_err[svc] / rate_scale))
+        if svc in incomplete_text or svc in phase_incomplete:
+            # Unreadable or missing-phase records may conceal either class
+            # of baseline error.
+            # Do not synthesize typed-origin/caller deltas from unknown text.
+            remote_err_delta = local_err_delta = 0
+        else:
+            remote_err_delta = max(0, post_remote_err[svc] - round(pre_remote_err[svc] / rate_scale))
+            local_err_delta = max(0, post_local_err[svc] - round(pre_local_err[svc] / rate_scale))
 
         out[svc] = {
+            **({"error_template_evidence_incomplete": svc in err_incomplete,
+                "behavior_template_evidence_incomplete": svc in behav_incomplete,
+                "log_content_incomplete": svc in incomplete_text,
+                "reference_log_observation_missing": p_tot == 0,
+                "query_log_observation_missing": q_tot == 0,
+                "unknown_error_template_peers": len(err_incomplete) - int(svc in err_incomplete),
+                "unknown_behavior_template_peers": len(behav_incomplete) - int(svc in behav_incomplete)}
+               if err_incomplete or behav_incomplete else {}),
             "pre_logs": p_tot,
             "post_logs": q_tot,
             "pre_errors": p_err,
@@ -361,6 +537,9 @@ def extract_enriched_trace_features(
     ``rows`` yields ``(trace_id, span_id, parent_span_id, service_name,
     operation_name, start_time_seconds, duration_us, status_code)``.
     """
+    if (type(inject_time) not in (int, float) or not -253402300799 <= inject_time <= 253402300799
+            or type(max_rows) is not int or not 1 <= max_rows <= MAX_SPAN_ROWS):
+        raise ValueError("invalid historical trace boundary or row budget")
     return _trace_features(rows, inject_time, candidate_services, max_rows, observed=False)
 
 
@@ -383,9 +562,12 @@ def _legacy_spans(
 
     total_rows = 0
     non_null_status = 0
-    for idx, (tid, sid, pid, svc, op, start_s, dur_us, status) in enumerate(rows):
-        if idx >= max_rows:
-            break
+    known_size = len(rows) if type(rows) in (list, tuple) else None
+    if known_size is not None and known_size > max_rows:
+        raise ValueError("historical span row budget exceeded")
+    scanned = 0
+    for tid, sid, pid, svc, op, start_s, dur_us, status in islice(rows, max_rows):
+        scanned += 1
         if not tid or not sid or not svc:
             continue
         if not math.isfinite(start_s):
@@ -400,6 +582,10 @@ def _legacy_spans(
             pid_clean = None
         spans[(tid, sid)] = (svc, pid_clean, str(op or ""), start_s, d_us, is_err)
 
+    if scanned == max_rows and known_size != scanned:
+        raise ValueError("historical span row budget reached; observation completeness unknown")
+    if known_size is not None and (known_size != scanned or len(rows) != scanned):
+        raise ValueError("historical span collection changed during extraction")
     return spans, total_rows, non_null_status
 
 
@@ -410,6 +596,13 @@ def _trace_features(
     counters: dict[str, int] = {}
     if observed:
         data = observe_spans(rows, max_rows=max_rows)
+        if data.counts["row_budget_reached"]:
+            # A bounded prefix is diagnostic input accounting, not a complete
+            # two-phase observation. Preserve raw receipts but never expose
+            # partial traffic/error/latency or topology as scoreable evidence.
+            return {"observation_counts": data.counts, "status_code_coverage": 0.0,
+                    "edges": [], "edges_v2": [], "service_stats": {}, "total_spans_processed": 0,
+                    "comparison_unavailable_reason": "row_budget_reached"}
         spans = data.spans
         children_dur_sum = data.child_wall_us
         parent_has_failing_child = data.overlapping_failed_child

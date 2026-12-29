@@ -1,0 +1,24 @@
+# Red-team wave: monetary-only uncertainty and real bounded legitimate evidence
+
+**Native evidence correction, not fraud detection accuracy.** The existing Agent16 count-velocity branch marked unsupported unusual activity uncertain when no denied MFA or explicit documented/reconciled context supported it. The monetary-only branch did not. Thus two complete, digest-checked USD 30,000 transactions to one counterparty in the same five-minute window, verified MFA, documented exception none, equal expected/observed ledger deltas, returned completed/.80/no missing information in actual Extended19. The existing monetary review threshold was crossed, but the role emitted neither suspicion (correct) nor unresolved-volume evidence (incorrect), and could emit unsupported benign-style counterevidence.
+
+Fixed: exact existing monetary threshold with no denied MFA and no complete documented/reconciled verified context now marks unresolved unusual volume. In the actual Extended19 control Agent16 abstains with the existing missing-information code, confidence 0, no suspicious or operational finding, no funds/balance/block/response authority. This is not an amount-only accusation and does not verify physical transaction truth from a digest.
+
+The old legitimate unusual-activity counterevidence also selected the first 25 rows regardless of whether they established the precise time-bounded amount or count/peer predicate. Four independent controlled mechanisms expose/fix that:
+
+| Scenario | Old citation | Corrected evidence |
+|---|---|---|
+| Threshold crossed by a later USD 50k receipt | 25 receipts, USD 25 total, one peer | 25 highest live distinct receipts, USD 50,024 total |
+| Count threshold reached by 3 later peers | 25 receipts, one peer | 6 actual receipts, 4 distinct peers |
+| Whole observed amount USD 50,700 across 26 x USD 1,950 | 25 receipts, USD 48,750, not proof | no claimed legitimate unusual witness; unresolved status |
+| Later USD 4,000 arrives after failed bounded proof | previous invalid first25 | new valid top25 proof, earlier uncertainty retained |
+
+The implementation preserves the prior prefix if it really establishes a qualifying count/peer or amount predicate. Otherwise it selects the required four distinct counterparties and six actual rows, or uses the existing positive amount heap's exact highest 25 live rows. The monotone failed-top25 floor prevents retrying an impossible bounded monetary proof until a stronger arrival can raise that ceiling; expiration cannot increase its previous maximum. The existing suspicious denied-MFA witness selection and all policy thresholds are unchanged. Legitimate counterevidence is only displayed if no supported adverse finding already governs the account, as before. Inability to produce bounded citations leads to conservative unresolved status, not a fraud assertion.
+
+## Independent controlled evidence and performance
+
+Five new standard-library tests passed, including actual Extended19 and earlier large/expired witness recovery. Three existing banking reference fixture payloads and role outputs exactly match the pinned original (elapsed only excluded). Independent 96 chronological controlled legitimate-proof populations use exhaustive window enumeration and exact top25/order predicates. 82 admit some true bounded proof; zero corrected oracle mismatches, while 4 legacy citations fail the predicate. In a separate 32-population denied-MFA differential, all actual suspicious citation maps remain identical to the original. These are proof-integrity counts, not corresponding fraud true/false-positive statistics.
+
+10,000-row direct matched-kernel resource diagnostics, three one-core samples: the formerly unprovable case median CPU 120.89→152.56 ms (adverse, corrected result differs), traced peak 3,002,412→2,994,036 bytes. The known-valid early witness case remains identical, median CPU 176.91→225.56 ms (adverse), peak 2,983,529→2,983,561 bytes. Shared host costs are not end-to-end or whole-process memory. Preserve the cost burden rather than infer a speedup; exact proof search stays bounded and uses the existing heap.
+
+No protected benchmark, external service, outcome authority, real funds or transaction system was accessed; no real financial action or blocking can follow. Equal amounts, repeated genuine distinct observations and independently supported adverse evidence remain valid under the existing admission safeguards. No fraud probability, production acceptance, cumulative coverage or Windows/CI claim. Reproduce the controlled aggregate with scripts/probe_genesis5_financial_volume.py at a new output path; exact receipt W5_REDT_FINANCIAL_VOLUME.json. The separate forecast outcome correction is independently pinned in adef1a6 and the historical native forecasting source remains byte-identical.

@@ -87,6 +87,15 @@ class CollectorState:
     log_discarding: set[str] = field(default_factory=set)
     log_identities: dict[str, tuple[int, int]] = field(default_factory=dict)
     log_generations: dict[str, int] = field(default_factory=dict)
+    # A readable prefix is not a complete configured log roster.
+    log_incomplete_sources: set[str] = field(default_factory=set)
+    log_last_poll: dict[str, str] = field(default_factory=dict)
+    airflow_last_poll: dict[str, str] = field(default_factory=dict)
+    airflow_poll_revision: dict[str, int] = field(default_factory=dict)
+    airflow_incomplete_sources: set[str] = field(default_factory=set)
+    # Freshness/source maps belong to a single tenant; Airflow dedup also
+    # binds provider source so overlapping provider IDs cannot suppress facts.
+    airflow_owner: str | None = None
 
     def next_poll_seq(self) -> int:
         self.poll_seq += 1
@@ -101,6 +110,26 @@ class CollectorState:
             self.seen_event_ids = self.seen_event_ids[-self.max_seen_cache :]
         return True
 
+    def bind_legacy_airflow_cache(self, *, tenant: str, source: str) -> None:
+        """Explicit sole-provider migration of the previously unscoped cache.
+
+        Caller must establish that every legacy Airflow event ID belongs to
+        this tenant/source. A multiplexed old cache needs external reconciliation;
+        it cannot be inferred from hashes or freshness timestamps. No signed
+        event identity changes. Old task-inspection markers remain untrusted.
+        """
+        owner, prefix = _airflow_scope(tenant, source)
+        if self.airflow_owner not in (None, owner):
+            raise ValueError("Airflow collector state belongs to another tenant")
+        if self.airflow_owner is None and any(x.startswith("afscope:") for x in self.seen_event_ids):
+            raise ValueError("scoped Airflow cache lacks its tenant binding")
+        if any(_legacy_airflow_event_id(x) for x in self.seen_event_ids):
+            if any(x.startswith("afscope:") for x in self.seen_event_ids):
+                raise ValueError("mixed scoped/legacy cache requires explicit reconciliation")
+            self.seen_event_ids = [prefix + x if _legacy_airflow_event_id(x) else x
+                                   for x in self.seen_event_ids]
+        self.airflow_owner = owner
+
     def save(self, path: Path) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(path.suffix + ".tmp")
@@ -109,6 +138,12 @@ class CollectorState:
             "log_discarding": sorted(self.log_discarding),
             "log_identities": self.log_identities,
             "log_generations": self.log_generations,
+            "log_incomplete_sources": sorted(self.log_incomplete_sources),
+            "log_last_poll": self.log_last_poll,
+            "airflow_last_poll": self.airflow_last_poll,
+            "airflow_poll_revision": self.airflow_poll_revision,
+            "airflow_incomplete_sources": sorted(self.airflow_incomplete_sources),
+            "airflow_owner": self.airflow_owner,
             "seen_event_ids": self.seen_event_ids[-self.max_seen_cache :],
             "last_success_by_source": self.last_success_by_source,
             "consecutive_failures": self.consecutive_failures,
@@ -133,7 +168,40 @@ class CollectorState:
             log_discarding={str(x) for x in (raw.get("log_discarding") or [])},
             log_identities={str(k): (int(v[0]), int(v[1])) for k, v in (raw.get("log_identities") or {}).items() if isinstance(v, list) and len(v) == 2},
             log_generations={str(k): int(v) for k, v in (raw.get("log_generations") or {}).items()},
+            log_incomplete_sources={str(x) for x in (raw.get("log_incomplete_sources") or [])},
+            log_last_poll={str(k): str(v) for k, v in (raw.get("log_last_poll") or {}).items()},
+            airflow_last_poll={str(k): str(v) for k, v in (raw.get("airflow_last_poll") or {}).items()},
+            airflow_poll_revision={str(k): int(v) for k, v in (raw.get("airflow_poll_revision") or {}).items()},
+            airflow_incomplete_sources={str(x) for x in (raw.get("airflow_incomplete_sources") or [])},
+            airflow_owner=raw.get("airflow_owner"),
         )
+
+
+def _airflow_scope(tenant: str, source: str) -> tuple[str, str]:
+    if not isinstance(tenant, str) or not tenant or not isinstance(source, str) or not source:
+        raise ValueError("Airflow collector tenant/source scope required")
+    owner = hashlib.sha256(tenant.encode("utf-8")).hexdigest()
+    scope = hashlib.sha256(json.dumps([tenant, source], separators=(",", ":")).encode("utf-8")).hexdigest()
+    return owner, f"afscope:{scope}:"
+
+
+def _legacy_airflow_event_id(value: str) -> bool:
+    return value.startswith(("af-down-", "af-api-", "af-sched-", "af-meta-", "af-pool-", "af-run-", "af-retry-"))
+
+
+def _collector_timestamp(now: datetime | None) -> datetime:
+    stamp = now if now is not None else datetime.now(UTC)
+    if not isinstance(stamp, datetime) or stamp.utcoffset() is None:
+        raise ValueError("collector observation time must be timezone-aware")
+    return stamp.astimezone(UTC).replace(microsecond=0)
+
+
+def _require_poll_order(stamp: datetime, *previous: str | None) -> None:
+    for raw in previous:
+        if raw is not None:
+            prior = datetime.fromisoformat(raw)
+            if prior.utcoffset() is None or stamp < prior:
+                raise ValueError("collector observation regresses the recorded poll clock")
 
 
 def _stable_id(prefix: str, *parts: Any) -> str:
@@ -319,6 +387,150 @@ async def collect_airflow_api_observations(
     max_retries: int = 2,
     now: datetime | None = None,
 ) -> tuple[list[SecurityEventV2], dict[str, Any]]:
+    """Stage a complete returned poll before mutating its collector checkpoint.
+
+    Cancellation during a network await cannot remember undelivered event IDs.
+    Caller still owns atomic, durable ingestion after this function returns.
+    Collector state is single-owner; reject a newer completed overlapping poll.
+    """
+    owner, prefix = _airflow_scope(tenant, source)
+    if state.airflow_owner not in (None, owner):
+        raise ValueError("Airflow collector state belongs to another tenant")
+    if state.airflow_owner is None and any(x.startswith("afscope:") for x in state.seen_event_ids):
+        raise ValueError("scoped Airflow cache lacks its tenant binding")
+    if any(_legacy_airflow_event_id(x) for x in state.seen_event_ids):
+        raise ValueError("unscoped legacy Airflow cache requires explicit provider binding")
+    stamp = _collector_timestamp(now)
+    before_poll = state.airflow_last_poll.get(source)
+    before_revision = state.airflow_poll_revision.get(source, 0)
+    _require_poll_order(stamp, before_poll, state.last_success_by_source.get(source))
+    scoped_ids = [x[len(prefix):] for x in state.seen_event_ids if x.startswith(prefix)]
+    prior_seen = set(scoped_ids)
+    # At most 15 runs × four pages × 100 tasks, plus health/run/pool
+    # records and markers. Do not evict old IDs in the middle of this staging.
+    staged = CollectorState(
+        seen_event_ids=scoped_ids,
+        max_seen_cache=max(state.max_seen_cache, len(scoped_ids) + 6200),
+        last_success_by_source=dict(state.last_success_by_source),
+        consecutive_failures=dict(state.consecutive_failures),
+    )
+    events, snapshot = await _collect_airflow_api_observations(
+        base_url, tenant=tenant, source=source, state=staged, auth=auth,
+        timeout_s=timeout_s, max_retries=max_retries, now=stamp,
+    )
+    _require_poll_order(stamp, state.airflow_last_poll.get(source), state.last_success_by_source.get(source))
+    if (state.airflow_owner not in (None, owner)
+            or any(_legacy_airflow_event_id(x) for x in state.seen_event_ids)
+            or state.airflow_last_poll.get(source) != before_poll
+            or state.airflow_poll_revision.get(source, 0) != before_revision):
+        raise ValueError("overlapping Airflow poll completed first")
+    # No awaits in this merge; other source histories are not overwritten.
+    delivered = {event_id for event_id in staged.seen_event_ids
+                 if event_id not in prior_seen and state.remember(prefix + event_id)}
+    state.airflow_owner = owner
+    if source in staged.last_success_by_source:
+        state.last_success_by_source[source] = staged.last_success_by_source[source]
+    if source in staged.consecutive_failures:
+        state.consecutive_failures[source] = staged.consecutive_failures[source]
+    state.airflow_last_poll[source] = stamp.isoformat()
+    state.airflow_poll_revision[source] = before_revision + 1
+    if snapshot["task_probe_status"] in ("NOT_OBSERVED", "INCOMPLETE"):
+        state.airflow_incomplete_sources.add(source)
+    else:
+        state.airflow_incomplete_sources.discard(source)
+    return [event for event in events if event.event_id in delivered], snapshot
+
+
+_AIRFLOW_TASK_PAGE = 100
+_AIRFLOW_TASK_PAGES = 4
+_AIRFLOW_TASK_BYTES = 2 * 1024 * 1024
+_AIRFLOW_TASK_TERMINAL = frozenset({"success", "failed", "upstream_failed", "skipped", "removed"})
+
+
+async def _airflow_task_roster(client: httpx.AsyncClient, dag_id: str, run_id: str) -> tuple[list[dict], int, bool]:
+    """Bounded observed task facts; only one complete terminal page is conclusive.
+
+    Airflow 2.10.5's GET query has offset/limit but no stable sort/snapshot.
+    Multiple pages supply observed lower bounds; a stable total alone cannot
+    justify a persistent inspected marker. Retry incomplete rosters later.
+    """
+    from backend.prometheus_alerts import strict_json_loads
+
+    url = f"/api/v1/dags/{quote(dag_id, safe='')}/dagRuns/{quote(run_id, safe='')}/taskInstances"
+    rows: dict[tuple[str, int | None], dict] = {}
+    pages = 0
+    expected = None
+    offset = 0
+    complete = True
+    try:
+        async with asyncio.timeout(3):
+            for _ in range(_AIRFLOW_TASK_PAGES):
+                async with client.stream("GET", url, params={"limit": _AIRFLOW_TASK_PAGE, "offset": offset},
+                                         headers={"Accept-Encoding": "identity"}) as response:
+                    if response.status_code != 200 or response.headers.get("content-encoding", "identity").lower() != "identity":
+                        return list(rows.values()), pages, False
+                    body = bytearray()
+                    async for chunk in response.aiter_bytes(chunk_size=64 * 1024):
+                        if len(body) + len(chunk) > _AIRFLOW_TASK_BYTES:
+                            return list(rows.values()), pages, False
+                        body.extend(chunk)
+                parsed = strict_json_loads(body)
+                tasks = parsed.get("task_instances") if isinstance(parsed, dict) else None
+                total = parsed.get("total_entries") if isinstance(parsed, dict) else None
+                if not isinstance(tasks, list) or len(tasks) > _AIRFLOW_TASK_PAGE:
+                    return list(rows.values()), pages, False
+                pages += 1
+                valid_total = type(total) is int and 0 <= total <= 2**53 - 1 and offset + len(tasks) <= total
+                if not valid_total:
+                    complete = False
+                elif expected is None:
+                    expected = total
+                elif total != expected:
+                    complete = False
+                for ti in tasks:
+                    if (not isinstance(ti, dict) or not isinstance(ti.get("task_id"), str)
+                            or not 1 <= len(ti["task_id"]) <= 250
+                            or type(ti.get("try_number")) is not int or not 0 <= ti["try_number"] <= 2**53 - 1
+                            or ti.get("dag_id", dag_id) != dag_id or ti.get("dag_run_id", run_id) != run_id):
+                        complete = False
+                        continue
+                    mapped = ti.get("map_index")
+                    if mapped is not None and (type(mapped) is not int or not -1 <= mapped <= 2**53 - 1):
+                        complete = False
+                        continue
+                    ti_state = ti.get("state")
+                    if not isinstance(ti_state, str):
+                        ti_state = None
+                    # Older/partial envelopes can expose a positive retry fact,
+                    # but missing identity or terminal status cannot close inspection.
+                    if mapped is None or ti.get("dag_id") != dag_id or ti.get("dag_run_id") != run_id or ti_state not in _AIRFLOW_TASK_TERMINAL:
+                        complete = False
+                    key = (ti["task_id"], mapped)
+                    if key in rows:
+                        complete = False
+                        continue
+                    rows[key] = {"task_id": ti["task_id"], "map_index": mapped,
+                                 "try_number": ti["try_number"], "state": ti_state}
+                offset += len(tasks)
+                if not valid_total or not tasks or offset >= total or total != expected:
+                    return list(rows.values()), pages, bool(
+                        complete and pages == 1 and expected == len(rows) == offset)
+    except (TimeoutError, httpx.HTTPError, ValueError, TypeError, UnicodeError, RecursionError):
+        return list(rows.values()), pages, False
+    return list(rows.values()), pages, False
+
+
+async def _collect_airflow_api_observations(
+    base_url: str,
+    *,
+    tenant: str,
+    source: str,
+    state: CollectorState,
+    auth: tuple[str, str] | None = None,
+    timeout_s: float = 4.0,
+    max_retries: int = 2,
+    now: datetime | None = None,
+) -> tuple[list[SecurityEventV2], dict[str, Any]]:
     """Query a real running Apache Airflow REST API and emit normalized SecurityEventV2 records."""
     ts = (now or datetime.now(UTC)).replace(microsecond=0)
     events: list[SecurityEventV2] = []
@@ -334,6 +546,11 @@ async def collect_airflow_api_observations(
         "failed_runs": 0,
         "success_runs": 0,
         "task_durations_s": [],
+        "task_probe_status": "NOT_OBSERVED",
+        "task_pages_read": 0,
+        "task_rows_observed": 0,
+        "task_rosters_retryable": 0,
+        "task_rosters_inspected": 0,
     }
 
     last_err: str | None = None
@@ -470,6 +687,7 @@ async def collect_airflow_api_observations(
                 durations: list[float] = []
                 for dr in runs[:15]:
                     if not isinstance(dr, dict):
+                        snapshot["task_rosters_retryable"] += 1
                         continue
                     run_duration_ms = None
                     st_str, en_str = dr.get("start_date"), dr.get("end_date")
@@ -487,8 +705,12 @@ async def collect_airflow_api_observations(
                             pass
                     dr_state = str(dr.get("state") or "unknown").lower()
                     run_id, dag_id = dr.get("dag_run_id"), dr.get("dag_id")
-                    if (dr_state not in ("failed", "success") or not isinstance(run_id, str) or not run_id
-                            or not isinstance(dag_id, str) or not dag_id):
+                    if dr_state not in ("failed", "success"):
+                        if dr_state not in ("queued", "running"):
+                            snapshot["task_rosters_retryable"] += 1
+                        continue
+                    if not isinstance(run_id, str) or not run_id or not isinstance(dag_id, str) or not dag_id:
+                        snapshot["task_rosters_retryable"] += 1
                         continue
                     ev_id = _stable_id("af-run", dag_id, run_id, dr_state)
                     if state.remember(ev_id):
@@ -503,44 +725,52 @@ async def collect_airflow_api_observations(
                     # A delivered DAG outcome does not prove that its separate
                     # task query succeeded. Retry incomplete queries on later
                     # polls, while deduplicating already delivered retry facts.
-                    inspected_id = _stable_id("af-tasks-inspected", dag_id, run_id, dr_state)
+                    # Ignore legacy inspection markers: they may represent
+                    # only page zero. Revalidate against the v2 completeness rule.
+                    if (len(dag_id) > 250 or len(run_id) > 250
+                            or dag_id in (".", "..", "~") or run_id in (".", "..", "~")):
+                        snapshot["task_rosters_retryable"] += 1
+                        continue
+                    inspected_id = _stable_id("af-tasks-inspected-v2", dag_id, run_id, dr_state)
                     if inspected_id in state.seen_event_ids:
                         continue
-                    try:
-                        r_ti = await client.get(f"/api/v1/dags/{quote(dag_id, safe='')}/dagRuns/{quote(run_id, safe='')}/taskInstances")
-                        if r_ti.status_code != 200:
+                    tasks, pages, complete = await _airflow_task_roster(client, dag_id, run_id)
+                    snapshot["task_pages_read"] = snapshot.get("task_pages_read", 0) + pages
+                    snapshot["task_rows_observed"] = snapshot.get("task_rows_observed", 0) + len(tasks)
+                    if not complete:
+                        snapshot["task_rosters_retryable"] = snapshot.get("task_rosters_retryable", 0) + 1
+                    for ti in tasks:
+                        tries = ti["try_number"]
+                        ti_state = ti["state"]
+                        if tries <= 1 or ti_state not in ("success", "failed", "upstream_failed", "up_for_retry"):
                             continue
-                        tasks = r_ti.json().get("task_instances")
-                        if not isinstance(tasks, list):
-                            raise TypeError("invalid task instance roster")
-                        complete = True
-                        for ti in tasks:
-                            if (not isinstance(ti, dict) or not isinstance(ti.get("task_id"), str) or not ti["task_id"]
-                                    or type(ti.get("try_number")) is not int or not 0 <= ti["try_number"] <= 2**53 - 1):
-                                complete = False
-                                continue
-                            tries = ti["try_number"]
-                            if tries <= 1:
-                                continue
-                            ti_state = ti.get("state")
-                            if ti_state not in ("success", "failed", "upstream_failed", "up_for_retry"):
-                                complete = False
-                                continue
+                        mapped = ti["map_index"]
+                        # Map instances are distinct. Preserve old unmapped
+                        # terminal event IDs; an active retry fact no longer
+                        # consumes its later terminal observation identity.
+                        if mapped is not None and mapped >= 0:
+                            retry_id = _stable_id("af-retry-map", dag_id, run_id, ti["task_id"], mapped, tries, ti_state)
+                        elif ti_state == "up_for_retry":
+                            retry_id = _stable_id("af-retry-active", dag_id, run_id, ti["task_id"], tries)
+                        else:
                             retry_id = _stable_id("af-retry", dag_id, run_id, ti["task_id"], tries)
-                            if state.remember(retry_id):
-                                snapshot["retried_tasks"] = int(snapshot.get("retried_tasks", 0)) + 1
-                                events.append(SecurityEventV2(
-                                    version=2, tenant=tenant, source=source, event_id=retry_id,
-                                    asset="airflow-worker", kind="metric", observed=ts,
-                                    action="recovery" if ti_state == "success" else "degradation",
-                                    outcome="success" if ti_state == "success" else "failure",
-                                    queue_depth=tries,
-                                ))
-                        if complete:
-                            state.remember(inspected_id)
-                    except Exception:  # noqa: BLE001
-                        logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
+                        if state.remember(retry_id):
+                            snapshot["retried_tasks"] = int(snapshot.get("retried_tasks", 0)) + 1
+                            events.append(SecurityEventV2(
+                                version=2, tenant=tenant, source=source, event_id=retry_id,
+                                asset="airflow-worker", kind="metric", observed=ts,
+                                action="recovery" if ti_state == "success" else "degradation",
+                                outcome="success" if ti_state == "success" else "failure",
+                                queue_depth=tries,
+                            ))
+                    if complete:
+                        state.remember(inspected_id)
+                        snapshot["task_rosters_inspected"] = snapshot.get("task_rosters_inspected", 0) + 1
                 snapshot["task_durations_s"] = durations
+                # Scope is only the selected recent completed runs, not every
+                # historical task or a transactional snapshot of the server.
+                snapshot["task_probe_status"] = ("INCOMPLETE" if snapshot["task_rosters_retryable"]
+                                                 else "SELECTED_RUNS_OBSERVED")
         except Exception:  # noqa: BLE001
             logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 
@@ -746,6 +976,9 @@ async def collect_postgres_observations(
             logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
 
 
+_LOG_POLL_MAX_EVENTS = 8192
+
+
 def collect_log_file_observations(
     log_files: dict[str, Path],
     *,
@@ -756,12 +989,19 @@ def collect_log_file_observations(
     max_lines_per_file: int = 200,
 ) -> tuple[list[SecurityEventV2], dict[str, int]]:
     """Incrementally tail real application logs using durable byte offsets (survives restarts)."""
-    ts = (now or datetime.now(UTC)).replace(microsecond=0)
+    ts = _collector_timestamp(now)
+    _require_poll_order(ts, state.log_last_poll.get(source), state.last_success_by_source.get(source))
+    if len(log_files) > 256:
+        raise ValueError("configured log roster exceeds per-poll budget")
     events: list[SecurityEventV2] = []
     if type(max_lines_per_file) is not int or not 1 <= max_lines_per_file <= 10000:
         raise ValueError("invalid per-file emission budget")
     counts = {"errors": 0, "retries": 0, "config_changes": 0, "lines_scanned": 0, "oversized_lines_dropped": 0}
-    polled_any = False
+    counts.update(files_expected=len(log_files), files_readable=0, files_complete=0, files_rotated=0)
+    # Fair per-file share avoids starving later paths while bounding retained
+    # event objects even when a large configured roster is simultaneously hot.
+    emit_budget = min(max_lines_per_file, _LOG_POLL_MAX_EVENTS // max(1, len(log_files)))
+    counts["emission_budget_per_file"] = emit_budget
     limit = 1024 * 1024
     for asset, path in log_files.items():
         try:
@@ -785,6 +1025,7 @@ def collect_log_file_observations(
                     generation += 1
                 fh.seek(offset)
                 chunk = fh.read(limit)
+                observed_end = max(info.st_size, offset + len(chunk))
             # A pre-upgrade state with no identity retains its offset. Do not
             # replay pre-upgrade logs merely because identity is newly stored.
             if identity is not None:
@@ -792,15 +1033,19 @@ def collect_log_file_observations(
             state.log_generations[key] = generation
             if reset:
                 state.log_discarding.discard(key)
+                counts["files_rotated"] += 1
         except (OSError, ValueError):
             # An inaccessible/rotated file during this poll is not freshness.
             continue
-        polled_any = True
+        counts["files_readable"] += 1
         state.log_offsets[key] = offset
+        discarding = key in state.log_discarding
         if not chunk:
+            if offset >= observed_end and not discarding and not reset:
+                counts["files_complete"] += 1
             continue
         cursor = 0
-        if key in state.log_discarding:
+        if discarding:
             end = chunk.find(b"\n")
             if end < 0:
                 state.log_offsets[key] = offset + len(chunk)
@@ -808,7 +1053,7 @@ def collect_log_file_observations(
             cursor = end + 1
             state.log_discarding.discard(key)
         emitted_for_file = 0
-        while cursor < len(chunk) and emitted_for_file < max_lines_per_file:
+        while cursor < len(chunk) and emitted_for_file < emit_budget:
             end = chunk.find(b"\n", cursor)
             if end < 0:
                 # Incomplete trailing record remains for next poll. A record
@@ -848,8 +1093,18 @@ def collect_log_file_observations(
         # Advance only through actual processed records; a poll budget is not
         # permission to lose subsequent records that happened to share a read.
         state.log_offsets[key] = offset + cursor
-    if polled_any:
+        if offset + cursor >= observed_end and key not in state.log_discarding and not discarding and not reset:
+            counts["files_complete"] += 1
+    counts["files_unavailable"] = counts["files_expected"] - counts["files_readable"]
+    counts["files_pending"] = counts["files_readable"] - counts["files_complete"]
+    state.log_last_poll[source] = ts.isoformat()
+    if counts["files_expected"] and counts["files_complete"] == counts["files_expected"]:
         state.last_success_by_source[source] = ts.isoformat()
+        state.consecutive_failures[source] = 0
+        state.log_incomplete_sources.discard(source)
+    else:
+        state.consecutive_failures[source] = state.consecutive_failures.get(source, 0) + 1
+        state.log_incomplete_sources.add(source)
     return events, counts
 
 
@@ -1111,10 +1366,13 @@ def collector_freshness_report(
             per_source[src] = {"status": "STALE", "age_seconds": None, "consecutive_failures": fails}
             missing_or_stale.append(src)
             continue
-        st = "STALE" if age > stale_after_seconds or fails >= 2 else "FRESH"
+        incomplete = src in state.log_incomplete_sources or src in state.airflow_incomplete_sources
+        st = "STALE" if age > stale_after_seconds or fails >= 2 or incomplete else "FRESH"
         if st != "FRESH":
             missing_or_stale.append(src)
         per_source[src] = {"status": st, "age_seconds": round(max(0.0, age), 2), "consecutive_failures": fails}
+        if incomplete:
+            per_source[src]["evidence_incomplete"] = True
     return {
         "as_of": now.isoformat(),
         "stale_after_seconds": stale_after_seconds,

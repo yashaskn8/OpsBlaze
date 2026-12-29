@@ -1,0 +1,235 @@
+{
+  "abstention_witness": {
+    "abstention_rate": 0.5,
+    "correct_unknown_abstentions": 0,
+    "missed_unknown_abstentions": 0,
+    "total_abstained": 2,
+    "wrong_abstentions": 2
+  },
+  "all_compromise_claims_false": true,
+  "controlled_semantics": {
+    "arbitrary_semver_prerelease": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        [
+          "1.0.0"
+        ]
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "complex_valid_pep440": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        [
+          "1.0rc1"
+        ]
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "explicit_beyond_old_cap": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        []
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "explicit_normalized_equivalent": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        []
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "limit_beyond": {
+      "compromise_claimed": false,
+      "expected": "CORRECTED_OR_UNAFFECTED",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "CORRECTED_OR_UNAFFECTED"
+    },
+    "limit_equal": {
+      "compromise_claimed": false,
+      "expected": "CORRECTED_OR_UNAFFECTED",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "CORRECTED_OR_UNAFFECTED"
+    },
+    "limit_inside": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        []
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "malformed_multi_operation": {
+      "compromise_claimed": false,
+      "expected": "UNKNOWN_APPLICABILITY",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "UNKNOWN_APPLICABILITY"
+    },
+    "maven_explicit_retained": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        []
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "maven_unimplemented_range": {
+      "compromise_claimed": false,
+      "expected": "UNKNOWN_APPLICABILITY",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "UNKNOWN_APPLICABILITY"
+    },
+    "multiple_limits_or": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        []
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "ordinary_affected": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        [
+          "1.5"
+        ]
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "ordinary_fixed": {
+      "compromise_claimed": false,
+      "expected": "CORRECTED_OR_UNAFFECTED",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "CORRECTED_OR_UNAFFECTED"
+    },
+    "partial_known_positive": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        [
+          "1.0"
+        ]
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "partial_unsupported_range_unknown": {
+      "compromise_claimed": false,
+      "expected": "UNKNOWN_APPLICABILITY",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "UNKNOWN_APPLICABILITY"
+    },
+    "same_id_conflicting_provenance": {
+      "compromise_claimed": false,
+      "expected": "UNKNOWN_APPLICABILITY",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "UNKNOWN_APPLICABILITY"
+    },
+    "semver_fixed_build": {
+      "compromise_claimed": false,
+      "expected": "CORRECTED_OR_UNAFFECTED",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "CORRECTED_OR_UNAFFECTED"
+    },
+    "semver_invalid_leading_zero": {
+      "compromise_claimed": false,
+      "expected": "UNKNOWN_APPLICABILITY",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "UNKNOWN_APPLICABILITY"
+    },
+    "single_inclusive_affected": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        []
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "single_inclusive_after": {
+      "compromise_claimed": false,
+      "expected": "CORRECTED_OR_UNAFFECTED",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "CORRECTED_OR_UNAFFECTED"
+    },
+    "unknown_local_code": {
+      "compromise_claimed": false,
+      "expected": "UNKNOWN_APPLICABILITY",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "UNKNOWN_APPLICABILITY"
+    },
+    "unordered_timeline_first": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        [
+          "1.2"
+        ]
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    },
+    "unordered_timeline_gap": {
+      "compromise_claimed": false,
+      "expected": "CORRECTED_OR_UNAFFECTED",
+      "fixed_versions": [],
+      "matched": 0,
+      "observed": "CORRECTED_OR_UNAFFECTED"
+    },
+    "unordered_timeline_second": {
+      "compromise_claimed": false,
+      "expected": "AFFECTED",
+      "fixed_versions": [
+        [
+          "2.2"
+        ]
+      ],
+      "matched": 1,
+      "observed": "AFFECTED"
+    }
+  },
+  "effect_authorized": false,
+  "full_denominator_witness": {
+    "f1": 0.6667,
+    "false_negative_rate": 0.5,
+    "false_positive_rate": 0.0,
+    "fn": 1,
+    "fp": 0,
+    "known_binary_decision_coverage": 0.5,
+    "known_negative_abstentions_not_counted_as_true_negatives": 1,
+    "known_negative_population": 2,
+    "known_positive_abstentions_counted_as_misses": 1,
+    "known_positive_population": 2,
+    "precision": 1.0,
+    "recall": 0.5,
+    "tn": 1,
+    "tp": 1
+  },
+  "matched_controls": 24,
+  "total_controls": 24
+}

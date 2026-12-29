@@ -381,6 +381,29 @@ def _v2_log_scores(
     return err_score, behav_score, drop_score, earliest_onset, reasons, mostly_remote
 
 
+def _admitted_trace_source(
+    trace: dict[str, Any] | None, candidates: list[str],
+) -> dict[str, Any] | None:
+    """A bounded prefix or metadata-only summary cannot become a modality.
+
+    Historical dense summaries may not carry observation counters. An
+    explicitly incomplete observed receipt is unavailable, not evidence.
+    Topology-only context remains available but is not measured status support.
+    """
+    if not isinstance(trace,dict):
+        return None
+    counts,stats = trace.get("observation_counts"),trace.get("service_stats",{})
+    if ("observation_counts" in trace and (
+        not isinstance(counts,dict) or type(counts.get("row_budget_reached")) is not int
+        or counts["row_budget_reached"] != 0
+    )) or not isinstance(stats,dict):
+        return None
+    if (not any(isinstance(stats.get(s),dict) and bool(stats[s]) for s in candidates)
+            and not (trace.get("edges") or trace.get("edges_v2"))):
+        return None
+    return trace
+
+
 def _valid_expected_closed_span_window(expected: object) -> bool:
     from backend.evaluation.closed_span_observations import valid_scope_token
 
@@ -1051,6 +1074,7 @@ def rank_causal_case(
     # presence or the ranking through other modalities just by being supplied.
     if cfg.require_closed_span_receipts and not _closed_span_receipt_compatible(use_trace_src or {}, expected_closed_span_window):
         use_trace_src = None
+    use_trace_src = _admitted_trace_source(use_trace_src,candidates)
     # Do not rebuild a causal DAG from call edges. This optional evidence
     # path works on actual direct child outcome contrasts of the strict
     # observed-span summary, without consulting its unqualified onset indices.
@@ -1109,10 +1133,11 @@ def rank_causal_case(
         }
 
     has_log_obs = bool(use_log_src)
-    has_trace_obs = bool((use_trace_src or {}).get("service_stats"))
+    admitted_stats = (use_trace_src or {}).get("service_stats") or {}
+    has_trace_obs = any(isinstance(admitted_stats.get(s),dict) and bool(admitted_stats[s]) for s in candidates)
     is_v2_log = bool(cfg.enable_v2_features and log_v2 and cfg.use_logs_and_traces)
     is_v2_trace = (bool(use_trace_src) if cfg.require_closed_span_receipts
-                   else bool(cfg.enable_v2_features and trace_v2 and cfg.use_logs_and_traces))
+                   else bool(cfg.enable_v2_features and trace_v2 and cfg.use_logs_and_traces and use_trace_src))
 
     # Pure metrics-only fast path (bit-for-bit identical ranking to incumbent whenever no log/trace observations exist!)
     if not has_log_obs and not has_trace_obs:
@@ -1589,9 +1614,10 @@ def rank_causal_case(
     s1 = final_scores[ranked[0]]
     s2 = final_scores[ranked[1]] if len(ranked) > 1 else 0.0
     margin = (s1 - s2) / max(s1, 1e-6) if s1 > 0 else 0.0
-    modalities_present = int(bool(metric_best)) + int(bool(use_log_src)) + int(bool(use_trace_src))
+    modalities_present = int(bool(metric_best)) + int(bool(use_log_src)) + int(has_trace_obs)
     coverage_ratio = len(metric_best) / max(1, len(candidates))
-    status_cov = float((use_trace_src or {}).get("status_code_coverage", 1.0)) if is_v2_trace else (1.0 if use_trace_src else 0.0)
+    raw_status_cov = (use_trace_src or {}).get("status_code_coverage", 1.0) if is_v2_trace else 1.0
+    status_cov = float(raw_status_cov) if has_trace_obs and finite_number(raw_status_cov) and 0 <= raw_status_cov <= 1 else 0.0
     evidence_quality = round(min(1.0, 0.55 * coverage_ratio + 0.30 * (modalities_present / 3.0) + 0.15 * status_cov), 4)
 
     # Raw confidence from strength, margin over runner-up, cross-modal agreement, and evidence quality

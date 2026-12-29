@@ -1,0 +1,522 @@
+{
+  "asserted_remediation_conflict": {
+    "conflicts": [],
+    "effect_authorized": false,
+    "exp_complete": true,
+    "exp_unresolved": [],
+    "exposure_ids": [
+      "CVE-2025-99999"
+    ],
+    "exposure_reduction_ratio": 0.0,
+    "recommendations": [],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [
+      "verification_required"
+    ],
+    "remediation_verification_complete": false,
+    "role_state": {
+      "exposure_management": "abstained",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": true,
+    "threat_unresolved": [],
+    "threats": [
+      [
+        "CVE-2025-99999",
+        "admitted_typed_record"
+      ]
+    ],
+    "unresolved_remediation_findings": 1,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "conflicting_reverse": {
+    "conflicts": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "ecosystem": "pypi",
+        "package": "demo-name",
+        "record_count": 2,
+        "references": [
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "source_feed": "osv"
+      }
+    ],
+    "effect_authorized": false,
+    "exp_complete": false,
+    "exp_unresolved": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "asset": "service",
+        "citations": [
+          "exposure_record:SoftwareComponent:e54fea8de7e12972bb3003d9fe7a7d6579bc6431426e33185c211f33854bf854",
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "reason": "conflicting_publisher_advisory_identity"
+      }
+    ],
+    "exposure_ids": [],
+    "exposure_reduction_ratio": 1.0,
+    "recommendations": [],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "abstained",
+      "threat_intelligence": "abstained"
+    },
+    "threat_complete": false,
+    "threat_unresolved": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "asset": "service",
+        "citations": [
+          "exposure_record:SoftwareComponent:e54fea8de7e12972bb3003d9fe7a7d6579bc6431426e33185c211f33854bf854",
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "reason": "conflicting_publisher_advisory_identity"
+      }
+    ],
+    "threats": [],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "conflicting_same_publisher_identity": {
+    "conflicts": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "ecosystem": "pypi",
+        "package": "demo-name",
+        "record_count": 2,
+        "references": [
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "source_feed": "osv"
+      }
+    ],
+    "effect_authorized": false,
+    "exp_complete": false,
+    "exp_unresolved": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "asset": "service",
+        "citations": [
+          "exposure_record:SoftwareComponent:e54fea8de7e12972bb3003d9fe7a7d6579bc6431426e33185c211f33854bf854",
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "reason": "conflicting_publisher_advisory_identity"
+      }
+    ],
+    "exposure_ids": [],
+    "exposure_reduction_ratio": 1.0,
+    "recommendations": [],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "abstained",
+      "threat_intelligence": "abstained"
+    },
+    "threat_complete": false,
+    "threat_unresolved": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "asset": "service",
+        "citations": [
+          "exposure_record:SoftwareComponent:e54fea8de7e12972bb3003d9fe7a7d6579bc6431426e33185c211f33854bf854",
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "reason": "conflicting_publisher_advisory_identity"
+      }
+    ],
+    "threats": [],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "corrected_inventory_with_assertion": {
+    "conflicts": [],
+    "effect_authorized": false,
+    "exp_complete": true,
+    "exp_unresolved": [],
+    "exposure_ids": [],
+    "exposure_reduction_ratio": 1.0,
+    "recommendations": [],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "completed",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": true,
+    "threat_unresolved": [],
+    "threats": [],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "distinct_advisory_preserved": {
+    "conflicts": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "ecosystem": "pypi",
+        "package": "demo-name",
+        "record_count": 2,
+        "references": [
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "source_feed": "osv"
+      }
+    ],
+    "effect_authorized": false,
+    "exp_complete": false,
+    "exp_unresolved": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "asset": "service",
+        "citations": [
+          "exposure_record:SoftwareComponent:e54fea8de7e12972bb3003d9fe7a7d6579bc6431426e33185c211f33854bf854",
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "reason": "conflicting_publisher_advisory_identity"
+      }
+    ],
+    "exposure_ids": [
+      "CVE-2025-99998"
+    ],
+    "exposure_reduction_ratio": 0.0,
+    "recommendations": [
+      [
+        "patch_prioritization_review",
+        "service"
+      ]
+    ],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [
+      "open"
+    ],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "completed",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": false,
+    "threat_unresolved": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "asset": "service",
+        "citations": [
+          "exposure_record:SoftwareComponent:e54fea8de7e12972bb3003d9fe7a7d6579bc6431426e33185c211f33854bf854",
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "reason": "conflicting_publisher_advisory_identity"
+      }
+    ],
+    "threats": [
+      [
+        "CVE-2025-99998",
+        "admitted_typed_record"
+      ]
+    ],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "duplicate_deliveries": {
+    "conflicts": [],
+    "effect_authorized": false,
+    "exp_complete": true,
+    "exp_unresolved": [],
+    "exposure_ids": [
+      "CVE-2025-99999"
+    ],
+    "exposure_reduction_ratio": 0.0,
+    "recommendations": [
+      [
+        "patch_prioritization_review",
+        "service"
+      ]
+    ],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [
+      "open"
+    ],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "completed",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": true,
+    "threat_unresolved": [],
+    "threats": [
+      [
+        "CVE-2025-99999",
+        "admitted_typed_record"
+      ]
+    ],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "equivalent_spellings": {
+    "conflicts": [],
+    "effect_authorized": false,
+    "exp_complete": true,
+    "exp_unresolved": [],
+    "exposure_ids": [
+      "CVE-2025-99999"
+    ],
+    "exposure_reduction_ratio": 0.0,
+    "recommendations": [
+      [
+        "patch_prioritization_review",
+        "service"
+      ]
+    ],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [
+      "open"
+    ],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "completed",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": true,
+    "threat_unresolved": [],
+    "threats": [
+      [
+        "CVE-2025-99999",
+        "admitted_typed_record"
+      ]
+    ],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "raw_cannot_poison_admitted": {
+    "conflicts": [],
+    "effect_authorized": false,
+    "exp_complete": true,
+    "exp_unresolved": [],
+    "exposure_ids": [
+      "CVE-2025-99999"
+    ],
+    "exposure_reduction_ratio": 0.0,
+    "recommendations": [
+      [
+        "patch_prioritization_review",
+        "service"
+      ]
+    ],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [
+      "open"
+    ],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "completed",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": true,
+    "threat_unresolved": [],
+    "threats": [
+      [
+        "CVE-2025-99999",
+        "admitted_typed_record"
+      ]
+    ],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "raw_cannot_restore_conflicted": {
+    "conflicts": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "ecosystem": "pypi",
+        "package": "demo-name",
+        "record_count": 2,
+        "references": [
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "source_feed": "osv"
+      }
+    ],
+    "effect_authorized": false,
+    "exp_complete": false,
+    "exp_unresolved": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "asset": "service",
+        "citations": [
+          "exposure_record:SoftwareComponent:e54fea8de7e12972bb3003d9fe7a7d6579bc6431426e33185c211f33854bf854",
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "reason": "conflicting_publisher_advisory_identity"
+      }
+    ],
+    "exposure_ids": [],
+    "exposure_reduction_ratio": 1.0,
+    "recommendations": [],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "abstained",
+      "threat_intelligence": "abstained"
+    },
+    "threat_complete": false,
+    "threat_unresolved": [
+      {
+        "advisory_id": "CVE-2025-99999",
+        "asset": "service",
+        "citations": [
+          "exposure_record:SoftwareComponent:e54fea8de7e12972bb3003d9fe7a7d6579bc6431426e33185c211f33854bf854",
+          "exposure_record:TrustedAdvisoryRecord:7634b3ce995a0f0f6d169ac2c0254fe3ca41289bfea420d820dfc343e85dcb52",
+          "exposure_record:TrustedAdvisoryRecord:d807c755f0344ba2b804bffccf433f3cb07e801e4aace5e74d01d0bf612cfd28"
+        ],
+        "reason": "conflicting_publisher_advisory_identity"
+      }
+    ],
+    "threats": [],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "raw_only_hint": {
+    "conflicts": [],
+    "effect_authorized": false,
+    "exp_complete": false,
+    "exp_unresolved": [],
+    "exposure_ids": [],
+    "exposure_reduction_ratio": 1.0,
+    "recommendations": [],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "completed",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": false,
+    "threat_unresolved": [],
+    "threats": [
+      [
+        "CVE-2025-99999",
+        "raw_schema_and_self_digest_only"
+      ]
+    ],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "same_id_other_package": {
+    "conflicts": [],
+    "effect_authorized": false,
+    "exp_complete": true,
+    "exp_unresolved": [],
+    "exposure_ids": [
+      "CVE-2025-99999"
+    ],
+    "exposure_reduction_ratio": 0.0,
+    "recommendations": [
+      [
+        "patch_prioritization_review",
+        "service"
+      ]
+    ],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [
+      "open"
+    ],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "completed",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": true,
+    "threat_unresolved": [],
+    "threats": [
+      [
+        "CVE-2025-99999",
+        "admitted_typed_record"
+      ]
+    ],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "valid_affected": {
+    "conflicts": [],
+    "effect_authorized": false,
+    "exp_complete": true,
+    "exp_unresolved": [],
+    "exposure_ids": [
+      "CVE-2025-99999"
+    ],
+    "exposure_reduction_ratio": 0.0,
+    "recommendations": [
+      [
+        "patch_prioritization_review",
+        "service"
+      ]
+    ],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [
+      "open"
+    ],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "completed",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": true,
+    "threat_unresolved": [],
+    "threats": [
+      [
+        "CVE-2025-99999",
+        "admitted_typed_record"
+      ]
+    ],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  },
+  "valid_corrected": {
+    "conflicts": [],
+    "effect_authorized": false,
+    "exp_complete": true,
+    "exp_unresolved": [],
+    "exposure_ids": [],
+    "exposure_reduction_ratio": 1.0,
+    "recommendations": [],
+    "recovery_stage": "NO_ACTION_EXECUTED",
+    "remediation_statuses": [],
+    "remediation_verification_complete": true,
+    "role_state": {
+      "exposure_management": "completed",
+      "threat_intelligence": "completed"
+    },
+    "threat_complete": true,
+    "threat_unresolved": [],
+    "threats": [],
+    "unresolved_remediation_findings": 0,
+    "verification": "APPROVED_WITH_WARNINGS",
+    "verified_remediated_findings": 0
+  }
+}

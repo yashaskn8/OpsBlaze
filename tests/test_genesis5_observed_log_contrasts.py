@@ -62,7 +62,20 @@ class ObservedLogComparisons(unittest.TestCase):
 
     def test_absence_of_query_capture_not_crash_or_known_healthy(self):
         rows = captures("INFO heartbeat healthy", TypedLogSeverity(text_level="INFO"), 0)
-        self.assertEqual(legacy(rows), (8.5, False))
+        # The pre-hardening native extractor gave (8.5, False), a false
+        # crash/root claim for absent query capture. That historical result
+        # remains in the exact previous revision and qualification receipt.
+        # The current native baseline must also abstain, not fabricate a
+        # measured traffic collapse; retain its actual supplied raw counts.
+        self.assertEqual(legacy(rows), (0.0, True))
+        features = extract_enriched_log_features(
+            [(t, entity, msg) for t, entity, msg, _, _ in rows], inject_time=60.,
+        )["svc"]
+        self.assertEqual(features["pre_logs"], len(rows))
+        self.assertEqual(features["post_logs"], 0)
+        self.assertTrue(features["query_log_observation_missing"])
+        self.assertEqual(features["log_drop_ratio"], 0.0)
+        self.assertFalse(features["anomalous_traffic_drop"])
         out = decide(project(rows))
         self.assertEqual(out["support"], {})
         self.assertTrue(out["receipt_valid"])

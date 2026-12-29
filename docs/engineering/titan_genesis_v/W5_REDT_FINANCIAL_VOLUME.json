@@ -1,0 +1,236 @@
+{
+  "scope": "controlled local transaction evidence semantics, existing banking reference fixtures and proof oracle; no real fraud labels, money or action",
+  "base": "9ff4ce44772fbe595a256c0bdb092697703a6acc",
+  "baseline_source_sha256": "91ac465c085d111bdaf96c8009028bb779c49831d2ebcf16dd603fb8a0fa3b51",
+  "candidate_source_sha256": "c38ff8ea5d7f93fd35e31594d78bce5f2b5693be65d405b0b8a3dd0eac18479d",
+  "correction": {
+    "unqualified_money": {
+      "before": {
+        "status": "completed",
+        "confidence": 0.8,
+        "missing": [],
+        "findings": 0,
+        "legitimate": [],
+        "witness": 0,
+        "amount_sum": "0",
+        "distinct_counterparties": 0,
+        "effect_authorized": false
+      },
+      "after": {
+        "status": "abstained",
+        "confidence": 0.0,
+        "missing": [
+          "activity_baseline_or_complete_corroboration_absent"
+        ],
+        "findings": 0,
+        "legitimate": [],
+        "witness": 0,
+        "amount_sum": "0",
+        "distinct_counterparties": 0,
+        "effect_authorized": false
+      }
+    },
+    "high_amount_after_25": {
+      "before": {
+        "status": "completed",
+        "confidence": 0.8,
+        "missing": [],
+        "findings": 0,
+        "legitimate": [
+          "a"
+        ],
+        "witness": 25,
+        "amount_sum": "25.0",
+        "distinct_counterparties": 1,
+        "effect_authorized": false
+      },
+      "after": {
+        "status": "completed",
+        "confidence": 0.8,
+        "missing": [],
+        "findings": 0,
+        "legitimate": [
+          "a"
+        ],
+        "witness": 25,
+        "amount_sum": "50024.0",
+        "distinct_counterparties": 1,
+        "effect_authorized": false
+      }
+    },
+    "new_peers_after_25": {
+      "before": {
+        "status": "completed",
+        "confidence": 0.8,
+        "missing": [],
+        "findings": 0,
+        "legitimate": [
+          "a"
+        ],
+        "witness": 25,
+        "amount_sum": "25.0",
+        "distinct_counterparties": 1,
+        "effect_authorized": false
+      },
+      "after": {
+        "status": "completed",
+        "confidence": 0.8,
+        "missing": [],
+        "findings": 0,
+        "legitimate": [
+          "a"
+        ],
+        "witness": 6,
+        "amount_sum": "6.0",
+        "distinct_counterparties": 4,
+        "effect_authorized": false
+      }
+    },
+    "unprovable_bounded_amount": {
+      "before": {
+        "status": "completed",
+        "confidence": 0.8,
+        "missing": [],
+        "findings": 0,
+        "legitimate": [
+          "a"
+        ],
+        "witness": 25,
+        "amount_sum": "48750.0",
+        "distinct_counterparties": 1,
+        "effect_authorized": false
+      },
+      "after": {
+        "status": "abstained",
+        "confidence": 0.0,
+        "missing": [
+          "activity_baseline_or_complete_corroboration_absent"
+        ],
+        "findings": 0,
+        "legitimate": [],
+        "witness": 0,
+        "amount_sum": "0",
+        "distinct_counterparties": 0,
+        "effect_authorized": false
+      }
+    },
+    "later_qualified_amount": {
+      "before": {
+        "status": "completed",
+        "confidence": 0.8,
+        "missing": [],
+        "findings": 0,
+        "legitimate": [
+          "a"
+        ],
+        "witness": 25,
+        "amount_sum": "48750.0",
+        "distinct_counterparties": 1,
+        "effect_authorized": false
+      },
+      "after": {
+        "status": "abstained",
+        "confidence": 0.0,
+        "missing": [
+          "activity_baseline_or_complete_corroboration_absent"
+        ],
+        "findings": 0,
+        "legitimate": [
+          "a"
+        ],
+        "witness": 25,
+        "amount_sum": "50800.0",
+        "distinct_counterparties": 1,
+        "effect_authorized": false
+      }
+    },
+    "native_extended_after": {
+      "execution_status": "abstained",
+      "missing": [
+        "activity_baseline_or_complete_corroboration_absent"
+      ],
+      "effect_authorized": false
+    }
+  },
+  "existing_banking_fixture_comparisons": [
+    {
+      "family": "transaction_anomaly",
+      "records": 4,
+      "payload_exact": true,
+      "role_except_elapsed_exact": true
+    },
+    {
+      "family": "legitimate_unusual_activity",
+      "records": 7,
+      "payload_exact": true,
+      "role_except_elapsed_exact": true
+    },
+    {
+      "family": "normal_operations",
+      "records": 1,
+      "payload_exact": true,
+      "role_except_elapsed_exact": true
+    }
+  ],
+  "independent_legitimate_oracle": {
+    "seed": 281375,
+    "cases": 96,
+    "expected_any_bounded_proof": 82,
+    "mismatches": [],
+    "legacy_invalid_cited_witnesses": 4
+  },
+  "existing_denied_witness_differential": {
+    "cases": 32,
+    "all_suspicious_citations_exact": true,
+    "actual_matches": 32
+  },
+  "resource_10k_direct_kernel": {
+    "unprovable": {
+      "identical_result": false,
+      "methods": {
+        "old": {
+          "cpu_samples_ms": [
+            111.292524,
+            120.888581,
+            136.957544
+          ],
+          "median_cpu_ms": 120.888581,
+          "traced_peak_bytes": 3002412
+        },
+        "new": {
+          "cpu_samples_ms": [
+            118.493419,
+            152.555746,
+            221.951515
+          ],
+          "median_cpu_ms": 152.555746,
+          "traced_peak_bytes": 2994036
+        }
+      }
+    },
+    "known_valid_early": {
+      "identical_result": true,
+      "methods": {
+        "old": {
+          "cpu_samples_ms": [
+            176.907124,
+            154.993289,
+            210.318992
+          ],
+          "median_cpu_ms": 176.907124,
+          "traced_peak_bytes": 2983529
+        },
+        "new": {
+          "cpu_samples_ms": [
+            225.559749,
+            244.710624,
+            171.704503
+          ],
+          "median_cpu_ms": 225.559749,
+          "traced_peak_bytes": 2983561
+        }
+      }
+    }
+  },
+  "limitations": "Local hypothetical digest-checked observations and controlled proofs, not truth of bank receipts or fraud accuracy. Single-core CPU/traced memory not process RSS or live serving. No effects, financial actions, protected samples, threshold change or runtime authority."
+}

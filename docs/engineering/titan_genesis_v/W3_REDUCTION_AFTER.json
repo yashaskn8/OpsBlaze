@@ -1,0 +1,186 @@
+{
+  "direct": {
+    "advisory_without_inventory": {
+      "exposure_reduction_ratio": null,
+      "qualification": {
+        "arithmetic_ratio_defined": false,
+        "denominator_count": 0,
+        "independent_baseline_available": false,
+        "independent_verification_receipt_available": false,
+        "qualified": false,
+        "scope": "native_current_inventory_findings",
+        "status": "undefined_no_admitted_findings",
+        "verified_numerator_count": 0
+      },
+      "remediation_verification_complete": false,
+      "total_findings": 0,
+      "unresolved_remediation_findings": 0,
+      "verified_exposure_reduction_ratio": null,
+      "verified_remediated_findings": 0
+    },
+    "affected": {
+      "exposure_reduction_ratio": 0.0,
+      "qualification": {
+        "arithmetic_ratio_defined": true,
+        "denominator_count": 1,
+        "independent_baseline_available": false,
+        "independent_verification_receipt_available": false,
+        "qualified": false,
+        "scope": "native_current_inventory_findings",
+        "status": "descriptive_only_no_independent_baseline",
+        "verified_numerator_count": 0
+      },
+      "remediation_verification_complete": false,
+      "total_findings": 1,
+      "unresolved_remediation_findings": 0,
+      "verified_exposure_reduction_ratio": null,
+      "verified_remediated_findings": 0
+    },
+    "corrected": {
+      "exposure_reduction_ratio": null,
+      "qualification": {
+        "arithmetic_ratio_defined": false,
+        "denominator_count": 0,
+        "independent_baseline_available": false,
+        "independent_verification_receipt_available": false,
+        "qualified": false,
+        "scope": "native_current_inventory_findings",
+        "status": "undefined_no_admitted_findings",
+        "verified_numerator_count": 0
+      },
+      "remediation_verification_complete": false,
+      "total_findings": 0,
+      "unresolved_remediation_findings": 0,
+      "verified_exposure_reduction_ratio": null,
+      "verified_remediated_findings": 0
+    },
+    "corrected_with_asserted_remediation": {
+      "exposure_reduction_ratio": null,
+      "qualification": {
+        "arithmetic_ratio_defined": false,
+        "denominator_count": 0,
+        "independent_baseline_available": false,
+        "independent_verification_receipt_available": false,
+        "qualified": false,
+        "scope": "native_current_inventory_findings",
+        "status": "undefined_no_admitted_findings",
+        "verified_numerator_count": 0
+      },
+      "remediation_verification_complete": false,
+      "total_findings": 0,
+      "unresolved_remediation_findings": 0,
+      "verified_exposure_reduction_ratio": null,
+      "verified_remediated_findings": 0
+    },
+    "current_affected_asserted_remediation": {
+      "exposure_reduction_ratio": 0.0,
+      "qualification": {
+        "arithmetic_ratio_defined": true,
+        "denominator_count": 1,
+        "independent_baseline_available": false,
+        "independent_verification_receipt_available": false,
+        "qualified": false,
+        "scope": "native_current_inventory_findings",
+        "status": "descriptive_only_no_independent_baseline",
+        "verified_numerator_count": 0
+      },
+      "remediation_verification_complete": false,
+      "total_findings": 1,
+      "unresolved_remediation_findings": 1,
+      "verified_exposure_reduction_ratio": null,
+      "verified_remediated_findings": 0
+    },
+    "inventory_without_advisory": {
+      "exposure_reduction_ratio": null,
+      "qualification": {
+        "arithmetic_ratio_defined": false,
+        "denominator_count": 0,
+        "independent_baseline_available": false,
+        "independent_verification_receipt_available": false,
+        "qualified": false,
+        "scope": "native_current_inventory_findings",
+        "status": "undefined_no_admitted_findings",
+        "verified_numerator_count": 0
+      },
+      "remediation_verification_complete": false,
+      "total_findings": 0,
+      "unresolved_remediation_findings": 0,
+      "verified_exposure_reduction_ratio": null,
+      "verified_remediated_findings": 0
+    },
+    "no_inputs": {
+      "exposure_reduction_ratio": null,
+      "qualification": {
+        "arithmetic_ratio_defined": false,
+        "denominator_count": 0,
+        "independent_baseline_available": false,
+        "independent_verification_receipt_available": false,
+        "qualified": false,
+        "scope": "native_current_inventory_findings",
+        "status": "undefined_no_admitted_findings",
+        "verified_numerator_count": 0
+      },
+      "remediation_verification_complete": false,
+      "total_findings": 0,
+      "unresolved_remediation_findings": 0,
+      "verified_exposure_reduction_ratio": null,
+      "verified_remediated_findings": 0
+    }
+  },
+  "local_wire": {
+    "/v1/security/investigate": {
+      "effect_authorized": false,
+      "schema": {
+        "additionalProperties": true,
+        "title": "Response Run Agentic Investigation V1 Security Investigate Post",
+        "type": "object"
+      },
+      "status": 200,
+      "wire_report": {
+        "exposure_reduction_ratio": null,
+        "qualification": {
+          "arithmetic_ratio_defined": false,
+          "denominator_count": 0,
+          "independent_baseline_available": false,
+          "independent_verification_receipt_available": false,
+          "qualified": false,
+          "scope": "native_current_inventory_findings",
+          "status": "undefined_no_admitted_findings",
+          "verified_numerator_count": 0
+        },
+        "remediation_verification_complete": false,
+        "total_findings": 0,
+        "unresolved_remediation_findings": 0,
+        "verified_exposure_reduction_ratio": null,
+        "verified_remediated_findings": 0
+      }
+    },
+    "/v1/security/omega-x/investigate": {
+      "effect_authorized": false,
+      "schema": {
+        "additionalProperties": true,
+        "title": "Response Run Omega X Investigation V1 Security Omega X Investigate Post",
+        "type": "object"
+      },
+      "status": 200,
+      "wire_report": {
+        "exposure_reduction_ratio": null,
+        "qualification": {
+          "arithmetic_ratio_defined": false,
+          "denominator_count": 0,
+          "independent_baseline_available": false,
+          "independent_verification_receipt_available": false,
+          "qualified": false,
+          "scope": "native_current_inventory_findings",
+          "status": "undefined_no_admitted_findings",
+          "verified_numerator_count": 0
+        },
+        "remediation_verification_complete": false,
+        "total_findings": 0,
+        "unresolved_remediation_findings": 0,
+        "verified_exposure_reduction_ratio": null,
+        "verified_remediated_findings": 0
+      }
+    }
+  }
+}

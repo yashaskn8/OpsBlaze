@@ -74,8 +74,10 @@ async def test_airflow_transient_task_probe_retries_later_without_duplicate_comp
             200,
             json={
                 "task_instances": [
-                    {"task_id": "r", "try_number": 3, "state": "success"}
-                ]
+                    {"task_id": "r", "try_number": 3, "state": "success",
+                     "dag_id": "dag", "dag_run_id": "r", "map_index": -1}
+                ],
+                "total_entries": 1,
             },
         )
 
