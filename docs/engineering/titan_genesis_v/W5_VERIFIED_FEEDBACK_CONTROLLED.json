@@ -1,0 +1,366 @@
+{
+  "scope": "deterministic synthetic controlled receipt mechanics, ephemeral locally generated test key; no field provenance or accuracy claim",
+  "source_sha256": "0a0adce2c9ffc2ad2aa24bf9b5c204ad6bd81479f3e79e870ca2618f1d5c30b1",
+  "cpu_affinity": [
+    6
+  ],
+  "seed": 709174,
+  "windows": 12,
+  "calendar_slots_per_window": 500,
+  "valid_forecast_endpoints_per_method": 108,
+  "valid_receipts": 5355,
+  "valid_forecast_exact_mismatches": [],
+  "methods": {
+    "legacy_unsigned": {
+      "median_ms": 40.152251,
+      "max_ms": 90.294217,
+      "cpu_total_ms": 500.22867,
+      "peak_traced_bytes_first_window": 45192,
+      "synthetic_only_mean_mae": 0.13947605200341548,
+      "synthetic_only_mean_winkler90": 1.0128593225000335,
+      "synthetic_only_coverage90": 0.9166666666666666
+    },
+    "verified_candidate": {
+      "median_ms": 160.183924,
+      "max_ms": 206.599636,
+      "cpu_total_ms": 1956.165527,
+      "peak_traced_bytes_first_window": 262643,
+      "synthetic_only_mean_mae": 0.13947605200341548,
+      "synthetic_only_mean_winkler90": 1.0128593225000335,
+      "synthetic_only_coverage90": 0.9166666666666666
+    }
+  },
+  "alias_control": {
+    "legacy_accepts_distinct_clock_same_unrepresentable_identity": true,
+    "legacy_output_changed": true,
+    "legacy_max_abs_endpoint_delta": 3.4922762823796916e-06,
+    "signed_duplicate_outcome_rejection": "duplicate slot or outcome identity"
+  },
+  "limitations": "Roster generation and signing excluded from learner timing (separate per-window measurement). Tracemalloc not process RSS. Same frozen estimator, no gain in clean predictive accuracy. No proof of real source attestation, custody key trust, freshness, signer honesty, external effects or cross-request rollback. Replayed windows discard all model state.",
+  "rows": [
+    {
+      "case": 0,
+      "receipts": 450,
+      "wall_ms": {
+        "legacy_unsigned": 90.294217,
+        "verified_candidate": 206.599636
+      },
+      "cpu_ms": {
+        "legacy_unsigned": 90.295936,
+        "verified_candidate": 206.603244
+      },
+      "generation_and_signing_ms": 70.0293929999134,
+      "synthetic_targets": {
+        "legacy_unsigned": {
+          "mae": 0.38472191863365907,
+          "winkler90": 3.3656977379075723,
+          "coverage90": 0.3333333333333333,
+          "max_horizon_absolute_error": 0.6562990149431549
+        },
+        "verified_candidate": {
+          "mae": 0.38472191863365907,
+          "winkler90": 3.3656977379075723,
+          "coverage90": 0.3333333333333333,
+          "max_horizon_absolute_error": 0.6562990149431549
+        }
+      }
+    },
+    {
+      "case": 1,
+      "receipts": 461,
+      "wall_ms": {
+        "verified_candidate": 170.974256,
+        "legacy_unsigned": 39.795303
+      },
+      "cpu_ms": {
+        "verified_candidate": 170.950171,
+        "legacy_unsigned": 39.793418
+      },
+      "generation_and_signing_ms": 73.59026199992513,
+      "synthetic_targets": {
+        "verified_candidate": {
+          "mae": 0.07580728138797059,
+          "winkler90": 0.810058742280995,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.14101505237507794
+        },
+        "legacy_unsigned": {
+          "mae": 0.07580728138797059,
+          "winkler90": 0.810058742280995,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.14101505237507794
+        }
+      }
+    },
+    {
+      "case": 2,
+      "receipts": 434,
+      "wall_ms": {
+        "legacy_unsigned": 22.825865,
+        "verified_candidate": 158.844665
+      },
+      "cpu_ms": {
+        "legacy_unsigned": 22.81337,
+        "verified_candidate": 158.848632
+      },
+      "generation_and_signing_ms": 78.90737399998216,
+      "synthetic_targets": {
+        "legacy_unsigned": {
+          "mae": 0.11713627572233894,
+          "winkler90": 0.6539833371001263,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.28869207589136003
+        },
+        "verified_candidate": {
+          "mae": 0.11713627572233894,
+          "winkler90": 0.6539833371001263,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.28869207589136003
+        }
+      }
+    },
+    {
+      "case": 3,
+      "receipts": 447,
+      "wall_ms": {
+        "verified_candidate": 161.402207,
+        "legacy_unsigned": 46.403034
+      },
+      "cpu_ms": {
+        "verified_candidate": 161.40022,
+        "legacy_unsigned": 46.408642
+      },
+      "generation_and_signing_ms": 52.53187299990714,
+      "synthetic_targets": {
+        "verified_candidate": {
+          "mae": 0.1338280952811773,
+          "winkler90": 0.6546682146191009,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.1619490496399214
+        },
+        "legacy_unsigned": {
+          "mae": 0.1338280952811773,
+          "winkler90": 0.6546682146191009,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.1619490496399214
+        }
+      }
+    },
+    {
+      "case": 4,
+      "receipts": 463,
+      "wall_ms": {
+        "legacy_unsigned": 23.454507,
+        "verified_candidate": 133.435071
+      },
+      "cpu_ms": {
+        "legacy_unsigned": 23.455539,
+        "verified_candidate": 133.430807
+      },
+      "generation_and_signing_ms": 41.36674500000481,
+      "synthetic_targets": {
+        "legacy_unsigned": {
+          "mae": 0.2839357181822543,
+          "winkler90": 1.1835581075589972,
+          "coverage90": 0.6666666666666666,
+          "max_horizon_absolute_error": 0.4739690519347821
+        },
+        "verified_candidate": {
+          "mae": 0.2839357181822543,
+          "winkler90": 1.1835581075589972,
+          "coverage90": 0.6666666666666666,
+          "max_horizon_absolute_error": 0.4739690519347821
+        }
+      }
+    },
+    {
+      "case": 5,
+      "receipts": 445,
+      "wall_ms": {
+        "verified_candidate": 158.965641,
+        "legacy_unsigned": 30.947351
+      },
+      "cpu_ms": {
+        "verified_candidate": 158.892923,
+        "legacy_unsigned": 30.951728
+      },
+      "generation_and_signing_ms": 47.030092000113655,
+      "synthetic_targets": {
+        "verified_candidate": {
+          "mae": 0.09438494231280596,
+          "winkler90": 0.6369299930561461,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.11548661883110078
+        },
+        "legacy_unsigned": {
+          "mae": 0.09438494231280596,
+          "winkler90": 0.6369299930561461,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.11548661883110078
+        }
+      }
+    },
+    {
+      "case": 6,
+      "receipts": 441,
+      "wall_ms": {
+        "legacy_unsigned": 47.567783,
+        "verified_candidate": 173.006781
+      },
+      "cpu_ms": {
+        "legacy_unsigned": 47.540795,
+        "verified_candidate": 171.988834
+      },
+      "generation_and_signing_ms": 51.87362700007725,
+      "synthetic_targets": {
+        "legacy_unsigned": {
+          "mae": 0.057882466446946466,
+          "winkler90": 0.5858565959821854,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.10329696205850603
+        },
+        "verified_candidate": {
+          "mae": 0.057882466446946466,
+          "winkler90": 0.5858565959821854,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.10329696205850603
+        }
+      }
+    },
+    {
+      "case": 7,
+      "receipts": 439,
+      "wall_ms": {
+        "verified_candidate": 187.414511,
+        "legacy_unsigned": 32.921861
+      },
+      "cpu_ms": {
+        "verified_candidate": 187.12186,
+        "legacy_unsigned": 32.925773
+      },
+      "generation_and_signing_ms": 62.93667199997799,
+      "synthetic_targets": {
+        "verified_candidate": {
+          "mae": 0.1450207358368738,
+          "winkler90": 0.9422233468188091,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.24637410612329802
+        },
+        "legacy_unsigned": {
+          "mae": 0.1450207358368738,
+          "winkler90": 0.9422233468188091,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.24637410612329802
+        }
+      }
+    },
+    {
+      "case": 8,
+      "receipts": 432,
+      "wall_ms": {
+        "legacy_unsigned": 47.559058,
+        "verified_candidate": 155.438625
+      },
+      "cpu_ms": {
+        "legacy_unsigned": 47.55939,
+        "verified_candidate": 155.442395
+      },
+      "generation_and_signing_ms": 68.35517699983029,
+      "synthetic_targets": {
+        "legacy_unsigned": {
+          "mae": 0.07973312901985323,
+          "winkler90": 0.6505784965661489,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.10516364130236955
+        },
+        "verified_candidate": {
+          "mae": 0.07973312901985323,
+          "winkler90": 0.6505784965661489,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.10516364130236955
+        }
+      }
+    },
+    {
+      "case": 9,
+      "receipts": 449,
+      "wall_ms": {
+        "verified_candidate": 149.569625,
+        "legacy_unsigned": 40.509199
+      },
+      "cpu_ms": {
+        "verified_candidate": 149.557916,
+        "legacy_unsigned": 40.50425
+      },
+      "generation_and_signing_ms": 52.16364600005363,
+      "synthetic_targets": {
+        "verified_candidate": {
+          "mae": 0.08237875379022312,
+          "winkler90": 0.5899792890046788,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.12791897538335206
+        },
+        "legacy_unsigned": {
+          "mae": 0.08237875379022312,
+          "winkler90": 0.5899792890046788,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.12791897538335206
+        }
+      }
+    },
+    {
+      "case": 10,
+      "receipts": 448,
+      "wall_ms": {
+        "legacy_unsigned": 47.739125,
+        "verified_candidate": 161.896988
+      },
+      "cpu_ms": {
+        "legacy_unsigned": 45.597851,
+        "verified_candidate": 161.664025
+      },
+      "generation_and_signing_ms": 57.438047999994524,
+      "synthetic_targets": {
+        "legacy_unsigned": {
+          "mae": 0.12176293460973724,
+          "winkler90": 1.4174912697747508,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.24446229744239645
+        },
+        "verified_candidate": {
+          "mae": 0.12176293460973724,
+          "winkler90": 1.4174912697747508,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.24446229744239645
+        }
+      }
+    },
+    {
+      "case": 11,
+      "receipts": 446,
+      "wall_ms": {
+        "verified_candidate": 140.264842,
+        "legacy_unsigned": 32.376659
+      },
+      "cpu_ms": {
+        "verified_candidate": 140.2645,
+        "legacy_unsigned": 32.381978
+      },
+      "generation_and_signing_ms": 57.017913999970915,
+      "synthetic_targets": {
+        "verified_candidate": {
+          "mae": 0.09712037281714576,
+          "winkler90": 0.663286739330891,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.20282833484287188
+        },
+        "legacy_unsigned": {
+          "mae": 0.09712037281714576,
+          "winkler90": 0.663286739330891,
+          "coverage90": 1.0,
+          "max_horizon_absolute_error": 0.20282833484287188
+        }
+      }
+    }
+  ]
+}

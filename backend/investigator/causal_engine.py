@@ -14,8 +14,9 @@ from __future__ import annotations
 import math
 from collections import Counter
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
+from numbers import Real
 from typing import Any, Literal
 
 from backend.investigator.evidence_model import (
@@ -911,6 +912,26 @@ def analyze_operational_evidence(
 
     # Pass 2: Caller corroboration boosts true downstream root causes; check secondary contributing factors.
     hypotheses: list[CompetingHypothesis] = []
+    calibration_failed = False
+
+    def calibrated_ordinal(score: float) -> float | None:
+        nonlocal calibration_failed
+        if calibrator is None or calibration_failed:
+            return None
+        try:
+            value = calibrator(score)
+            if isinstance(value, bool) or not isinstance(value, Real) or not 0 <= value <= 1:
+                calibration_failed = True
+                return None
+            numeric = float(value)
+            if not math.isfinite(numeric):
+                calibration_failed = True
+                return None
+            return round(numeric, 4)
+        except (ArithmeticError, TypeError, ValueError):
+            calibration_failed = True
+            return None
+
     contributing_items: list[dict[str, Any]] = []
     all_missing_by_svc: dict[str, list[str]] = {}
     for svc, kind in missing_records + unavailable_records:
@@ -951,7 +972,7 @@ def analyze_operational_evidence(
             else:
                 precedence = "local_primary_observation"
 
-            cal_prob = round(float(calibrator(final_score)), 4) if calibrator is not None else None
+            cal_prob = calibrated_ordinal(final_score)
             hypotheses.append(CompetingHypothesis(
                 hypothesis_id=f"hyp-{svc}-{primary_fault}",
                 service=svc,
@@ -990,6 +1011,7 @@ def analyze_operational_evidence(
                         "ordinal_score": round(alt_score, 4),
                         "supporting_evidence_ids": list(alt_sup),
                     })
+                    alt_probability = calibrated_ordinal(alt_score)
                     hypotheses.append(CompetingHypothesis(
                         hypothesis_id=f"hyp-{svc}-{alt_fault}",
                         service=svc,
@@ -1001,8 +1023,8 @@ def analyze_operational_evidence(
                         missing_evidence_kinds=missing_kinds,
                         temporal_precedence="co_occurring_secondary_factor",
                         rationale=f"{svc} shows co-occurring {alt_fault} contributing alongside {primary_fault}.",
-                        calibrated_probability=round(float(calibrator(alt_score)), 4) if calibrator is not None else None,
-                        is_calibrated_probability=calibrator is not None,
+                        calibrated_probability=alt_probability,
+                        is_calibrated_probability=alt_probability is not None,
                     ))
                 elif alt_ctr:
                     # Explicitly record refuted competing hypothesis backed ONLY by real observed counter-evidence.
@@ -1071,6 +1093,17 @@ def analyze_operational_evidence(
     if unavailable_records and not root_services and not any(sig["healthy_ids"] for sig in signals.values()):
         abstention_reasons.append("CRITICAL_OBSERVATIONS_UNAVAILABLE")
 
+    # Calibration is optional metadata, never evidence that changes the
+    # ranking or the recovery boundary. One invalid outcome invalidates the
+    # report's calibration display, not the already-supported ordinal scores.
+    if calibration_failed:
+        hypotheses = [replace(h, calibrated_probability=None, is_calibrated_probability=False)
+                      for h in hypotheses]
+    has_calibrated_probabilities = any(h.is_calibrated_probability for h in hypotheses)
+    calibration_status = (
+        "INVALID_CALIBRATOR_OUTPUT" if calibration_failed else
+        ("PER_HYPOTHESIS_OUTPUT" if has_calibrated_probabilities else "NO_CALIBRATABLE_HYPOTHESES")
+    )
     hypotheses_sorted = tuple(
         sorted(
             hypotheses,
@@ -1158,6 +1191,8 @@ def analyze_operational_evidence(
             "corrupted": len(corrupted_ids),
             "missing": len(missing_records),
             "unavailable": len(unavailable_records),
+            **({"calibration_status": calibration_status,
+                "calibration_scope": "per_hypothesis_not_complete_root_set"} if calibrator is not None else {}),
             **({"root_set_complete": False, "root_set_scope": "measured_dependency_order_hypotheses"}
                if require_measured_dependency_order else {}),
             **({"conflicting_identities": len(conflicting_ids),
@@ -1167,8 +1202,9 @@ def analyze_operational_evidence(
         },
         temporal_relations=tuple(temporal_relations),
         dependency_edges=tuple([a, b] for a, b in edges),
-        score_kind="calibrated_probability_plus_ordinal" if calibrator is not None else "uncalibrated_ordinal_causal_score",
-        is_calibrated_probability=calibrator is not None,
+        score_kind=("calibrated_probability_plus_ordinal" if has_calibrated_probabilities
+                    else "uncalibrated_ordinal_causal_score"),
+        is_calibrated_probability=has_calibrated_probabilities,
     )
 
 

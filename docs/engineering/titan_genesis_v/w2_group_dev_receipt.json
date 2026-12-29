@@ -1,0 +1,53 @@
+{
+  "classification": "development controls, not accuracy",
+  "equivalence": {
+    "compatible_disturbance_means_first": [
+      2.0,
+      0.0
+    ],
+    "compatible_disturbance_means_second": [
+      1.28,
+      1.2
+    ],
+    "different_root_cardinalities": true,
+    "interpretation": "both models have identical observed distributions; graph-free exact sets not identifiable",
+    "observational_covariance": [
+      [
+        1.0,
+        0.6
+      ],
+      [
+        0.6,
+        1.0
+      ]
+    ],
+    "observational_mean_shift": [
+      2.0,
+      1.2
+    ]
+  },
+  "numpy": "2.5.5",
+  "python": "3.12.16",
+  "resource": {
+    "calibration_pairs": 24,
+    "channels": 171,
+    "context_channels": 3,
+    "costs": {
+      "context": {
+        "cpu_ms_5_calls": 565.729564,
+        "median_ms": 113.700915,
+        "python_numpy_traced_peak_bytes": 9615248
+      },
+      "marginal": {
+        "cpu_ms_5_calls": 543.881747,
+        "median_ms": 103.272098,
+        "python_numpy_traced_peak_bytes": 9615158
+      }
+    },
+    "fit_pairs": 32,
+    "observable_scope_count": 28,
+    "rows_per_phase": 16,
+    "scope": "resource probe, not an accuracy population or production SLA"
+  },
+  "source_sha256": "139813dfb3bbb3c38d7c441bedbf088d1d60990feea1cbc12c7dc00f781fc5c2"
+}

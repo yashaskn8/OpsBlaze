@@ -1,0 +1,11 @@
+# Separate optional runtime calibration integrity
+
+The incumbent `analyze_operational_evidence` accepted every `float(calibrator(score))` as a calibrated probability and marked the whole investigation calibrated when a callback merely existed. An empty report and an explicit invalid probability were indistinguishable at that flag.
+
+Controlled reproduction at `2170a21` used one measured 503 health receipt and no external source. Callback values `NaN`, positive infinity, 1.5, -0.1 and True were all emitted as calibrated probabilities (True was silently coerced to 1.0); an empty evidence report with a provided callback also set the flag True. None of these constitute valid uncertainty evidence. These are observed source behaviors, not a synthetic accuracy metric.
+
+The optional callback reader now accepts only a finite real number in [0,1], not a Boolean or numeric text, before rounding. One bad output invalidates the entire report's probability display: clear invalid and prior valid displays while retaining the original ordinal scores, roles, root candidates, recommendations, authorization boundary and abstention logic. Typed numeric errors become an explicit calibration diagnostic; unrelated callback exceptions retain the existing failing-call behavior. An empty/no-calibratable-hypothesis report stays ordinal. Valid supplied results keep their values and explicitly identify per-hypothesis scope, never complete-set confidence. Producing a number in the correct range does not itself calibrate the model; the caller's validation population, target, applicability and provenance remain unverified.
+
+No default callback was introduced. No real-world operation or effect authority was changed. This is an isolated correctness repair to the previously supported optional interface; no new accuracy or calibration generalization is claimed. The historical failed fit-only causal comparison and the separate measured-clock optional classifier remain unchanged.
+
+The four behavior controls in `tests/test_genesis5_calibration_contract.py` passed using the runtime venv. All 28 incumbent no-argument tests in `test_causal_intelligence` and five strict clock tests also executed and passed. This is not full cumulative qualification or new global coverage. The independent adjudicator must review the exact source before integration.

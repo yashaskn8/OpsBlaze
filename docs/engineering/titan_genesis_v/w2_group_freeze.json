@@ -1,0 +1,67 @@
+{
+  "SHAD": {
+    "W6_pinned_tree_status": 403,
+    "declared_broken_captures": 16,
+    "declared_injected_series": 132,
+    "declared_legacy_normal_aliases": 47,
+    "declared_metrics": 171,
+    "declared_nominal_series": 83,
+    "metadata_only": true,
+    "published_license": "AGPL-3.0-only source and data",
+    "raw_or_label_access": false,
+    "readme_public_examples_excluded_sha256_ascii": [
+      "acbaa6e68d6e88a5631494a6b2cbab343572f119982896cf4c13a82880630a49",
+      "7e41d525e169299b70590c5ad22944eb7c7065e12f818ee78ba10de327713f57"
+    ],
+    "source_admitted": false,
+    "source_revision": "0f1a715bd7433719a0d5efffb348fb89215e3e08"
+  },
+  "candidate": "scripts.genesis5_group_attribution.localize",
+  "controls_passed": 6,
+  "field_qualification": false,
+  "files": {
+    "docs/engineering/titan_genesis_v/W2_GROUP_ATTRIBUTION.md": "d4b00c9c73554328d46c8859a01f5694dfffa6477cec7b4d0d1742580a20fb34",
+    "docs/engineering/titan_genesis_v/w2_group_dev_receipt.json": "054c29eb7c5adf6927f9c01cbc7f03986eba67617855aa2c3f189fb7745e5672",
+    "scripts/genesis5_group_attribution.py": "139813dfb3bbb3c38d7c441bedbf088d1d60990feea1cbc12c7dc00f781fc5c2",
+    "scripts/genesis5_group_probe.py": "b4348a4df6463a88792664862adf1910a30dbc357518b25fced153f814769afc",
+    "tests/test_genesis5_group_attribution.py": "c5b6faf1005465c11acd97001ea114a0c78ae4dc9d76082b316d289e2fbab052"
+  },
+  "freeze_state": "NO_HELD_OR_OPERATIONAL_LABEL_ACCESS",
+  "future_primary_gate": {
+    "complete_claims": false,
+    "edge_measurement": "not applicable without independently annotated directional labels",
+    "goals": [
+      "exact>.60",
+      "root_micro_f1>.80"
+    ],
+    "nonregression": [
+      "single_exact",
+      "null_false_referral",
+      "false_extra_rate"
+    ],
+    "paired_cluster_positive_lower_bounds": [
+      "exact_set",
+      "root_micro_f1"
+    ]
+  },
+  "healthy_rule": {
+    "chronological_context_median_absolute_error_ratio_strictly_below": 0.9,
+    "global_null_rank": 0.05,
+    "minimum_fit_support_fraction": 0.8,
+    "minimum_per_window_observation_fraction": 0.75,
+    "missing_calibration_score": "positive infinity"
+  },
+  "matched_marginal_argument": {
+    "use_context": false
+  },
+  "native_default_changed": false,
+  "new_measured_accuracy_claim": false,
+  "previous_failed_candidate_sha256": "ca12d75c5105227c49dc00935b4934d9f1c732b4697ecc5c64edba4e044f9cbb",
+  "public_redaction": {
+    "files_map_scope": "original frozen preregistration, not the redacted public rendering",
+    "original_frozen_manifest_sha256": "d61e8afc7fd082e357056a9ece416e33d502c68bc425e7fe8ebd3fe076cf872f",
+    "original_frozen_protocol_sha256": "d4b00c9c73554328d46c8859a01f5694dfffa6477cec7b4d0d1742580a20fb34",
+    "public_rendering_protocol_sha256": "c93fa39bd3fa8c40fdafac62c62e3f8fdb97feb53d59ec7d0131d450ffe0769e",
+    "purpose": "public-only literal-to-digest conversion, two example identifiers, no change to inclusion, scientific gates or model"
+  }
+}

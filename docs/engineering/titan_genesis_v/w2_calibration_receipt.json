@@ -1,0 +1,28 @@
+{
+  "authority_changed": false,
+  "corrected_checks": {
+    "failures": 0,
+    "full_cumulative": false,
+    "incumbent_noarg_direct": 28,
+    "new_standard_unittest": 4,
+    "prior_clock_unittest": 5
+  },
+  "defaults_changed": false,
+  "files": {
+    "backend/investigator/causal_engine.py": "7649da6072324755ea96df778edca5362c9b07ffa596c4671ae785617239a25f",
+    "docs/engineering/titan_genesis_v/W2_CALIBRATION_INTEGRITY.md": "ccbb75e3118ea7fcf3ef44f9a3c6599a584c4cc63d6f9a9896920965454ac994",
+    "tests/test_genesis5_calibration_contract.py": "b3d273a4a9aeb245979fa862bfd527833a0121376a6048504ed35151e4755fff"
+  },
+  "legacy_control": {
+    "calibrated_flag_true": [
+      "NaN",
+      "Infinity",
+      1.5,
+      -0.1,
+      true,
+      "empty report with callback"
+    ]
+  },
+  "new_empirical_accuracy_claim": false,
+  "source_before": "2170a21db3826900d1a8b29645ddb7f07c1c1c60"
+}

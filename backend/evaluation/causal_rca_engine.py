@@ -74,6 +74,9 @@ class CausalEngineConfig:
     # Opt-in research challenger. The matching extractor supplies measured
     # operation-conditioned changes without historical missingness heuristics.
     require_observed_trace_comparability: bool = False
+    # Further opt-in: admit only explicitly closed spans whose receipt clock is
+    # available before the phase decision. Unverified event time is insufficient.
+    require_closed_span_receipts: bool = False
 
     @classmethod
     def omega_x_v3(
@@ -373,6 +376,56 @@ def _v2_log_scores(
             earliest_onset[svc] = min(onsets)
 
     return err_score, behav_score, drop_score, earliest_onset, reasons, mostly_remote
+
+
+def _valid_expected_closed_span_window(expected: object) -> bool:
+    from backend.evaluation.closed_span_observations import valid_scope_token
+
+    if not isinstance(expected, tuple) or len(expected) != 4 or not valid_scope_token(expected[0]):
+        return False
+    r, b, q = expected[1:]
+    return all(finite_number(v) and abs(v) <= 253402300799 for v in (r, b, q)) and r < b < q
+
+
+def _closed_span_receipt_compatible(
+    trace: dict[str, Any], expected: tuple[str, float, float, float] | None
+) -> bool:
+    """Check caller-bound clock/roster consistency, not cryptographic provenance."""
+    r = trace.get("closed_span_receipt")
+    if (expected is None or not isinstance(r, dict) or r.get("schema") != "closed-span-receipt-v2"
+            or r.get("clock_policy") != "receipt_bound" or r.get("case_token") != expected[0]):
+        return False
+    clocks = tuple(r.get(k) for k in ("reference_start_s", "boundary_s", "query_end_s"))
+    if not all(finite_number(v) and abs(v) <= 253402300799 for v in clocks) or clocks != expected[1:]:
+        return False
+    counters = ("invalid", "outside_start_window", "incomplete_by_boundary",
+                "receipt_unknown", "invalid_receipt_chronology", "receipt_after_boundary", "retained")
+    values = tuple(r.get(k) for k in (*counters, "scanned", "retained_receipt_known"))
+    if any(type(v) is not int or not 0 <= v <= 500_000 for v in values):
+        return False
+    counts = trace.get("observation_counts")
+    if not (r["scanned"] == sum(r[k] for k in counters)
+            and r["retained_receipt_known"] == r["retained"]
+            and isinstance(counts, dict) and type(counts.get("rows_read")) is int
+            and counts["rows_read"] == r["retained"]
+            and type(counts.get("row_budget_reached")) is int and counts["row_budget_reached"] == 0):
+        return False
+    stats = trace.get("service_stats")
+    if not isinstance(stats, dict) or len(stats) > 500_000:
+        return False
+    total = known = 0
+    for row in stats.values():
+        if not isinstance(row, dict):
+            return False
+        for side in ("pre", "post"):
+            n, k, err = (row.get(f"{side}_{key}") for key in ("spans", "known_statuses", "errors"))
+            if (any(type(v) is not int for v in (n, k, err)) or not 0 <= err <= k <= n <= r["retained"]):
+                return False
+            total += n
+            known += k
+    coverage = trace.get("status_code_coverage")
+    return (total <= r["retained"] and finite_number(coverage)
+            and coverage == round(known / max(1, total), 4))
 
 
 def _observed_operation_trace_scores(
@@ -932,14 +985,23 @@ def rank_causal_case(
     change_services: set[str] | None = None,
     config: CausalEngineConfig | None = None,
     precomputed_metrics: tuple[dict[str, tuple[float, int, str]], dict[str, int]] | None = None,
+    expected_closed_span_window: tuple[str, float, float, float] | None = None,
 ) -> dict[str, Any]:
     """Run the modular large-mesh causal RCA engine with competing hypotheses & calibration."""
     cfg = config or CausalEngineConfig()
+    if expected_closed_span_window is not None and (
+        not cfg.require_closed_span_receipts or not _valid_expected_closed_span_window(expected_closed_span_window)
+    ):
+        raise ValueError("invalid or unused expected closed span window")
+    if cfg.require_closed_span_receipts and not cfg.require_observed_trace_comparability:
+        raise ValueError("closed span receipts require observed operation trace mode")
     if cfg.require_observed_trace_comparability and (cfg.cal_slope is not None or cfg.cal_intercept is not None):
         raise ValueError("observed operation trace mode requires separately qualified calibration")
-    if cfg.enable_directional_peer_control:
+    if cfg.enable_directional_peer_control or cfg.require_closed_span_receipts:
         if precomputed_metrics is not None:
-            raise ValueError("v6 requires source metrics, not unbound precomputed scores")
+            if cfg.enable_directional_peer_control:
+                raise ValueError("v6 requires source metrics, not unbound precomputed scores")
+            raise ValueError("closed span receipt mode requires source metrics")
         validate_metric_input(candidates, series_by_column)
         validate_modal_input(log_summary, trace_summary, log_v2, trace_v2)
         validate_decision_evidence((log_summary, log_v2), (trace_summary, trace_v2), change_services, candidates)
@@ -973,10 +1035,15 @@ def rank_causal_case(
 
     use_log_src = (log_v2 if (cfg.enable_v2_features and log_v2) else log_summary) if cfg.use_logs_and_traces else None
     use_trace_src = (trace_v2 if (cfg.enable_v2_features and trace_v2) else trace_summary) if cfg.use_logs_and_traces else None
+    # An unqualified trace must not alter fusion mode, confidence, metadata
+    # presence or the ranking through other modalities just by being supplied.
+    if cfg.require_closed_span_receipts and not _closed_span_receipt_compatible(use_trace_src or {}, expected_closed_span_window):
+        use_trace_src = None
     has_log_obs = bool(use_log_src)
     has_trace_obs = bool((use_trace_src or {}).get("service_stats"))
     is_v2_log = bool(cfg.enable_v2_features and log_v2 and cfg.use_logs_and_traces)
-    is_v2_trace = bool(cfg.enable_v2_features and trace_v2 and cfg.use_logs_and_traces)
+    is_v2_trace = (bool(use_trace_src) if cfg.require_closed_span_receipts
+                   else bool(cfg.enable_v2_features and trace_v2 and cfg.use_logs_and_traces))
 
     # Pure metrics-only fast path (bit-for-bit identical ranking to incumbent whenever no log/trace observations exist!)
     if not has_log_obs and not has_trace_obs:
@@ -1490,6 +1557,8 @@ def rank_causal_case(
             lims.append("uninstrumented_call_graph_blind_spot")
         if cfg.require_observed_trace_comparability and use_trace_src:
             lims.append("matched_observed_operation_symptoms_not_proof_of_causality")
+            if cfg.require_closed_span_receipts:
+                lims.append("closed_trace_receipt_contract_not_external_provenance")
             if cfg.use_topology:
                 lims.append("trace_graph_not_qualified_for_attribution")
         if abstain:
