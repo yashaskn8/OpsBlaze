@@ -1,0 +1,147 @@
+{
+  "baseline": "29269da93e2afc49074e79a26ff4a0750f902e6e",
+  "baseline_engine_sha256": "820f05f361fe3bc5dce65e402ecfa7cb988e2f00b066acb9f4c13e1cdb23cf1d",
+  "checks": {
+    "affected_import_graph": {
+      "cycles": 0,
+      "edges": 2892,
+      "modules": 1045
+    },
+    "exact_baseline_output_parity": 24,
+    "existing_observed_trace_tests": 8,
+    "full_suite": false,
+    "new_source_controls": 7
+  },
+  "classification": "CONTROLLED_SOURCE_DEFECT_NOT_ACCURACY_POPULATION",
+  "files": {
+    "backend/evaluation/causal_rca_engine.py": "1c973b0d44834265bac4f05f9af543f97bbcd5f13bb7b53b73b62c86b407e828",
+    "backend/evaluation/edge_local_attribution.py": "55de544446abcc4d712a0895eacc0f5315c647d2ce8e0e73c12715bd74f54178",
+    "tests/test_genesis5_edge_local_attribution.py": "c3bd780adff82dde90b3dee7010b0343eabaf1754ca5e4fe416e74c94507b6ac"
+  },
+  "fixture": "240 actual typed retained spans, two parents and two children per request; 20 normal +20 incident requests per caller; measured good 200 both phases, bad 200 then 500; remote-only incident logs for callers",
+  "native_default_changed": false,
+  "prior_candidates_untouched": true,
+  "python": "3.12.16",
+  "real_accuracy_new_claim": false,
+  "resource_note": "30 timed repeated calls, shared host; no production SLA or independent performance replication",
+  "results": {
+    "edge_local_research": {
+      "abstain": true,
+      "abstain_reason": "unresolved_multiple_local_or_edge_hypotheses",
+      "asserted_complete_root_set": false,
+      "clock_scope": "event_time_retrospective_not_as_of",
+      "cpu_ms_30_calls": 21.510156,
+      "direct_edge_contrasts": [
+        {
+          "callee": "bad",
+          "caller": "caller1",
+          "interpretation": "observed_direct_child_error_contrast_not_causal_direction",
+          "lower_delta_denominator": 400,
+          "lower_delta_numerator": 400,
+          "lower_error_fraction_increase": 1.0,
+          "post_calls": 20,
+          "post_errors": 20,
+          "post_possible_unknown": 0,
+          "pre_calls": 20,
+          "pre_errors": 0,
+          "pre_possible_unknown": 0
+        },
+        {
+          "callee": "bad",
+          "caller": "caller2",
+          "interpretation": "observed_direct_child_error_contrast_not_causal_direction",
+          "lower_delta_denominator": 400,
+          "lower_delta_numerator": 400,
+          "lower_error_fraction_increase": 1.0,
+          "post_calls": 20,
+          "post_errors": 20,
+          "post_possible_unknown": 0,
+          "pre_calls": 20,
+          "pre_errors": 0,
+          "pre_possible_unknown": 0
+        }
+      ],
+      "healthy_edge_entity_modal_scores": {
+        "log_score": 0.0,
+        "metric_score": 0.0,
+        "trace_score": 0.0
+      },
+      "possible_root_hypotheses": [
+        "bad",
+        "caller1",
+        "caller2"
+      ],
+      "ranking": [
+        "bad",
+        "caller1",
+        "caller2",
+        "good"
+      ],
+      "scores": {
+        "bad": 7.0,
+        "caller1": 6.4214,
+        "caller2": 6.4214,
+        "good": 0.0
+      },
+      "wall_median_ms": 0.7107835,
+      "wall_p95_ms": 0.811709
+    },
+    "published_legacy": {
+      "abstain": false,
+      "abstain_reason": null,
+      "asserted_complete_root_set": null,
+      "clock_scope": null,
+      "cpu_ms_30_calls": 7.477603,
+      "direct_edge_contrasts": null,
+      "healthy_edge_entity_modal_scores": {
+        "log_score": 0.0,
+        "metric_score": 0.0,
+        "trace_score": 0.0
+      },
+      "possible_root_hypotheses": null,
+      "ranking": [
+        "bad",
+        "good",
+        "caller1",
+        "caller2"
+      ],
+      "scores": {
+        "bad": 12.7521,
+        "caller1": 1.7823,
+        "caller2": 1.7823,
+        "good": 2.3173
+      },
+      "wall_median_ms": 0.2397065,
+      "wall_p95_ms": 0.292852
+    },
+    "published_observed": {
+      "abstain": true,
+      "abstain_reason": "ambiguous_competing_hypotheses",
+      "asserted_complete_root_set": null,
+      "clock_scope": null,
+      "cpu_ms_30_calls": 6.601897,
+      "direct_edge_contrasts": null,
+      "healthy_edge_entity_modal_scores": {
+        "log_score": 0.0,
+        "metric_score": 0.0,
+        "trace_score": 0.0
+      },
+      "possible_root_hypotheses": null,
+      "ranking": [
+        "bad",
+        "caller1",
+        "caller2",
+        "good"
+      ],
+      "scores": {
+        "bad": 7.0,
+        "caller1": 6.6783,
+        "caller2": 6.6783,
+        "good": 0.0
+      },
+      "wall_median_ms": 0.208843,
+      "wall_p95_ms": 0.261162
+    }
+  },
+  "scope": "offline retrospective/event time only; no external target, activation, as-of claim or field accuracy"
+}

@@ -77,6 +77,9 @@ class CausalEngineConfig:
     # Further opt-in: admit only explicitly closed spans whose receipt clock is
     # available before the phase decision. Unverified event time is insufficient.
     require_closed_span_receipts: bool = False
+    # Research-only: direct edge error contrasts under worst-case missing
+    # statuses, no inferred path or mixed-clock temporal attribution.
+    require_edge_local_corroboration: bool = False
 
     @classmethod
     def omega_x_v3(
@@ -995,12 +998,18 @@ def rank_causal_case(
         raise ValueError("invalid or unused expected closed span window")
     if cfg.require_closed_span_receipts and not cfg.require_observed_trace_comparability:
         raise ValueError("closed span receipts require observed operation trace mode")
+    if type(cfg.require_edge_local_corroboration) is not bool or (
+        cfg.require_edge_local_corroboration and not cfg.require_observed_trace_comparability
+    ):
+        raise ValueError("edge-local corroboration requires observed operation trace mode")
     if cfg.require_observed_trace_comparability and (cfg.cal_slope is not None or cfg.cal_intercept is not None):
         raise ValueError("observed operation trace mode requires separately qualified calibration")
-    if cfg.enable_directional_peer_control or cfg.require_closed_span_receipts:
+    if cfg.enable_directional_peer_control or cfg.require_closed_span_receipts or cfg.require_edge_local_corroboration:
         if precomputed_metrics is not None:
             if cfg.enable_directional_peer_control:
                 raise ValueError("v6 requires source metrics, not unbound precomputed scores")
+            if cfg.require_edge_local_corroboration:
+                raise ValueError("edge-local corroboration requires source metrics")
             raise ValueError("closed span receipt mode requires source metrics")
         validate_metric_input(candidates, series_by_column)
         validate_modal_input(log_summary, trace_summary, log_v2, trace_v2)
@@ -1015,6 +1024,9 @@ def rank_causal_case(
             "abstain_reason": "no_candidate_services",
             "evidence_quality": 0.0,
             "fusion_mode": "empty",
+            **({"root_set_complete": False, "confidence_kind": "uncalibrated_ranking_score_not_root_set_probability",
+                "possible_root_hypotheses": [], "qualified_direct_edge_contrasts": [],
+                "edge_contrast_status": "NO_CANDIDATE_SERVICES"} if cfg.require_edge_local_corroboration else {}),
         }
 
     # 1. Exact incumbent per-service sustained-shift metric scoring (guarantees 0 regression on RE1!)
@@ -1039,6 +1051,63 @@ def rank_causal_case(
     # presence or the ranking through other modalities just by being supplied.
     if cfg.require_closed_span_receipts and not _closed_span_receipt_compatible(use_trace_src or {}, expected_closed_span_window):
         use_trace_src = None
+    # Do not rebuild a causal DAG from call edges. This optional evidence
+    # path works on actual direct child outcome contrasts of the strict
+    # observed-span summary, without consulting its unqualified onset indices.
+    edge_info = None
+    edge_cycles: list[list[str]] = []
+    cyclic_ids: dict[str, int] = {}
+    edge_support: dict[str, set[str]] = defaultdict(set)
+    boosted_edges: set[str] = set()
+    if cfg.require_edge_local_corroboration:
+        from backend.evaluation.edge_local_attribution import qualified_edge_contrasts
+
+        edge_info = qualified_edge_contrasts(use_trace_src if cfg.use_topology else None, candidates)
+        observed_adj: dict[str, set[str]] = defaultdict(set)
+        roster = set(candidates)
+        if cfg.use_topology and edge_info.status == "OBSERVED_EDGE_CONTRASTS_NOT_CAUSAL_PATHS":
+            for caller, callee in (use_trace_src or {}).get("edges", ()):
+                if caller in roster and callee in roster and caller != callee:
+                    observed_adj[caller].add(callee)
+        if observed_adj:
+            edge_cycles = sorted(c for c in tarjan_scc(candidates, observed_adj) if len(c) > 1)
+            cyclic_ids = {svc: i for i, cycle in enumerate(edge_cycles) for svc in cycle}
+        for edge in edge_info.contrasts:
+            if edge.caller in cyclic_ids and cyclic_ids.get(edge.callee) == cyclic_ids[edge.caller]:
+                continue
+            edge_support[edge.callee].add(edge.caller)
+
+    def possible_roots(local_hypotheses: set[str]) -> set[str]:
+        possible = set(local_hypotheses)
+        if edge_info is not None:
+            for edge in edge_info.contrasts:
+                possible.update((edge.caller, edge.callee))
+        return possible
+
+    def edge_fields(local_hypotheses: set[str]) -> dict[str, Any]:
+        if edge_info is None:
+            return {}
+        possible = possible_roots(local_hypotheses)
+        return {
+            "root_set_complete": False,
+            "confidence_kind": "uncalibrated_ranking_score_not_root_set_probability",
+            "possible_root_hypotheses": sorted(possible),
+            "edge_contrast_status": edge_info.status,
+            "edge_evidence_clock_scope": (
+                "unavailable" if (use_trace_src is None or not cfg.use_topology
+                                  or edge_info.status != "OBSERVED_EDGE_CONTRASTS_NOT_CAUSAL_PATHS") else
+                ("receipt_bound_retrospective_not_external_provenance" if cfg.require_closed_span_receipts else
+                 "event_time_retrospective_not_as_of")
+            ),
+            "observed_call_link_count": edge_info.observed_link_count,
+            "unidentified_or_insufficient_link_count": edge_info.insufficient_or_unidentified_count,
+            "qualified_direct_edge_count": len(edge_info.contrasts),
+            "qualified_direct_edge_contrasts": [e.as_evidence() for e in edge_info.contrasts[:128]],
+            "direct_edge_output_truncated": len(edge_info.contrasts) > 128,
+            "observed_feedback_components_direction_unresolved": edge_cycles,
+            "limited_local_corroboration_entities": sorted(boosted_edges),
+        }
+
     has_log_obs = bool(use_log_src)
     has_trace_obs = bool((use_trace_src or {}).get("service_stats"))
     is_v2_log = bool(cfg.enable_v2_features and log_v2 and cfg.use_logs_and_traces)
@@ -1051,7 +1120,8 @@ def rank_causal_case(
             candidates,
             key=lambda s: (
                 -(metric_best[s][0] if s in metric_best else 0.0),
-                metric_best[s][1] if s in metric_best else 10**9,
+                (0 if cfg.require_edge_local_corroboration else
+                 (metric_best[s][1] if s in metric_best else 10**9)),
                 s,
             ),
         )
@@ -1066,6 +1136,9 @@ def rank_causal_case(
             else raw_conf
         )
         abstain = top1_s < 3.5 or margin < cfg.abstain_margin_threshold
+        local_hypotheses = {s for s in candidates if s in metric_best and metric_best[s][0] >= 3.5}
+        unresolved = cfg.require_edge_local_corroboration and len(possible_roots(local_hypotheses)) > 1
+        abstain = abstain or unresolved
         return {
             "ranking": ranked,
             "hypotheses": [
@@ -1075,12 +1148,14 @@ def rank_causal_case(
                     "metric_score": round(metric_best[s][0], 4) if s in metric_best else 0.0,
                     "log_score": 0.0,
                     "trace_score": 0.0,
-                    "supporting_observations": [f"metric:{metric_best[s][2]}({metric_best[s][0]:.2f},t={metric_best[s][1]})"] if s in metric_best and metric_best[s][0] >= 3.5 else [],
+                    "supporting_observations": [f"metric:{metric_best[s][2]}({metric_best[s][0]:.2f},{'sample_index' if cfg.require_edge_local_corroboration else 't'}={metric_best[s][1]})"] if s in metric_best and metric_best[s][0] >= 3.5 else [],
                     "contradicting_observations": [],
                     "modalities_available": ["metrics"] if s in metric_best else [],
                     "missing_evidence": ([] if s in metric_best else ["metrics"]) + ["logs", "traces", "topology"],
                     "dependency_consistency": "topology_unavailable",
-                    "temporal_consistency": "metric_onset_only" if s in metric_best and metric_best[s][0] >= 3.5 and metric_best[s][1] < 1e8 else "onset_unavailable",
+                    "temporal_consistency": ("onset_clock_unqualified" if cfg.require_edge_local_corroboration else
+                                             ("metric_onset_only" if s in metric_best and metric_best[s][0] >= 3.5
+                                              and metric_best[s][1] < 1e8 else "onset_unavailable")),
                     "explanation_coverage": 1.0 if s == ranked[0] and top1_s >= 3.5 else 0.0,
                     "explanation_coverage_kind": "metric_leader_proxy_not_causal_coverage",
                     "confidence_limitations": ["metrics_only_no_logs_or_traces"],
@@ -1091,10 +1166,12 @@ def rank_causal_case(
             "raw_confidence": round(raw_conf, 4),
             "abstain": abstain,
             "abstain_reason": (
-                "no_significant_anomaly" if top1_s < 3.5 else ("ambiguous_competing_hypotheses" if abstain else None)
+                "unresolved_multiple_local_or_edge_hypotheses" if unresolved else
+                ("no_significant_anomaly" if top1_s < 3.5 else ("ambiguous_competing_hypotheses" if abstain else None))
             ),
             "evidence_quality": round(coverage_ratio, 4),
             "fusion_mode": "metrics_only_incumbent",
+            **edge_fields(local_hypotheses),
         }
 
     # 2. Extract orthogonal per-modality evidence vectors
@@ -1214,7 +1291,8 @@ def rank_causal_case(
         # Conservative incumbent fallback prevents negative transfer on clean infrastructure faults!
         ranked = sorted(
             candidates,
-            key=lambda s: (-m_raw_map[s], metric_best[s][1] if s in metric_best else 10**9, s),
+            key=lambda s: (-m_raw_map[s], (0 if cfg.require_edge_local_corroboration else
+                                          (metric_best[s][1] if s in metric_best else 10**9)), s),
         )
         margin = (m_top1 - m_top2) / max(m_top1, 1e-6) if m_top1 > 0 else 0.0
         coverage_ratio = len(metric_best) / max(1, len(candidates))
@@ -1225,6 +1303,9 @@ def rank_causal_case(
             else raw_conf
         )
         abstain = m_top1 < 3.5 or margin < cfg.abstain_margin_threshold
+        local_hypotheses = {s for s in candidates if m_raw_map[s] >= 3.5}
+        unresolved = cfg.require_edge_local_corroboration and len(possible_roots(local_hypotheses)) > 1
+        abstain = abstain or unresolved
         local_modalities = {
             s: _hypothesis_modalities(s, metric_best, use_log_src, use_trace_src, is_v2_trace)
             for s in ranked[:5]
@@ -1243,7 +1324,9 @@ def rank_causal_case(
                     "modalities_available": local_modalities[s][0],
                     "missing_evidence": local_modalities[s][1],
                     "dependency_consistency": "metric_dominant_incumbent_preserved",
-                    "temporal_consistency": "metric_onset_only" if s in metric_best and m_raw_map[s] >= 3.5 and metric_best[s][1] < 1e8 else "onset_unavailable",
+                    "temporal_consistency": ("onset_clock_unqualified" if cfg.require_edge_local_corroboration else
+                                             ("metric_onset_only" if s in metric_best and m_raw_map[s] >= 3.5
+                                              and metric_best[s][1] < 1e8 else "onset_unavailable")),
                     "explanation_coverage": 1.0 if s == ranked[0] else 0.0,
                     "explanation_coverage_kind": "metric_leader_proxy_not_causal_coverage",
                     "confidence_limitations": ["metric_dominant_ranking_not_multimodal_propagation"],
@@ -1253,9 +1336,11 @@ def rank_causal_case(
             "confidence": round(conf, 4),
             "raw_confidence": round(raw_conf, 4),
             "abstain": abstain,
-            "abstain_reason": None if not abstain else "ambiguous_competing_hypotheses",
+            "abstain_reason": ("unresolved_multiple_local_or_edge_hypotheses" if unresolved else
+                               (None if not abstain else "ambiguous_competing_hypotheses")),
             "evidence_quality": round(min(1.0, 0.65 * coverage_ratio + 0.35), 4),
             "fusion_mode": "adaptive_metric_dominant_preserved",
+            **edge_fields(local_hypotheses),
         }
 
     # Balanced modality weights: keep F's proven commensurate scale while gently boosting
@@ -1295,7 +1380,8 @@ def rank_causal_case(
 
         # Discount isolated late background disk-I/O spikes with zero log/trace corroboration
         if (
-            m_chan in {"diskio", "disk"}
+            not cfg.require_edge_local_corroboration
+            and m_chan in {"diskio", "disk"}
             and l_tot == 0.0
             and t_tot == 0.0
             and anomalous_cols_per_svc.get(svc, 0) <= 1
@@ -1324,7 +1410,8 @@ def rank_causal_case(
         hits = int(m_raw >= 3.5) + int(l_tot >= 2.5) + int(t_tot >= 2.5)
         modalities_hit[svc] = hits
         c_onsets = [x for x in (float(m_onset) if m_raw >= 3.5 else None, log_onset[svc], tr_onset[svc]) if x is not None]
-        svc_earliest_onset[svc] = min(c_onsets) if c_onsets else 1e9
+        svc_earliest_onset[svc] = (1e9 if cfg.require_edge_local_corroboration
+                                    else (min(c_onsets) if c_onsets else 1e9))
 
     # 5. Multi-Hop Causal Reasoning on Tarjan SCC Condensation DAG (Section 11)
     final_scores = dict(direct_scores)
@@ -1451,6 +1538,20 @@ def rank_causal_case(
             else:
                 dep_notes[svc] = "topology_consistent_no_propagation_conflict"
 
+    if cfg.require_edge_local_corroboration:
+        # An observed edge symptom never creates root evidence or subtracts a
+        # competing caller root. At most a small once-per-entity corroboration
+        # of a distinct already-positive local modality, not a caller vote count.
+        peak_direct = max(direct_scores.values(), default=0.)
+        for svc in sorted(edge_support):
+            local_log = (use_log_src or {}).get(svc, {}).get("local_internal_err_delta")
+            local_measurement = (m_raw_map[svc] >= 3.5 or
+                                 (type(local_log) is int and local_log >= 2 and log_comp_map[svc] >= 2.5
+                                  and not mostly_remote[svc]))
+            if local_measurement and direct_scores[svc] > 0:
+                final_scores[svc] += min(.08 * peak_direct, .08 * direct_scores[svc])
+                boosted_edges.add(svc)
+
     # 6. Graph-Independent Intelligence — TORAI-Inspired Blind-Spot Clustering (Section 12)
     # Activate ONLY when topology is absent OR for isolated blind-spot services so graph-independent
     # heuristics complement missing edges without overriding verified directed call-graph attribution.
@@ -1509,8 +1610,12 @@ def rank_causal_case(
     )
 
     abstain = s1 < 5.5 or margin < cfg.abstain_margin_threshold
+    local_hypotheses = {svc for svc in candidates if direct_scores[svc] >= 3.5}
+    unresolved = cfg.require_edge_local_corroboration and len(possible_roots(local_hypotheses)) > 1
+    abstain = abstain or unresolved
     abstain_reason = (
-        "insufficient_anomaly_evidence" if s1 < 5.5 else ("ambiguous_competing_hypotheses" if abstain else None)
+        "unresolved_multiple_local_or_edge_hypotheses" if unresolved else
+        ("insufficient_anomaly_evidence" if s1 < 5.5 else ("ambiguous_competing_hypotheses" if abstain else None))
     )
 
     # Build structured competing hypotheses (Section 14)
@@ -1523,7 +1628,8 @@ def rank_causal_case(
     for svc in ranked[:5]:
         supp: list[str] = []
         if m_raw_map[svc] >= 3.5:
-            supp.append(f"metric:{metric_best[svc][2]}({m_raw_map[svc]:.1f},t={metric_best[svc][1]})")
+            offset_kind = "sample_index" if cfg.require_edge_local_corroboration else "t"
+            supp.append(f"metric:{metric_best[svc][2]}({m_raw_map[svc]:.1f},{offset_kind}={metric_best[svc][1]})")
         supp.extend(log_reasons[svc])
         supp.extend(tr_reasons[svc])
         if svc in scored_changes:
@@ -1561,6 +1667,9 @@ def rank_causal_case(
                 lims.append("closed_trace_receipt_contract_not_external_provenance")
             if cfg.use_topology:
                 lims.append("trace_graph_not_qualified_for_attribution")
+        if cfg.require_edge_local_corroboration:
+            lims.append("direct_child_error_change_not_identified_origin")
+            lims.append("mixed_sample_offsets_not_clock_comparable")
         if abstain:
             lims.append(f"abstain:{abstain_reason}")
 
@@ -1576,7 +1685,14 @@ def rank_causal_case(
             "contradicting_observations": contra_notes[svc],
             "modalities_available": mods_avail,
             "missing_evidence": missing_ev,
-            "dependency_consistency": dep_notes[svc] if has_observed_topology else "no_verified_topology_edges",
+            "dependency_consistency": (
+                ("direct_child_error_and_distinct_local_signal" if svc in boosted_edges else
+                 ("direct_child_error_contrast_origin_unresolved" if svc in edge_support else
+                  ("observed_feedback_direction_unresolved" if svc in cyclic_ids else
+                   "no_qualified_direct_edge_contrast")))
+                if cfg.require_edge_local_corroboration else
+                (dep_notes[svc] if has_observed_topology else "no_verified_topology_edges")
+            ),
             "temporal_consistency": (
                 "onset_unavailable" if svc_earliest_onset[svc] >= 1e8
                 else ("earliest_in_cluster" if svc_earliest_onset[svc] <= min(svc_earliest_onset[x] for x in ranked[:3]) + 5.0 else "later_onset")
@@ -1596,4 +1712,5 @@ def rank_causal_case(
         "abstain_reason": abstain_reason,
         "evidence_quality": evidence_quality,
         "fusion_mode": "causal_multimodal_v2" if (is_v2_log or is_v2_trace) else "causal_multimodal_v1",
+        **edge_fields(local_hypotheses),
     }

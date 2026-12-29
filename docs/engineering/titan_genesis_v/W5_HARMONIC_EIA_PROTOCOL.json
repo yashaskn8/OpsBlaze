@@ -1,0 +1,47 @@
+{
+  "classification_before_grade": "RESEARCH-ONLY",
+  "source_base": "29269da93e2afc49074e79a26ff4a0750f902e6e",
+  "candidate_sha256": "7dab377e118d3982ae37baf7a21f82fb2b8c2652e198acb8421c345991b32abb",
+  "pins_sha256": {
+    "scripts/genesis5_harmonic_state.py": "7dab377e118d3982ae37baf7a21f82fb2b8c2652e198acb8421c345991b32abb",
+    "scripts/genesis4_forecast.py": "dbc7ea221992f0fa902540f5da36e9d337e675bc567467432636bc0dda2bce72",
+    "scripts/genesis5_forecast.py": "d5416de01fb5aed3e8d81e550db68d8d0ff9e4f9cd449862d6c854cc8356a4c7",
+    "scripts/genesis3_window.py": "e26639ae30d547c555a504aef43f52955f8833c1045977cc40b50ab2c072ab00",
+    "scripts/genesis3_window_grade.py": "bc09db4a64c5ac89af9a6d2a238546bd7b1b34ce45dd22be2bb1f4e60bdd0488",
+    "backend/security_forecasting.py_legacy_baseline": "2b1c390976b6d463d7def5fab89e39785aa8fc5540214c3fbce5b09a91671d8b"
+  },
+  "source": {
+    "publisher": "United States Energy Information Administration (EIA), Form EIA-930 Hourly Electric Grid Monitor",
+    "documentation": "https://www.eia.gov/electricity/930-content/about.html",
+    "rights": "https://www.eia.gov/about/copyrights_reuse.php",
+    "rights_summary": "EIA government data/publications public domain, use and distribution expressly permitted, acknowledgment with publication/access date; no third-party protected materials included in this projection.",
+    "exact_url": "https://www.eia.gov/electricity/gridmonitor/sixMonthFiles/EIA930_BALANCE_2025_Jan_Jun.csv",
+    "metadata_only_head": {
+      "response": 200,
+      "checked_utc": "2026-12-29T16:14:01Z",
+      "content_length": 47565054,
+      "last_modified": "Mon, 28 Dec 2026 15:46:32 GMT",
+      "etag": "03c4c9ce296dd1:0"
+    },
+    "authority": "PNM / Public Service Company of New Mexico. Chosen in advance because publisher documents year-round Arizona time; no other authority substituted.",
+    "variables": "actual integrated hourly electricity demand (MW), a calculated physical load from metered generation and interchange, not demand-forecast column, labels, generation or ancillary variables",
+    "availability_scope": "Retrospective archive only. EIA typically posts current demand an hour after an operating hour and re-collects next day; corrections and publication times not verified historically.",
+    "acquisition": "Root/W6-only, one authorized GET capped at 50 MiB from exact official URL, no alternate mirrors or retries. Verify actual content headers/size, record exact acquired SHA256 before inspecting values. No raw source rows, protected targets or third-party data in public commits.",
+    "exposure": "At 29269da, regex EIA[- ]?930|balancing authority|electricity grid monitor|PJM|US Energy Information Administration returned zero path matches across docs/engineering scripts backend/evaluation. Prior CESNET, Victoria, NESO, AEMO, household and other domains were exposed; none reused. This is a new operating system, not a new electricity domain. W6 must independently confirm."
+  },
+  "calendar_admission": {
+    "expected_complete_rows": 4344,
+    "local_hour_end_start": "2025-01-01T01:00:00-07:00",
+    "local_hour_end_end": "2025-07-01T00:00:00-07:00",
+    "utc_hour_end_start": "2025-01-01T08:00:00Z",
+    "utc_hour_end_end": "2025-07-01T07:00:00Z",
+    "constraints": "Require actual official header names, BA PNM only, explicit UTC hour-ending column, verify matched local/UTC dates and hour number per publisher. Exactly one finite nonnegative actual Demand (MW) per hour, strict uniqueness/calendar completeness; no interpolation, duplicate collapse, exclusion or posthoc region change. Reject if unavailable/schema inconsistent. Projection in chronological UTC order only.",
+    "prior_history": "Each scored request receives exactly preceding 500 closed observed slots, no data beyond the issue point; neither source full series nor raw targets accessible to W5 learner. No fitting/selection on source DEV/CAL; early history is causal within-request initialization only.",
+    "held_panel": "N=4344, last 20 complete 168-hour blocks start=(N//168-20)*168=840. For week w=0..19 and j=0..3, first target index t=840+168*w+6*(w%7+7*j). Forecast h1,3,6 targets t+h-1. Full denominator80 requests*3=240 targets per method, 720 endpoints. Last incomplete tail excluded by predeclared complete-week grid, not by outcomes."
+  },
+  "model": "One fixed 24-state harmonic rotating linear dynamic model (local damped slope, daily1..4, weekly1..3, modulation sidebands around first2 daily harmonics), bounded Huber innovation adaptation, deterministic gain schedule from fixed dimensionless Q and R, empirical asymmetric horizons from latest144 matured residuals and bounded scale transport. Constant shortcut; exact500 only. No future label use or tenant-state retention. No parameters fitted to any source, no model arm selection or post-score variant.",
+  "baseline_roster": "All previous exact methods scripts.genesis3_window_grade.METHODS except candidate (incumbent, guarded_direct, direct, adaptive, analogue, online_raw, seasonal_naive, weekly_naive, persistence, seasonal_median_7), plus bounded III, dense IV, compact IV. Include shared raw predictions and score-only custody; compare each on identical 80 windows, h1/3/6.",
+  "accuracy_gates": "Candidate must reduce aggregate MAE and Winkler90 by >=5% versus independently strongest matched control for each loss and have paired upper95 bound strictly below zero against EVERY control for both. Compare weekly 20 blocks, 4000 resamples fixed seed915933963; 2-week adjacent-pair resampling sensitivity also reported, a crossing-zero result cannot establish promotion. Coverage 85..95% for aggregate and every horizon, worst-horizon MAE no worse than incumbent and strongest respective compared horizon. Zero missing predictions/finite/order violations; reject inferior, partial or inconclusive without retune.",
+  "resource_gates": "One numeric thread, rotated roster exact input. p95 wall <= native, disclose p50, p95, first imported process call, CPU total, isolated traced allocation probe, static read-only gain bytes and process startup/RSS if measured separately. Negative tail/cold burden retained. No runtime promotion from archival proxy alone.",
+  "governance": "W6 admission and root private acquisition/grade independent of learner; pin outputs before grading if projected separately. W5 receives aggregates only; any held population remains permanently protected from subsequent tuning. No protected source exposure or direct main pushes; default and effects unchanged."
+}

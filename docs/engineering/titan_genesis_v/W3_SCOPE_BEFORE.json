@@ -1,0 +1,667 @@
+{
+  "ambiguous_access_receipt": {
+    "assets": {},
+    "disagreements": 0,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "abstained",
+      "endpoint_intelligence": "abstained"
+    },
+    "triage": {},
+    "verification": "REJECTED"
+  },
+  "approved_only": {
+    "assets": {
+      "service": {
+        "challenges": 1,
+        "gaps": {},
+        "modalities": [],
+        "outcome": "review_required",
+        "record_scoped_contexts": null,
+        "records": 0,
+        "roles": [],
+        "source_ids": []
+      }
+    },
+    "disagreements": 0,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "completed",
+      "endpoint_intelligence": "abstained"
+    },
+    "triage": {},
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "different_asset_independent_access": {
+    "assets": {
+      "other": {
+        "challenges": 1,
+        "gaps": {},
+        "modalities": [],
+        "outcome": "review_required",
+        "record_scoped_contexts": null,
+        "records": 0,
+        "roles": [],
+        "source_ids": []
+      },
+      "service": {
+        "challenges": 0,
+        "gaps": {
+          "unknown_upstream_source": 3
+        },
+        "modalities": [
+          "data"
+        ],
+        "outcome": "suspicious_security_observation",
+        "record_scoped_contexts": null,
+        "records": 1,
+        "roles": [
+          "alert_triage",
+          "data_protection"
+        ],
+        "source_ids": []
+      }
+    },
+    "disagreements": 0,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "data_access_policy_review"
+    ],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "completed",
+      "endpoint_intelligence": "abstained"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "missing_freshness": {
+    "assets": {
+      "service": {
+        "challenges": 3,
+        "gaps": {
+          "unknown_upstream_source": 3
+        },
+        "modalities": [
+          "data",
+          "endpoint"
+        ],
+        "outcome": "unknown",
+        "record_scoped_contexts": null,
+        "records": 3,
+        "roles": [
+          "alert_triage",
+          "data_protection",
+          "endpoint_intelligence"
+        ],
+        "source_ids": [
+          "edr"
+        ]
+      }
+    },
+    "disagreements": 1,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "backup_protection_verification",
+      "data_access_policy_review",
+      "endpoint_isolation_review"
+    ],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "completed",
+      "endpoint_intelligence": "completed"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "mixed_domains_both_skipped": {
+    "assets": {},
+    "disagreements": 0,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "skipped",
+      "endpoint_intelligence": "skipped"
+    },
+    "triage": {},
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "mixed_domains_core12": {
+    "assets": {
+      "service": {
+        "challenges": 0,
+        "gaps": {},
+        "modalities": [
+          "endpoint"
+        ],
+        "outcome": "suspicious_security_observation",
+        "record_scoped_contexts": null,
+        "records": 2,
+        "roles": [
+          "alert_triage",
+          "endpoint_intelligence"
+        ],
+        "source_ids": [
+          "edr"
+        ]
+      }
+    },
+    "disagreements": 0,
+    "effect_authorized": false,
+    "executor": null,
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "backup_protection_verification",
+      "endpoint_isolation_review"
+    ],
+    "recovery": null,
+    "role_status": {
+      "endpoint_intelligence": "completed"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "mixed_domains_dlp_skipped": {
+    "assets": {
+      "service": {
+        "challenges": 0,
+        "gaps": {},
+        "modalities": [
+          "endpoint"
+        ],
+        "outcome": "suspicious_security_observation",
+        "record_scoped_contexts": null,
+        "records": 2,
+        "roles": [
+          "alert_triage",
+          "endpoint_intelligence"
+        ],
+        "source_ids": [
+          "edr"
+        ]
+      }
+    },
+    "disagreements": 0,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "backup_protection_verification",
+      "endpoint_isolation_review"
+    ],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "skipped",
+      "endpoint_intelligence": "completed"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "mixed_domains_endpoint_skipped": {
+    "assets": {
+      "service": {
+        "challenges": 3,
+        "gaps": {
+          "unknown_upstream_source": 3
+        },
+        "modalities": [
+          "data"
+        ],
+        "outcome": "review_required",
+        "record_scoped_contexts": null,
+        "records": 1,
+        "roles": [
+          "alert_triage",
+          "data_protection"
+        ],
+        "source_ids": []
+      }
+    },
+    "disagreements": 1,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "data_access_policy_review"
+    ],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "completed",
+      "endpoint_intelligence": "skipped"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "mixed_domains_full": {
+    "assets": {
+      "service": {
+        "challenges": 3,
+        "gaps": {
+          "unknown_upstream_source": 3
+        },
+        "modalities": [
+          "data",
+          "endpoint"
+        ],
+        "outcome": "review_required",
+        "record_scoped_contexts": null,
+        "records": 3,
+        "roles": [
+          "alert_triage",
+          "data_protection",
+          "endpoint_intelligence"
+        ],
+        "source_ids": [
+          "edr"
+        ]
+      }
+    },
+    "disagreements": 1,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "backup_protection_verification",
+      "data_access_policy_review",
+      "endpoint_isolation_review"
+    ],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "completed",
+      "endpoint_intelligence": "completed"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "mixed_domains_shuffled": {
+    "assets": {
+      "service": {
+        "challenges": 3,
+        "gaps": {
+          "unknown_upstream_source": 3
+        },
+        "modalities": [
+          "data",
+          "endpoint"
+        ],
+        "outcome": "review_required",
+        "record_scoped_contexts": null,
+        "records": 3,
+        "roles": [
+          "alert_triage",
+          "data_protection",
+          "endpoint_intelligence"
+        ],
+        "source_ids": [
+          "edr"
+        ]
+      }
+    },
+    "disagreements": 1,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "backup_protection_verification",
+      "data_access_policy_review",
+      "endpoint_isolation_review"
+    ],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "completed",
+      "endpoint_intelligence": "completed"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "real_endpoint_challenge": {
+    "assets": {
+      "service": {
+        "challenges": 5,
+        "gaps": {
+          "unknown_upstream_source": 3
+        },
+        "modalities": [
+          "data",
+          "endpoint"
+        ],
+        "outcome": "review_required",
+        "record_scoped_contexts": null,
+        "records": 2,
+        "roles": [
+          "alert_triage",
+          "data_protection",
+          "endpoint_intelligence"
+        ],
+        "source_ids": [
+          "edr"
+        ]
+      }
+    },
+    "disagreements": 1,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "data_access_policy_review",
+      "endpoint_isolation_review"
+    ],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "completed",
+      "endpoint_intelligence": "completed"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "same_asset_independent_access": {
+    "assets": {
+      "service": {
+        "challenges": 3,
+        "gaps": {
+          "unknown_upstream_source": 3
+        },
+        "modalities": [
+          "data"
+        ],
+        "outcome": "review_required",
+        "record_scoped_contexts": null,
+        "records": 1,
+        "roles": [
+          "alert_triage",
+          "data_protection"
+        ],
+        "source_ids": []
+      }
+    },
+    "disagreements": 1,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "data_access_policy_review"
+    ],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "completed",
+      "endpoint_intelligence": "abstained"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  },
+  "suspicious_only": {
+    "assets": {
+      "service": {
+        "challenges": 0,
+        "gaps": {
+          "unknown_upstream_source": 3
+        },
+        "modalities": [
+          "data"
+        ],
+        "outcome": "suspicious_security_observation",
+        "record_scoped_contexts": null,
+        "records": 1,
+        "roles": [
+          "alert_triage",
+          "data_protection"
+        ],
+        "source_ids": []
+      }
+    },
+    "disagreements": 0,
+    "effect_authorized": false,
+    "executor": {
+      "component_id": "controlled_response_executor",
+      "is_analytical_agent": false,
+      "real_world_effect_authorized": false
+    },
+    "promotion_eligible": false,
+    "rca_abstained": true,
+    "recommendation_types": [
+      "data_access_policy_review"
+    ],
+    "recovery": {
+      "action_accepted": false,
+      "action_executed": false,
+      "action_requested": false,
+      "business_continuity_validated": null,
+      "effect_authorized": false,
+      "incident_closure_eligible": false,
+      "independently_verified": false,
+      "lifecycle_stage": "NO_ACTION_EXECUTED",
+      "residual_risk": "unchanged_no_containment_executed",
+      "rollback_verified": false,
+      "service_recovered": null
+    },
+    "role_status": {
+      "data_protection": "completed",
+      "endpoint_intelligence": "abstained"
+    },
+    "triage": {
+      "suspicious_observation": 1
+    },
+    "verification": "APPROVED_WITH_WARNINGS"
+  }
+}

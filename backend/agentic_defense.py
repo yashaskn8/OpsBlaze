@@ -75,7 +75,7 @@ from backend.controlled_response import (
     enrich_recommendations_with_impact,
     verify_recovery_and_outcomes,
 )
-from backend.data_access_evidence import data_access_ref
+from backend.data_access_evidence import approved_access_context_detail, data_access_ref
 from backend.security_app_finance import (
     ApplicationApiObservation,
     FinancialTransactionObservation,
@@ -472,8 +472,9 @@ def _bind_primary_records(
     results: list[GraphEvidenceBinding] = []
 
     def bind(ref: str, canonical: str, asset: str | None, modality: str,
-             observed: datetime | None = None, source_id: str | None = None) -> None:
-        results.append(GraphEvidenceBinding(ref, canonical, asset, modality, observed, source_id))
+             observed: datetime | None = None, source_id: str | None = None,
+             record_context: str | None = None) -> None:
+        results.append(GraphEvidenceBinding(ref, canonical, asset, modality, observed, source_id, record_context))
 
     def content_id(record: BaseModel) -> str:
         body = json.dumps(record.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
@@ -492,7 +493,8 @@ def _bind_primary_records(
         # resolved deployment identity. Do not infer any other application's ownership.
         bind(f"txn:{row.account_hash}:{row.txn_id}", content_id(row), "txn-service", "finance", row.observed_at)
     for row in data_observations:
-        bind(data_access_ref(row), content_id(row), row.asset, "data", row.observed_at)
+        bind(data_access_ref(row), content_id(row), row.asset, "data", row.observed_at,
+             record_context=approved_access_context_detail(row))
     for row in advisories:
         canonical = exposure_source_ref(row)
         bind(canonical, canonical, None, "advisory", row.published_at)

@@ -31,6 +31,7 @@ from backend.agentic_contracts import AgentOutput
 from backend.data_access_evidence import (
     DataAccessObservation,
     admit_data_access,
+    approved_access_context_detail,
     data_access_ref,
     supported_access_signals,
 )
@@ -1111,10 +1112,11 @@ def analyze_data_protection(
                 "signals": sigs,
                 "citations": [cite],
             })
-        elif rec.authorized_policy_match and rec.destination_zone in ("internal_approved", "backup_vault"):
+        elif (detail := approved_access_context_detail(rec)) is not None:
             counterevidence.append({
                 "asset": rec.asset,
-                "detail": f"policy_approved_{rec.destination_zone}_access",
+                "detail": detail,
+                "scope": "access_record_only",
                 "citations": [cite],
             })
 

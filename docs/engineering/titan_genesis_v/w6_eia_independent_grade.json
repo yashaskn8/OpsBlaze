@@ -1,0 +1,946 @@
+{
+  "all_accuracy_and_resource_gate_pass": false,
+  "cost_sha256": "41dd90aba31cb8c01c1d81a9467caecb5f2489d4ebc544cacfced5f07f4604e0",
+  "gates": {
+    "complete_valid_panels": true,
+    "coverage_85_95_all": true,
+    "every_h_no_worse_strongest": false,
+    "mae_gain_5pct": false,
+    "p95_no_worse_native": true,
+    "strict_paired_adjacent_two_week_all_controls": false,
+    "strict_paired_weekly_all_controls": false,
+    "winkler90_gain_5pct": false,
+    "worst_h_mae_no_worse_incumbent": true,
+    "worst_h_mae_no_worse_strongest": false
+  },
+  "groups_two_week_sensitivity": 10,
+  "groups_weekly": 20,
+  "independent_judge_sha256": "8a44368787250f2016863e33a71fa6af5c019f1d79c5c26c5abf084d3f9281f7",
+  "iv_dense_compact_max_abs": 4.774847184307873e-12,
+  "iv_dense_compact_max_norm_global": 1.8210706271197076e-15,
+  "methods": {
+    "IV_compact": {
+      "all": {
+        "coverage90": 0.8708333333333333,
+        "mae": 41.26669443471026,
+        "n": 240,
+        "width90": 180.93868615661773,
+        "winkler90": 284.2244197194161
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.8625,
+          "mae": 22.58809504211724,
+          "n": 80,
+          "width90": 95.57129842044546,
+          "winkler90": 145.26919519684014
+        },
+        "3": {
+          "coverage90": 0.8625,
+          "mae": 40.93333912435281,
+          "n": 80,
+          "width90": 187.52317634035182,
+          "winkler90": 266.297652677367
+        },
+        "6": {
+          "coverage90": 0.8875,
+          "mae": 60.27864913766073,
+          "n": 80,
+          "width90": 259.72158370905595,
+          "winkler90": 441.1064112840412
+        }
+      },
+      "worst_horizon_mae": 60.278649137660736
+    },
+    "IV_dense": {
+      "all": {
+        "coverage90": 0.8708333333333333,
+        "mae": 41.266694434710224,
+        "n": 240,
+        "width90": 180.9386861566177,
+        "winkler90": 284.2244197194161
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.8625,
+          "mae": 22.588095042117235,
+          "n": 80,
+          "width90": 95.57129842044542,
+          "winkler90": 145.26919519684003
+        },
+        "3": {
+          "coverage90": 0.8625,
+          "mae": 40.933339124352784,
+          "n": 80,
+          "width90": 187.52317634035185,
+          "winkler90": 266.2976526773674
+        },
+        "6": {
+          "coverage90": 0.8875,
+          "mae": 60.27864913766067,
+          "n": 80,
+          "width90": 259.7215837090559,
+          "winkler90": 441.10641128404103
+        }
+      },
+      "worst_horizon_mae": 60.27864913766068
+    },
+    "adaptive": {
+      "all": {
+        "coverage90": 0.9,
+        "mae": 42.20699367964527,
+        "n": 240,
+        "width90": 187.37526800737905,
+        "winkler90": 288.0251248779179
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.8875,
+          "mae": 23.981788500799603,
+          "n": 80,
+          "width90": 92.078167045014,
+          "winkler90": 164.81708669427817
+        },
+        "3": {
+          "coverage90": 0.9125,
+          "mae": 42.28922824270833,
+          "n": 80,
+          "width90": 191.89662406662873,
+          "winkler90": 252.9531934946761
+        },
+        "6": {
+          "coverage90": 0.9,
+          "mae": 60.34996429542787,
+          "n": 80,
+          "width90": 278.15101291049433,
+          "winkler90": 446.3050944447996
+        }
+      },
+      "worst_horizon_mae": 60.34996429542788
+    },
+    "analogue": {
+      "all": {
+        "coverage90": 0.9,
+        "mae": 47.30840305151882,
+        "n": 240,
+        "width90": 215.85681258216908,
+        "winkler90": 307.762184332823
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9,
+          "mae": 31.033918096076047,
+          "n": 80,
+          "width90": 137.4099156344264,
+          "winkler90": 172.21101208722652
+        },
+        "3": {
+          "coverage90": 0.925,
+          "mae": 45.08645810865961,
+          "n": 80,
+          "width90": 230.83252928818393,
+          "winkler90": 292.09912999510954
+        },
+        "6": {
+          "coverage90": 0.875,
+          "mae": 65.80483294982082,
+          "n": 80,
+          "width90": 279.327992823897,
+          "winkler90": 458.976410916133
+        }
+      },
+      "worst_horizon_mae": 65.80483294982079
+    },
+    "bounded": {
+      "all": {
+        "coverage90": 0.9,
+        "mae": 46.48643101880111,
+        "n": 240,
+        "width90": 193.87933019765097,
+        "winkler90": 332.06178409122566
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9,
+          "mae": 24.42706643011727,
+          "n": 80,
+          "width90": 89.4691854882739,
+          "winkler90": 186.53804793556796
+        },
+        "3": {
+          "coverage90": 0.8875,
+          "mae": 46.93644079865943,
+          "n": 80,
+          "width90": 200.1123046408699,
+          "winkler90": 312.89547551612935
+        },
+        "6": {
+          "coverage90": 0.9125,
+          "mae": 68.09578582762663,
+          "n": 80,
+          "width90": 292.05650046380913,
+          "winkler90": 496.7518288219797
+        }
+      },
+      "worst_horizon_mae": 68.09578582762664
+    },
+    "candidate": {
+      "all": {
+        "coverage90": 0.8916666666666667,
+        "mae": 48.615255122888286,
+        "n": 240,
+        "width90": 218.37711317915625,
+        "winkler90": 329.85022230136616
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.85,
+          "mae": 32.97399007516851,
+          "n": 80,
+          "width90": 130.65094485753286,
+          "winkler90": 176.0017367831178
+        },
+        "3": {
+          "coverage90": 0.9,
+          "mae": 47.29858543169037,
+          "n": 80,
+          "width90": 227.02040312413345,
+          "winkler90": 312.4988684793537
+        },
+        "6": {
+          "coverage90": 0.925,
+          "mae": 65.57318986180599,
+          "n": 80,
+          "width90": 297.4599915558025,
+          "winkler90": 501.05006164162694
+        }
+      },
+      "worst_horizon_mae": 65.57318986180601
+    },
+    "direct": {
+      "all": {
+        "coverage90": 0.8958333333333334,
+        "mae": 45.176703120787614,
+        "n": 240,
+        "width90": 187.9345711401905,
+        "winkler90": 300.6403601683931
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9,
+          "mae": 24.72442988052701,
+          "n": 80,
+          "width90": 90.0696049513579,
+          "winkler90": 174.51206604631412
+        },
+        "3": {
+          "coverage90": 0.8875,
+          "mae": 45.85557882368188,
+          "n": 80,
+          "width90": 186.30643564602215,
+          "winkler90": 287.5653227732264
+        },
+        "6": {
+          "coverage90": 0.9,
+          "mae": 64.95010065815396,
+          "n": 80,
+          "width90": 287.42767282319153,
+          "winkler90": 439.8436916856389
+        }
+      },
+      "worst_horizon_mae": 64.95010065815397
+    },
+    "guarded_direct": {
+      "all": {
+        "coverage90": 0.8833333333333333,
+        "mae": 52.066745874133204,
+        "n": 240,
+        "width90": 230.22887596404988,
+        "winkler90": 383.1177257152465
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.875,
+          "mae": 27.778910307415874,
+          "n": 80,
+          "width90": 112.63498411429244,
+          "winkler90": 205.49337386111392
+        },
+        "3": {
+          "coverage90": 0.9125,
+          "mae": 50.60176152731459,
+          "n": 80,
+          "width90": 261.5345027675162,
+          "winkler90": 345.8763366923096
+        },
+        "6": {
+          "coverage90": 0.8625,
+          "mae": 77.81956578766918,
+          "n": 80,
+          "width90": 316.51714101034094,
+          "winkler90": 597.9834665923157
+        }
+      },
+      "worst_horizon_mae": 77.81956578766918
+    },
+    "incumbent": {
+      "all": {
+        "coverage90": 0.8833333333333333,
+        "mae": 87.16956818714516,
+        "n": 240,
+        "width90": 330.0615673598364,
+        "winkler90": 446.129709501806
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.875,
+          "mae": 49.207262241669994,
+          "n": 80,
+          "width90": 192.21531587639967,
+          "winkler90": 226.22266536833226
+        },
+        "3": {
+          "coverage90": 0.925,
+          "mae": 77.31975085576936,
+          "n": 80,
+          "width90": 348.33564921581217,
+          "winkler90": 416.0075788416457
+        },
+        "6": {
+          "coverage90": 0.85,
+          "mae": 134.98169146399616,
+          "n": 80,
+          "width90": 449.6337369872972,
+          "winkler90": 696.15888429544
+        }
+      },
+      "worst_horizon_mae": 134.98169146399613
+    },
+    "online_raw": {
+      "all": {
+        "coverage90": 0.9,
+        "mae": 47.802019633301505,
+        "n": 240,
+        "width90": 210.86574120276316,
+        "winkler90": 317.9578841743417
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.9125,
+          "mae": 29.411594147020985,
+          "n": 80,
+          "width90": 127.76435376830773,
+          "winkler90": 190.5668250843423
+        },
+        "3": {
+          "coverage90": 0.8875,
+          "mae": 51.009088469749294,
+          "n": 80,
+          "width90": 229.72591170908746,
+          "winkler90": 301.9731453023257
+        },
+        "6": {
+          "coverage90": 0.9,
+          "mae": 62.98537628313422,
+          "n": 80,
+          "width90": 275.1069581308943,
+          "winkler90": 461.3336821363572
+        }
+      },
+      "worst_horizon_mae": 62.98537628313422
+    },
+    "persistence": {
+      "all": {
+        "coverage90": 0.9458333333333333,
+        "mae": 115.0125,
+        "n": 240,
+        "width90": 484.06666666666666,
+        "winkler90": 532.3166666666667
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.925,
+          "mae": 49.7375,
+          "n": 80,
+          "width90": 195.85,
+          "winkler90": 279.35
+        },
+        "3": {
+          "coverage90": 0.975,
+          "mae": 98.125,
+          "n": 80,
+          "width90": 499.525,
+          "winkler90": 524.525
+        },
+        "6": {
+          "coverage90": 0.9375,
+          "mae": 197.175,
+          "n": 80,
+          "width90": 756.825,
+          "winkler90": 793.075
+        }
+      },
+      "worst_horizon_mae": 197.175
+    },
+    "seasonal_median_7": {
+      "all": {
+        "coverage90": 0.875,
+        "mae": 78.89583333333333,
+        "n": 240,
+        "width90": 335.45,
+        "winkler90": 471.78333333333336
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.825,
+          "mae": 83.375,
+          "n": 80,
+          "width90": 335.45,
+          "winkler90": 491.45
+        },
+        "3": {
+          "coverage90": 0.8625,
+          "mae": 72.6,
+          "n": 80,
+          "width90": 335.45,
+          "winkler90": 440.45
+        },
+        "6": {
+          "coverage90": 0.9375,
+          "mae": 80.7125,
+          "n": 80,
+          "width90": 335.45,
+          "winkler90": 483.45
+        }
+      },
+      "worst_horizon_mae": 83.375
+    },
+    "seasonal_naive": {
+      "all": {
+        "coverage90": 0.8625,
+        "mae": 71.5,
+        "n": 240,
+        "width90": 302.975,
+        "winkler90": 462.39166666666665
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.875,
+          "mae": 71.3875,
+          "n": 80,
+          "width90": 302.975,
+          "winkler90": 442.475
+        },
+        "3": {
+          "coverage90": 0.85,
+          "mae": 69.1625,
+          "n": 80,
+          "width90": 302.975,
+          "winkler90": 406.475
+        },
+        "6": {
+          "coverage90": 0.8625,
+          "mae": 73.95,
+          "n": 80,
+          "width90": 302.975,
+          "winkler90": 538.225
+        }
+      },
+      "worst_horizon_mae": 73.95
+    },
+    "weekly_naive": {
+      "all": {
+        "coverage90": 0.8958333333333334,
+        "mae": 108.45833333333333,
+        "n": 240,
+        "width90": 438.1,
+        "winkler90": 569.0166666666667
+      },
+      "by_horizon": {
+        "1": {
+          "coverage90": 0.8875,
+          "mae": 102.4,
+          "n": 80,
+          "width90": 438.1,
+          "winkler90": 519.35
+        },
+        "3": {
+          "coverage90": 0.8875,
+          "mae": 112.675,
+          "n": 80,
+          "width90": 438.1,
+          "winkler90": 550.1
+        },
+        "6": {
+          "coverage90": 0.9125,
+          "mae": 110.3,
+          "n": 80,
+          "width90": 438.1,
+          "winkler90": 637.6
+        }
+      },
+      "worst_horizon_mae": 112.675
+    }
+  },
+  "n_methods": 14,
+  "notes": [
+    "No hidden/missing targets and no source values shared to candidate developer. All exact original selected windows retained.",
+    "Week resampling intervals conditional on the one region\u2019s archive; two-week nonoverlapping paired-group sensitivity is also reported.",
+    "No external field release or live data access claimed; exclusion of incomplete tail and chronology frozen before source."
+  ],
+  "numeric_endpoints_per_method": 720,
+  "origins": 80,
+  "paired_intervals": {
+    "IV_compact": {
+      "mae": {
+        "observed_delta": 7.348560688178027,
+        "paired_adjacent_two_week95": [
+          2.195003943204532,
+          12.974457928362046
+        ],
+        "weekly95": [
+          2.16064792230929,
+          12.389418789930334
+        ]
+      },
+      "winkler90": {
+        "observed_delta": 45.62580258195004,
+        "paired_adjacent_two_week95": [
+          2.3800572237189868,
+          89.19976222109763
+        ],
+        "weekly95": [
+          8.248169849315635,
+          85.98109563657677
+        ]
+      }
+    },
+    "IV_dense": {
+      "mae": {
+        "observed_delta": 7.348560688178057,
+        "paired_adjacent_two_week95": [
+          2.19500394320459,
+          12.974457928362067
+        ],
+        "weekly95": [
+          2.1606479223093977,
+          12.389418789930364
+        ]
+      },
+      "winkler90": {
+        "observed_delta": 45.62580258195001,
+        "paired_adjacent_two_week95": [
+          2.380057223719089,
+          89.19976222109749
+        ],
+        "weekly95": [
+          8.248169849315387,
+          85.98109563657654
+        ]
+      }
+    },
+    "adaptive": {
+      "mae": {
+        "observed_delta": 6.4082614432430205,
+        "paired_adjacent_two_week95": [
+          -0.18790170239982354,
+          13.18085122761256
+        ],
+        "weekly95": [
+          0.9399310266081689,
+          12.061154919616484
+        ]
+      },
+      "winkler90": {
+        "observed_delta": 41.82509742344822,
+        "paired_adjacent_two_week95": [
+          -8.744869677376803,
+          96.91008374158318
+        ],
+        "weekly95": [
+          -4.876307462063989,
+          95.78203566552753
+        ]
+      }
+    },
+    "analogue": {
+      "mae": {
+        "observed_delta": 1.3068520713694627,
+        "paired_adjacent_two_week95": [
+          -6.7139838413858985,
+          9.017140931791733
+        ],
+        "weekly95": [
+          -6.157923514801679,
+          8.948172217683917
+        ]
+      },
+      "winkler90": {
+        "observed_delta": 22.08803796854318,
+        "paired_adjacent_two_week95": [
+          -43.46943119296347,
+          87.84270780188285
+        ],
+        "weekly95": [
+          -34.26716794799025,
+          84.41844159262942
+        ]
+      }
+    },
+    "bounded": {
+      "mae": {
+        "observed_delta": 2.128824104087177,
+        "paired_adjacent_two_week95": [
+          -6.1349295273514315,
+          10.99511428313373
+        ],
+        "weekly95": [
+          -5.139715450675978,
+          9.335209190420308
+        ]
+      },
+      "winkler90": {
+        "observed_delta": -2.2115617898595326,
+        "paired_adjacent_two_week95": [
+          -87.1885989187678,
+          61.31736454803759
+        ],
+        "weekly95": [
+          -80.55786096129673,
+          57.6136835418587
+        ]
+      }
+    },
+    "direct": {
+      "mae": {
+        "observed_delta": 3.4385520021006677,
+        "paired_adjacent_two_week95": [
+          -3.989009227166885,
+          11.1240367098207
+        ],
+        "weekly95": [
+          -2.833790104321967,
+          9.93689435862638
+        ]
+      },
+      "winkler90": {
+        "observed_delta": 29.209862132973022,
+        "paired_adjacent_two_week95": [
+          -41.33604521551861,
+          81.60998322377814
+        ],
+        "weekly95": [
+          -34.11884131139087,
+          81.05252195978316
+        ]
+      }
+    },
+    "guarded_direct": {
+      "mae": {
+        "observed_delta": -3.451490751244927,
+        "paired_adjacent_two_week95": [
+          -11.419347785847751,
+          4.38757220388774
+        ],
+        "weekly95": [
+          -10.849875218108858,
+          3.660510369437329
+        ]
+      },
+      "winkler90": {
+        "observed_delta": -53.26750341388028,
+        "paired_adjacent_two_week95": [
+          -117.05476482705613,
+          6.9801225434332705
+        ],
+        "weekly95": [
+          -121.47751958061579,
+          4.759095315451581
+        ]
+      }
+    },
+    "incumbent": {
+      "mae": {
+        "observed_delta": -38.55431306425688,
+        "paired_adjacent_two_week95": [
+          -58.31164247570791,
+          -20.71130950336574
+        ],
+        "weekly95": [
+          -55.29336503577384,
+          -22.552550151817073
+        ]
+      },
+      "winkler90": {
+        "observed_delta": -116.2794872004398,
+        "paired_adjacent_two_week95": [
+          -213.32566428704158,
+          -27.476065235578197
+        ],
+        "weekly95": [
+          -191.00024775646693,
+          -39.70518664219369
+        ]
+      }
+    },
+    "online_raw": {
+      "mae": {
+        "observed_delta": 0.8132354895867868,
+        "paired_adjacent_two_week95": [
+          -3.5458158859943754,
+          5.38202903261273
+        ],
+        "weekly95": [
+          -3.601223489894614,
+          5.360574446043989
+        ]
+      },
+      "winkler90": {
+        "observed_delta": 11.892338127024413,
+        "paired_adjacent_two_week95": [
+          -15.67889321335812,
+          44.417604826056106
+        ],
+        "weekly95": [
+          -15.74573383059323,
+          42.45576514789961
+        ]
+      }
+    },
+    "persistence": {
+      "mae": {
+        "observed_delta": -66.39724487711172,
+        "paired_adjacent_two_week95": [
+          -90.1014457043293,
+          -46.679368245979084
+        ],
+        "weekly95": [
+          -86.44364572367955,
+          -49.82075744868622
+        ]
+      },
+      "winkler90": {
+        "observed_delta": -202.4664443653005,
+        "paired_adjacent_two_week95": [
+          -279.27700675614744,
+          -129.2264873914539
+        ],
+        "weekly95": [
+          -286.99628811098455,
+          -109.1247233387901
+        ]
+      }
+    },
+    "seasonal_median_7": {
+      "mae": {
+        "observed_delta": -30.280578210445043,
+        "paired_adjacent_two_week95": [
+          -43.631379573187765,
+          -17.38282986524565
+        ],
+        "weekly95": [
+          -45.52444065233351,
+          -16.807314297347816
+        ]
+      },
+      "winkler90": {
+        "observed_delta": -141.93311103196717,
+        "paired_adjacent_two_week95": [
+          -215.81357817083062,
+          -61.9865963855145
+        ],
+        "weekly95": [
+          -216.16284650486062,
+          -65.02606092344806
+        ]
+      }
+    },
+    "seasonal_naive": {
+      "mae": {
+        "observed_delta": -22.88474487711171,
+        "paired_adjacent_two_week95": [
+          -34.30902101378343,
+          -11.316100671171966
+        ],
+        "weekly95": [
+          -32.93034151667298,
+          -12.588135583921447
+        ]
+      },
+      "winkler90": {
+        "observed_delta": -132.5414443653005,
+        "paired_adjacent_two_week95": [
+          -186.1068004744142,
+          -78.97041500863712
+        ],
+        "weekly95": [
+          -193.58669648230875,
+          -75.70287241896916
+        ]
+      }
+    },
+    "weekly_naive": {
+      "mae": {
+        "observed_delta": -59.84307821044505,
+        "paired_adjacent_two_week95": [
+          -79.57230813922415,
+          -42.119459341277334
+        ],
+        "weekly95": [
+          -78.71153024412311,
+          -42.9860416128344
+        ]
+      },
+      "winkler90": {
+        "observed_delta": -239.16644436530046,
+        "paired_adjacent_two_week95": [
+          -325.1040409565964,
+          -163.63477306665487
+        ],
+        "weekly95": [
+          -326.58581390980214,
+          -150.5036741613695
+        ]
+      }
+    }
+  },
+  "prediction_sha256": "2c724a1131b677a1f7f4c784b55d2c51e89c3211d2afa5113467cf92f3ea338f",
+  "predictor_harness_sha256": "56828cdcb85c7f98d255734a0e6a03044a361bcc0fcf9609f61804ccf40bc3cb",
+  "projected_series_sha256": "0b75c15f7e026e57e838a76ad85fa10493c9a45a4960ae8d5e4b2669c1bddafb",
+  "protocol_sha256": "d9460115da239d389e39a9f3afc9e704402fe994e662122dd5294ee4411d0f6b",
+  "resources": {
+    "IV_compact": {
+      "calls": 80,
+      "cpu_s": 1.0486217270000233,
+      "first_call_ms": 14.448842999968292,
+      "p50_ms": 10.555124500001511,
+      "p95_ms": 24.474924150047173,
+      "peak_traced_bytes": 145891,
+      "wall_s": 1.0553975490001903
+    },
+    "IV_dense": {
+      "calls": 80,
+      "cpu_s": 1.2719352190000133,
+      "first_call_ms": 14.190637999945466,
+      "p50_ms": 11.438490500040643,
+      "p95_ms": 40.99507355002743,
+      "peak_traced_bytes": 797342,
+      "wall_s": 1.2723170210005037
+    },
+    "adaptive": {
+      "calls": 80,
+      "cpu_s": 30.85845589799997,
+      "first_call_ms": 492.637699999932,
+      "p50_ms": 338.5804875000531,
+      "p95_ms": 665.6804915000633,
+      "peak_traced_bytes": 169792,
+      "wall_s": 31.074930389000883
+    },
+    "analogue": {
+      "calls": 80,
+      "cpu_s": 4.190687791999974,
+      "first_call_ms": 41.61763399997653,
+      "p50_ms": 42.88848049992566,
+      "p95_ms": 99.73058124996327,
+      "peak_traced_bytes": 24904,
+      "wall_s": 4.225129442999105
+    },
+    "bounded": {
+      "calls": 80,
+      "cpu_s": 1.0044262849999888,
+      "first_call_ms": 24.049525000009453,
+      "p50_ms": 9.050317999992785,
+      "p95_ms": 24.833270599924585,
+      "peak_traced_bytes": 792970,
+      "wall_s": 1.0325929459997951
+    },
+    "candidate": {
+      "calls": 80,
+      "cpu_s": 0.6976337319999872,
+      "first_call_ms": 6.205872999998974,
+      "p50_ms": 7.980825000004188,
+      "p95_ms": 15.092104749925284,
+      "peak_traced_bytes": 33640,
+      "wall_s": 0.697287591999384
+    },
+    "direct": {
+      "calls": 80,
+      "cpu_s": 12.292960871000034,
+      "first_call_ms": 88.03006200002983,
+      "p50_ms": 135.85598650001884,
+      "p95_ms": 288.2680002000541,
+      "peak_traced_bytes": 89792,
+      "wall_s": 12.343314180000675
+    },
+    "guarded_direct": {
+      "calls": 80,
+      "cpu_s": 2.8979091539999926,
+      "first_call_ms": 20.40523599998778,
+      "p50_ms": 30.33352899996089,
+      "p95_ms": 63.09444029996598,
+      "peak_traced_bytes": 455870,
+      "wall_s": 2.901157642000044
+    },
+    "incumbent": {
+      "calls": 80,
+      "cpu_s": 2.5322625099999887,
+      "first_call_ms": 23.70194899992839,
+      "p50_ms": 31.04757599999175,
+      "p95_ms": 61.19197490003215,
+      "peak_traced_bytes": 55337,
+      "wall_s": 2.5512772150000274
+    },
+    "online_raw": {
+      "calls": 80,
+      "cpu_s": 2.04235923999998,
+      "first_call_ms": 22.361777000014627,
+      "p50_ms": 21.59966549999126,
+      "p95_ms": 59.373334549979944,
+      "peak_traced_bytes": 35224,
+      "wall_s": 2.082459385000334
+    },
+    "persistence": {
+      "calls": 80,
+      "cpu_s": 0.36524628300000206,
+      "first_call_ms": 3.7969819999261745,
+      "p50_ms": 3.9546025000163354,
+      "p95_ms": 10.034096700013606,
+      "peak_traced_bytes": 20008,
+      "wall_s": 0.364893280999695
+    },
+    "seasonal_median_7": {
+      "calls": 80,
+      "cpu_s": 0.6418031910000241,
+      "first_call_ms": 8.577544999980091,
+      "p50_ms": 6.062812499976644,
+      "p95_ms": 26.19400119999113,
+      "peak_traced_bytes": 20440,
+      "wall_s": 0.6683595189999778
+    },
+    "seasonal_naive": {
+      "calls": 80,
+      "cpu_s": 1.1933258209999846,
+      "first_call_ms": 11.424708000049577,
+      "p50_ms": 12.990168499982246,
+      "p95_ms": 24.78307545003417,
+      "peak_traced_bytes": 35224,
+      "wall_s": 1.2103252499999826
+    },
+    "weekly_naive": {
+      "calls": 80,
+      "cpu_s": 0.3535087939999946,
+      "first_call_ms": 6.188335999922856,
+      "p50_ms": 3.94364199996744,
+      "p95_ms": 9.580660949990259,
+      "peak_traced_bytes": 20008,
+      "wall_s": 0.3526918180006078
+    }
+  },
+  "scope": "Independent one-Balancing-Authority retrospective final-revised archive-clock evaluation, no verified historical publication times, field operational readiness or promotion",
+  "source_sha256": "fac4bb991dfa1dab3b4b35300ccab54ac99be13a40ce91954db8ddafb2816242",
+  "strongest": {
+    "mae": "IV_dense",
+    "winkler90": "IV_dense"
+  },
+  "targets_per_method": 240
+}

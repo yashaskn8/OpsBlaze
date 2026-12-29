@@ -1,0 +1,607 @@
+{
+  "candidate_sha256": "7a872aa1a4372c73155e15638d63e539901f1de688ac1ad36f7fc64b9f900dbf",
+  "grader_sha256": "f93a7ca8e89c09e65027e41d736b67cc9d98926813a7a97864c732aef75dfa30",
+  "promotion_eligible": false,
+  "protocol_sha256": "57aed8a7b3a71ef3bcdd958997d9a8035629f17b15712f3debb0cb1156f4e1a3",
+  "real_world_effect_authorized": false,
+  "results": {
+    "legacy_cooldown0": {
+      "aggregate": {
+        "accepted_updates": 64,
+        "all_starts": 15,
+        "complete_observation_events": 6,
+        "cpu_seconds_1000_replays": 0.11502178699999988,
+        "duplicate_receipts": 5,
+        "duplicate_starts": 5,
+        "events": 8,
+        "explicit_unknown_markers": 1,
+        "false_recoveries": 5,
+        "hits": 8,
+        "known_unique_slots": 59,
+        "misses": 0,
+        "outside_starts": 2,
+        "received_rows": 65,
+        "strict_f1": 0.6956521739130435,
+        "unknown_or_absent_slots": 11,
+        "wall_seconds_1000_replays": 0.12169652400001496
+      },
+      "cases": {
+        "benign_two_high_excursions": {
+          "accepted_updates": 8,
+          "all_starts": 2,
+          "close_slots": [
+            6
+          ],
+          "complete_observation_events": 0,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 0,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [],
+          "hits": 0,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 2,
+          "received_rows": 8,
+          "start_slots": [
+            0,
+            7
+          ],
+          "unknown_or_absent_slots": 0
+        },
+        "chatter_with_confirmed_quiet": {
+          "accepted_updates": 15,
+          "all_starts": 3,
+          "close_slots": [
+            6,
+            13
+          ],
+          "complete_observation_events": 1,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 2,
+          "events": 1,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 2,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 15,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 15,
+          "start_slots": [
+            0,
+            7,
+            14
+          ],
+          "unknown_or_absent_slots": 0
+        },
+        "distinct_verified_recovery": {
+          "accepted_updates": 9,
+          "all_starts": 2,
+          "close_slots": [
+            6
+          ],
+          "complete_observation_events": 2,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 2,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [
+            0,
+            0
+          ],
+          "hits": 2,
+          "known_unique_slots": 9,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 9,
+          "start_slots": [
+            0,
+            7
+          ],
+          "unknown_or_absent_slots": 0
+        },
+        "explicit_missing_interrupts_recovery": {
+          "accepted_updates": 8,
+          "all_starts": 2,
+          "close_slots": [
+            7
+          ],
+          "complete_observation_events": 0,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 1,
+          "events": 1,
+          "explicit_unknown_markers": 1,
+          "false_recoveries": 1,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 9,
+          "start_slots": [
+            0,
+            8
+          ],
+          "unknown_or_absent_slots": 1
+        },
+        "gap_hidden_new_incident": {
+          "accepted_updates": 8,
+          "all_starts": 2,
+          "close_slots": [
+            11
+          ],
+          "complete_observation_events": 2,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 2,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [
+            0,
+            0
+          ],
+          "hits": 2,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 8,
+          "start_slots": [
+            0,
+            12
+          ],
+          "unknown_or_absent_slots": 5
+        },
+        "gap_same_incident": {
+          "accepted_updates": 8,
+          "all_starts": 2,
+          "close_slots": [
+            11
+          ],
+          "complete_observation_events": 0,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 1,
+          "events": 1,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 1,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 8,
+          "start_slots": [
+            0,
+            12
+          ],
+          "unknown_or_absent_slots": 5
+        },
+        "retry_is_one_observation": {
+          "accepted_updates": 8,
+          "all_starts": 2,
+          "close_slots": [
+            1
+          ],
+          "complete_observation_events": 1,
+          "duplicate_receipts": 5,
+          "duplicate_starts": 1,
+          "events": 1,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 1,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 3,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 8,
+          "start_slots": [
+            0,
+            2
+          ],
+          "unknown_or_absent_slots": 0
+        }
+      }
+    },
+    "legacy_cooldown72": {
+      "aggregate": {
+        "accepted_updates": 64,
+        "all_starts": 7,
+        "complete_observation_events": 6,
+        "cpu_seconds_1000_replays": 0.12221296799999992,
+        "duplicate_receipts": 5,
+        "duplicate_starts": 0,
+        "events": 8,
+        "explicit_unknown_markers": 1,
+        "false_recoveries": 4,
+        "hits": 6,
+        "known_unique_slots": 59,
+        "misses": 2,
+        "outside_starts": 1,
+        "received_rows": 65,
+        "strict_f1": 0.8,
+        "unknown_or_absent_slots": 11,
+        "wall_seconds_1000_replays": 0.12252627000003713
+      },
+      "cases": {
+        "benign_two_high_excursions": {
+          "accepted_updates": 8,
+          "all_starts": 1,
+          "close_slots": [
+            6
+          ],
+          "complete_observation_events": 0,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 0,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [],
+          "hits": 0,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 1,
+          "received_rows": 8,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 0
+        },
+        "chatter_with_confirmed_quiet": {
+          "accepted_updates": 15,
+          "all_starts": 1,
+          "close_slots": [
+            6
+          ],
+          "complete_observation_events": 1,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 1,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 1,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 15,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 15,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 0
+        },
+        "distinct_verified_recovery": {
+          "accepted_updates": 9,
+          "all_starts": 1,
+          "close_slots": [
+            6
+          ],
+          "complete_observation_events": 2,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 2,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 9,
+          "misses": 1,
+          "outside_starts": 0,
+          "received_rows": 9,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 0
+        },
+        "explicit_missing_interrupts_recovery": {
+          "accepted_updates": 8,
+          "all_starts": 1,
+          "close_slots": [
+            7
+          ],
+          "complete_observation_events": 0,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 1,
+          "explicit_unknown_markers": 1,
+          "false_recoveries": 1,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 9,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 1
+        },
+        "gap_hidden_new_incident": {
+          "accepted_updates": 8,
+          "all_starts": 1,
+          "close_slots": [
+            11
+          ],
+          "complete_observation_events": 2,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 2,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 8,
+          "misses": 1,
+          "outside_starts": 0,
+          "received_rows": 8,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 5
+        },
+        "gap_same_incident": {
+          "accepted_updates": 8,
+          "all_starts": 1,
+          "close_slots": [
+            11
+          ],
+          "complete_observation_events": 0,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 1,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 1,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 8,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 5
+        },
+        "retry_is_one_observation": {
+          "accepted_updates": 8,
+          "all_starts": 1,
+          "close_slots": [
+            1
+          ],
+          "complete_observation_events": 1,
+          "duplicate_receipts": 5,
+          "duplicate_starts": 0,
+          "events": 1,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 1,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 3,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 8,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 0
+        }
+      }
+    },
+    "receipt_gate": {
+      "aggregate": {
+        "accepted_updates": 60,
+        "all_starts": 11,
+        "complete_observation_events": 6,
+        "cpu_seconds_1000_replays": 0.42850831599999983,
+        "duplicate_receipts": 5,
+        "duplicate_starts": 2,
+        "events": 8,
+        "explicit_unknown_markers": 1,
+        "false_recoveries": 2,
+        "hits": 7,
+        "known_unique_slots": 59,
+        "misses": 1,
+        "outside_starts": 2,
+        "received_rows": 65,
+        "strict_f1": 0.7368421052631579,
+        "unknown_or_absent_slots": 11,
+        "wall_seconds_1000_replays": 0.4291320629999973
+      },
+      "cases": {
+        "benign_two_high_excursions": {
+          "accepted_updates": 8,
+          "all_starts": 2,
+          "close_slots": [
+            6
+          ],
+          "complete_observation_events": 0,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 0,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [],
+          "hits": 0,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 2,
+          "received_rows": 8,
+          "start_slots": [
+            0,
+            7
+          ],
+          "unknown_or_absent_slots": 0
+        },
+        "chatter_with_confirmed_quiet": {
+          "accepted_updates": 15,
+          "all_starts": 3,
+          "close_slots": [
+            6,
+            13
+          ],
+          "complete_observation_events": 1,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 2,
+          "events": 1,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 2,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 15,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 15,
+          "start_slots": [
+            0,
+            7,
+            14
+          ],
+          "unknown_or_absent_slots": 0
+        },
+        "distinct_verified_recovery": {
+          "accepted_updates": 9,
+          "all_starts": 2,
+          "close_slots": [
+            6
+          ],
+          "complete_observation_events": 2,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 2,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [
+            0,
+            0
+          ],
+          "hits": 2,
+          "known_unique_slots": 9,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 9,
+          "start_slots": [
+            0,
+            7
+          ],
+          "unknown_or_absent_slots": 0
+        },
+        "explicit_missing_interrupts_recovery": {
+          "accepted_updates": 9,
+          "all_starts": 1,
+          "close_slots": [],
+          "complete_observation_events": 0,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 1,
+          "explicit_unknown_markers": 1,
+          "false_recoveries": 0,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 9,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 1
+        },
+        "gap_hidden_new_incident": {
+          "accepted_updates": 8,
+          "all_starts": 1,
+          "close_slots": [],
+          "complete_observation_events": 2,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 2,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 8,
+          "misses": 1,
+          "outside_starts": 0,
+          "received_rows": 8,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 5
+        },
+        "gap_same_incident": {
+          "accepted_updates": 8,
+          "all_starts": 1,
+          "close_slots": [],
+          "complete_observation_events": 0,
+          "duplicate_receipts": 0,
+          "duplicate_starts": 0,
+          "events": 1,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 8,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 8,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 5
+        },
+        "retry_is_one_observation": {
+          "accepted_updates": 3,
+          "all_starts": 1,
+          "close_slots": [],
+          "complete_observation_events": 1,
+          "duplicate_receipts": 5,
+          "duplicate_starts": 0,
+          "events": 1,
+          "explicit_unknown_markers": 0,
+          "false_recoveries": 0,
+          "hit_delays_samples": [
+            0
+          ],
+          "hits": 1,
+          "known_unique_slots": 3,
+          "misses": 0,
+          "outside_starts": 0,
+          "received_rows": 8,
+          "start_slots": [
+            0
+          ],
+          "unknown_or_absent_slots": 0
+        }
+      }
+    }
+  },
+  "scope": "controlled score-space lifecycle counterexamples, not anomaly detection accuracy"
+}

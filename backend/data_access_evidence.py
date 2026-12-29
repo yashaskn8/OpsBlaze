@@ -68,6 +68,14 @@ def supported_access_signals(rec: DataAccessObservation) -> list[str]:
     return sigs
 
 
+def approved_access_context_detail(rec: DataAccessObservation) -> str | None:
+    """Authorization applies to this exact access; it cannot explain another record."""
+    if (rec.authorized_policy_match and rec.destination_zone in ("internal_approved", "backup_vault")
+            and not supported_access_signals(rec)):
+        return f"policy_approved_{rec.destination_zone}_access"
+    return None
+
+
 def access_claim_supported(
     claim: Mapping[str, Any], cite: str, target: str, tenant: str,
     primary: DataAccessObservation | None,

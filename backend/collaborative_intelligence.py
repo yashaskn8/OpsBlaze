@@ -78,6 +78,7 @@ class GraphEvidenceBinding:
     modality: str
     observed_at: datetime | None = None
     source_id: str | None = None
+    record_context: str | None = None
 
 
 def _citation_strings(value: object) -> tuple[str, ...]:
@@ -123,6 +124,7 @@ class EvidenceReview(TypedDict):
     citing_roles: list[str]
     gaps: dict[str, int]
     unresolved_challenges: int
+    record_scoped_contexts: int
     evidence: list[dict[str, Any]]
     evidence_complete: bool
     effect_authorized: Literal[False]
@@ -168,7 +170,7 @@ class EvidenceGraph:
         records = {}
         conflicts = set()
         for binding in bindings:
-            identity = (binding.asset, binding.modality, binding.observed_at, binding.source_id)
+            identity = (binding.asset, binding.modality, binding.observed_at, binding.source_id, binding.record_context)
             if records.setdefault(binding.record_id, identity) != identity:
                 conflicts.add(binding.record_id)
         self._ambiguous.update(b.reference for b in bindings if b.record_id in conflicts)
@@ -203,6 +205,35 @@ class EvidenceGraph:
             refs.append(binding)
         return refs
 
+    def _scoped_access_context(self, node: dict[str, Any]) -> GraphEvidenceBinding | None:
+        """Recognize a limited authorization context only from an exact admitted primary.
+
+        A claimed scope, role name or generic asset match cannot weaken a
+        challenge without the typed primary receipt. Other challenges and any
+        malformed/unbound scope retain their original conservative behavior.
+        """
+        if node["kind"] != "counterevidence" or node["source_agent"] != "data_protection":
+            return None
+        data = node.get("data", {})
+        if data.get("scope") != "access_record_only":
+            return None
+        refs = _finding_citations(node["source_agent"], data, node.get("category"))
+        if len(refs) != 1:
+            return None
+        binding = self._primary.get(refs[0])
+        if (binding is None or binding.asset is None or binding.asset != node.get("asset") or binding.modality != "data"
+                or binding.record_context not in (
+                    "policy_approved_internal_approved_access", "policy_approved_backup_vault_access")
+                or data.get("detail") != binding.record_context):
+            return None
+        return binding
+
+    def _counter_applies(self, counter: dict[str, Any], target: dict[str, Any]) -> bool:
+        if counter.get("asset") != target.get("asset"):
+            return False
+        binding = self._scoped_access_context(counter)
+        return binding is None or any(b.record_id == binding.record_id for b in self._node_refs(target))
+
     def _ensure_ref(self, ref: str) -> bool:
         if ref not in self._primary:
             return False
@@ -224,7 +255,8 @@ class EvidenceGraph:
                 self.add_edge(source=cite, target=node_id, relation="supports", agent=node["source_agent"])
         # The arrival order of a counterevidence node must not change graph links.
         for cid, ce in tuple(self.nodes.items()):
-            if ce["kind"] == "counterevidence" and ce.get("superseded_by") is None and ce.get("asset") == node.get("asset"):
+            if (ce["kind"] == "counterevidence" and ce.get("superseded_by") is None
+                    and self._counter_applies(ce, node)):
                 self.add_edge(source=cid, target=node_id, relation="contradicts", agent=ce["source_agent"])
 
     def add_node(
@@ -381,13 +413,15 @@ class EvidenceGraph:
             )
             # Link counterevidence against hypotheses on the same asset/subject
             for node_id, node in list(self.nodes.items()):
-                if node["kind"] in ("hypothesis", "agent_finding") and node.get("asset") == asset:
+                if (node["kind"] in ("hypothesis", "agent_finding")
+                        and self._counter_applies(self.nodes[cid], node)):
                     self.add_edge(source=cid, target=node_id, relation="contradicts", agent=output.agent_id)
 
     def detect_disagreements(self) -> list[dict[str, Any]]:
         """Explicitly detect cross-agent disagreements (NEVER force artificial consensus)."""
         by_asset: dict[str, dict[str, set[str]]] = defaultdict(lambda: defaultdict(set))
         counter_by_asset: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        security_claims_by_asset: dict[str, list[dict[str, Any]]] = defaultdict(list)
         for node in self.nodes.values():
             if node.get("superseded_by") is not None:
                 continue
@@ -396,6 +430,8 @@ class EvidenceGraph:
                 continue
             if node["kind"] in ("agent_finding", "hypothesis") and node.get("category"):
                 by_asset[asset][node["category"]].add(node["source_agent"])
+                if node["category"] in ("suspicious_observation", "confirmed_security_incident"):
+                    security_claims_by_asset[asset].append(node)
             elif node["kind"] == "counterevidence":
                 counter_by_asset[asset].append(node)
 
@@ -404,7 +440,22 @@ class EvidenceGraph:
             cats = by_asset.get(asset, {})
             has_sec = "suspicious_observation" in cats or "confirmed_security_incident" in cats
             has_op = "operational_failure" in cats
-            has_ce = bool(counter_by_asset.get(asset))
+            # Scope-limited authorization is not a competing hypothesis for
+            # another event on the asset. A true same-record contest remains.
+            counters = []
+            security_records: set[str] | None = None
+            for item in counter_by_asset.get(asset, []):
+                binding = self._scoped_access_context(item)
+                if binding is not None:
+                    # Ordinary discussions retain the existing cheap category
+                    # pass. Resolve the citations at most once for an asset
+                    # only when a primary-bound limited scope needs it.
+                    if security_records is None:
+                        security_records = {b.record_id for claim in security_claims_by_asset[asset]
+                                            for b in self._node_refs(claim)}
+                    if binding.record_id not in security_records:
+                        continue
+                counters.append(item)
             if has_sec and has_op:
                 disagreements.append({
                     "asset": asset,
@@ -413,13 +464,13 @@ class EvidenceGraph:
                     "operational_agents": sorted(cats.get("operational_failure", set())),
                     "resolution": "preserved_explicitly_requires_additional_evidence_or_human_review",
                 })
-            if has_sec and has_ce:
+            if has_sec and counters:
                 disagreements.append({
                     "asset": asset,
                     "disagreement_type": "suspicion_challenged_by_counterevidence",
                     "security_agents": sorted(cats.get("suspicious_observation", set())),
-                    "challenging_agents": sorted({c["source_agent"] for c in counter_by_asset[asset]}),
-                    "counterevidence_details": [c["data"].get("detail") for c in counter_by_asset[asset]],
+                    "challenging_agents": sorted({c["source_agent"] for c in counters}),
+                    "counterevidence_details": [c["data"].get("detail") for c in counters],
                     "resolution": "preserved_explicitly_abstention_or_corroboration_required",
                 })
         return disagreements
@@ -559,6 +610,7 @@ class EvidenceGraph:
             modalities: set[str] = set()
             citing_roles: set[str] = set()
             challenges = 0
+            scoped_context_records: set[str] = set()
             for node in nodes:
                 if check_active is not None:
                     check_active()
@@ -566,7 +618,13 @@ class EvidenceGraph:
                 if node["kind"] == "counterevidence":
                     # A challenge is a request for review, not new measured
                     # counterevidence solely because an agent wrote it.
-                    challenges += 1
+                    binding = self._scoped_access_context(node)
+                    if binding is None:
+                        challenges += 1
+                    elif (binding.observed_at is not None and binding.observed_at.tzinfo is not None
+                          and binding.observed_at.utcoffset() is not None
+                          and cutoff - timedelta(minutes=5) <= binding.observed_at <= cutoff):
+                        scoped_context_records.add(binding.record_id)
                     continue
                 if role_statuses.get(role) != "completed":
                     gaps["incomplete_analytical_role"] += 1
@@ -622,6 +680,9 @@ class EvidenceGraph:
             # interpretation without asserting the category as a finding.
             # Preserve that lead and its lineage, but never add a positive
             # category record merely because someone proposed an explanation.
+            # Distinct authorized access records are context, not negative
+            # votes against an independently supported suspicious record.
+            challenges += len(scoped_context_records & {record for _, record in evidence})
             hypothesis_only = {key for key, item in evidence.items() if not item["finding_roles"]}
             competing_hypothesis = any(
                 (category == "suspicious_observation" and not suspicious)
@@ -654,7 +715,8 @@ class EvidenceGraph:
                 "hypothesis_only_records": len({record for _, record in hypothesis_only}),
                 "distinct_source_ids": sorted(sources), "modalities": sorted(modalities),
                 "citing_roles": sorted(citing_roles), "gaps": dict(sorted(gaps.items())),
-                "unresolved_challenges": challenges, "evidence": primary[:50],
+                "unresolved_challenges": challenges, "record_scoped_contexts": len(scoped_context_records),
+                "evidence": primary[:50],
                 "evidence_complete": len(primary) <= 50, "effect_authorized": False,
             })
         return base
