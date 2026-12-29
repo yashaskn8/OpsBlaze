@@ -1,0 +1,45 @@
+{
+  "base": "64f4efde347562b3d5d438149203bdcf5046b926",
+  "frozen": "2026-12-29T14:27:43.465086+00:00",
+  "prior": {
+    "adaptive_protocol.json": "b50d6acdc8a7586dc438cb419d7e63ca71e3f00c6143ad40230b9ecbf07e1ff3",
+    "adaptive_results.json": "a6d26757231f9eb97638205e386bc9af30ad79296a7ed20ab11c5dff9db02f0d",
+    "anomaly_dev.json": "f5fab2a6a731c2c41ef008924989e6040cafd28aa9581719b57deef87b47b6bb",
+    "anomaly_protocol.json": "ba6e0d3ad1c05b4b85166981df6edf1e1fde55041010d02a913190a86c20c9c7",
+    "anomaly_results.json": "775d23683dea241119b4fa6aa85b248df10b208b678bac79f83ced116fb2a4cc",
+    "collective_results.json": "baae119220c05b79d3eaf8b95539d79ae1c8f324764ab7b1611e3f969ac1cde2",
+    "direct_protocol.json": "9c576a0c7205c725d5fbbb6b1d87db1f151ff75af135922dad31fc5fb3785723",
+    "direct_results.json": "ed619d4cc0e90cfa6ca00b93f125a077aa7d1b77011fd5f0eb182ab9bae870b6",
+    "forecast_protocol.json": "3327ab11605e727c41580573cd90d0408991dc9a539af5e8cf2d9ad8637c4bc2",
+    "forecast_results.json": "ad09d1937f89d41c2b7cd59ec96a5fe028f56ca1119b86524995c0384c1788d1",
+    "multi_protocol.json": "d39d6f01a29631b646b4a21d83f9fcc06d35d3f3a16b49a5ad38a4ad4a82df0f",
+    "multi_results.json": "6f1079825d6ba807ddb2b5cda2289a7e3501fbdf96d3e1ffcff34c045d468da5",
+    "nodes_protocol.json": "378670844a6469dd548595b653fb49ea4d93bbe0ccc210bb0b454544755fb7e6",
+    "nodes_results.json": "b77266b486a8389b18d0819539033760db98b3d8294af47a777066ec2335f0d9",
+    "RESULTS.md": "adb8721463a75f919eb4ad2bc33fe413ba2dea780fce3372a841c2bf702a6a0c",
+    "sparse_protocol.json": "1a78eec3299dcef8af1086b73757a2edcfae78ae115b9393075b2e7ae457bde4",
+    "sparse_results.json": "d407b9fecd158787a5fa5d4debdbb8cf9d6c42beb35da5cc622822c7cef6650d",
+    "window_protocol.json": "9e9aa79dda5b187763b56602c6fc6473bca2442f9e792f93084e980446810849",
+    "window_results.json": "876cc2f134873652e5851233b89960a889319fc6266a1e46c1f4836a9c5b4148"
+  },
+  "methods": {
+    "scripts/genesis4_anomaly.py": "cc0914dcb861648eb9fb8b29b2a9e4b80d41e9478154003ec8c6927036d81a14",
+    "scripts/genesis4_causal.py": "ea9adff508a5b8819764ad80a22b125d2ea581931be7c4e004931c76916aae30",
+    "scripts/genesis4_causal_controls.py": "6f27ad66731584a218135254a638149678ca6fd520b87cbe54d14c578954ec4d",
+    "scripts/genesis4_collective.py": "607ef394254bd1376ecee20f4d10ec7553f023821fa774a2a930ca4400ae83d9",
+    "scripts/genesis4_forecast.py": "dbc7ea221992f0fa902540f5da36e9d337e675bc567467432636bc0dda2bce72"
+  },
+  "data": {
+    "stack.zip": "df956c89214393e4f1c3c30a34bd14d78412f6529e4a3617d489631e2243bdba",
+    "traffic1.csv": "a973a45bb58f4ab8bade37f31f3ae08bbc39956dd83abfa44b0421b9abbfacb3",
+    "demand.zip": "1bec32e9bba6ada6eca5db675a981ce62817e60c909f0be007c0b7927cb5491f",
+    "g3-bounded.hours.csv": "24edaf15368e227f9a44d5e590f1dc0124ba52fd346397e41ab5a0bf3ba18e2d"
+  },
+  "seed": 514902817,
+  "replicates": 80,
+  "causal": "Genesis III sparse design, new seed by family and graph. Preserve all six arms and families. Micro F1 and exact two-root paired 95% lower bounds above zero vs every control, no within-family exact regression or excess null referrals. Report single, null, structural alternatives and propagation separately. No release without external transfer.",
+  "collective": "OpenStack chronological 32 train pairs, 12 calibration, final 20 evaluation. First 60 seconds of preceding 120 as reference. Compare remaining 60 vs first 60 after injection in six 10s bins. Highest calibration event F1 with at most one false referral, highest threshold for ties. Strict AP and F1 advantage vs strongest matched control, no more false referrals. Preserve abstentions and collisions.",
+  "anomaly": "Same archive. Train on 16 pre-injection 120s traces, calibrate on next 8, evaluate remaining 40 traces from -120 to +60 in 1s bins. Positive last 60. No cross-case alert carry. Compare AP, strict event F1 and recall, require all three improvements without higher FPR, false starts, latency or CPU. Report worst chronological half.",
+  "forecast": "CESNET institution 1 and Monash Victoria demand pairwise hourly mean. Genesis III window grid, requests and controls plus bounded III. Require lower paired upper 95% bounds for MAE and interval loss vs all, coverage 85 to 95 percent overall and each horizon and no p95 increase vs native on both workloads.",
+  "resources": "One numerical thread. Process CPU and elapsed wall in shared Windows environment. Tracemalloc separate first case probe, not process RSS. Aggregate evidence only. No promotions on incomplete evidence."
+}
