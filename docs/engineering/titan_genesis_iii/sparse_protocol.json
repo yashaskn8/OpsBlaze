@@ -1,0 +1,24 @@
+{
+  "schema": "genesis-iii-independent-multi-stress-v1",
+  "base": "15940cf4c43699b3f93013fe9b31134531563528",
+  "custody": "Independent synthetic grader designed from the public function signature and previous comparisons. Freeze this file, grader and tests before reading the new implementation or grading. Require its separately supplied LF-normalized SHA256 at execution. Record code pins and ordered decision digest. No arm exclusions, tuning, retries for statistical outcomes or real incident data. Local process separation only, without external blinding or release implications.",
+  "controls_sha256": {
+    "grader": "7eb226cf1802e64e49fcbb2458994c04efcbccd74b1f0e39195eea59e3ae82da",
+    "method": "8f4ff55e20eeb586386fd91aebfd52443b34c2b3974fd44d1305f52423231f85",
+    "protocol": "d39d6f01a29631b646b4a21d83f9fcc06d35d3f3a16b49a5ad38a4ad4a82df0f"
+  },
+  "seed": 711130718,
+  "bootstrap_seed": 710993695,
+  "replicates": 80,
+  "families": ["braid", "heavy_tail", "serial", "nonlinear", "hidden_driver", "orientation"],
+  "arms": ["null", "bias", "gain", "cancellation", "two_gains", "late_burst"],
+  "two_faults": ["cancellation", "two_gains", "late_burst"],
+  "design": "Six strata with 80 independent weighted graphs each. NumPy default_rng([seed, zero-based family, zero-based replicate]). On each graph six paired counterfactuals reuse the same innovations. Prior fit is 512 rows, then 39 independent calibration blocks and one held block, all of width 24 and dimension eight. Graphs, edge order and node labels are permuted before inference. Methods each receive the same read-only blocks and graph alternatives, with no coefficients, labels or regime identities.",
+  "structure": "Base arrows 01,02,13,23,24,35,45,46,57,67 denote parent then child. Weights are independent equiprobable signs times Uniform(0.35,0.95). Each child sums its innovation and each weighted parent. Interventions are applied before propagation. Truth includes directly changed equations alone.",
+  "noise": "Standard Gaussian with these separate variants. Braid is the linear independent control. Heavy_tail uses independent Student t5 scaled to unit variance. Serial uses independent stationary Gaussian AR(1) paths with lag coefficient 0.70 restarted for the fit and for each block. Nonlinear transforms each transmitted parent value after edge 01 by 1.5*tanh(value/1.5). Hidden_driver adds the same independent Gaussian shock of SD 1.3 to nodes 0 and 1. Orientation sets weight 01 to 1, node 1 innovation SD to 0.08, and supplies both possible orientations of that edge, in random order. All other families supply only the observed DAG.",
+  "interventions": "Null is unmodified. Bias shifts node 0 by a signed 0.8 or 1.4. Gain adds a signed 0.5 or 1.0 to a random incoming edge of a uniform child. Cancellation pairs the bias on node 0 with its exactly opposing transmitted shift on node 1, masking the second intervention marginally. Two_gains changes one incoming gain on each of two distinct uniform children. Late_burst adds a signed 1.2 or 2.0 to a uniform node and scales another distinct node's innovation by 2 or 3 for the final 12 rows. Other effects last the full block. All discrete choices uniform.",
+  "methods": "Compare the new candidate to the original mechanism method, Gaussian conditional likelihood ratio, conditional residual and marginal residual unchanged from the pinned prior study. Refit each arm separately and rotate execution order. No adaptation. Report wall and process CPU seconds, median and 95th percentile wall milliseconds, calls and numeric input bytes. Shared host measurements are descriptive.",
+  "outcomes": "For all 2880 trials and 1440 two-change trials report exact selected set and micro F1. Break down by family, arm and all 36 intersections for every method. Flag wrong selections at trial level, including global null false alerts separately. Report ambiguity and true ambiguous nodes separately, without adding them to selections. Count every trial. F1 is undefined when TP, FP and FN are all zero.",
+  "uncertainty": "Use 4000 paired percentile bootstrap draws of whole graph replicates within each fixed family, keeping all their arms. Report two-sided 95% intervals on candidate minus each control in both pools, and absolute global null false alert rates with paired differences. No multiplicity correction. Descriptive only for this generator and equal-weight mixture. No inference of equivalence, causal identification or field safety.",
+  "decision": "Consistent superiority requires strictly positive lower endpoints on both metrics in both pools against all four controls. Separately flag whether the candidate's observed null false-alert fraction is at most 5%. This point screen does not guarantee type-I error control or bound wrong selections with faults."
+}

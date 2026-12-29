@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import httpx
@@ -533,6 +534,68 @@ async def test_keycloak_oidc_jwks_and_failed_ready(monkeypatch):
         BASE, BASE, realm="test", tenant="t", source="kc", state=state, now=NOW
     )
     assert s["ready"] and s["jwks_keys"] == 2 and ev[0].outcome == "success"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("reverse", [False, True])
+async def test_opensearch_saturation_does_not_depend_on_node_order(monkeypatch, reverse):
+    peers = {
+        "private-node-a": {"jvm": {"mem": {"heap_used_percent": 99}},
+                           "fs": {"total": {"total_in_bytes": 100, "available_in_bytes": 75}}},
+        "private-node-b": {"jvm": {"mem": {"heap_used_percent": 10}},
+                           "fs": {"total": {"total_in_bytes": 100, "available_in_bytes": 6}}},
+    }
+    calls = mock_http(monkeypatch, {
+        "/_cluster/health": (200, {"status": "green", "number_of_nodes": 2}),
+        "/_nodes/stats/jvm,fs,indices": (200, {"nodes": dict(reversed(peers.items())) if reverse else peers}),
+    })
+    events, snap = await c.collect_opensearch_observations(
+        BASE, tenant="t", source="os", state=c.CollectorState(), now=NOW
+    )
+    assert len(calls) == 2
+    assert [e.action for e in events] == ["saturation", "saturation"]
+    assert [e.memory_ratio for e in events] == [0.99, 0.94]
+    assert all(e.tenant == "t" and e.source == "os" for e in events)
+    assert snap["heap_complete"] and snap["fs_complete"]
+    assert snap["doc_count"] is None
+    assert "private-node" not in repr((snap, events))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("heap,disk_free,actions", [
+    (22, 90, []), (98, 90, ["opensearch-node"]), (22, 1, ["opensearch-storage"]),
+])
+async def test_partial_opensearch_stats_cannot_clear_unobserved_nodes(monkeypatch, heap, disk_free, actions):
+    mock_http(monkeypatch, {
+        "/_cluster/health": (200, {"status": "green", "number_of_nodes": 2}),
+        "/_nodes/stats/jvm,fs,indices": (200, {
+            "_nodes": {"total": 2, "successful": 1, "failed": 1},
+            "nodes": {"a": {"jvm": {"mem": {"heap_used_percent": heap}},
+                            "fs": {"total": {"total_in_bytes": 100, "available_in_bytes": disk_free}}}},
+        }),
+    })
+    events, snap = await c.collect_opensearch_observations(
+        BASE, tenant="t", source="os", state=c.CollectorState(), now=NOW
+    )
+    assert [e.asset for e in events] == actions
+    assert all(e.action == "saturation" for e in events)
+    assert snap["reachable"] and not snap["heap_complete"] and not snap["fs_complete"]
+
+
+@pytest.mark.asyncio
+async def test_opensearch_storage_decision_precedes_display_rounding(monkeypatch):
+    mock_http(monkeypatch, {
+        "/_cluster/health": (200, {"status": "green", "number_of_nodes": 1}),
+        "/_nodes/stats/jvm,fs,indices": (200, {"nodes": {"a": {
+            "jvm": {"mem": {"heap_used_percent": 19}},
+            "fs": {"total": {"total_in_bytes": 100000, "available_in_bytes": 8001}},
+        }}}),
+    })
+    events, snap = await c.collect_opensearch_observations(
+        BASE, tenant="t", source="os", state=c.CollectorState(), now=NOW
+    )
+    assert snap["fs_used_ratio"] == 0.92 and snap["fs_saturated"] is False
+    assert [e.action for e in events] == ["recovery", "recovery"]
 
 
 @pytest.mark.asyncio
@@ -1222,15 +1285,38 @@ def test_legacy_log_state_migration_preserves_offset_and_greater_size_rotation(
 
 
 def _controlled_proc_tree(monkeypatch, tmp_path):
+    """Simulate Linux reads without changing the test runner's operating system."""
     def local_path(path):
         assert str(path).startswith("/proc/")
         return tmp_path / str(path).removeprefix("/proc/")
 
     monkeypatch.setattr(c, "Path", local_path)
-    monkeypatch.setattr(c.os, "cpu_count", lambda: 4)
-    monkeypatch.setattr(c.os, "getloadavg", lambda: (1.0, 1.0, 1.0))
-    monkeypatch.setattr(c.os, "sysconf", lambda _name: 4096)
+    linux = SimpleNamespace(
+        name="posix", cpu_count=lambda: 4, getloadavg=lambda: (1.0, 1.0, 1.0), sysconf=lambda _name: 4096,
+    )
+    monkeypatch.setattr(c, "os", linux)
     return local_path
+
+
+@pytest.mark.parametrize("missing", ["getloadavg", "sysconf"])
+def test_missing_posix_api_retains_independent_observations(monkeypatch, tmp_path, missing):
+    path = _controlled_proc_tree(monkeypatch, tmp_path)
+    monkeypatch.delattr(c.os, missing)
+    path("/proc/666/statm").parent.mkdir(parents=True)
+    path("/proc/666/statm").write_text("100 20\n")
+    path("/proc/meminfo").write_text("MemTotal: 800 kB\n")
+    path("/proc/net/tcp").parent.mkdir(parents=True)
+    path("/proc/net/tcp").write_text("sl local_address rem_address st\n")
+    state = c.CollectorState()
+    metrics, network, snapshot = c.collect_host_and_network_observations(
+        tenant="t", metric_source="host", net_source="net", state=state, pids=[666], now=NOW,
+    )
+    assert not metrics
+    assert snapshot["proc"]["cpu_ratio"] == (None if missing == "getloadavg" else 0.25)
+    assert snapshot["proc"]["memory_ratio"] == (None if missing == "sysconf" else 0.1)
+    assert len(network) == 1 and network[0].connections == 0
+    assert state.last_success_by_source == {"net": NOW.isoformat()}
+    assert state.consecutive_failures == {"host": 1, "net": 0}
 
 
 def test_missing_proc_and_tcp_reads_do_not_emit_zero_recovery_or_freshness(

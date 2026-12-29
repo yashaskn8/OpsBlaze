@@ -1,0 +1,393 @@
+{
+  "protocol_sha256": "378670844a6469dd548595b653fb49ea4d93bbe0ccc210bb0b454544755fb7e6",
+  "results": {
+    "first": {
+      "calls": 12960,
+      "base_cases": 2592,
+      "all": {
+        "heap": {
+          "detections": 2880,
+          "false_alerts": 96,
+          "false_clears": 5760,
+          "misses": 5760,
+          "unknown": 0,
+          "true_clears": 4224,
+          "observable_misses": 4896,
+          "unsupported_low": 2736,
+          "evidence_errors": 7728
+        },
+        "fs": {
+          "detections": 2880,
+          "false_alerts": 1440,
+          "false_clears": 5280,
+          "misses": 5760,
+          "unknown": 720,
+          "true_clears": 2640,
+          "observable_misses": 4896,
+          "unsupported_low": 1680,
+          "evidence_errors": 8016
+        }
+      },
+      "incomplete_or_unverified": {
+        "heap": {
+          "detections": 2016,
+          "false_alerts": 96,
+          "false_clears": 4224,
+          "misses": 4224,
+          "unknown": 0,
+          "true_clears": 3024,
+          "observable_misses": 3360,
+          "unsupported_low": 2736,
+          "evidence_errors": 6192
+        },
+        "fs": {
+          "detections": 2016,
+          "false_alerts": 1008,
+          "false_clears": 3744,
+          "misses": 4224,
+          "unknown": 720,
+          "true_clears": 1872,
+          "observable_misses": 3360,
+          "unsupported_low": 1680,
+          "evidence_errors": 6048
+        }
+      },
+      "order_sensitive_cases": 2304,
+      "doc_errors": 12816,
+      "candidate_detail_errors": null,
+      "incorrect_calls_by_mask": {
+        "both_counts": 864,
+        "stats_only": 864,
+        "health_only": 864,
+        "legacy_one": 48,
+        "no_counts": 864,
+        "hidden": 288,
+        "partial_visible": 288,
+        "conflict": 864,
+        "empty": 144,
+        "boolean_counter": 864,
+        "missing_heap": 864,
+        "missing_disk": 864,
+        "missing_docs": 864,
+        "invalid_heap": 864,
+        "invalid_disk": 864,
+        "invalid_docs": 864,
+        "malformed_node": 864,
+        "large_boundary": 864
+      },
+      "passes": false,
+      "mean_kernel_us": 2.874367283950617
+    },
+    "mean": {
+      "calls": 12960,
+      "base_cases": 2592,
+      "all": {
+        "heap": {
+          "detections": 96,
+          "false_alerts": 0,
+          "false_clears": 8448,
+          "misses": 8544,
+          "unknown": 144,
+          "true_clears": 4272,
+          "observable_misses": 7680,
+          "unsupported_low": 2688,
+          "evidence_errors": 10368
+        },
+        "fs": {
+          "detections": 138,
+          "false_alerts": 0,
+          "false_clears": 8406,
+          "misses": 8502,
+          "unknown": 144,
+          "true_clears": 4272,
+          "observable_misses": 7638,
+          "unsupported_low": 2688,
+          "evidence_errors": 10326
+        }
+      },
+      "incomplete_or_unverified": {
+        "heap": {
+          "detections": 0,
+          "false_alerts": 0,
+          "false_clears": 6144,
+          "misses": 6240,
+          "unknown": 144,
+          "true_clears": 3072,
+          "observable_misses": 5376,
+          "unsupported_low": 2688,
+          "evidence_errors": 8064
+        },
+        "fs": {
+          "detections": 42,
+          "false_alerts": 0,
+          "false_clears": 6102,
+          "misses": 6198,
+          "unknown": 144,
+          "true_clears": 3072,
+          "observable_misses": 5334,
+          "unsupported_low": 2688,
+          "evidence_errors": 8022
+        }
+      },
+      "order_sensitive_cases": 0,
+      "doc_errors": 5760,
+      "candidate_detail_errors": null,
+      "incorrect_calls_by_mask": {
+        "both_counts": 768,
+        "stats_only": 768,
+        "health_only": 768,
+        "legacy_one": 0,
+        "no_counts": 864,
+        "hidden": 288,
+        "partial_visible": 288,
+        "conflict": 864,
+        "empty": 0,
+        "boolean_counter": 864,
+        "missing_heap": 864,
+        "missing_disk": 864,
+        "missing_docs": 864,
+        "invalid_heap": 864,
+        "invalid_disk": 858,
+        "invalid_docs": 864,
+        "malformed_node": 864,
+        "large_boundary": 768
+      },
+      "passes": false,
+      "mean_kernel_us": 29.048942901234568
+    },
+    "max": {
+      "calls": 12960,
+      "base_cases": 2592,
+      "all": {
+        "heap": {
+          "detections": 7776,
+          "false_alerts": 0,
+          "false_clears": 768,
+          "misses": 864,
+          "unknown": 144,
+          "true_clears": 4272,
+          "observable_misses": 0,
+          "unsupported_low": 2688,
+          "evidence_errors": 2688
+        },
+        "fs": {
+          "detections": 7776,
+          "false_alerts": 0,
+          "false_clears": 768,
+          "misses": 864,
+          "unknown": 144,
+          "true_clears": 4272,
+          "observable_misses": 0,
+          "unsupported_low": 2688,
+          "evidence_errors": 2688
+        }
+      },
+      "incomplete_or_unverified": {
+        "heap": {
+          "detections": 5376,
+          "false_alerts": 0,
+          "false_clears": 768,
+          "misses": 864,
+          "unknown": 144,
+          "true_clears": 3072,
+          "observable_misses": 0,
+          "unsupported_low": 2688,
+          "evidence_errors": 2688
+        },
+        "fs": {
+          "detections": 5376,
+          "false_alerts": 0,
+          "false_clears": 768,
+          "misses": 864,
+          "unknown": 144,
+          "true_clears": 3072,
+          "observable_misses": 0,
+          "unsupported_low": 2688,
+          "evidence_errors": 2688
+        }
+      },
+      "order_sensitive_cases": 0,
+      "doc_errors": 5760,
+      "candidate_detail_errors": null,
+      "incorrect_calls_by_mask": {
+        "both_counts": 0,
+        "stats_only": 0,
+        "health_only": 0,
+        "legacy_one": 0,
+        "no_counts": 864,
+        "hidden": 288,
+        "partial_visible": 288,
+        "conflict": 864,
+        "empty": 0,
+        "boolean_counter": 864,
+        "missing_heap": 864,
+        "missing_disk": 864,
+        "missing_docs": 864,
+        "invalid_heap": 288,
+        "invalid_disk": 288,
+        "invalid_docs": 864,
+        "malformed_node": 864,
+        "large_boundary": 0
+      },
+      "passes": false,
+      "mean_kernel_us": 10.675686728395062
+    },
+    "complete_max": {
+      "calls": 12960,
+      "base_cases": 2592,
+      "all": {
+        "heap": {
+          "detections": 4704,
+          "false_alerts": 0,
+          "false_clears": 0,
+          "misses": 3936,
+          "unknown": 5904,
+          "true_clears": 2352,
+          "observable_misses": 3072,
+          "unsupported_low": 0,
+          "evidence_errors": 3072
+        },
+        "fs": {
+          "detections": 4704,
+          "false_alerts": 0,
+          "false_clears": 0,
+          "misses": 3936,
+          "unknown": 5904,
+          "true_clears": 2352,
+          "observable_misses": 3072,
+          "unsupported_low": 0,
+          "evidence_errors": 3072
+        }
+      },
+      "incomplete_or_unverified": {
+        "heap": {
+          "detections": 2304,
+          "false_alerts": 0,
+          "false_clears": 0,
+          "misses": 3936,
+          "unknown": 5904,
+          "true_clears": 1152,
+          "observable_misses": 3072,
+          "unsupported_low": 0,
+          "evidence_errors": 3072
+        },
+        "fs": {
+          "detections": 2304,
+          "false_alerts": 0,
+          "false_clears": 0,
+          "misses": 3936,
+          "unknown": 5904,
+          "true_clears": 1152,
+          "observable_misses": 3072,
+          "unsupported_low": 0,
+          "evidence_errors": 3072
+        }
+      },
+      "order_sensitive_cases": 0,
+      "doc_errors": 0,
+      "candidate_detail_errors": null,
+      "incorrect_calls_by_mask": {
+        "both_counts": 0,
+        "stats_only": 0,
+        "health_only": 0,
+        "legacy_one": 0,
+        "no_counts": 768,
+        "hidden": 0,
+        "partial_visible": 256,
+        "conflict": 768,
+        "empty": 0,
+        "boolean_counter": 768,
+        "missing_heap": 0,
+        "missing_disk": 0,
+        "missing_docs": 0,
+        "invalid_heap": 576,
+        "invalid_disk": 576,
+        "invalid_docs": 0,
+        "malformed_node": 768,
+        "large_boundary": 0
+      },
+      "passes": false,
+      "mean_kernel_us": 10.80954475308642
+    },
+    "candidate": {
+      "calls": 12960,
+      "base_cases": 2592,
+      "all": {
+        "heap": {
+          "detections": 7776,
+          "false_alerts": 0,
+          "false_clears": 0,
+          "misses": 864,
+          "unknown": 2832,
+          "true_clears": 2352,
+          "observable_misses": 0,
+          "unsupported_low": 0,
+          "evidence_errors": 0
+        },
+        "fs": {
+          "detections": 7776,
+          "false_alerts": 0,
+          "false_clears": 0,
+          "misses": 864,
+          "unknown": 2832,
+          "true_clears": 2352,
+          "observable_misses": 0,
+          "unsupported_low": 0,
+          "evidence_errors": 0
+        }
+      },
+      "incomplete_or_unverified": {
+        "heap": {
+          "detections": 5376,
+          "false_alerts": 0,
+          "false_clears": 0,
+          "misses": 864,
+          "unknown": 2832,
+          "true_clears": 1152,
+          "observable_misses": 0,
+          "unsupported_low": 0,
+          "evidence_errors": 0
+        },
+        "fs": {
+          "detections": 5376,
+          "false_alerts": 0,
+          "false_clears": 0,
+          "misses": 864,
+          "unknown": 2832,
+          "true_clears": 1152,
+          "observable_misses": 0,
+          "unsupported_low": 0,
+          "evidence_errors": 0
+        }
+      },
+      "order_sensitive_cases": 0,
+      "doc_errors": 0,
+      "candidate_detail_errors": 0,
+      "incorrect_calls_by_mask": {
+        "both_counts": 0,
+        "stats_only": 0,
+        "health_only": 0,
+        "legacy_one": 0,
+        "no_counts": 0,
+        "hidden": 0,
+        "partial_visible": 0,
+        "conflict": 0,
+        "empty": 0,
+        "boolean_counter": 0,
+        "missing_heap": 0,
+        "missing_disk": 0,
+        "missing_docs": 0,
+        "invalid_heap": 0,
+        "invalid_disk": 0,
+        "invalid_docs": 0,
+        "malformed_node": 0,
+        "large_boundary": 0
+      },
+      "passes": true,
+      "mean_kernel_us": 10.193217592592593
+    }
+  },
+  "scope": "Synthetic snapshot contract only. Performance excludes parsing, I/O and event ingestion.",
+  "production_accepted": false,
+  "real_world_effect_authorized": false
+}

@@ -812,7 +812,11 @@ def run(root, output, manifest_sha256, policy):
             started = time.perf_counter()
             evidence = {"manifest_sha256": manifest_sha256, "policy": policy}
             try:
-                task = parse_json(read_bounded(confined_file(root, f"cases/{cid}/task.json")))
+                task_bytes = read_bounded(confined_file(root, f"cases/{cid}/task.json"))
+                try:
+                    task = parse_json(task_bytes)
+                except RecursionError as exc:
+                    raise ValueError("task metadata exceeds JSON nesting limit") from exc
                 if (task["schema_version"] != 1 or task["case_id"] != cid
                         or task["dataset"] != manifest["dataset"] or task["files"]["metrics"] != "metrics.csv"):
                     raise ValueError("case metadata mismatch")

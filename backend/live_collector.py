@@ -36,6 +36,7 @@ from opentelemetry.proto.collector.metrics.v1.metrics_service_pb2 import (
     ExportMetricsServiceRequest,
 )
 
+from backend.opensearch_stats import summarize as summarize_opensearch_nodes
 from backend.security_connectors import pseudonymize, sign_events_batch
 from backend.security_ingest import (
     IngestMetrics,
@@ -168,10 +169,11 @@ def _read_proc_metrics(pids: list[int] | None = None) -> ProcMetrics:
     }
     if os.name != "posix":
         return snapshot
+    # POSIX builds can omit either API. Keep independent readings available.
     try:
-        load1 = os.getloadavg()[0]
+        load1 = os.getloadavg()[0] if hasattr(os, "getloadavg") else None
         cpus = os.cpu_count()
-        if cpus and cpus > 0 and math.isfinite(load1) and load1 >= 0:
+        if load1 is not None and cpus and cpus > 0 and math.isfinite(load1) and load1 >= 0:
             raw_load_ratio = load1 / cpus
             if math.isfinite(raw_load_ratio):
                 snapshot["cpu_ratio"] = _bounded_ratio(raw_load_ratio)
@@ -180,6 +182,8 @@ def _read_proc_metrics(pids: list[int] | None = None) -> ProcMetrics:
                 snapshot["logical_cpu_count"] = cpus
     except (OSError, ValueError):
         pass
+    if not hasattr(os, "sysconf"):
+        return snapshot
     target_pids = [os.getpid()] if pids is None else list(dict.fromkeys(pids))
     rss_bytes = 0
     proc_count = 0
@@ -1512,8 +1516,8 @@ async def collect_opensearch_observations(
     events: list[SecurityEventV2] = []
     snap: dict[str, Any] = {
         "target": asset, "reachable": False, "cluster_status": None,
-        "api_latency_ms": None, "jvm_heap_pct": None, "fs_used_ratio": None,
-        "unassigned_shards": 0, "doc_count": 0,
+        "api_latency_ms": None, "unassigned_shards": 0,
+        **summarize_opensearch_nodes(None, {}),
     }
     async with _collector_http_client(base_url=base_url.rstrip("/"), timeout=timeout_s) as client:
         t0 = time.perf_counter()
@@ -1533,31 +1537,21 @@ async def collect_opensearch_observations(
             state.consecutive_failures[source] = 0
             state.last_success_by_source[source] = ts.isoformat()
 
+            stats_returned = False
             try:
                 rs = await client.get("/_nodes/stats/jvm,fs,indices")
                 if rs.status_code == 200:
-                    nodes = (rs.json().get("nodes") or {}).values()
-                    for nd in nodes:
-                        mem = ((nd.get("jvm") or {}).get("mem") or {}).get("heap_used_percent")
-                        if mem is not None:
-                            heap = float(mem)
-                            if math.isfinite(heap) and 0 <= heap <= 100:
-                                snap["jvm_heap_pct"] = heap
-                        fs_tot = ((nd.get("fs") or {}).get("total") or {})
-                        if "total_in_bytes" in fs_tot and "available_in_bytes" in fs_tot:
-                            total_b, avail_b = int(fs_tot["total_in_bytes"]), int(fs_tot["available_in_bytes"])
-                            if total_b > 0 and 0 <= avail_b <= total_b:
-                                snap["fs_used_ratio"] = round(1.0 - (avail_b / total_b), 4)
-                        count = ((nd.get("indices") or {}).get("docs") or {}).get("count")
-                        if count is not None:
-                            snap["doc_count"] = int(count)
-                        break
+                    stats_returned = True
+                    snap.update(summarize_opensearch_nodes(rs.json(), body))
             except Exception:  # noqa: BLE001
                 logging.getLogger(__name__).debug("Optional telemetry observation unavailable")
             node_bad = st == "red" or rh.status_code >= 500 or lat_ms > 2500.0
-            jvm_sat = (snap["jvm_heap_pct"] or 0.0) >= 92.0
+            jvm_sat = snap["jvm_heap_pct"] is not None and snap["jvm_heap_pct"] >= 92.0
             ev_nd = _stable_id("os-node", pseq, ts.isoformat(), st, round(lat_ms, 1), jvm_sat)
-            if state.remember(ev_nd):
+            # Preserve the health-only probe when optional stats are unavailable.
+            # A partial node reply cannot establish recovery for missing peers.
+            emit_node = node_bad or not stats_returned or snap["jvm_heap_pct"] is not None
+            if emit_node and state.remember(ev_nd):
                 events.append(SecurityEventV2(
                     version=2, tenant=tenant, source=source, event_id=ev_nd,
                     asset=asset, kind="metric", observed=ts,
@@ -1567,7 +1561,7 @@ async def collect_opensearch_observations(
                     error_rate=1.0 if node_bad else 0.0,
                     memory_ratio=_bounded_ratio(snap["jvm_heap_pct"] / 100.0) if snap["jvm_heap_pct"] is not None else None,
                 ))
-            fs_bad = (snap["fs_used_ratio"] or 0.0) >= 0.92
+            fs_bad = snap["fs_saturated"]
             ev_fs = _stable_id("os-fs", pseq, ts.isoformat(), fs_bad, snap["fs_used_ratio"])
             if snap["fs_used_ratio"] is not None and state.remember(ev_fs):
                 events.append(SecurityEventV2(
@@ -1575,7 +1569,7 @@ async def collect_opensearch_observations(
                     asset=storage_asset, kind="metric", observed=ts,
                     action="saturation" if fs_bad else "recovery",
                     outcome="failure" if fs_bad else "success",
-                    memory_ratio=_bounded_ratio(snap["fs_used_ratio"] or 0.0),
+                    memory_ratio=_bounded_ratio(snap["fs_used_ratio"]),
                 ))
         except Exception as exc:  # noqa: BLE001
             lat_ms = (time.perf_counter() - t0) * 1000.0

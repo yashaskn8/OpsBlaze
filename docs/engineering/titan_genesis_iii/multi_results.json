@@ -1,0 +1,871 @@
+{
+  "protocol_sha256": "d39d6f01a29631b646b4a21d83f9fcc06d35d3f3a16b49a5ad38a4ad4a82df0f",
+  "grader_sha256": "7eb226cf1802e64e49fcbb2458994c04efcbccd74b1f0e39195eea59e3ae82da",
+  "candidate_sha256": "8f4ff55e20eeb586386fd91aebfd52443b34c2b3974fd44d1305f52423231f85",
+  "predictions_sha256": "1dd7e732ba2fcffe86cb26a205e0e3378b496c366b1b5342353855f948666400",
+  "numpy": "2.5.5",
+  "python": "3.12.10",
+  "scores": {
+    "all": {
+      "candidate": {
+        "n": 2880,
+        "tp": 2407,
+        "fp": 142,
+        "fn": 1433,
+        "exact": 0.5395833333333333,
+        "family_error": 0.04895833333333333,
+        "family_errors": 141,
+        "ambiguous_trials": 178,
+        "ambiguous_nodes": 326,
+        "ambiguous_true_nodes": 150,
+        "micro_f1": 0.7534825481295977
+      },
+      "marginal": {
+        "n": 2880,
+        "tp": 1783,
+        "fp": 1140,
+        "fn": 2057,
+        "exact": 0.2972222222222222,
+        "family_error": 0.23368055555555556,
+        "family_errors": 673,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.5272807925476859
+      },
+      "conditional": {
+        "n": 2880,
+        "tp": 2057,
+        "fp": 151,
+        "fn": 1783,
+        "exact": 0.45555555555555555,
+        "family_error": 0.05173611111111111,
+        "family_errors": 149,
+        "ambiguous_trials": 183,
+        "ambiguous_nodes": 334,
+        "ambiguous_true_nodes": 153,
+        "micro_f1": 0.6802248677248677
+      },
+      "likelihood": {
+        "n": 2880,
+        "tp": 2360,
+        "fp": 123,
+        "fn": 1480,
+        "exact": 0.5375,
+        "family_error": 0.041666666666666664,
+        "family_errors": 120,
+        "ambiguous_trials": 172,
+        "ambiguous_nodes": 301,
+        "ambiguous_true_nodes": 134,
+        "micro_f1": 0.7464811007433181
+      }
+    },
+    "two": {
+      "candidate": {
+        "n": 1440,
+        "tp": 1833,
+        "fp": 62,
+        "fn": 1047,
+        "exact": 0.38819444444444445,
+        "family_error": 0.043055555555555555,
+        "family_errors": 62,
+        "ambiguous_trials": 110,
+        "ambiguous_nodes": 194,
+        "ambiguous_true_nodes": 88,
+        "micro_f1": 0.7677486910994764
+      },
+      "marginal": {
+        "n": 1440,
+        "tp": 1320,
+        "fp": 723,
+        "fn": 1560,
+        "exact": 0.09652777777777778,
+        "family_error": 0.29375,
+        "family_errors": 423,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.5362583790371724
+      },
+      "conditional": {
+        "n": 1440,
+        "tp": 1568,
+        "fp": 65,
+        "fn": 1312,
+        "exact": 0.2798611111111111,
+        "family_error": 0.04513888888888889,
+        "family_errors": 65,
+        "ambiguous_trials": 110,
+        "ambiguous_nodes": 194,
+        "ambiguous_true_nodes": 87,
+        "micro_f1": 0.6948814535785508
+      },
+      "likelihood": {
+        "n": 1440,
+        "tp": 1802,
+        "fp": 59,
+        "fn": 1078,
+        "exact": 0.38333333333333336,
+        "family_error": 0.04097222222222222,
+        "family_errors": 59,
+        "ambiguous_trials": 108,
+        "ambiguous_nodes": 179,
+        "ambiguous_true_nodes": 76,
+        "micro_f1": 0.7601771778105885
+      }
+    },
+    "chain": {
+      "candidate": {
+        "n": 480,
+        "tp": 423,
+        "fp": 10,
+        "fn": 217,
+        "exact": 0.6020833333333333,
+        "family_error": 0.020833333333333332,
+        "family_errors": 10,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.7884436160298229
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 292,
+        "fp": 150,
+        "fn": 348,
+        "exact": 0.28958333333333336,
+        "family_error": 0.23541666666666666,
+        "family_errors": 113,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.5397412199630314
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 363,
+        "fp": 9,
+        "fn": 277,
+        "exact": 0.5208333333333334,
+        "family_error": 0.01875,
+        "family_errors": 9,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.717391304347826
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 410,
+        "fp": 8,
+        "fn": 230,
+        "exact": 0.5895833333333333,
+        "family_error": 0.016666666666666666,
+        "family_errors": 8,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.775047258979206
+      }
+    },
+    "fork": {
+      "candidate": {
+        "n": 480,
+        "tp": 385,
+        "fp": 16,
+        "fn": 255,
+        "exact": 0.5395833333333333,
+        "family_error": 0.03333333333333333,
+        "family_errors": 16,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.7396733909702209
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 304,
+        "fp": 103,
+        "fn": 336,
+        "exact": 0.3875,
+        "family_error": 0.09166666666666666,
+        "family_errors": 44,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.5807067812798472
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 325,
+        "fp": 21,
+        "fn": 315,
+        "exact": 0.4666666666666667,
+        "family_error": 0.04375,
+        "family_errors": 21,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.6592292089249493
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 390,
+        "fp": 9,
+        "fn": 250,
+        "exact": 0.5541666666666667,
+        "family_error": 0.01875,
+        "family_errors": 9,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.7507218479307026
+      }
+    },
+    "colliders": {
+      "candidate": {
+        "n": 480,
+        "tp": 455,
+        "fp": 27,
+        "fn": 185,
+        "exact": 0.6291666666666667,
+        "family_error": 0.05625,
+        "family_errors": 27,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.8110516934046346
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 285,
+        "fp": 216,
+        "fn": 355,
+        "exact": 0.29375,
+        "family_error": 0.2604166666666667,
+        "family_errors": 125,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.49956178790534617
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 388,
+        "fp": 24,
+        "fn": 252,
+        "exact": 0.5291666666666667,
+        "family_error": 0.05,
+        "family_errors": 24,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.7376425855513308
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 425,
+        "fp": 20,
+        "fn": 215,
+        "exact": 0.59375,
+        "family_error": 0.041666666666666664,
+        "family_errors": 20,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.783410138248848
+      }
+    },
+    "sparse": {
+      "candidate": {
+        "n": 480,
+        "tp": 427,
+        "fp": 9,
+        "fn": 213,
+        "exact": 0.5979166666666667,
+        "family_error": 0.016666666666666666,
+        "family_errors": 8,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.7936802973977695
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 286,
+        "fp": 159,
+        "fn": 354,
+        "exact": 0.32916666666666666,
+        "family_error": 0.16875,
+        "family_errors": 81,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.5271889400921659
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 371,
+        "fp": 19,
+        "fn": 269,
+        "exact": 0.5020833333333333,
+        "family_error": 0.0375,
+        "family_errors": 18,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.7203883495145631
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 410,
+        "fp": 3,
+        "fn": 230,
+        "exact": 0.5833333333333334,
+        "family_error": 0.00625,
+        "family_errors": 3,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.7787274453941121
+      }
+    },
+    "confounded": {
+      "candidate": {
+        "n": 480,
+        "tp": 397,
+        "fp": 66,
+        "fn": 243,
+        "exact": 0.4666666666666667,
+        "family_error": 0.1375,
+        "family_errors": 66,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.7198549410698096
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 283,
+        "fp": 197,
+        "fn": 357,
+        "exact": 0.26666666666666666,
+        "family_error": 0.26458333333333334,
+        "family_errors": 127,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.5053571428571428
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 335,
+        "fp": 68,
+        "fn": 305,
+        "exact": 0.375,
+        "family_error": 0.13958333333333334,
+        "family_errors": 67,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.6423777564717162
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 389,
+        "fp": 83,
+        "fn": 251,
+        "exact": 0.46458333333333335,
+        "family_error": 0.16666666666666666,
+        "family_errors": 80,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.6996402877697842
+      }
+    },
+    "near_reverse": {
+      "candidate": {
+        "n": 480,
+        "tp": 320,
+        "fp": 14,
+        "fn": 320,
+        "exact": 0.40208333333333335,
+        "family_error": 0.029166666666666667,
+        "family_errors": 14,
+        "ambiguous_trials": 178,
+        "ambiguous_nodes": 326,
+        "ambiguous_true_nodes": 150,
+        "micro_f1": 0.6570841889117043
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 333,
+        "fp": 315,
+        "fn": 307,
+        "exact": 0.21666666666666667,
+        "family_error": 0.38125,
+        "family_errors": 183,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.5170807453416149
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 275,
+        "fp": 10,
+        "fn": 365,
+        "exact": 0.33958333333333335,
+        "family_error": 0.020833333333333332,
+        "family_errors": 10,
+        "ambiguous_trials": 183,
+        "ambiguous_nodes": 334,
+        "ambiguous_true_nodes": 153,
+        "micro_f1": 0.5945945945945946
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 336,
+        "fp": 0,
+        "fn": 304,
+        "exact": 0.4395833333333333,
+        "family_error": 0.0,
+        "family_errors": 0,
+        "ambiguous_trials": 172,
+        "ambiguous_nodes": 301,
+        "ambiguous_true_nodes": 134,
+        "micro_f1": 0.6885245901639344
+      }
+    },
+    "null": {
+      "candidate": {
+        "n": 480,
+        "tp": 0,
+        "fp": 17,
+        "fn": 0,
+        "exact": 0.9645833333333333,
+        "family_error": 0.035416666666666666,
+        "family_errors": 17,
+        "ambiguous_trials": 1,
+        "ambiguous_nodes": 2,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.0
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 0,
+        "fp": 22,
+        "fn": 0,
+        "exact": 0.9604166666666667,
+        "family_error": 0.03958333333333333,
+        "family_errors": 19,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.0
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 0,
+        "fp": 18,
+        "fn": 0,
+        "exact": 0.9625,
+        "family_error": 0.0375,
+        "family_errors": 18,
+        "ambiguous_trials": 1,
+        "ambiguous_nodes": 2,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.0
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 0,
+        "fp": 15,
+        "fn": 0,
+        "exact": 0.96875,
+        "family_error": 0.03125,
+        "family_errors": 15,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.0
+      }
+    },
+    "shift": {
+      "candidate": {
+        "n": 480,
+        "tp": 275,
+        "fp": 45,
+        "fn": 205,
+        "exact": 0.5083333333333333,
+        "family_error": 0.09375,
+        "family_errors": 45,
+        "ambiguous_trials": 58,
+        "ambiguous_nodes": 116,
+        "ambiguous_true_nodes": 58,
+        "micro_f1": 0.6875
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 306,
+        "fp": 316,
+        "fn": 174,
+        "exact": 0.29791666666666666,
+        "family_error": 0.3645833333333333,
+        "family_errors": 175,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.5553539019963702
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 278,
+        "fp": 49,
+        "fn": 202,
+        "exact": 0.50625,
+        "family_error": 0.1,
+        "family_errors": 48,
+        "ambiguous_trials": 63,
+        "ambiguous_nodes": 124,
+        "ambiguous_true_nodes": 62,
+        "micro_f1": 0.6889714993804213
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 263,
+        "fp": 40,
+        "fn": 217,
+        "exact": 0.5,
+        "family_error": 0.07708333333333334,
+        "family_errors": 37,
+        "ambiguous_trials": 56,
+        "ambiguous_nodes": 112,
+        "ambiguous_true_nodes": 56,
+        "micro_f1": 0.6717752234993615
+      }
+    },
+    "double_shift": {
+      "candidate": {
+        "n": 480,
+        "tp": 613,
+        "fp": 34,
+        "fn": 347,
+        "exact": 0.3645833333333333,
+        "family_error": 0.07083333333333333,
+        "family_errors": 34,
+        "ambiguous_trials": 58,
+        "ambiguous_nodes": 113,
+        "ambiguous_true_nodes": 58,
+        "micro_f1": 0.7629122588674548
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 603,
+        "fp": 390,
+        "fn": 357,
+        "exact": 0.16041666666666668,
+        "family_error": 0.42291666666666666,
+        "family_errors": 203,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.6175115207373272
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 627,
+        "fp": 35,
+        "fn": 333,
+        "exact": 0.38125,
+        "family_error": 0.07291666666666667,
+        "family_errors": 35,
+        "ambiguous_trials": 58,
+        "ambiguous_nodes": 113,
+        "ambiguous_true_nodes": 57,
+        "micro_f1": 0.7731196054254007
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 585,
+        "fp": 34,
+        "fn": 375,
+        "exact": 0.34375,
+        "family_error": 0.07083333333333333,
+        "family_errors": 34,
+        "ambiguous_trials": 56,
+        "ambiguous_nodes": 108,
+        "ambiguous_true_nodes": 56,
+        "micro_f1": 0.7409753008233059
+      }
+    },
+    "slope": {
+      "candidate": {
+        "n": 480,
+        "tp": 299,
+        "fp": 18,
+        "fn": 181,
+        "exact": 0.6,
+        "family_error": 0.035416666666666666,
+        "family_errors": 17,
+        "ambiguous_trials": 9,
+        "ambiguous_nodes": 14,
+        "ambiguous_true_nodes": 4,
+        "micro_f1": 0.7503136762860728
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 157,
+        "fp": 79,
+        "fn": 323,
+        "exact": 0.23541666666666666,
+        "family_error": 0.11666666666666667,
+        "family_errors": 56,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.43854748603351956
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 211,
+        "fp": 19,
+        "fn": 269,
+        "exact": 0.425,
+        "family_error": 0.0375,
+        "family_errors": 18,
+        "ambiguous_trials": 9,
+        "ambiguous_nodes": 14,
+        "ambiguous_true_nodes": 4,
+        "micro_f1": 0.5943661971830986
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 295,
+        "fp": 9,
+        "fn": 185,
+        "exact": 0.60625,
+        "family_error": 0.01875,
+        "family_errors": 9,
+        "ambiguous_trials": 8,
+        "ambiguous_nodes": 10,
+        "ambiguous_true_nodes": 2,
+        "micro_f1": 0.7525510204081632
+      }
+    },
+    "double_slope": {
+      "candidate": {
+        "n": 480,
+        "tp": 591,
+        "fp": 8,
+        "fn": 369,
+        "exact": 0.3875,
+        "family_error": 0.016666666666666666,
+        "family_errors": 8,
+        "ambiguous_trials": 25,
+        "ambiguous_nodes": 39,
+        "ambiguous_true_nodes": 14,
+        "micro_f1": 0.7581783194355356
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 285,
+        "fp": 102,
+        "fn": 675,
+        "exact": 0.06041666666666667,
+        "family_error": 0.15416666666666667,
+        "family_errors": 74,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.42316258351893093
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 401,
+        "fp": 11,
+        "fn": 559,
+        "exact": 0.17708333333333334,
+        "family_error": 0.022916666666666665,
+        "family_errors": 11,
+        "ambiguous_trials": 25,
+        "ambiguous_nodes": 39,
+        "ambiguous_true_nodes": 14,
+        "micro_f1": 0.5845481049562682
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 605,
+        "fp": 12,
+        "fn": 355,
+        "exact": 0.4083333333333333,
+        "family_error": 0.025,
+        "family_errors": 12,
+        "ambiguous_trials": 26,
+        "ambiguous_nodes": 36,
+        "ambiguous_true_nodes": 10,
+        "micro_f1": 0.7672796448953709
+      }
+    },
+    "mixed": {
+      "candidate": {
+        "n": 480,
+        "tp": 629,
+        "fp": 20,
+        "fn": 331,
+        "exact": 0.4125,
+        "family_error": 0.041666666666666664,
+        "family_errors": 20,
+        "ambiguous_trials": 27,
+        "ambiguous_nodes": 42,
+        "ambiguous_true_nodes": 16,
+        "micro_f1": 0.7818520820385333
+      },
+      "marginal": {
+        "n": 480,
+        "tp": 432,
+        "fp": 231,
+        "fn": 528,
+        "exact": 0.06875,
+        "family_error": 0.30416666666666664,
+        "family_errors": 146,
+        "ambiguous_trials": 0,
+        "ambiguous_nodes": 0,
+        "ambiguous_true_nodes": 0,
+        "micro_f1": 0.532347504621072
+      },
+      "conditional": {
+        "n": 480,
+        "tp": 540,
+        "fp": 19,
+        "fn": 420,
+        "exact": 0.28125,
+        "family_error": 0.03958333333333333,
+        "family_errors": 19,
+        "ambiguous_trials": 27,
+        "ambiguous_nodes": 42,
+        "ambiguous_true_nodes": 16,
+        "micro_f1": 0.7109940750493746
+      },
+      "likelihood": {
+        "n": 480,
+        "tp": 612,
+        "fp": 13,
+        "fn": 348,
+        "exact": 0.39791666666666664,
+        "family_error": 0.027083333333333334,
+        "family_errors": 13,
+        "ambiguous_trials": 26,
+        "ambiguous_nodes": 35,
+        "ambiguous_true_nodes": 10,
+        "micro_f1": 0.7722397476340694
+      }
+    }
+  },
+  "paired_95": {
+    "all": {
+      "marginal": {
+        "exact": [
+          0.22395833333333337,
+          0.25972222222222224
+        ],
+        "micro_f1": [
+          0.21220432835553882,
+          0.23957060242135503
+        ]
+      },
+      "conditional": {
+        "exact": [
+          0.07291666666666669,
+          0.09513888888888883
+        ],
+        "micro_f1": [
+          0.06508873137085903,
+          0.08154012036315865
+        ]
+      },
+      "likelihood": {
+        "exact": [
+          -0.01215277777777779,
+          0.01666666666666672
+        ],
+        "micro_f1": [
+          -0.0019720640196116686,
+          0.01659328940128687
+        ]
+      }
+    },
+    "two": {
+      "marginal": {
+        "exact": [
+          0.2652777777777778,
+          0.31805555555555554
+        ],
+        "micro_f1": [
+          0.2165543578458433,
+          0.24627183577351894
+        ]
+      },
+      "conditional": {
+        "exact": [
+          0.09027777777777779,
+          0.12569444444444444
+        ],
+        "micro_f1": [
+          0.06375135377480627,
+          0.08215485641898083
+        ]
+      },
+      "likelihood": {
+        "exact": [
+          -0.011805555555555569,
+          0.0222222222222222
+        ],
+        "micro_f1": [
+          -0.000773976052848832,
+          0.016349098883081076
+        ]
+      }
+    }
+  },
+  "costs": {
+    "candidate": {
+      "calls": 2880,
+      "wall_seconds": 8.013973600027384,
+      "cpu_seconds": 7.96875,
+      "wall_ms_p50_p95": [
+        2.644099999088212,
+        3.8959500005148575
+      ]
+    },
+    "marginal": {
+      "calls": 2880,
+      "wall_seconds": 4.335756200020114,
+      "cpu_seconds": 4.4375,
+      "wall_ms_p50_p95": [
+        1.401100000293809,
+        2.227349999520811
+      ]
+    },
+    "conditional": {
+      "calls": 2880,
+      "wall_seconds": 5.382735400067759,
+      "cpu_seconds": 5.15625,
+      "wall_ms_p50_p95": [
+        1.7546500002936227,
+        2.7249500011748746
+      ]
+    },
+    "likelihood": {
+      "calls": 2880,
+      "wall_seconds": 6.4387087999493815,
+      "cpu_seconds": 6.546875,
+      "wall_ms_p50_p95": [
+        2.1150499997020233,
+        3.228590001526754
+      ]
+    }
+  },
+  "numeric_input_bytes": 94208
+}

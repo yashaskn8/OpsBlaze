@@ -1,0 +1,32 @@
+{
+  "schema": "genesis-iii-w6-tetouan-v1",
+  "base": "15940cf4c43699b3f93013fe9b31134531563528",
+  "source": {
+    "citation": "Salam, A. & El Hibaoui, A. (2018). Power Consumption of Tetouan City [Dataset]. UCI Machine Learning Repository.",
+    "doi": "https://doi.org/10.24432/C5B034",
+    "license_record": "https://archive.ics.uci.edu/dataset/849/power+consumption+of+tetouan+city",
+    "license": "CC BY 4.0",
+    "terms": "https://creativecommons.org/licenses/by/4.0/",
+    "archive": "https://archive.ics.uci.edu/static/public/849/power+consumption+of+tetouan+city.zip",
+    "archive_sha256": "3c4bf684161180937043a9fb65701a83d44b740b0d42f0492b6e7aec57ddbbfe",
+    "csv": "Tetuan City power consumption.csv",
+    "csv_sha256": "ca8b2f30cf07dd872cb7f2aa45dac110ee38dbe5fc5910a6ff4bcc530dae3a40",
+    "changes": "Arithmetic mean of six consecutive ten-minute power readings for each completed publisher hour, separately for all three distribution zones. Original measurement scale. No weather inputs, interpolation or scaling."
+  },
+  "exposure": "Custodian downloaded one public archive and checked file identity, schema, timestamps and roster before locking this plan. No forecast scores or model development on this source. At the base revision, tracked text has no matches for either hash, Tetuan, Tetouan, Morocco, C5B034, static/public/849 or the Zone 1 column name. Prior electricity studies included household and transformer measurements. This is a distinct physical network, one city with three correlated series. Repository evidence cannot rule out unrecorded use elsewhere.",
+  "clock": "2017-01-01 00:00 through 2017-12-30 23:50 inclusive on the publisher clock. No timezone or real arrival latency inferred. Require all 52416 rows ordered on the exact grid and all three target columns finite and nonnegative.",
+  "split": "52 complete weeks per zone. First 26 weeks for warm-up and lag-one MAE scale, next 6 for continued online calibration only, final 20 for scoring. No hyperparameter selection on any split. Online updates continue as each measurement arrives in all splits.",
+  "dev_end": 4368,
+  "calibration_end": 5376,
+  "end": 8736,
+  "stride": 6,
+  "horizons": [1, 3, 6],
+  "origin": "Exclusive hourly index. Origin o sees only completed hours [0,o). Score target o+h-1 for all 560 origins per zone, at hours 00, 06, 12 and 18. Separate model per zone. No other series or future inputs visible to any method.",
+  "candidate": "analogue",
+  "methods": ["analogue", "online_raw", "seasonal_naive", "weekly_naive", "seasonal_median_7", "persistence", "rolling_mean_24", "opsblaze_incumbent", "opsblaze_guarded_direct"],
+  "baselines": "Genesis II StandaloneOnlineRaw and its daily seasonal naive arm with period 24. Weekly target lag, median of the previous seven daily target lags, last observation and trailing 24-hour arithmetic mean use the same horizon-specific RawResidualRank on the last 96 matured absolute errors. Until seven days of history are available use persistence for unavailable lags. Both native methods receive the last 360 hours at each held request, period 24, lower bound zero, default intervals. Incumbent step 3600 seconds.",
+  "scores": "Require 5040 finite ordered complete intervals per method for any superiority claim. Primary comparisons use pooled MAE and 90% Winkler score (width plus 20 times distance outside), equally weighted across all zones, origins and horizons. Also report RMSE, MASE scaled per zone on warm-up lag-one MAE, coverage, width and breakdowns by zone and horizon. No selective exclusions.",
+  "uncertainty": "Resample the same 20 target-week blocks with replacement across all zones, methods and horizons. 4000 NumPy default_rng draws with seed 20261229. Report paired candidate minus each baseline 95% percentile intervals for both primary losses. Require both upper endpoints below zero against every comparator for joint superiority. Descriptive within one site only. No independence across zones, guarantee of future coverage, or release qualification.",
+  "resources": "One chronological replay. Record CPU and wall time, call counts and latency quantiles. Streaming methods process every hour. Stateless native methods run only on requested origins. Cost totals reflect different schedules and a shared machine. No serving or memory bound inferred.",
+  "custody": "One frozen prediction run with local exclusive output. Pin the predictions before scoring. Publish only aggregate results, hashes and protocol. This shared workspace provides procedural separation, not an external blind review. After scoring this source is exposed."
+}

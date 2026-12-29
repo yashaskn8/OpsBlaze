@@ -1,0 +1,26 @@
+{
+  "base": "15940cf4c43699b3f93013fe9b31134531563528",
+  "candidate": "direct",
+  "candidate_sha256_lf": "34879b0af12b9a487ab6ff9bb7cd9db5919583a23a63b0d3ea5c43fb257c49b6",
+  "reference_sha256_lf": "8dd6dc1adad928d459d8037790a114a905b69de148672567c25ddef4b46756e0",
+  "source": {
+    "citation": "Easwaramoorthy, S. (2020). Seoul Bike Sharing Demand [Dataset]. UCI Machine Learning Repository.",
+    "doi": "https://doi.org/10.24432/C5F62R",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "archive": "https://archive.ics.uci.edu/static/public/560/seoul+bike+sharing+demand.zip",
+    "archive_sha256": "139e9908f0a3544bb222386855c9ce107e96467306bb8e4ce936aab59e7baac4",
+    "csv": "SeoulBikeData.csv",
+    "csv_sha256": "373339b71a8935d69e9af0abf26a70744632119862eeb3919efb389a7b749c60",
+    "projection": "All hourly Rented Bike Count observations without changes, including shutdowns and zeros. Publisher clock from 2017-12-01 00 through 2018-11-30 23. No exogenous inputs or publisher calendar fields."
+  },
+  "exposure": "Candidate author used synthetic inputs only. Separate scorer verified source identity, schema and the clock grid before scoring. No matches for either hash, Seoul or C5F62R at base. An earlier study used a different Washington DC dataset. One city, one demand series. Shared workspace, no external qualification.",
+  "dev_end": 4368,
+  "calibration_end": 5400,
+  "end": 8760,
+  "horizons": [1, 3, 6],
+  "stride": 6,
+  "split": "First 4368 hours for warmup and lag-one scale, 1032 more for continuing online updates, 20 full weeks held for scoring. All updates follow arrival order. No model selection. At exclusive origin o only values before o have arrived. Score o+h-1 at all 560 scheduled origins. Require all 1680 intervals finite, nonnegative and ordered from each method.",
+  "controls": "All nine methods of forecast_protocol.json, including analogue. Keep their original update rules and call schedules with the new calibration end. Record CPU, wall and call quantiles once on shared hardware. Native methods receive the last 360 observations at requests only. All streaming methods process every hour.",
+  "gate": "Require lower pooled MAE and 90% Winkler (width plus 20 times distance outside) against every control with both upper paired 95% percentile bounds below zero. Resample all horizons and methods together in 20 target-week blocks, NumPy default_rng seed 20261230, 4000 draws. Report coverage, width, RMSE and MASE, also by horizon. Within-site descriptive evidence only. Reject promotion if this fails. Passing still requires replication, operational qualification and safe runtime fit.",
+  "custody": "Freeze source pins, claim one local prediction file exclusively, print its digest before independent scoring. Recheck all pins. Publish only aggregates. Treat the source as exposed after scoring."
+}

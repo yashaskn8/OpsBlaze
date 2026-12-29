@@ -1,0 +1,21 @@
+{
+  "base": "15940cf4c43699b3f93013fe9b31134531563528",
+  "source": {
+    "citation": "Godahewa, R., Bergmeir, C., Webb, G., Hyndman, R. and Montero-Manso, P. (2021). Australian Electricity Demand Dataset v1. Zenodo.",
+    "doi": "https://doi.org/10.5281/zenodo.4659727",
+    "license": "https://creativecommons.org/licenses/by/4.0/",
+    "archive": "https://zenodo.org/records/4659727/files/australian_electricity_demand_dataset.zip",
+    "archive_sha256": "b1439c28a631766bd05ee327f1f430a887b9f53b38a8cd5c0769ded1fd4aaf5a",
+    "member": "australian_electricity_demand_dataset.tsf",
+    "member_sha256": "73af0efd30a102d63b7e4ae2972ced64d4172eba20cfd4614016a8c83a748c7f",
+    "grid": "All five regions, first 52 complete weeks from 2014-01-01. Sum each adjacent pair of half-hour energy values from offsets [210384,227856) on the publisher grid into hourly operational demand less industrial load. No interpolation. QUN is the publisher key for Queensland.",
+    "provenance": "Separate custodian checked all 87360 selected observations against the dated, ordered OperationalLessIndustrial columns under https://github.com/tidyverts/tsibbledata/tree/b0aac10158b87a317dbf31288a74651d5190a9d4/data-raw/vic_elec (2015 files). No mismatch. Earlier revisions before these records remain unknown. A sign check failed outside the selected period for Tasmania in 2005."
+  },
+  "exposure": "Distinct source and network. No local base-history match for publisher hashes, DOI identifiers or dataset names. Candidate author had aggregate results of the prior Tetouan and Seoul experiments and synthetic development data. Data selection and grading by other workers on the same host. No claim of external independence.",
+  "states": ["NSW", "VIC", "QUN", "SA", "TAS"],
+  "candidate": "adaptive",
+  "comparators": "All nine methods in forecast_protocol.json plus direct from direct_protocol.json and an equal-weight mean of the direct, analogue and online_raw forecast triples. All rules from those controls unchanged. No inter-state features.",
+  "grid": "Follow forecast_protocol.json for hourly origins, horizons (1,3,6), stride six, calibration, warm-up and control calls. Five series times 560 origins times three horizons. All 8400 finite nonnegative ordered intervals required from every method. Separate models see each series strictly in sequence, only through origin minus one. One prediction file locked before scoring.",
+  "primary": "Equal-weight mean across regions of MAE and 90% Winkler each divided by that region's warm-up lag-one MAE. Require strict superiority of adaptive over each of eleven controls on BOTH primary losses. Paired percentile 95% upper bounds must all be negative, 4000 NumPy default_rng(20261231) resamples of 20 target weeks jointly over all five series, methods and horizons. Report unscaled metrics by region and horizon, empirical coverage and costs. No post-hoc reweighting.",
+  "scope": "One related electricity network, within-network descriptive comparisons only. No production eligibility, cross-enterprise evidence or guarantees. Cost of the fixed mean excludes model calls that are individually recorded. Shared-host timings are illustrative."
+}

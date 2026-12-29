@@ -1,0 +1,20 @@
+{
+  "schema": "genesis-iii-opensearch-synthetic-v1",
+  "base": "15940cf4c43699b3f93013fe9b31134531563528",
+  "candidate_sha256": "35c833ce5f1c722ec8f124259a1c4f2e21e1378f2895782ba28784451c6d9880",
+  "grader_sha256": "c3d7b3e06f9f9a769a221cd7347e633e6898b3155ba9b52dab42ad7cc51415e1",
+  "custody": "Grader author inspected incumbent and received candidate contract and digest only. LF-normalized sources pinned before candidate inspection or scoring. Procedural separation on shared workspace. No live cluster, external side effects or release inference.",
+  "seed": 2035959333,
+  "repeats": 16,
+  "sources": [
+    "https://docs.opensearch.org/latest/api-reference/nodes-apis/nodes-stats/",
+    "https://docs.opensearch.org/latest/api-reference/cluster-api/cluster-health/"
+  ],
+  "semantics": "Heap is node JVM percent. Disk is one minus JVM-available bytes over total on that node. Use exact rational comparison at 23/25 and heap at 92 percent inclusive. These are existing local cutoffs. Document count sums available per-node totals only with full field coverage, potentially including replicas. A single node with no counts retains legacy support. Otherwise require at least one matching count source and every supplied count valid. Concurrent membership and atomically consistent snapshots cannot be inferred.",
+  "design": "Sixteen fresh pairs of cold nodes with a third node crossing 91, 92, 100 percent heap and 91.999, 92, 99 percent disk. Eighteen reply variants per combination, all node order permutations. Includes one byte below threshold on a 10^18 byte store, one legacy node, zero nodes, single or conflicting count sources, hidden hotspot twins, lost benign node, invalid count type, malformed node and independently missing or invalid fields. Hidden values never passed to a method.",
+  "comparators": "First emulates the existing healthy and low-latency cluster path including heap recovery on missing heap, no action on missing disk, display rounding before threshold and zero document fallback. Mean and max apply exact thresholds to valid visible fields and sum available counts. Complete max additionally requires verified roster and all observations for each field.",
+  "scoring": "Compare every call against the latent cluster. Misses include high truth with either unknown or explicit clear. False clears require an explicit clear against high truth. Unsupported low counts explicit clears when available evidence cannot establish a low. Observable misses count failures to report directly visible overload. Evidence errors score the decision against a separate masked oracle. Incomplete or unverified includes any incomplete field or unverifiable roster. Summaries weight every permutation equally. Twins, masks and orders are dependent, so report exact design counts without population intervals.",
+  "gate": "Every masked oracle decision, display, completeness bit and document count must match, independent of order. No implementation may meet the contract by always abstaining. Compare against every baseline without selection or tuning. Kernel times are descriptive, including comparator emulation and excluding fixture construction.",
+  "production_accepted": false,
+  "real_world_effect_authorized": false
+}

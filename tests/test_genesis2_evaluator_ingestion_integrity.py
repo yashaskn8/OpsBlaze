@@ -97,6 +97,17 @@ def test_nested_nonobject_case_retains_roster_and_next_independent_case(tmp_path
     assert rows[1][1] == ["db_cpu"] and rows[1][2]["state"] == "RANKED"
 
 
+def test_nested_metadata_in_an_otherwise_valid_task_is_quarantined(tmp_path):
+    case = _case(tmp_path)
+    normal = json.dumps(TASK)
+    nested = '{"extra":' + "[" * 5000 + "0" + "]" * 5000 + "," + normal[1:]
+    (case / "task.json").write_text(nested)
+    [(cid, ranks, meta)] = _run(tmp_path, ["case-a"])
+    assert cid == "case-a" and ranks == []
+    assert meta["state"] == "UNUSABLE_CASE"
+    assert "metrics_sha256" not in meta
+
+
 @pytest.mark.parametrize("raw", [
     b"time,time,db_cpu,api_cpu\n" + b"".join(
         f"{i},{10+i},{1 if i<3 else 8},1\n".encode() for i in range(6)

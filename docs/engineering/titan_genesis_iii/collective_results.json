@@ -1,0 +1,275 @@
+{
+  "baseline": "15940cf4c43699b3f93013fe9b31134531563528",
+  "scope": "Retrospective OPS-Lite aggregate referral decisions only. Each round has 12 injected and 12 normal windows. No case data, scores, fitting, threshold changes or new evaluation.",
+  "inputs_lf_sha256": {
+    "W4_COLLECTIVE_ADJUDICATION.json": "634aadea95a38265afa53bc98b76690d9feda4b0d7e5ec159c493dce5497ba3a",
+    "W4_ROUND2_ADJUDICATION.json": "b4b6c09d5f4c246c166debf43de5e10b11e7c761da856a4d6c74dc960f942aaa"
+  },
+  "round1": {
+    "fused_bits": {
+      "arms": [
+        "card:dependence",
+        "card:regularized",
+        "card:simple_mean",
+        "card:simple_max",
+        "card:strict_majority"
+      ],
+      "distance_constraints": 7,
+      "shared_misses": [
+        1,
+        2
+      ],
+      "shared_nonreferrals_on_normals": [
+        6,
+        7
+      ],
+      "tp_ceiling_by_fp_cap": [
+        7,
+        7,
+        7,
+        7,
+        10,
+        11,
+        11,
+        11,
+        11,
+        11,
+        11,
+        12,
+        12
+      ]
+    },
+    "proof": "Mean, max and regularized fire only where dependence fires. Each disagreement count equals the difference in alert totals. Outside dependence, only majority can distinguish windows. Its positive bit there costs at least 5 minus 1 false referrals and its negative bit costs at least 12 minus 5 minus 1. Up to three false referrals therefore allow at most the seven dependence hits. Historical strongest already has seven hits at zero false referrals.",
+    "comparators": {
+      "card:dependence": {
+        "balanced_accuracy": 0.75,
+        "f1": 0.7,
+        "fn": 5,
+        "fp": 1,
+        "numeric_output_count": 24,
+        "positive_alerts": 8,
+        "tn": 11,
+        "tp": 7
+      },
+      "card:regularized": {
+        "balanced_accuracy": 0.5833333333333334,
+        "f1": 0.2857142857142857,
+        "fn": 10,
+        "fp": 0,
+        "numeric_output_count": 24,
+        "positive_alerts": 2,
+        "tn": 12,
+        "tp": 2
+      },
+      "card:simple_mean": {
+        "balanced_accuracy": 0.7083333333333333,
+        "f1": 0.631578947368421,
+        "fn": 6,
+        "fp": 1,
+        "numeric_output_count": 24,
+        "positive_alerts": 7,
+        "tn": 11,
+        "tp": 6
+      },
+      "card:simple_max": {
+        "balanced_accuracy": 0.625,
+        "f1": 0.47058823529411764,
+        "fn": 8,
+        "fp": 1,
+        "numeric_output_count": 24,
+        "positive_alerts": 5,
+        "tn": 11,
+        "tp": 4
+      },
+      "card:strict_majority": {
+        "balanced_accuracy": 0.7083333333333334,
+        "f1": 0.7407407407407407,
+        "fn": 2,
+        "fp": 5,
+        "numeric_output_count": 24,
+        "positive_alerts": 15,
+        "tn": 7,
+        "tp": 10
+      },
+      "historical:strongest": {
+        "balanced_accuracy": 0.7916666666666667,
+        "f1": 0.7368421052631579,
+        "fn": 5,
+        "fp": 0,
+        "numeric_output_count": 24,
+        "positive_alerts": 7,
+        "tn": 12,
+        "tp": 7
+      },
+      "native:best_dev": {
+        "balanced_accuracy": 0.7083333333333333,
+        "f1": 0.7586206896551724,
+        "fn": 1,
+        "fp": 6,
+        "numeric_output_count": 24,
+        "positive_alerts": 17,
+        "tn": 6,
+        "tp": 11
+      }
+    },
+    "decision": "PARTIAL_REPRESENTATION_RECOVERY; COLLECTIVE_SUPERIORITY_NOT_ESTABLISHED; REGULARIZED_CHALLENGER_REJECTED; DEPENDENCE_RESEARCH_ONLY"
+  },
+  "round2": {
+    "fused_bits": {
+      "arms": [
+        "semantic:conditional",
+        "semantic:simple_mean",
+        "semantic:strict_majority"
+      ],
+      "distance_constraints": 2,
+      "shared_misses": [
+        9,
+        9
+      ],
+      "shared_nonreferrals_on_normals": [
+        9,
+        9
+      ],
+      "tp_ceiling_by_fp_cap": [
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        3,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "proof": [
+      "Mean differs from conditional only by removing its two false referrals. Majority differs only by losing two hits and adding one false referral. This follows because each Hamming distance equals the sum of absolute TP and FP differences.",
+      "The all-zero fused vector thus contains nine incidents outside conditional and nine normals outside majority. A deterministic rule accepting any of these nine incidents also accepts all nine normals.",
+      "Metrics and conditional share (20 + 5 - 15) / 2 = 5 alerts. Metrics therefore contains every conditional alert, leaving seven more incidents with metrics alone. At least 10 minus 3 normals have that same pattern. With up to five false referrals even all producer bits allow at most 12 minus 7 hits. Previous card dependence achieved eight hits at five false referrals."
+    ],
+    "identical_to_conditional": [
+      "semantic:regularized",
+      "semantic:dependence",
+      "semantic:simple_max",
+      "semantic:family:traces",
+      "semantic:strongest_dev"
+    ],
+    "constant_zero": "semantic:family:logs",
+    "with_individual_producer_bits": {
+      "arms": [
+        "semantic:conditional",
+        "semantic:simple_mean",
+        "semantic:strict_majority",
+        "semantic:family:metrics"
+      ],
+      "distance_constraints": 3,
+      "shared_misses": [
+        2,
+        2
+      ],
+      "shared_nonreferrals_on_normals": [
+        1,
+        2
+      ],
+      "tp_ceiling_by_fp_cap": [
+        3,
+        5,
+        5,
+        5,
+        5,
+        5,
+        5,
+        10,
+        10,
+        12,
+        12,
+        12,
+        12
+      ]
+    },
+    "comparators": {
+      "semantic:conditional": {
+        "balanced_accuracy": 0.5416666666666667,
+        "f1": 0.35294117647058826,
+        "fn": 9,
+        "fp": 2,
+        "numeric_output_count": 24,
+        "positive_alerts": 5,
+        "tn": 10,
+        "tp": 3
+      },
+      "semantic:simple_mean": {
+        "balanced_accuracy": 0.625,
+        "f1": 0.4,
+        "fn": 9,
+        "fp": 0,
+        "numeric_output_count": 24,
+        "positive_alerts": 3,
+        "tn": 12,
+        "tp": 3
+      },
+      "semantic:strict_majority": {
+        "balanced_accuracy": 0.4166666666666667,
+        "f1": 0.125,
+        "fn": 11,
+        "fp": 3,
+        "numeric_output_count": 24,
+        "positive_alerts": 4,
+        "tn": 9,
+        "tp": 1
+      },
+      "semantic:family:metrics": {
+        "balanced_accuracy": 0.5,
+        "f1": 0.625,
+        "fn": 2,
+        "fp": 10,
+        "numeric_output_count": 24,
+        "positive_alerts": 20,
+        "tn": 2,
+        "tp": 10
+      },
+      "previous:card:dependence": {
+        "balanced_accuracy": 0.625,
+        "f1": 0.64,
+        "fn": 4,
+        "fp": 5,
+        "numeric_output_count": 24,
+        "positive_alerts": 13,
+        "tn": 7,
+        "tp": 8
+      },
+      "previous:native:best_dev": {
+        "balanced_accuracy": 0.6666666666666666,
+        "f1": 0.7333333333333333,
+        "fn": 1,
+        "fp": 7,
+        "numeric_output_count": 24,
+        "positive_alerts": 18,
+        "tn": 5,
+        "tp": 11
+      }
+    },
+    "decision": "REJECTED_SEMANTIC_AND_CONDITIONAL_ACCURACY_CHALLENGERS; RETAIN_BASELINES; VALIDATED_SEPARATE_GRAPH_AND_QUERY_PROVENANCE_CONTRACTS"
+  },
+  "method": "Integer counts by class and referral pattern match each listed TP/FP and every published distance to the panel reference (also regularized in round one). Bounds use these constraints only. All-zero cell extrema give shared misses and shared normal nonreferrals. Array index is maximum false referrals from 0 through 12. Each entry maximizes TP over compatible tables and one binary choice per pattern shared across classes.",
+  "limits": "Optimistic ceilings may use different tables per cap. No decoder is learned or emitted. No sampling interval or transfer inference. Missing outputs count as nonreferrals only. Continuous scores, provenance, system identity, new evidence and randomized rules lie outside the bound. Native roles have different inputs.",
+  "interpretation": "Retain frozen rejections. Reweighting the same referral bits cannot close the second-round gap at the old false-referral burden. A future study needs information that separates those identical vectors and fresh disjoint evaluation.",
+  "references": {
+    "shared errors as motivation only": "https://proceedings.mlr.press/v267/kim25e.html",
+    "event pattern optimization": "https://doi.org/10.4230/LIPIcs.ESA.2026.129",
+    "integer solver": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.milp.html"
+  },
+  "promotion_eligible": false,
+  "production_accepted": false,
+  "real_world_effect_authorized": false,
+  "cost": {
+    "wall_seconds": 0.5948438999985228,
+    "cpu_seconds": 0.9375,
+    "scipy": "1.18.1",
+    "scope": "aggregate audit after imports, excluding serialization"
+  }
+}

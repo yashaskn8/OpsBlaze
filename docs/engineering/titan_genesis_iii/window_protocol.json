@@ -1,0 +1,36 @@
+{
+  "schema": "genesis-iii-bounded-hourly-v1",
+  "base": "15940cf4c43699b3f93013fe9b31134531563528",
+  "source": {
+    "citation": "Koumar J, Hynek K, Čejka T and Šiška P. CESNET-TimeSeries24. Scientific Data 12, 338 (2025).",
+    "article": "https://doi.org/10.1038/s41597-025-04603-x",
+    "record": "https://zenodo.org/records/13382427",
+    "license": "CC BY 4.0",
+    "terms": "https://creativecommons.org/licenses/by/4.0/",
+    "version": "v1, 2024-09-27",
+    "archive": "https://zenodo.org/records/13382427/files/institutions.tar.gz",
+    "retrieval": "The custodian streamed the first 1048576 bytes only, extracting the complete first hourly institutional series. The archive prefix pin does not verify the whole archive.",
+    "prefix_sha256": "d582ae5bfd4ca89c2b4f6e8ab0b32352351130791b757f7636850ed6d10bb27a",
+    "member": "institutions/agg_1_hour/0.csv",
+    "measurement_sha256": "82e391a80af9428e4538a29571766bde0a621bc4d38ba55cb3bb731f26e7710d",
+    "clock_archive": "https://zenodo.org/records/13382427/files/times.tar.gz",
+    "clock_archive_sha256": "f1b0c8e20127df0646379d583dd798f84b252c9e1c82595eed207c4a3d5e1280",
+    "clock_member": "times/times_1_hour.csv",
+    "clock_sha256": "24edaf15368e227f9a44d5e590f1dc0124ba52fd346397e41ab5a0bf3ba18e2d",
+    "changes": "Only n_bytes, unscaled hourly aggregate bytes. Check exact publisher UTC clock and retain complete weeks after the missing bucket. No interpolation, covariates, IP-level data, log transform or missingness flags."
+  },
+  "scope": "One institution chosen by file order before examining values. The source custodian reported no historical repository match for the dataset name, DOI or pins. Hourly totals are the target. Gaps at finer resolution and unknown arrival times preclude claiming complete continuous capture or online availability. A fresh local replay cannot establish external blinding or generality across institutions.",
+  "grid": "Require id_time 0 through 6717 hourly from 2023-10-09 UTC, with only 480 missing in measurements. Keep full UTC weeks [504,6552). Last 24 complete target weeks start at ID 2520 on 2024-01-22. For week w from zero, issue at exclusive origin o = 2520 + 168*w + 6*((w mod 7) + 7*j) for j=0,1,2,3. Targets are o+h-1 at horizons h=1,3,6. This covers every six-hour phase over each seven weeks. Count all 96 calls and 288 targets per method. Sampling is fixed in advance, with no zero or outlier exclusions.",
+  "inputs": "Each call receives a new list of exactly 500 completed hourly values [o-500,o). Stateful comparators are rebuilt and replayed over those observations only. Past scored targets may enter later histories. Target-week scoring begins after the complete prediction panel digest is computed. No additional model selection.",
+  "controls": "Production forecast_series uses defaults with step_seconds=3600, lower_bound=0.0 and horizons=(1,3,6), including automatic seasonality. Preserve default guarded_direct, direct, adaptive, analogue and online_raw. Daily and weekly naive, seven-day seasonal median and persistence use separate 90% empirical absolute error ranks on the last 96 matured errors per horizon. Daily period is 24 and lower bound zero. Each streaming control consumes all 500 slots including calibration.",
+  "control_sha256_lf": {
+    "scripts/genesis3_independent.py": "8dd6dc1adad928d459d8037790a114a905b69de148672567c25ddef4b46756e0",
+    "scripts/genesis3_direct.py": "34879b0af12b9a487ab6ff9bb7cd9db5919583a23a63b0d3ea5c43fb257c49b6",
+    "scripts/genesis3_adaptive.py": "d9f22b075d1428d8491b54f0c16d0b2fe9c81b601386285eea6169144e72f6de"
+  },
+  "evaluation": "Primary losses are mean absolute error and 90% Winkler score, width plus 20 times distance outside. Weight all origin-horizon pairs equally. Report pooled and per-horizon MAE, RMSE, coverage and width. MASE uses the initial 500 hours of history at the first request. Reject missing, negative, unordered or nonfinite triples.",
+  "uncertainty": "4000 paired bootstrap draws with NumPy default_rng(915933963), resampling 24 whole target weeks with replacement across every method and horizon. Report 95% percentile limits on mean loss differences, candidate minus control, and candidate pooled coverage. Overlapping histories and week dependence remain. These descriptive intervals do not correct for multiple comparisons.",
+  "efficiency": "One BLAS thread. Rotate method order. Include forecast construction and all in-window updates in wall and process CPU times. Exclude common list slicing and scoring. Report totals and wall p50 and p95 per call. Shared host CPU clock granularity limits interpretation. These are bounded independent requests, not incremental streaming latencies.",
+  "decision": "Require strictly negative upper endpoints for both primary losses against all ten controls. Also require observed coverage in [0.85,0.95] pooled and at each horizon, and no increase in CPU total, wall total, wall p50 or wall p95 versus the incumbent. These local screens cannot establish production eligibility or change any release gate.",
+  "custody": "Separate data custodian, grader and candidate author in a shared workspace. Freeze protocol, judge and candidate hashes before measuring. No rerun based on outcomes. Publish aggregates, per-week means and pins only."
+}

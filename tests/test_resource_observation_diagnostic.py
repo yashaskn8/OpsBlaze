@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime, timedelta
+from types import SimpleNamespace
 from unittest import TestCase
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from backend import live_collector
 from backend.resource_observation_diagnostic import resource_observation_diagnostic
@@ -54,11 +55,12 @@ def proc_fixture(content: str):
 
 def host_snapshot(load: float):
     state = live_collector.CollectorState()
+    linux = SimpleNamespace(
+        name="posix", getloadavg=lambda: (load, 0., 0.), cpu_count=lambda: 4, sysconf=lambda _: 4096,
+    )
     with (
-        patch.object(live_collector.os, "getloadavg", return_value=(load, 0., 0.)),
-        patch.object(live_collector.os, "cpu_count", return_value=4),
-        patch.object(live_collector.os, "sysconf", return_value=4096),
-        patch.object(live_collector.Path, "read_text", autospec=True, side_effect=lambda p, **_: proc_fixture(str(p))),
+        patch.object(live_collector, "os", linux),
+        patch.object(live_collector.Path, "read_text", autospec=True, side_effect=lambda p, **_: proc_fixture(p.as_posix())),
         patch.object(live_collector, "_read_local_tcp_connections", return_value={"established": 1, "listen": 1}),
     ):
         m1, n1, _ = live_collector.collect_host_and_network_observations(
@@ -87,11 +89,28 @@ class TestResourceObservationDiagnostic(TestCase):
         self.assertIs(boundary["proc"]["load_ratio_censored"], False)
 
     def test_unavailable_load_keeps_unknown(self):
-        with patch.object(live_collector.os, "getloadavg", side_effect=OSError):
+        linux = SimpleNamespace(name="posix", getloadavg=Mock(side_effect=OSError))
+        with patch.object(live_collector, "os", linux):
             snapshot = live_collector._read_proc_metrics([])
+        linux.getloadavg.assert_called_once_with()
         self.assertIsNone(snapshot["cpu_ratio"])
         self.assertIsNone(snapshot["load1_per_logical_cpu"])
         self.assertIsNone(snapshot["load_ratio_censored"])
+
+    def test_non_posix_host_cannot_report_linux_recovery_or_freshness(self):
+        state = live_collector.CollectorState(consecutive_high_load=1)
+        with patch.object(live_collector, "os", SimpleNamespace(name="nt")):
+            metrics, network, snapshot = live_collector.collect_host_and_network_observations(
+                tenant="tenant", metric_source="host", net_source="net", state=state, now=END,
+            )
+        self.assertEqual((metrics, network), ([], []))
+        self.assertIsNone(snapshot["proc"]["cpu_ratio"])
+        self.assertIsNone(snapshot["proc"]["memory_ratio"])
+        self.assertIsNone(snapshot["proc"]["load_ratio_censored"])
+        self.assertEqual(snapshot["tcp"], {"established": None, "listen": None})
+        self.assertEqual(state.last_success_by_source, {})
+        self.assertEqual(state.consecutive_failures, {"host": 1, "net": 1})
+        self.assertEqual(state.consecutive_high_load, 0)
 
     def test_retains_resource_change_without_altering_primary_alerts(self):
         normal, changed = metric_rows(), metric_rows(changed=True)

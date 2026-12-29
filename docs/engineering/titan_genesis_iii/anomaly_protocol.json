@@ -1,0 +1,16 @@
+{
+  "scope": "Frozen before scoring. A controlled physical transfer study, with no production or enterprise qualification.",
+  "baseline_revision": "15940cf4c43699b3f93013fe9b31134531563528",
+  "source": "Tran, Thanh Trang and Tran, Nhut Tam (2026). A Real Controlled-Fault Benchmark for Power-Anomaly Detection and Identification on IoT Edge Nodes. Version 1.0.0. https://doi.org/10.5281/zenodo.20565892",
+  "license": "CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "publisher_md5": "a18e70608f4a172e39ed1fd3f9aceeb6",
+  "exposure": "No DOI identifier, archive name, archive checksum, PZEM-004T or three-station match in tracked text at the baseline. External prior exposure cannot be ruled out. The candidate developer used only the three exposed SMD development machines. A separate scorer selected this source after development and before inspecting outcomes.",
+  "candidate": "signed_root",
+  "candidate_lf_sha256": "bac36d101846d6e288b525cff90b1bf81a418be3782c31399f0baacd5295ccba",
+  "baselines": ["marginal", "dual_huber", "multivariate_quad", "fast_reference", "fast_reference_gate"],
+  "inputs": "Use all three 1 Hz station series separately. Raw voltage, current, active power, frequency and power factor only. Exclude counters, quality flags, labels and engineered features. Never condition inclusion on outcomes. Fill missing measurements only by carrying prior observed values. Reject unsupported grids, absent leading values or incomplete rosters.",
+  "clock": "Each station has exactly 604800 samples. First 43200 fit, next 43200 calibration and twelve successive 43200-sample test blocks. Fixed fit, fixed calibration, all methods restart their causal smoothing state each block to honor the 50000 row cap. Score stitched test decisions, including block boundaries. These histories may contain anomalies.",
+  "decisions": "Strict score above calibration q99 higher. The existing fast_reference_gate adds a q90 release. Require finite scores and flags at all 1555200 test points per method. Freeze predictions before parsing labels.",
+  "evaluation": "Primary macro average precision and pooled strict event F1 must both beat every matched baseline without increasing pooled point false positive rate versus the best AP baseline. Also report per-station ranking, prevalence, point confusion, false and duplicate starts, delay on detected episodes, missed episodes and CPU time. A hit requires an alert start within a contiguous positive run, at most once per run. No point adjustment. Three related stations cannot establish generalization.",
+  "promotion_eligible": false
+}
