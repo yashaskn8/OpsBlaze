@@ -25,7 +25,7 @@ from backend.investigator.evidence_model import build_evidence_record
 from backend.investigator.latent_discovery import classify_common_cause_structure, discover_latent_pag
 from backend.investigator.recovery_planner import build_recovery_plan, verify_recovery_plan_integrity
 from backend.investigator.scm_solver import localize_scm, summarize_scm_diagnostics
-from backend.security_forecasting import predict_incident_onsets
+from backend.investigator.predictive_engine import predict_incident_onsets
 
 NOW = datetime(2026, 9, 1, 12, 0, 0, tzinfo=UTC)
 

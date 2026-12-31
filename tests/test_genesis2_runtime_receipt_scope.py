@@ -324,8 +324,11 @@ def test_adaptive_queue_hints_only_reorder_registered_interfaces():
         logs_endpoint="http://127.0.0.1:9/logs",
     )
     health = json.dumps({"services": {"api": {"e": "config mismatch and queue overload", "s": "X"}}})
+    # Genesis VIII intentionally moved un-self-reported resource/log/dependency
+    # probes ahead of health-hinted ops.config (commit 34138ad); hints still
+    # only reorder registered interfaces and malformed JSON falls back safely.
     assert runtime._select_adaptive_queue(health, config, ["PROBE_HEALTH_FIRST"]) == [
-        "ops.config", "ops.resources", "ops.dependencies", "ops.logs",
+        "ops.resources", "ops.dependencies", "ops.config", "ops.logs",
     ]
     assert runtime._select_adaptive_queue("bad json", config, ["PROBE_HEALTH_FIRST"]) == [
         "ops.dependencies", "ops.config", "ops.resources", "ops.logs",

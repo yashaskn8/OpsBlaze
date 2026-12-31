@@ -80,7 +80,11 @@ def _make_handler(cluster: _LabClusterX, service: str) -> type[BaseHTTPRequestHa
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(raw)))
             self.end_headers()
-            self.wfile.write(raw)
+            try:
+                self.wfile.write(raw)
+            except (BrokenPipeError, ConnectionAbortedError, ConnectionResetError):
+                # Client timed out and closed loopback socket during deliberate slow-recovery scenario.
+                return
 
         def do_GET(self) -> None:  # noqa: N802
             with cluster.lock:

@@ -1,0 +1,132 @@
+{
+  "prevalence": {
+    "ece": {
+      "0": 0.03679,
+      "25": 0.0866,
+      "50": 0.05144,
+      "100": 0.03879,
+      "200": 0.03584,
+      "500": 0.02654
+    },
+    "brier": {
+      "0": 0.11274,
+      "25": 0.12572,
+      "50": 0.11784,
+      "100": 0.11506,
+      "200": 0.11352,
+      "500": 0.11162
+    },
+    "selected_family_at_200": {
+      "hierarchical_affine": 13,
+      "hierarchical_rbf": 11
+    },
+    "selected_family_at_500": {
+      "hierarchical_affine": 15,
+      "hierarchical_rbf": 9
+    }
+  },
+  "covariate": {
+    "ece": {
+      "0": 0.02516,
+      "25": 0.05505,
+      "50": 0.04475,
+      "100": 0.03449,
+      "200": 0.03042,
+      "500": 0.02654
+    },
+    "brier": {
+      "0": 0.12376,
+      "25": 0.13068,
+      "50": 0.1282,
+      "100": 0.12521,
+      "200": 0.12463,
+      "500": 0.12392
+    },
+    "selected_family_at_200": {
+      "hierarchical_rbf": 3,
+      "source": 16,
+      "hierarchical_affine": 5
+    },
+    "selected_family_at_500": {
+      "hierarchical_affine": 6,
+      "source": 13,
+      "hierarchical_rbf": 5
+    }
+  },
+  "intercept": {
+    "ece": {
+      "0": 0.17491,
+      "25": 0.07718,
+      "50": 0.05212,
+      "100": 0.04494,
+      "200": 0.03275,
+      "500": 0.02786
+    },
+    "brier": {
+      "0": 0.17113,
+      "25": 0.144,
+      "50": 0.13462,
+      "100": 0.13352,
+      "200": 0.13116,
+      "500": 0.13006
+    },
+    "selected_family_at_200": {
+      "hierarchical_affine": 16,
+      "hierarchical_rbf": 8
+    },
+    "selected_family_at_500": {
+      "hierarchical_affine": 17,
+      "hierarchical_rbf": 7
+    }
+  },
+  "slope": {
+    "ece": {
+      "0": 0.09397,
+      "25": 0.09236,
+      "50": 0.06582,
+      "100": 0.05411,
+      "200": 0.0404,
+      "500": 0.03065
+    },
+    "brier": {
+      "0": 0.1553,
+      "25": 0.15919,
+      "50": 0.15082,
+      "100": 0.14907,
+      "200": 0.14613,
+      "500": 0.14535
+    },
+    "selected_family_at_200": {
+      "hierarchical_affine": 15,
+      "hierarchical_rbf": 9
+    },
+    "selected_family_at_500": {
+      "hierarchical_affine": 16,
+      "hierarchical_rbf": 8
+    }
+  },
+  "nonlinear": {
+    "ece": {
+      "0": 0.14852,
+      "25": 0.12989,
+      "50": 0.08496,
+      "100": 0.06265,
+      "200": 0.03943,
+      "500": 0.03407
+    },
+    "brier": {
+      "0": 0.18375,
+      "25": 0.18096,
+      "50": 0.16452,
+      "100": 0.15708,
+      "200": 0.15072,
+      "500": 0.14883
+    },
+    "selected_family_at_200": {
+      "hierarchical_rbf": 24
+    },
+    "selected_family_at_500": {
+      "hierarchical_rbf": 24
+    }
+  }
+}

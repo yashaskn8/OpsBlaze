@@ -23,7 +23,7 @@ from backend.investigator.causal_engine import (
     run_bayesian_investigation,
 )
 from backend.investigator.evidence_model import build_evidence_record
-from backend.security_forecasting import forecast_event_risk
+from backend.investigator.predictive_engine import forecast_event_risk
 
 NOW = datetime(2026, 6, 15, 12, 0, 0, tzinfo=UTC)
 

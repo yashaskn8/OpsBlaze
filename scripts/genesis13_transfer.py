@@ -134,7 +134,10 @@ def heldout(name):
 
     from scripts.genesis11_rcaeval_eval import _service_from_col
 
-    cache = OUT / "enterprise_data/re3"
+    from scripts.rcaeval_fast_pipeline import resolve_rcaeval_cache
+
+    _ext_re3 = resolve_rcaeval_cache() / "re3"
+    cache = _ext_re3 if _ext_re3.exists() else (OUT / "enterprise_data/re3")
     from scripts.genesis13_enterprise import pinned_json
     from scripts.genesis13_enterprise_re3 import ROSTER
 

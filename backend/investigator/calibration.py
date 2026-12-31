@@ -17,6 +17,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
+import numpy as np
+
 
 def _sigmoid(z: float) -> float:
     return 1.0 / (1.0 + math.exp(-max(-35.0, min(35.0, z))))
@@ -654,3 +656,174 @@ def safe_calibrated_confidence(
         "reasons": reasons,
         "degraded": bool(reasons),
     }
+
+
+@dataclass(frozen=True)
+class HierarchicalConceptCalibrator:
+    """CV-selected calibrator spanning source, hierarchical affine, and RBF concept shift."""
+
+    selected_family: str  # "source" | "hierarchical_affine" | "hierarchical_rbf"
+    src_theta: np.ndarray
+    src_cov: np.ndarray
+    aff_theta: np.ndarray
+    aff_cov: np.ndarray
+    knots: np.ndarray
+    ell: float
+    rbf_w: np.ndarray
+    rbf_cov: np.ndarray
+    support_n: int
+    score_min: float
+    score_max: float
+    identifiable: bool
+
+    def _rbf_design(self, x: np.ndarray) -> np.ndarray:
+        if len(self.knots) == 0:
+            return np.ones((len(x), 1), dtype=float)
+        diff = (x[:, None] - self.knots[None, :]) / max(self.ell, 1e-3)
+        return np.column_stack([np.ones(len(x), dtype=float), np.exp(-0.5 * diff * diff)])
+
+    def predict_array(self, x: np.ndarray) -> np.ndarray:
+        arr = np.asarray(x, dtype=float)
+        X_lin = np.column_stack([np.ones(len(arr), dtype=float), arr])
+        base = X_lin @ self.src_theta
+        if self.selected_family == "source":
+            v = ((X_lin @ self.src_cov) * X_lin).sum(axis=1)
+            logits = base / np.sqrt(1.0 + (math.pi / 8.0) * np.maximum(v, 0.0))
+        elif self.selected_family == "hierarchical_affine":
+            v = ((X_lin @ self.aff_cov) * X_lin).sum(axis=1)
+            logits = (X_lin @ self.aff_theta) / np.sqrt(1.0 + (math.pi / 8.0) * np.maximum(v, 0.0))
+        else:
+            Phi = self._rbf_design(arr)
+            v = ((X_lin @ self.src_cov) * X_lin).sum(axis=1) + ((Phi @ self.rbf_cov) * Phi).sum(axis=1)
+            logits = (base + Phi @ self.rbf_w) / np.sqrt(1.0 + (math.pi / 8.0) * np.maximum(v, 0.0))
+        return 1.0 / (1.0 + np.exp(-np.clip(logits, -30.0, 30.0)))
+
+    def predict(self, x: float) -> float:
+        return float(self.predict_array(np.array([x], dtype=float))[0])
+
+
+def _laplace_logit(
+    X: np.ndarray,
+    y: np.ndarray,
+    center: np.ndarray,
+    precision: np.ndarray,
+    *,
+    offset: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray]:
+    theta = center.copy()
+    off = np.zeros(len(y), dtype=float) if offset is None else offset
+    info = precision.copy()
+    for _ in range(25):
+        z = np.clip(off + X @ theta, -30.0, 30.0)
+        p = 1.0 / (1.0 + np.exp(-z))
+        info = (X.T * (p * (1.0 - p))) @ X + precision
+        grad = X.T @ (p - y) + precision @ (theta - center)
+        step = np.linalg.solve(info, grad)
+        theta -= step
+        if float(np.linalg.norm(step)) < 1e-8:
+            break
+    cov = np.linalg.inv(info)
+    return theta, cov
+
+
+def _cal_nll(p: np.ndarray, y: np.ndarray) -> float:
+    pc = np.clip(p, 1e-6, 1.0 - 1e-6)
+    return float(-np.mean(y * np.log(pc) + (1.0 - y) * np.log(1.0 - pc)))
+
+
+def fit_concept_shift_calibrator(
+    x_src: Sequence[float],
+    y_src: Sequence[int],
+    x_tgt: Sequence[float] = (),
+    y_tgt: Sequence[int] = (),
+    *,
+    n_knots: int = 16,
+) -> HierarchicalConceptCalibrator:
+    """Fit shift-aware calibrator using inner K-fold log-loss CV strictly on target labels.
+
+    - At `len(y_tgt) == 0`: retains `source` and marks `identifiable=False` (arbitrary
+      concept shift is unidentifiable from unlabeled data alone).
+    - At `len(y_tgt) >= 16`: compares `source`, `hierarchical_affine`, and residual
+      `hierarchical_rbf` across lengthscales & ridge penalties strictly by inner 5-fold CV NLL.
+    """
+    xs = np.asarray(x_src, dtype=float)
+    ys = np.asarray(y_src, dtype=float)
+    Xs = np.column_stack([np.ones(len(xs), dtype=float), xs])
+    src_theta, src_cov = _laplace_logit(Xs, ys, np.zeros(2), np.eye(2) * 0.01)
+
+    xt = np.asarray(x_tgt, dtype=float)
+    yt = np.asarray(y_tgt, dtype=float)
+    n_t = len(yt)
+    if n_t < 16 or len(set(yt.tolist())) < 2:
+        return HierarchicalConceptCalibrator(
+            selected_family="source",
+            src_theta=src_theta, src_cov=src_cov,
+            aff_theta=src_theta, aff_cov=src_cov,
+            knots=np.empty(0), ell=1.0, rbf_w=np.zeros(1), rbf_cov=np.zeros((1, 1)),
+            support_n=n_t, score_min=float(np.min(xs)), score_max=float(np.max(xs)),
+            identifiable=False,
+        )
+
+    aff_prec = np.linalg.inv(src_cov + np.diag([1.0, 0.35 * 0.35]))
+    Xt = np.column_stack([np.ones(n_t, dtype=float), xt])
+    aff_theta, aff_cov = _laplace_logit(Xt, yt, src_theta, aff_prec)
+
+    sd_t = max(float(np.std(xt)), 0.25)
+    k_cnt = min(n_knots, max(6, n_t // 5))
+    knots = np.quantile(xt, np.linspace(0.05, 0.95, k_cnt))
+
+    def _phi(arr: np.ndarray, ell: float) -> np.ndarray:
+        diff = (arr[:, None] - knots[None, :]) / max(ell, 1e-3)
+        return np.column_stack([np.ones(len(arr), dtype=float), np.exp(-0.5 * diff * diff)])
+
+    folds = min(5, max(3, n_t // 10))
+    idx_all = np.arange(n_t) % folds
+    candidates: list[tuple[float, str, float, float]] = []
+
+    p_src_t = 1.0 / (1.0 + np.exp(-np.clip((Xt @ src_theta) / np.sqrt(1.0 + (math.pi / 8.0) * np.maximum(((Xt @ src_cov) * Xt).sum(1), 0.0)), -30.0, 30.0)))
+    candidates.append((_cal_nll(p_src_t, yt), "source", 1.0, 1.0))
+
+    cv_aff = np.empty(n_t, dtype=float)
+    for f in range(folds):
+        tr, va = idx_all != f, idx_all == f
+        if len(set(yt[tr].tolist())) < 2:
+            cv_aff[va] = p_src_t[va]
+            continue
+        th, cv = _laplace_logit(Xt[tr], yt[tr], src_theta, aff_prec)
+        vv = ((Xt[va] @ cv) * Xt[va]).sum(1)
+        cv_aff[va] = 1.0 / (1.0 + np.exp(-np.clip((Xt[va] @ th) / np.sqrt(1.0 + (math.pi / 8.0) * np.maximum(vv, 0.0)), -30.0, 30.0)))
+    candidates.append((_cal_nll(cv_aff, yt), "hierarchical_affine", 1.0, 1.0))
+
+    src_off_t = Xt @ src_theta
+    src_v_t = np.maximum(((Xt @ src_cov) * Xt).sum(1), 0.0)
+    for ell_mul in (0.30, 0.55, 1.00):
+        ell = sd_t * ell_mul
+        Phi = _phi(xt, ell)
+        p_dim = Phi.shape[1]
+        for lam in (0.15, 0.6, 2.5):
+            prec = np.eye(p_dim, dtype=float) * lam
+            prec[0, 0] = 0.25
+            cv_p = np.empty(n_t, dtype=float)
+            for f in range(folds):
+                tr, va = idx_all != f, idx_all == f
+                if len(set(yt[tr].tolist())) < 2:
+                    cv_p[va] = p_src_t[va]
+                    continue
+                rw, rc = _laplace_logit(Phi[tr], yt[tr], np.zeros(p_dim), prec, offset=src_off_t[tr])
+                vv = src_v_t[va] + np.maximum(((Phi[va] @ rc) * Phi[va]).sum(1), 0.0)
+                cv_p[va] = 1.0 / (1.0 + np.exp(-np.clip((src_off_t[va] + Phi[va] @ rw) / np.sqrt(1.0 + (math.pi / 8.0) * vv), -30.0, 30.0)))
+            candidates.append((_cal_nll(cv_p, yt), "hierarchical_rbf", ell, lam))
+
+    _, best_fam, best_ell, best_lam = min(candidates, key=lambda item: item[0])
+    Phi_full = _phi(xt, best_ell)
+    prec_f = np.eye(Phi_full.shape[1], dtype=float) * best_lam
+    prec_f[0, 0] = 0.25
+    rbf_w, rbf_cov = _laplace_logit(Phi_full, yt, np.zeros(Phi_full.shape[1]), prec_f, offset=src_off_t)
+    return HierarchicalConceptCalibrator(
+        selected_family=best_fam,
+        src_theta=src_theta, src_cov=src_cov,
+        aff_theta=aff_theta, aff_cov=aff_cov,
+        knots=knots, ell=best_ell, rbf_w=rbf_w, rbf_cov=rbf_cov,
+        support_n=n_t, score_min=float(np.min(np.r_[xs, xt])), score_max=float(np.max(np.r_[xs, xt])),
+        identifiable=True,
+    )

@@ -1,0 +1,40 @@
+{
+  "baseline": "ad6f88cb8fbcc72f863d7704c00c2f63b77b3bb7",
+  "exposed_regression_only": [
+    "OpenRCA Bank (136 incidents) & Telecom (51 incidents) \u2014 already examined in XII/XIII; new Telecom 2020_05_26..31 trace sampling adds missing modality only.",
+    "RCAEval RE1 (375 cases) & RE3 (90 cases) \u2014 exposed diagnostic regressions.",
+    "RIPE Atlas W1/W2/W3/W4 \u2014 exposed; used to audit information limits and recurrence/hazard baselines.",
+    "Genesis XIII causal.json (1008 cases), acquisition.json (448 cases), calibration.json (5 regimes)."
+  ],
+  "exposure_status": {
+    "adaptive_xiv1": "EXPOSED_REGRESSION_ONLY",
+    "calibration_xiv1": "EXPOSED_REGRESSION_ONLY",
+    "causal_cert_xiv1": "NOT_RUN_RESERVED",
+    "metropt_split_xiv1": "NOT_RUN_RESERVED",
+    "topology_stress_xiv1": "NOT_RUN_RESERVED",
+    "topology_xiv1": "EXPOSED_REGRESSION_ONLY"
+  },
+  "fresh_authentic_targets": [
+    "UCI MetroPT-3 (naturally occurring air-compressor failures, continuous 15-sensor telemetry, zero fault injections).",
+    "RCAEval RE2 (OB/SS/TT multimodal metrics+logs+traces, untouched by XII/XIII)."
+  ],
+  "frozen_utc": "2026-12-31T13:22:37.621016+00:00",
+  "isolation_disclosure": "Single primary agent only (zero subagents, zero delegation). Evaluation protocols, generators, budgets, and SHA-256 seed commitments are frozen BEFORE editing any Genesis XIV production algorithm. Procedural isolation on a shared Windows host is NOT equivalent to externally controlled independent evaluation.",
+  "protocol": "opsblaze-genesis-xiv-v1",
+  "safety_invariants": {
+    "auto_execute": false,
+    "default_scm_mode": "off",
+    "preserve_g3_source_pins": true,
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false
+  },
+  "seed_commitments_sha256": {
+    "adaptive_xiv1": "61e6127b03d35b56bed9a59a5753cf7a789e495ae40f6b879a69b5ec5b13a798",
+    "calibration_xiv1": "95cb71561cf6d5a5d891d706e4bce6f50f7ba5e3b96d61ef26e5c6f49829637d",
+    "causal_cert_xiv1": "9dd540a29437deb08b7e304624d79bdbff3055d29966281f627c2c4ef3f1afd6",
+    "metropt_split_xiv1": "f07da71277f48bbc79582b8427025fdf81f3578575f4d227430712f29c541d8b",
+    "topology_stress_xiv1": "81c9eb1ed83f7f6168cac8a3c25e2d7c0c2af2fb4e076d5843aad3fcc1d1e628",
+    "topology_xiv1": "d6411d7497cf63fd8fa2b34994d7c78a32dcb7ca3a298664701a62cef7671568"
+  },
+  "ui_freeze": "Zero modifications permitted under frontend/ (verified via git diff ad6f88c..HEAD -- frontend/)."
+}

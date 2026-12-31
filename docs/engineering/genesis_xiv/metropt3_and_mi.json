@@ -1,0 +1,202 @@
+{
+  "metropt3": {
+    "bg_days": 132.72,
+    "n_failures": 4,
+    "note": "4 naturally occurring air-compressor failures (no fault injections); descriptive real-precursor benchmark only.",
+    "models": {
+      "mahalanobis_1h": {
+        "fa_le_0.1d": {
+          "thr": 24.919,
+          "hits": "1/4",
+          "leads_hours_pre24h": [
+            7.67
+          ],
+          "bg_episodes_per_day": 0.09
+        },
+        "fa_le_1d": {
+          "thr": 5.3,
+          "hits": "4/4",
+          "leads_hours_pre24h": [
+            19.33,
+            19.17,
+            0.08,
+            14.42
+          ],
+          "bg_episodes_per_day": 0.995
+        },
+        "fa_le_5d": {
+          "thr": 3.424,
+          "hits": "4/4",
+          "leads_hours_pre24h": [
+            19.42,
+            24.0,
+            23.08,
+            17.08
+          ],
+          "bg_episodes_per_day": 2.502
+        }
+      },
+      "mahalanobis_6h": {
+        "fa_le_0.1d": {
+          "thr": 17.855,
+          "hits": "1/4",
+          "leads_hours_pre24h": [
+            7.5
+          ],
+          "bg_episodes_per_day": 0.098
+        },
+        "fa_le_1d": {
+          "thr": 3.729,
+          "hits": "3/4",
+          "leads_hours_pre24h": [
+            14.42,
+            24.0,
+            17.08
+          ],
+          "bg_episodes_per_day": 0.995
+        },
+        "fa_le_5d": {
+          "thr": 3.554,
+          "hits": "3/4",
+          "leads_hours_pre24h": [
+            14.42,
+            24.0,
+            17.08
+          ],
+          "bg_episodes_per_day": 1.168
+        }
+      },
+      "max_sensor_z_1h": {
+        "fa_le_0.1d": {
+          "thr": 12.0,
+          "hits": "0/4",
+          "leads_hours_pre24h": [],
+          "bg_episodes_per_day": 0.098
+        },
+        "fa_le_1d": {
+          "thr": 7.221,
+          "hits": "3/4",
+          "leads_hours_pre24h": [
+            14.0,
+            24.0,
+            16.17
+          ],
+          "bg_episodes_per_day": 0.995
+        },
+        "fa_le_5d": {
+          "thr": 5.279,
+          "hits": "4/4",
+          "leads_hours_pre24h": [
+            19.33,
+            24.0,
+            23.83,
+            17.08
+          ],
+          "bg_episodes_per_day": 2.23
+        }
+      },
+      "dv_pressure_z_1h": {
+        "fa_le_0.1d": {
+          "thr": 8.551,
+          "hits": "0/4",
+          "leads_hours_pre24h": [],
+          "bg_episodes_per_day": 0.09
+        },
+        "fa_le_1d": {
+          "thr": 2.258,
+          "hits": "4/4",
+          "leads_hours_pre24h": [
+            23.75,
+            0.25,
+            8.42,
+            10.92
+          ],
+          "bg_episodes_per_day": 0.98
+        },
+        "fa_le_5d": {
+          "thr": 0.679,
+          "hits": "4/4",
+          "leads_hours_pre24h": [
+            24.0,
+            23.67,
+            24.0,
+            16.75
+          ],
+          "bg_episodes_per_day": 4.054
+        }
+      },
+      "h1_z_1h": {
+        "fa_le_0.1d": {
+          "thr": 9.417,
+          "hits": "0/4",
+          "leads_hours_pre24h": [],
+          "bg_episodes_per_day": 0.083
+        },
+        "fa_le_1d": {
+          "thr": 2.472,
+          "hits": "4/4",
+          "leads_hours_pre24h": [
+            19.33,
+            18.42,
+            0.08,
+            14.33
+          ],
+          "bg_episodes_per_day": 0.98
+        },
+        "fa_le_5d": {
+          "thr": 1.54,
+          "hits": "4/4",
+          "leads_hours_pre24h": [
+            23.75,
+            24.0,
+            23.83,
+            17.08
+          ],
+          "bg_episodes_per_day": 2.743
+        }
+      }
+    }
+  },
+  "atlas_mi_audit": {
+    "w3": {
+      "n_origin": 121253,
+      "onsets": 320,
+      "base_rate": 0.00264,
+      "H_Y_bits": 0.02641,
+      "I_Y_rtt_z2_bits": 0.000582,
+      "frac_entropy_explained_pct": 2.2,
+      "cond": [
+        {
+          "rtt_z_ge_2": 0,
+          "n": 112559,
+          "p_onset_5m": 0.00213
+        },
+        {
+          "rtt_z_ge_2": 1,
+          "n": 8694,
+          "p_onset_5m": 0.0092
+        }
+      ]
+    },
+    "w4": {
+      "n_origin": 119997,
+      "onsets": 239,
+      "base_rate": 0.00199,
+      "H_Y_bits": 0.02074,
+      "I_Y_rtt_z2_bits": 0.000231,
+      "frac_entropy_explained_pct": 1.11,
+      "cond": [
+        {
+          "rtt_z_ge_2": 0,
+          "n": 111247,
+          "p_onset_5m": 0.00173
+        },
+        {
+          "rtt_z_ge_2": 1,
+          "n": 8750,
+          "p_onset_5m": 0.00537
+        }
+      ]
+    }
+  }
+}

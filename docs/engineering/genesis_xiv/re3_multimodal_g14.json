@@ -1,0 +1,737 @@
+{
+  "combined": {
+    "g10": {
+      "mrr": 0.69495,
+      "n": 90,
+      "top1": 47,
+      "top3": 77
+    },
+    "log_err_only": {
+      "mrr": 0.51107,
+      "n": 90,
+      "top1": 21,
+      "top3": 68
+    },
+    "log_novel_only": {
+      "mrr": 0.44309,
+      "n": 90,
+      "top1": 13,
+      "top3": 60
+    },
+    "mm_no_edge": {
+      "mrr": 0.6785,
+      "n": 90,
+      "top1": 43,
+      "top3": 78
+    },
+    "mm_with_novel": {
+      "mrr": 0.70574,
+      "n": 90,
+      "top1": 44,
+      "top3": 82
+    },
+    "peer": {
+      "mrr": 0.67307,
+      "n": 90,
+      "top1": 45,
+      "top3": 74
+    },
+    "rooted_err_novel": {
+      "mrr": 0.76833,
+      "n": 90,
+      "top1": 55,
+      "top3": 83
+    },
+    "trace_err_only": {
+      "mrr": 0.25897,
+      "n": 90,
+      "top1": 12,
+      "top3": 17
+    },
+    "trace_lat_only": {
+      "mrr": 0.53181,
+      "n": 90,
+      "top1": 33,
+      "top3": 50
+    },
+    "zscore": {
+      "mrr": 0.52749,
+      "n": 90,
+      "top1": 31,
+      "top3": 59
+    }
+  },
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "systems": {
+    "re3ob": {
+      "metrics": {
+        "g10": {
+          "mrr": 0.73841,
+          "n": 30,
+          "present": 30,
+          "top1": 19,
+          "top3": 26,
+          "top5": 27
+        },
+        "log_err_only": {
+          "mrr": 0.53198,
+          "n": 30,
+          "present": 30,
+          "top1": 6,
+          "top3": 24,
+          "top5": 26
+        },
+        "log_novel_only": {
+          "mrr": 0.38032,
+          "n": 30,
+          "present": 30,
+          "top1": 0,
+          "top3": 21,
+          "top5": 26
+        },
+        "mm_no_edge": {
+          "mrr": 0.77222,
+          "n": 30,
+          "present": 30,
+          "top1": 17,
+          "top3": 30,
+          "top5": 30
+        },
+        "mm_with_novel": {
+          "mrr": 0.81667,
+          "n": 30,
+          "present": 30,
+          "top1": 19,
+          "top3": 30,
+          "top5": 30
+        },
+        "peer": {
+          "mrr": 0.95,
+          "n": 30,
+          "present": 30,
+          "top1": 27,
+          "top3": 30,
+          "top5": 30
+        },
+        "rooted_err_novel": {
+          "mrr": 0.98333,
+          "n": 30,
+          "present": 30,
+          "top1": 29,
+          "top3": 30,
+          "top5": 30
+        },
+        "trace_err_only": {
+          "mrr": 0.20151,
+          "n": 30,
+          "present": 30,
+          "top1": 0,
+          "top3": 5,
+          "top5": 12
+        },
+        "trace_lat_only": {
+          "mrr": 0.37567,
+          "n": 30,
+          "present": 30,
+          "top1": 5,
+          "top3": 12,
+          "top5": 22
+        },
+        "zscore": {
+          "mrr": 0.92222,
+          "n": 30,
+          "present": 30,
+          "top1": 26,
+          "top3": 30,
+          "top5": 30
+        }
+      },
+      "n_misses": 12,
+      "sample_misses": [
+        {
+          "fault": "f3",
+          "id": 1,
+          "mm_rank": 2,
+          "mm_top": "frontend",
+          "n_edges": 9,
+          "peer_rank": 1,
+          "peer_top": "adservice",
+          "top_log_novel": "recommendationservice",
+          "top_tr_err": "frontend",
+          "truth": "adservice",
+          "truth_log_err": 1.605,
+          "truth_log_novel": 0.439,
+          "truth_peer": 789.917,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f1",
+          "id": 9,
+          "mm_rank": 2,
+          "mm_top": "frontend",
+          "n_edges": 9,
+          "peer_rank": 1,
+          "peer_top": "cartservice",
+          "top_log_novel": "recommendationservice",
+          "top_tr_err": "frontend",
+          "truth": "cartservice",
+          "truth_log_err": 20.984,
+          "truth_log_novel": 0.654,
+          "truth_peer": 768.231,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f1",
+          "id": 10,
+          "mm_rank": 2,
+          "mm_top": "frontend",
+          "n_edges": 9,
+          "peer_rank": 2,
+          "peer_top": "frontend",
+          "top_log_novel": "recommendationservice",
+          "top_tr_err": "frontend",
+          "truth": "cartservice",
+          "truth_log_err": 21.646,
+          "truth_log_novel": 0.687,
+          "truth_peer": 781.765,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f1",
+          "id": 12,
+          "mm_rank": 2,
+          "mm_top": "frontend",
+          "n_edges": 9,
+          "peer_rank": 1,
+          "peer_top": "currencyservice",
+          "top_log_novel": "recommendationservice",
+          "top_tr_err": "frontend",
+          "truth": "currencyservice",
+          "truth_log_err": 0.287,
+          "truth_log_novel": 0.002,
+          "truth_peer": 1038.312,
+          "truth_tr_err": 0.287,
+          "truth_tr_lat": 0.559
+        },
+        {
+          "fault": "f1",
+          "id": 13,
+          "mm_rank": 2,
+          "mm_top": "frontend",
+          "n_edges": 9,
+          "peer_rank": 1,
+          "peer_top": "currencyservice",
+          "top_log_novel": "recommendationservice",
+          "top_tr_err": "frontend",
+          "truth": "currencyservice",
+          "truth_log_err": 0.287,
+          "truth_log_novel": 0.002,
+          "truth_peer": 793.62,
+          "truth_tr_err": 0.288,
+          "truth_tr_lat": 0.733
+        },
+        {
+          "fault": "f1",
+          "id": 14,
+          "mm_rank": 2,
+          "mm_top": "frontend",
+          "n_edges": 9,
+          "peer_rank": 1,
+          "peer_top": "currencyservice",
+          "top_log_novel": "recommendationservice",
+          "top_tr_err": "frontend",
+          "truth": "currencyservice",
+          "truth_log_err": 0.288,
+          "truth_log_novel": 0.002,
+          "truth_peer": 807.364,
+          "truth_tr_err": 0.29,
+          "truth_tr_lat": 0.797
+        },
+        {
+          "fault": "f1",
+          "id": 15,
+          "mm_rank": 1,
+          "mm_top": "emailservice",
+          "n_edges": 9,
+          "peer_rank": 2,
+          "peer_top": "frontend",
+          "top_log_novel": "recommendationservice",
+          "top_tr_err": "checkoutservice",
+          "truth": "emailservice",
+          "truth_log_err": 3.261,
+          "truth_log_novel": 3.526,
+          "truth_peer": 1347.754,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f3",
+          "id": 22,
+          "mm_rank": 2,
+          "mm_top": "checkoutservice",
+          "n_edges": 9,
+          "peer_rank": 1,
+          "peer_top": "emailservice",
+          "top_log_novel": "recommendationservice",
+          "top_tr_err": "checkoutservice",
+          "truth": "emailservice",
+          "truth_log_err": 0.646,
+          "truth_log_novel": 1.792,
+          "truth_peer": 510.096,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        }
+      ]
+    },
+    "re3ss": {
+      "metrics": {
+        "g10": {
+          "mrr": 0.82976,
+          "n": 30,
+          "present": 30,
+          "top1": 21,
+          "top3": 28,
+          "top5": 29
+        },
+        "log_err_only": {
+          "mrr": 0.41696,
+          "n": 30,
+          "present": 30,
+          "top1": 4,
+          "top3": 21,
+          "top5": 22
+        },
+        "log_novel_only": {
+          "mrr": 0.40833,
+          "n": 30,
+          "present": 30,
+          "top1": 2,
+          "top3": 20,
+          "top5": 29
+        },
+        "mm_no_edge": {
+          "mrr": 0.6166,
+          "n": 30,
+          "present": 30,
+          "top1": 14,
+          "top3": 22,
+          "top5": 24
+        },
+        "mm_with_novel": {
+          "mrr": 0.67333,
+          "n": 30,
+          "present": 30,
+          "top1": 14,
+          "top3": 27,
+          "top5": 30
+        },
+        "peer": {
+          "mrr": 0.54032,
+          "n": 30,
+          "present": 30,
+          "top1": 12,
+          "top3": 17,
+          "top5": 20
+        },
+        "rooted_err_novel": {
+          "mrr": 0.67333,
+          "n": 30,
+          "present": 30,
+          "top1": 14,
+          "top3": 27,
+          "top5": 30
+        },
+        "trace_err_only": {
+          "mrr": 0.51,
+          "n": 30,
+          "present": 30,
+          "top1": 12,
+          "top3": 12,
+          "top5": 21
+        },
+        "trace_lat_only": {
+          "mrr": 0.51,
+          "n": 30,
+          "present": 30,
+          "top1": 12,
+          "top3": 12,
+          "top5": 21
+        },
+        "zscore": {
+          "mrr": 0.34906,
+          "n": 30,
+          "present": 30,
+          "top1": 4,
+          "top3": 14,
+          "top5": 19
+        }
+      },
+      "n_misses": 18,
+      "sample_misses": [
+        {
+          "fault": "f3",
+          "id": 34,
+          "mm_rank": 2,
+          "mm_top": "orders",
+          "n_edges": 0,
+          "peer_rank": 9,
+          "peer_top": "carts-db",
+          "top_log_novel": "user",
+          "top_tr_err": "carts",
+          "truth": "carts",
+          "truth_log_err": 2.334,
+          "truth_log_novel": 6.609,
+          "truth_peer": 2.401,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f3",
+          "id": 35,
+          "mm_rank": 3,
+          "mm_top": "orders",
+          "n_edges": 0,
+          "peer_rank": 7,
+          "peer_top": "catalogue",
+          "top_log_novel": "user",
+          "top_tr_err": "carts",
+          "truth": "carts",
+          "truth_log_err": 2.653,
+          "truth_log_novel": 6.617,
+          "truth_peer": 1.824,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f3",
+          "id": 36,
+          "mm_rank": 3,
+          "mm_top": "payment",
+          "n_edges": 0,
+          "peer_rank": 7,
+          "peer_top": "payment",
+          "top_log_novel": "user",
+          "top_tr_err": "carts",
+          "truth": "carts",
+          "truth_log_err": 2.394,
+          "truth_log_novel": 6.701,
+          "truth_peer": 5.176,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f3",
+          "id": 37,
+          "mm_rank": 3,
+          "mm_top": "user",
+          "n_edges": 0,
+          "peer_rank": 9,
+          "peer_top": "carts-db",
+          "top_log_novel": "user",
+          "top_tr_err": "carts",
+          "truth": "carts",
+          "truth_log_err": 2.313,
+          "truth_log_novel": 6.735,
+          "truth_peer": 1.212,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f4",
+          "id": 38,
+          "mm_rank": 3,
+          "mm_top": "orders",
+          "n_edges": 0,
+          "peer_rank": 6,
+          "peer_top": "user-db",
+          "top_log_novel": "user",
+          "top_tr_err": "carts",
+          "truth": "carts",
+          "truth_log_err": 0.467,
+          "truth_log_novel": 7.142,
+          "truth_peer": 2.012,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f4",
+          "id": 39,
+          "mm_rank": 2,
+          "mm_top": "orders",
+          "n_edges": 0,
+          "peer_rank": 7,
+          "peer_top": "queue-master",
+          "top_log_novel": "user",
+          "top_tr_err": "carts",
+          "truth": "carts",
+          "truth_log_err": 1.041,
+          "truth_log_novel": 7.151,
+          "truth_peer": 0.887,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f4",
+          "id": 40,
+          "mm_rank": 4,
+          "mm_top": "orders",
+          "n_edges": 0,
+          "peer_rank": 11,
+          "peer_top": "carts-db",
+          "top_log_novel": "user",
+          "top_tr_err": "carts",
+          "truth": "carts",
+          "truth_log_err": 0.772,
+          "truth_log_novel": 7.173,
+          "truth_peer": 0.998,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f4",
+          "id": 41,
+          "mm_rank": 2,
+          "mm_top": "orders",
+          "n_edges": 0,
+          "peer_rank": 7,
+          "peer_top": "carts-db",
+          "top_log_novel": "user",
+          "top_tr_err": "carts",
+          "truth": "carts",
+          "truth_log_err": 0.824,
+          "truth_log_novel": 7.229,
+          "truth_peer": 3.434,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        }
+      ]
+    },
+    "re3tt": {
+      "metrics": {
+        "g10": {
+          "mrr": 0.51667,
+          "n": 30,
+          "present": 30,
+          "top1": 7,
+          "top3": 23,
+          "top5": 29
+        },
+        "log_err_only": {
+          "mrr": 0.58426,
+          "n": 30,
+          "present": 30,
+          "top1": 11,
+          "top3": 23,
+          "top5": 26
+        },
+        "log_novel_only": {
+          "mrr": 0.54062,
+          "n": 30,
+          "present": 30,
+          "top1": 11,
+          "top3": 19,
+          "top5": 26
+        },
+        "mm_no_edge": {
+          "mrr": 0.64667,
+          "n": 30,
+          "present": 30,
+          "top1": 12,
+          "top3": 26,
+          "top5": 30
+        },
+        "mm_with_novel": {
+          "mrr": 0.62722,
+          "n": 30,
+          "present": 30,
+          "top1": 11,
+          "top3": 25,
+          "top5": 30
+        },
+        "peer": {
+          "mrr": 0.52889,
+          "n": 30,
+          "present": 30,
+          "top1": 6,
+          "top3": 27,
+          "top5": 30
+        },
+        "rooted_err_novel": {
+          "mrr": 0.64833,
+          "n": 30,
+          "present": 30,
+          "top1": 12,
+          "top3": 26,
+          "top5": 30
+        },
+        "trace_err_only": {
+          "mrr": 0.0654,
+          "n": 30,
+          "present": 30,
+          "top1": 0,
+          "top3": 0,
+          "top5": 1
+        },
+        "trace_lat_only": {
+          "mrr": 0.70975,
+          "n": 30,
+          "present": 30,
+          "top1": 16,
+          "top3": 26,
+          "top5": 27
+        },
+        "zscore": {
+          "mrr": 0.31119,
+          "n": 30,
+          "present": 30,
+          "top1": 1,
+          "top3": 15,
+          "top5": 26
+        }
+      },
+      "n_misses": 24,
+      "sample_misses": [
+        {
+          "fault": "f1",
+          "id": 62,
+          "mm_rank": 2,
+          "mm_top": "ts-admin-travel-service",
+          "n_edges": 55,
+          "peer_rank": 2,
+          "peer_top": "ts-admin-travel-service",
+          "top_log_novel": "ts-auth-service",
+          "top_tr_err": "ts-train-service",
+          "truth": "ts-auth-service",
+          "truth_log_err": 3.893,
+          "truth_log_novel": 3.537,
+          "truth_peer": 35.098,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.13
+        },
+        {
+          "fault": "f2",
+          "id": 64,
+          "mm_rank": 2,
+          "mm_top": "ts-admin-travel-service",
+          "n_edges": 55,
+          "peer_rank": 2,
+          "peer_top": "ts-admin-travel-service",
+          "top_log_novel": "ts-auth-service",
+          "top_tr_err": "ts-train-service",
+          "truth": "ts-auth-service",
+          "truth_log_err": 3.894,
+          "truth_log_novel": 3.523,
+          "truth_peer": 37.856,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.052
+        },
+        {
+          "fault": "f2",
+          "id": 65,
+          "mm_rank": 2,
+          "mm_top": "ts-admin-travel-service",
+          "n_edges": 55,
+          "peer_rank": 2,
+          "peer_top": "ts-admin-travel-service",
+          "top_log_novel": "ts-auth-service",
+          "top_tr_err": "ts-order-service",
+          "truth": "ts-auth-service",
+          "truth_log_err": 3.887,
+          "truth_log_novel": 3.508,
+          "truth_peer": 33.548,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.025
+        },
+        {
+          "fault": "f2",
+          "id": 66,
+          "mm_rank": 2,
+          "mm_top": "ts-admin-travel-service",
+          "n_edges": 52,
+          "peer_rank": 2,
+          "peer_top": "ts-admin-travel-service",
+          "top_log_novel": "ts-auth-service",
+          "top_tr_err": "ts-travel-service",
+          "truth": "ts-auth-service",
+          "truth_log_err": 3.899,
+          "truth_log_novel": 3.501,
+          "truth_peer": 40.47,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.115
+        },
+        {
+          "fault": "f2",
+          "id": 67,
+          "mm_rank": 2,
+          "mm_top": "ts-admin-travel-service",
+          "n_edges": 20,
+          "peer_rank": 3,
+          "peer_top": "ts-admin-travel-service",
+          "top_log_novel": "ts-auth-service",
+          "top_tr_err": "ts-train-service",
+          "truth": "ts-auth-service",
+          "truth_log_err": 3.908,
+          "truth_log_novel": 3.527,
+          "truth_peer": 35.0,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.183
+        },
+        {
+          "fault": "f3",
+          "id": 68,
+          "mm_rank": 4,
+          "mm_top": "ts-admin-travel-service",
+          "n_edges": 55,
+          "peer_rank": 2,
+          "peer_top": "ts-admin-travel-service",
+          "top_log_novel": "ts-admin-basic-info-service",
+          "top_tr_err": "ts-train-service",
+          "truth": "ts-auth-service",
+          "truth_log_err": 3.749,
+          "truth_log_novel": 3.517,
+          "truth_peer": 36.726,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f3",
+          "id": 69,
+          "mm_rank": 5,
+          "mm_top": "ts-admin-travel-service",
+          "n_edges": 55,
+          "peer_rank": 3,
+          "peer_top": "ts-admin-travel-service",
+          "top_log_novel": "ts-admin-basic-info-service",
+          "top_tr_err": "ts-train-service",
+          "truth": "ts-auth-service",
+          "truth_log_err": 3.873,
+          "truth_log_novel": 3.549,
+          "truth_peer": 35.989,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        },
+        {
+          "fault": "f3",
+          "id": 70,
+          "mm_rank": 4,
+          "mm_top": "ts-admin-travel-service",
+          "n_edges": 55,
+          "peer_rank": 3,
+          "peer_top": "ts-admin-travel-service",
+          "top_log_novel": "ts-admin-basic-info-service",
+          "top_tr_err": "ts-train-service",
+          "truth": "ts-auth-service",
+          "truth_log_err": 3.872,
+          "truth_log_novel": 3.551,
+          "truth_peer": 43.657,
+          "truth_tr_err": 0.0,
+          "truth_tr_lat": 0.0
+        }
+      ]
+    }
+  },
+  "wall_seconds": 252.72
+}

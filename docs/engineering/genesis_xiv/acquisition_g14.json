@@ -1,0 +1,311 @@
+{
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "protocol": "exposed-g13-acquisition-replay",
+  "results": {
+    "all": {
+      "fixed": {
+        "avoidable": 166,
+        "calls": 1456,
+        "correct": 229,
+        "fc": 0,
+        "feasible": 395,
+        "n": 448,
+        "units": 2251
+      },
+      "g14_robust": {
+        "avoidable": 101,
+        "calls": 1448,
+        "correct": 294,
+        "fc": 0,
+        "feasible": 395,
+        "n": 448,
+        "units": 2437
+      },
+      "joint": {
+        "avoidable": 110,
+        "calls": 1447,
+        "correct": 285,
+        "fc": 0,
+        "feasible": 395,
+        "n": 448,
+        "units": 2613
+      },
+      "xii": {
+        "avoidable": 110,
+        "calls": 1445,
+        "correct": 285,
+        "fc": 0,
+        "feasible": 395,
+        "n": 448,
+        "units": 2591
+      }
+    },
+    "clean": {
+      "fixed": {
+        "avoidable": 0,
+        "calls": 64,
+        "correct": 64,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 64
+      },
+      "g14_robust": {
+        "avoidable": 0,
+        "calls": 64,
+        "correct": 64,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 64
+      },
+      "joint": {
+        "avoidable": 0,
+        "calls": 64,
+        "correct": 64,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 64
+      },
+      "xii": {
+        "avoidable": 0,
+        "calls": 64,
+        "correct": 64,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 64
+      }
+    },
+    "misleading": {
+      "fixed": {
+        "avoidable": 31,
+        "calls": 255,
+        "correct": 16,
+        "fc": 0,
+        "feasible": 47,
+        "n": 64,
+        "units": 408
+      },
+      "g14_robust": {
+        "avoidable": 37,
+        "calls": 253,
+        "correct": 10,
+        "fc": 0,
+        "feasible": 47,
+        "n": 64,
+        "units": 485
+      },
+      "joint": {
+        "avoidable": 41,
+        "calls": 253,
+        "correct": 6,
+        "fc": 0,
+        "feasible": 47,
+        "n": 64,
+        "units": 496
+      },
+      "xii": {
+        "avoidable": 35,
+        "calls": 251,
+        "correct": 12,
+        "fc": 0,
+        "feasible": 47,
+        "n": 64,
+        "units": 486
+      }
+    },
+    "mixed": {
+      "fixed": {
+        "avoidable": 37,
+        "calls": 255,
+        "correct": 15,
+        "fc": 0,
+        "feasible": 52,
+        "n": 64,
+        "units": 401
+      },
+      "g14_robust": {
+        "avoidable": 17,
+        "calls": 254,
+        "correct": 35,
+        "fc": 0,
+        "feasible": 52,
+        "n": 64,
+        "units": 450
+      },
+      "joint": {
+        "avoidable": 18,
+        "calls": 253,
+        "correct": 34,
+        "fc": 0,
+        "feasible": 52,
+        "n": 64,
+        "units": 474
+      },
+      "xii": {
+        "avoidable": 17,
+        "calls": 253,
+        "correct": 35,
+        "fc": 0,
+        "feasible": 52,
+        "n": 64,
+        "units": 467
+      }
+    },
+    "repeated": {
+      "fixed": {
+        "avoidable": 36,
+        "calls": 254,
+        "correct": 28,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 410
+      },
+      "g14_robust": {
+        "avoidable": 5,
+        "calls": 253,
+        "correct": 59,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 456
+      },
+      "joint": {
+        "avoidable": 5,
+        "calls": 253,
+        "correct": 59,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 478
+      },
+      "xii": {
+        "avoidable": 12,
+        "calls": 253,
+        "correct": 52,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 472
+      }
+    },
+    "shared": {
+      "fixed": {
+        "avoidable": 0,
+        "calls": 128,
+        "correct": 64,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 161
+      },
+      "g14_robust": {
+        "avoidable": 0,
+        "calls": 128,
+        "correct": 64,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 161
+      },
+      "joint": {
+        "avoidable": 0,
+        "calls": 128,
+        "correct": 64,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 161
+      },
+      "xii": {
+        "avoidable": 0,
+        "calls": 128,
+        "correct": 64,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 161
+      }
+    },
+    "silent": {
+      "fixed": {
+        "avoidable": 32,
+        "calls": 251,
+        "correct": 8,
+        "fc": 0,
+        "feasible": 40,
+        "n": 64,
+        "units": 399
+      },
+      "g14_robust": {
+        "avoidable": 31,
+        "calls": 251,
+        "correct": 9,
+        "fc": 0,
+        "feasible": 40,
+        "n": 64,
+        "units": 399
+      },
+      "joint": {
+        "avoidable": 34,
+        "calls": 251,
+        "correct": 6,
+        "fc": 0,
+        "feasible": 40,
+        "n": 64,
+        "units": 473
+      },
+      "xii": {
+        "avoidable": 34,
+        "calls": 251,
+        "correct": 6,
+        "fc": 0,
+        "feasible": 40,
+        "n": 64,
+        "units": 473
+      }
+    },
+    "single": {
+      "fixed": {
+        "avoidable": 30,
+        "calls": 249,
+        "correct": 34,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 408
+      },
+      "g14_robust": {
+        "avoidable": 11,
+        "calls": 245,
+        "correct": 53,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 422
+      },
+      "joint": {
+        "avoidable": 12,
+        "calls": 245,
+        "correct": 52,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 467
+      },
+      "xii": {
+        "avoidable": 12,
+        "calls": 245,
+        "correct": 52,
+        "fc": 0,
+        "feasible": 64,
+        "n": 64,
+        "units": 468
+      }
+    }
+  },
+  "wall_seconds": 4.0
+}

@@ -1,0 +1,427 @@
+{
+  "cpu_seconds": {
+    "g13": 13.69,
+    "g14": 219.5
+  },
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "protocol": "exposed-g13-causal-replay-prune-preflip",
+  "stats": {
+    "all": {
+      "g13": {
+        "cov": 556,
+        "fn": 4,
+        "fp": 162,
+        "id_n": 672,
+        "loc_exact": 901,
+        "multi_cert_exact": 238,
+        "multi_n": 336,
+        "n": 1008,
+        "sh_n": 336,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 1,
+        "sh_rest_indep": 0,
+        "tp": 1676,
+        "unc": 550
+      },
+      "g14": {
+        "cov": 594,
+        "fn": 20,
+        "fp": 52,
+        "id_n": 672,
+        "loc_exact": 946,
+        "multi_cert_exact": 261,
+        "multi_n": 336,
+        "n": 1008,
+        "sh_n": 336,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 6,
+        "sh_rest_indep": 0,
+        "tp": 1660,
+        "unc": 584
+      }
+    },
+    "asymmetric": {
+      "g13": {
+        "cov": 77,
+        "fn": 0,
+        "fp": 18,
+        "id_n": 96,
+        "loc_exact": 132,
+        "multi_cert_exact": 32,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 240,
+        "unc": 77
+      },
+      "g14": {
+        "cov": 87,
+        "fn": 0,
+        "fp": 6,
+        "id_n": 96,
+        "loc_exact": 138,
+        "multi_cert_exact": 40,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 240,
+        "unc": 87
+      }
+    },
+    "extreme": {
+      "g13": {
+        "cov": 87,
+        "fn": 1,
+        "fp": 7,
+        "id_n": 96,
+        "loc_exact": 136,
+        "multi_cert_exact": 40,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 239,
+        "unc": 87
+      },
+      "g14": {
+        "cov": 89,
+        "fn": 3,
+        "fp": 7,
+        "id_n": 96,
+        "loc_exact": 134,
+        "multi_cert_exact": 41,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 1,
+        "sh_rest_indep": 0,
+        "tp": 237,
+        "unc": 88
+      }
+    },
+    "independent": {
+      "g13": {
+        "cov": 126,
+        "fn": 0,
+        "fp": 35,
+        "id_n": 168,
+        "loc_exact": 147,
+        "multi_cert_exact": 126,
+        "multi_n": 168,
+        "n": 168,
+        "tp": 336,
+        "unc": 126
+      },
+      "g14": {
+        "cov": 143,
+        "fn": 3,
+        "fp": 9,
+        "id_n": 168,
+        "loc_exact": 158,
+        "multi_cert_exact": 140,
+        "multi_n": 168,
+        "n": 168,
+        "tp": 333,
+        "unc": 140
+      }
+    },
+    "missing_edges": {
+      "g13": {
+        "cov": 45,
+        "fn": 2,
+        "fp": 127,
+        "id_n": 96,
+        "loc_exact": 68,
+        "multi_cert_exact": 9,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 238,
+        "unc": 45
+      },
+      "g14": {
+        "cov": 67,
+        "fn": 10,
+        "fp": 26,
+        "id_n": 96,
+        "loc_exact": 117,
+        "multi_cert_exact": 20,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 2,
+        "sh_rest_indep": 0,
+        "tp": 230,
+        "unc": 65
+      }
+    },
+    "mixed_dag": {
+      "g13": {
+        "cov": 89,
+        "fn": 0,
+        "fp": 3,
+        "id_n": 96,
+        "loc_exact": 141,
+        "multi_cert_exact": 42,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 240,
+        "unc": 89
+      },
+      "g14": {
+        "cov": 87,
+        "fn": 2,
+        "fp": 5,
+        "id_n": 96,
+        "loc_exact": 138,
+        "multi_cert_exact": 40,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 238,
+        "unc": 87
+      }
+    },
+    "null": {
+      "g13": {
+        "cov": 168,
+        "fn": 0,
+        "fp": 6,
+        "id_n": 168,
+        "loc_exact": 162,
+        "n": 168,
+        "tp": 0,
+        "unc": 162
+      },
+      "g14": {
+        "cov": 168,
+        "fn": 0,
+        "fp": 6,
+        "id_n": 168,
+        "loc_exact": 162,
+        "n": 168,
+        "tp": 0,
+        "unc": 162
+      }
+    },
+    "serial_t": {
+      "g13": {
+        "cov": 82,
+        "fn": 1,
+        "fp": 3,
+        "id_n": 96,
+        "loc_exact": 140,
+        "multi_cert_exact": 34,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 1,
+        "sh_rest_indep": 0,
+        "tp": 239,
+        "unc": 79
+      },
+      "g14": {
+        "cov": 87,
+        "fn": 0,
+        "fp": 3,
+        "id_n": 96,
+        "loc_exact": 141,
+        "multi_cert_exact": 39,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 240,
+        "unc": 84
+      }
+    },
+    "shared_constant": {
+      "g13": {
+        "fn": 0,
+        "fp": 35,
+        "loc_exact": 147,
+        "n": 168,
+        "sh_n": 168,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 336
+      },
+      "g14": {
+        "fn": 3,
+        "fp": 9,
+        "loc_exact": 158,
+        "n": 168,
+        "sh_n": 168,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 3,
+        "sh_rest_indep": 0,
+        "tp": 333
+      }
+    },
+    "shared_noisy": {
+      "g13": {
+        "fn": 1,
+        "fp": 33,
+        "loc_exact": 148,
+        "n": 168,
+        "sh_n": 168,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 1,
+        "sh_rest_indep": 0,
+        "tp": 335
+      },
+      "g14": {
+        "fn": 3,
+        "fp": 8,
+        "loc_exact": 158,
+        "n": 168,
+        "sh_n": 168,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 3,
+        "sh_rest_indep": 0,
+        "tp": 333
+      }
+    },
+    "single": {
+      "g13": {
+        "cov": 150,
+        "fn": 0,
+        "fp": 25,
+        "id_n": 168,
+        "loc_exact": 150,
+        "n": 168,
+        "tp": 168,
+        "unc": 150
+      },
+      "g14": {
+        "cov": 161,
+        "fn": 0,
+        "fp": 7,
+        "id_n": 168,
+        "loc_exact": 161,
+        "n": 168,
+        "tp": 168,
+        "unc": 161
+      }
+    },
+    "softsign": {
+      "g13": {
+        "cov": 90,
+        "fn": 0,
+        "fp": 2,
+        "id_n": 96,
+        "loc_exact": 142,
+        "multi_cert_exact": 42,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 240,
+        "unc": 88
+      },
+      "g14": {
+        "cov": 92,
+        "fn": 0,
+        "fp": 2,
+        "id_n": 96,
+        "loc_exact": 142,
+        "multi_cert_exact": 44,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 240,
+        "unc": 90
+      }
+    },
+    "triple": {
+      "g13": {
+        "cov": 112,
+        "fn": 3,
+        "fp": 28,
+        "id_n": 168,
+        "loc_exact": 147,
+        "multi_cert_exact": 112,
+        "multi_n": 168,
+        "n": 168,
+        "tp": 501,
+        "unc": 112
+      },
+      "g14": {
+        "cov": 122,
+        "fn": 11,
+        "fp": 13,
+        "id_n": 168,
+        "loc_exact": 149,
+        "multi_cert_exact": 121,
+        "multi_n": 168,
+        "n": 168,
+        "tp": 493,
+        "unc": 121
+      }
+    },
+    "weak": {
+      "g13": {
+        "cov": 86,
+        "fn": 0,
+        "fp": 2,
+        "id_n": 96,
+        "loc_exact": 142,
+        "multi_cert_exact": 39,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 0,
+        "sh_rest_indep": 0,
+        "tp": 240,
+        "unc": 85
+      },
+      "g14": {
+        "cov": 85,
+        "fn": 5,
+        "fp": 3,
+        "id_n": 96,
+        "loc_exact": 136,
+        "multi_cert_exact": 37,
+        "multi_n": 48,
+        "n": 144,
+        "sh_n": 48,
+        "sh_obs_indep": 0,
+        "sh_rest_any": 3,
+        "sh_rest_indep": 0,
+        "tp": 235,
+        "unc": 83
+      }
+    }
+  },
+  "wall_seconds": 242.64
+}

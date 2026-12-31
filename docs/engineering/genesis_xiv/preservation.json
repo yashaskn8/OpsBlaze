@@ -1,0 +1,47 @@
+{
+  "baseline": "ad6f88cb8fbcc72f863d7704c00c2f63b77b3bb7",
+  "genesis9_causal_ix": {
+    "g8_bayesian_b4_c8": {"safe": "336/400", "ident": "176/240", "fc": 0, "mean_cost": 5.33},
+    "g9_bayesian_b5_c8": {"safe": "400/400", "ident": "240/240", "f1": 1.0, "fc": 0, "cc": "80/80", "mean_probes": 4.03, "mean_cost": 6.16},
+    "g9_batched_b5_c8": {"safe": "400/400", "ident": "240/240", "f1": 1.0, "fc": 0, "cc": "80/80", "mean_cost": 8.0},
+    "static_pq_b5_c8": {"safe": "400/400", "ident": "240/240", "fc": 0, "mean_cost": 8.0},
+    "full_info_oracle": {"safe": "400/400", "ident": "240/240", "fc": 0, "mean_cost": 8.0}
+  },
+  "genesis9_synthetic_domains": {
+    "banking_bank_eval_v2": {"domain_model": "320/320", "causal_engine_g9": "320/320", "fc": 0},
+    "telecom_tel_eval_v3": {"domain_model": "320/320", "causal_engine_g9": "320/320", "fc": 0}
+  },
+  "recovery_lab_x": {
+    "passed": "16/16",
+    "verified_rate": 1.0,
+    "rollback_ok": "2/2",
+    "rollback_failure_control": "1/1",
+    "unauthorized": 0,
+    "duplicate_execution": 0,
+    "loopback_handler_tracebacks": 0,
+    "mean_ms": 1179.63
+  },
+  "backend_pytest": {
+    "genesis_suites": {"passed": 892, "failed": 0, "deselected": 1, "subtests_passed": 676},
+    "non_genesis_shard_1": {"passed": 1869, "failed": 0, "skipped": 2, "deselected": 22, "subtests_passed": 36},
+    "non_genesis_shard_2": {"passed": 1751, "failed": 0, "deselected": 59, "subtests_passed": 2},
+    "total_unit_and_regression": {"passed": 4512, "failed": 0, "skipped": 2, "deselected": 82, "subtests_passed": 714},
+    "inherited_4_failures_fixed": true
+  },
+  "static_and_architecture_gates": {
+    "lint_imports": "6 kept, 0 broken (280 files, 716 dependencies)",
+    "check_python_imports": "1142 modules, 3165 edges, 0 cycles",
+    "check_migrations": "64 migrations verified; head 0064_durable_agentic_defense",
+    "check_secrets": "2264 tracked paths clean",
+    "compileall": "pass",
+    "ruff": "All checks passed (F,W,B023,ISC004)",
+    "bandit": "0 issues (-ll -r backend)"
+  },
+  "ui_freeze": {
+    "frontend_diff_vs_ad6f88c": "EMPTY",
+    "build": "tsc --noEmit && vite build pass (2.21s)",
+    "depcruise": "0 violations (37 modules, 85 dependencies)",
+    "node_tests": "72/72 pass",
+    "packaged_accessibility": "pass (9 viewports, 12 workspaces, 0 serious/critical axe violations, 55-fixture register & audit paging)"
+  }
+}

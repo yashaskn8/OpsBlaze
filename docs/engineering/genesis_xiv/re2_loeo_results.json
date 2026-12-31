@@ -1,0 +1,480 @@
+{
+  "combined": {
+    "g10_sustained": {
+      "mrr": 0.93627,
+      "n": 270,
+      "top1": 241,
+      "top3": 265
+    },
+    "g11_student_t": {
+      "mrr": 0.89951,
+      "n": 270,
+      "top1": 225,
+      "top3": 259
+    },
+    "g12_effect": {
+      "mrr": 0.94643,
+      "n": 270,
+      "top1": 247,
+      "top3": 264
+    },
+    "g13_et_rel_loeo": {
+      "mrr": 0.94665,
+      "n": 270,
+      "top1": 246,
+      "top3": 263
+    },
+    "g14_pl_inv_loeo": {
+      "mrr": 0.93618,
+      "n": 270,
+      "top1": 240,
+      "top3": 264
+    },
+    "mm_effect_light": {
+      "mrr": 0.90543,
+      "n": 270,
+      "top1": 224,
+      "top3": 264
+    },
+    "peer_innovation": {
+      "mrr": 0.82995,
+      "n": 270,
+      "top1": 201,
+      "top3": 243
+    },
+    "simple_zscore": {
+      "mrr": 0.63834,
+      "n": 270,
+      "top1": 127,
+      "top3": 204
+    }
+  },
+  "exposure": "FIRST_LOOK_GENESIS_XIV",
+  "note": "Vectorized PyArrow RE2 log/trace contrasts + Zstd Parquet feature cache. LOEO learned rankers trained strictly on the other two RE2 environments.",
+  "pipeline": "rcaeval-fast-v2",
+  "promotion_eligible": false,
+  "revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "source": "phamquiluan/RCAEval (RE2 untouched multimodal)",
+  "systems": {
+    "re2ob": {
+      "by_fault": {
+        "cpu": {
+          "g10_sustained": 15,
+          "g11_student_t": 13,
+          "g12_effect": 15,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 12,
+          "n": 15,
+          "peer_innovation": 14,
+          "simple_zscore": 11
+        },
+        "delay": {
+          "g10_sustained": 12,
+          "g11_student_t": 12,
+          "g12_effect": 12,
+          "g13_et_rel_loeo": 12,
+          "g14_pl_inv_loeo": 10,
+          "mm_effect_light": 9,
+          "n": 15,
+          "peer_innovation": 10,
+          "simple_zscore": 4
+        },
+        "disk": {
+          "g10_sustained": 15,
+          "g11_student_t": 15,
+          "g12_effect": 15,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 13,
+          "n": 15,
+          "peer_innovation": 14,
+          "simple_zscore": 14
+        },
+        "loss": {
+          "g10_sustained": 12,
+          "g11_student_t": 3,
+          "g12_effect": 13,
+          "g13_et_rel_loeo": 11,
+          "g14_pl_inv_loeo": 11,
+          "mm_effect_light": 11,
+          "n": 15,
+          "peer_innovation": 9,
+          "simple_zscore": 11
+        },
+        "mem": {
+          "g10_sustained": 12,
+          "g11_student_t": 12,
+          "g12_effect": 13,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 12,
+          "n": 15,
+          "peer_innovation": 14,
+          "simple_zscore": 8
+        },
+        "socket": {
+          "g10_sustained": 15,
+          "g11_student_t": 15,
+          "g12_effect": 15,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 14,
+          "n": 15,
+          "peer_innovation": 13,
+          "simple_zscore": 15
+        }
+      },
+      "metrics": {
+        "g10_sustained": {
+          "mrr": 0.94259,
+          "n": 90,
+          "present": 90,
+          "top1": 81,
+          "top3": 90,
+          "top5": 90
+        },
+        "g11_student_t": {
+          "mrr": 0.87074,
+          "n": 90,
+          "present": 90,
+          "top1": 70,
+          "top3": 87,
+          "top5": 88
+        },
+        "g12_effect": {
+          "mrr": 0.95556,
+          "n": 90,
+          "present": 90,
+          "top1": 83,
+          "top3": 90,
+          "top5": 90
+        },
+        "g13_et_rel_loeo": {
+          "mrr": 0.95926,
+          "n": 90,
+          "present": 90,
+          "top1": 83,
+          "top3": 90,
+          "top5": 90
+        },
+        "g14_pl_inv_loeo": {
+          "mrr": 0.94815,
+          "n": 90,
+          "present": 90,
+          "top1": 81,
+          "top3": 90,
+          "top5": 90
+        },
+        "mm_effect_light": {
+          "mrr": 0.89444,
+          "n": 90,
+          "present": 90,
+          "top1": 71,
+          "top3": 90,
+          "top5": 90
+        },
+        "peer_innovation": {
+          "mrr": 0.89389,
+          "n": 90,
+          "present": 90,
+          "top1": 74,
+          "top3": 86,
+          "top5": 90
+        },
+        "simple_zscore": {
+          "mrr": 0.82889,
+          "n": 90,
+          "present": 90,
+          "top1": 63,
+          "top3": 85,
+          "top5": 90
+        }
+      },
+      "n": 90,
+      "n_logs": 90,
+      "n_traces": 90,
+      "pl_ridge": 80.0
+    },
+    "re2ss": {
+      "by_fault": {
+        "cpu": {
+          "g10_sustained": 15,
+          "g11_student_t": 15,
+          "g12_effect": 15,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 15,
+          "n": 15,
+          "peer_innovation": 13,
+          "simple_zscore": 9
+        },
+        "delay": {
+          "g10_sustained": 12,
+          "g11_student_t": 12,
+          "g12_effect": 12,
+          "g13_et_rel_loeo": 14,
+          "g14_pl_inv_loeo": 12,
+          "mm_effect_light": 11,
+          "n": 15,
+          "peer_innovation": 12,
+          "simple_zscore": 6
+        },
+        "disk": {
+          "g10_sustained": 15,
+          "g11_student_t": 13,
+          "g12_effect": 14,
+          "g13_et_rel_loeo": 14,
+          "g14_pl_inv_loeo": 13,
+          "mm_effect_light": 13,
+          "n": 15,
+          "peer_innovation": 13,
+          "simple_zscore": 10
+        },
+        "loss": {
+          "g10_sustained": 9,
+          "g11_student_t": 9,
+          "g12_effect": 13,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 14,
+          "mm_effect_light": 10,
+          "n": 15,
+          "peer_innovation": 7,
+          "simple_zscore": 10
+        },
+        "mem": {
+          "g10_sustained": 15,
+          "g11_student_t": 15,
+          "g12_effect": 15,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 14,
+          "n": 15,
+          "peer_innovation": 14,
+          "simple_zscore": 9
+        },
+        "socket": {
+          "g10_sustained": 14,
+          "g11_student_t": 15,
+          "g12_effect": 15,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 13,
+          "n": 15,
+          "peer_innovation": 13,
+          "simple_zscore": 9
+        }
+      },
+      "metrics": {
+        "g10_sustained": {
+          "mrr": 0.93981,
+          "n": 90,
+          "present": 90,
+          "top1": 80,
+          "top3": 89,
+          "top5": 90
+        },
+        "g11_student_t": {
+          "mrr": 0.92381,
+          "n": 90,
+          "present": 90,
+          "top1": 79,
+          "top3": 86,
+          "top5": 88
+        },
+        "g12_effect": {
+          "mrr": 0.95807,
+          "n": 90,
+          "present": 90,
+          "top1": 84,
+          "top3": 88,
+          "top5": 89
+        },
+        "g13_et_rel_loeo": {
+          "mrr": 0.98426,
+          "n": 90,
+          "present": 90,
+          "top1": 88,
+          "top3": 89,
+          "top5": 90
+        },
+        "g14_pl_inv_loeo": {
+          "mrr": 0.95937,
+          "n": 90,
+          "present": 90,
+          "top1": 84,
+          "top3": 88,
+          "top5": 89
+        },
+        "mm_effect_light": {
+          "mrr": 0.91389,
+          "n": 90,
+          "present": 90,
+          "top1": 76,
+          "top3": 89,
+          "top5": 90
+        },
+        "peer_innovation": {
+          "mrr": 0.88796,
+          "n": 90,
+          "present": 90,
+          "top1": 72,
+          "top3": 87,
+          "top5": 88
+        },
+        "simple_zscore": {
+          "mrr": 0.73955,
+          "n": 90,
+          "present": 90,
+          "top1": 53,
+          "top3": 78,
+          "top5": 86
+        }
+      },
+      "n": 90,
+      "n_logs": 90,
+      "n_traces": 0,
+      "pl_ridge": 5.0
+    },
+    "re2tt": {
+      "by_fault": {
+        "cpu": {
+          "g10_sustained": 14,
+          "g11_student_t": 15,
+          "g12_effect": 14,
+          "g13_et_rel_loeo": 14,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 14,
+          "n": 15,
+          "peer_innovation": 9,
+          "simple_zscore": 0
+        },
+        "delay": {
+          "g10_sustained": 13,
+          "g11_student_t": 9,
+          "g12_effect": 13,
+          "g13_et_rel_loeo": 12,
+          "g14_pl_inv_loeo": 11,
+          "mm_effect_light": 13,
+          "n": 15,
+          "peer_innovation": 8,
+          "simple_zscore": 2
+        },
+        "disk": {
+          "g10_sustained": 15,
+          "g11_student_t": 15,
+          "g12_effect": 15,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 15,
+          "n": 15,
+          "peer_innovation": 15,
+          "simple_zscore": 4
+        },
+        "loss": {
+          "g10_sustained": 8,
+          "g11_student_t": 8,
+          "g12_effect": 8,
+          "g13_et_rel_loeo": 4,
+          "g14_pl_inv_loeo": 4,
+          "mm_effect_light": 8,
+          "n": 15,
+          "peer_innovation": 5,
+          "simple_zscore": 1
+        },
+        "mem": {
+          "g10_sustained": 15,
+          "g11_student_t": 15,
+          "g12_effect": 15,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 15,
+          "n": 15,
+          "peer_innovation": 7,
+          "simple_zscore": 4
+        },
+        "socket": {
+          "g10_sustained": 15,
+          "g11_student_t": 14,
+          "g12_effect": 15,
+          "g13_et_rel_loeo": 15,
+          "g14_pl_inv_loeo": 15,
+          "mm_effect_light": 12,
+          "n": 15,
+          "peer_innovation": 11,
+          "simple_zscore": 0
+        }
+      },
+      "metrics": {
+        "g10_sustained": {
+          "mrr": 0.92642,
+          "n": 90,
+          "present": 90,
+          "top1": 80,
+          "top3": 86,
+          "top5": 87
+        },
+        "g11_student_t": {
+          "mrr": 0.90398,
+          "n": 90,
+          "present": 90,
+          "top1": 76,
+          "top3": 86,
+          "top5": 88
+        },
+        "g12_effect": {
+          "mrr": 0.92566,
+          "n": 90,
+          "present": 90,
+          "top1": 80,
+          "top3": 86,
+          "top5": 88
+        },
+        "g13_et_rel_loeo": {
+          "mrr": 0.89642,
+          "n": 90,
+          "present": 90,
+          "top1": 75,
+          "top3": 84,
+          "top5": 88
+        },
+        "g14_pl_inv_loeo": {
+          "mrr": 0.90103,
+          "n": 90,
+          "present": 90,
+          "top1": 75,
+          "top3": 86,
+          "top5": 88
+        },
+        "mm_effect_light": {
+          "mrr": 0.90796,
+          "n": 90,
+          "present": 90,
+          "top1": 77,
+          "top3": 85,
+          "top5": 89
+        },
+        "peer_innovation": {
+          "mrr": 0.70799,
+          "n": 90,
+          "present": 90,
+          "top1": 55,
+          "top3": 70,
+          "top5": 75
+        },
+        "simple_zscore": {
+          "mrr": 0.34659,
+          "n": 90,
+          "present": 90,
+          "top1": 11,
+          "top3": 41,
+          "top5": 55
+        }
+      },
+      "n": 90,
+      "n_logs": 89,
+      "n_traces": 90,
+      "pl_ridge": 20.0
+    }
+  }
+}

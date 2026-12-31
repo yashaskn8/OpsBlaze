@@ -700,3 +700,170 @@ def predict_incident_risks(
         "promotion_eligible": False,
         "effect_authorized": False,
     }
+
+
+def _sigmoid_clipped(z: float) -> float:
+    return 1.0 / (1.0 + math.exp(-max(-30.0, min(30.0, z))))
+
+
+def forecast_event_risk(
+    values: list[float | None],
+    *,
+    event_threshold: float,
+    step_seconds: int = 300,
+    horizons: tuple[int, ...] = (1, 3, 6),
+    drift_delta: float = 0.02,
+    drift_threshold: float = 2.5,
+) -> dict[str, Any]:
+    """Strictly causal rolling-origin probabilistic event-exceedance forecasting.
+
+    Relocated cleanly from frozen `backend/security_forecasting.py` (restoring the
+    immutable Genesis III source pin `2b1c390976b6...` without weakening any check).
+    """
+    from backend.security_forecasting import (
+        MAX_FORECAST_STEP_SECONDS,
+        MAX_HORIZON,
+        _calendar_grid,
+        _operational_number,
+    )
+
+    grid, observed = _calendar_grid(values)
+    if not _operational_number(event_threshold):
+        raise ValueError("event_threshold exceeds finite operational range")
+    if type(step_seconds) is not int or not 1 <= step_seconds <= MAX_FORECAST_STEP_SECONDS:
+        raise ValueError("step_seconds must be between one second and one year")
+    if (not isinstance(horizons, (tuple, list)) or not 1 <= len(horizons) <= MAX_HORIZON
+            or any(type(h) is not int or not 1 <= h <= MAX_HORIZON for h in horizons)):
+        raise ValueError(f"horizons must contain 1..{MAX_HORIZON} steps in 1..{MAX_HORIZON}")
+    points = sum(observed)
+    if points < 24:
+        return {
+            "state": "insufficient_data",
+            "observed_points": points,
+            "event_threshold": event_threshold,
+            "horizons": {},
+        }
+
+    events: list[int | None] = [
+        (1 if v >= event_threshold else 0) if obs else None
+        for v, obs in zip(grid, observed, strict=True)
+    ]
+    base_names = ("persistence", "trailing_prevalence", "ewma_hazard", "markov_transition")
+    all_names = (*base_names, "ensemble_calibrated")
+    horizon_reports: dict[str, Any] = {}
+
+    for h in horizons:
+        obs_cnt = 0
+        obs_pos = 0
+        ewma_val = 0.05
+        mk = [[1.0, 1.0], [1.0, 1.0]]
+        loss_ema = [0.0] * len(base_names)
+        cal_cnt = [2.0] * 10
+        cal_pos = [0.2 * (k + 0.5) for k in range(10)]
+        pending: deque[tuple[int, int, dict[str, float], float]] = deque()
+        brier_sums = dict.fromkeys(all_names, 0.0)
+        scored_n = 0
+        err_win: deque[float] = deque(maxlen=64)
+        ph_sum = 0.0
+        ph_min = 0.0
+        drift_events = 0
+        last_ev: int | None = None
+        last_pmap: dict[str, float] | None = None
+
+        for t, y in enumerate(events):
+            while pending and pending[0][0] <= t:
+                tgt, orig_s, pmap, raw_ens = pending.popleft()
+                yt = events[tgt]
+                if yt is None:
+                    continue
+                mk[orig_s][yt] += 1.0
+                for idx, bn in enumerate(base_names):
+                    bl = (pmap[bn] - yt) ** 2
+                    loss_ema[idx] = 0.96 * loss_ema[idx] + 0.04 * bl
+                bi = min(9, max(0, int(raw_ens * 10.0)))
+                cal_cnt[bi] = 0.99 * cal_cnt[bi] + 1.0
+                cal_pos[bi] = 0.99 * cal_pos[bi] + yt
+                abs_e = abs(yt - raw_ens)
+                ref_mean = (sum(err_win) / len(err_win)) if err_win else abs_e
+                err_win.append(abs_e)
+                ph_sum += abs_e - ref_mean - drift_delta
+                ph_min = min(ph_min, ph_sum)
+                if len(err_win) >= 16 and (ph_sum - ph_min) > drift_threshold:
+                    drift_events += 1
+                    loss_ema = [0.5 * v for v in loss_ema]
+                    ph_sum = 0.0
+                    ph_min = 0.0
+                if tgt >= 12:
+                    scored_n += 1
+                    for name in all_names:
+                        brier_sums[name] += (pmap[name] - yt) ** 2
+
+            if y is not None:
+                obs_cnt += 1
+                obs_pos += y
+                ewma_val = 0.30 * y + 0.70 * ewma_val
+                last_ev = y
+                p_pers = float(y)
+                p_prev = (obs_pos + 1.0) / (obs_cnt + 2.0)
+                p_ewma = max(1e-6, min(1.0 - 1e-6, ewma_val))
+                mc = mk[y]
+                p_mk = mc[1] / (mc[0] + mc[1])
+                base_map = {
+                    "persistence": p_pers,
+                    "trailing_prevalence": p_prev,
+                    "ewma_hazard": p_ewma,
+                    "markov_transition": p_mk,
+                }
+                best_l = min(loss_ema)
+                wts = [math.exp(-4.0 * (v - best_l)) for v in loss_ema]
+                wt_sum = sum(wts) or 1.0
+                raw_ens = sum((wt / wt_sum) * base_map[bn] for wt, bn in zip(wts, base_names, strict=True))
+                bi = min(9, max(0, int(raw_ens * 10.0)))
+                p_ens = max(1e-6, min(1.0 - 1e-6, 0.70 * raw_ens + 0.30 * (cal_pos[bi] / cal_cnt[bi])))
+                pmap = {**base_map, "ensemble_calibrated": p_ens}
+                last_pmap = pmap
+                if t + h < len(events):
+                    pending.append((t + h, y, pmap, raw_ens))
+
+        if scored_n == 0 or last_pmap is None or last_ev is None:
+            continue
+        briers = {name: round(brier_sums[name] / scored_n, 5) for name in all_names}
+        selected = min(all_names, key=lambda name: (briers[name], name != "trailing_prevalence", name))
+        horizon_reports[f"{h * step_seconds}s"] = {
+            "steps": h,
+            "horizon_seconds": h * step_seconds,
+            "selected_method": selected,
+            "event_probability": round(last_pmap[selected], 5),
+            "brier_by_method": briers,
+            "scored_origins": scored_n,
+            "drift_events": drift_events,
+            "calibrated": selected in {"markov_transition", "trailing_prevalence", "ensemble_calibrated"},
+        }
+
+    return {
+        "state": "empirical" if horizon_reports else "insufficient_data",
+        "observed_points": points,
+        "event_threshold": event_threshold,
+        "horizons": horizon_reports,
+        "promotion_eligible": False,
+    }
+
+
+def predict_incident_onsets(
+    values: list[float | None],
+    *,
+    event_threshold: float,
+    peer_values: list[float | None] | None = None,
+    step_minutes: int = 5,
+    horizons: tuple[int, ...] = (1, 3, 6, 12),
+    period_slots: int = 288,
+) -> dict[str, Any]:
+    """Runtime entrypoint to regime-separated onset & continuation prediction."""
+    return predict_incident_risks(
+        values,
+        event_threshold=event_threshold,
+        peer_series=peer_values,
+        step_minutes=step_minutes,
+        horizons=horizons,
+        period_slots=period_slots,
+    )

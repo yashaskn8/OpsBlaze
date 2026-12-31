@@ -1,0 +1,154 @@
+{
+  "exposure_note": "RE1 & RE3 are exposed; RE2 is FIRST_LOOK_GENESIS_XIV. Zero target labels or service names used in training.",
+  "re1_to_re2": {
+    "ob": {
+      "g13_rel": {
+        "mrr": 0.94074,
+        "n": 90,
+        "present": 90,
+        "top1": 80,
+        "top3": 90,
+        "top5": 90
+      },
+      "g14_pl_inv": {
+        "mrr": 0.95,
+        "n": 90,
+        "present": 90,
+        "top1": 82,
+        "top3": 90,
+        "top5": 90
+      },
+      "pl_ridge": 5.0
+    },
+    "ss": {
+      "g13_rel": {
+        "mrr": 0.97778,
+        "n": 90,
+        "present": 90,
+        "top1": 87,
+        "top3": 88,
+        "top5": 90
+      },
+      "g14_pl_inv": {
+        "mrr": 0.97103,
+        "n": 90,
+        "present": 90,
+        "top1": 86,
+        "top3": 88,
+        "top5": 89
+      },
+      "pl_ridge": 5.0
+    },
+    "tt": {
+      "g13_rel": {
+        "mrr": 0.9142,
+        "n": 90,
+        "present": 90,
+        "top1": 78,
+        "top3": 85,
+        "top5": 89
+      },
+      "g14_pl_inv": {
+        "mrr": 0.90648,
+        "n": 90,
+        "present": 90,
+        "top1": 77,
+        "top3": 86,
+        "top5": 88
+      },
+      "pl_ridge": 20.0
+    }
+  },
+  "re1_to_re2_combined": {
+    "g13_rel": {
+      "mrr": 0.94424,
+      "n": 270,
+      "top1": 245,
+      "top3": 263
+    },
+    "g14_pl_inv": {
+      "mrr": 0.9425,
+      "n": 270,
+      "top1": 245,
+      "top3": 264
+    }
+  },
+  "re1_to_re3": {
+    "ob": {
+      "g13_rel": {
+        "mrr": 0.85667,
+        "n": 30,
+        "present": 30,
+        "top1": 22,
+        "top3": 29,
+        "top5": 30
+      },
+      "g14_pl_inv": {
+        "mrr": 1.0,
+        "n": 30,
+        "present": 30,
+        "top1": 30,
+        "top3": 30,
+        "top5": 30
+      },
+      "pl_ridge": 5.0
+    },
+    "ss": {
+      "g13_rel": {
+        "mrr": 0.87778,
+        "n": 30,
+        "present": 30,
+        "top1": 23,
+        "top3": 30,
+        "top5": 30
+      },
+      "g14_pl_inv": {
+        "mrr": 0.9,
+        "n": 30,
+        "present": 30,
+        "top1": 24,
+        "top3": 30,
+        "top5": 30
+      },
+      "pl_ridge": 5.0
+    },
+    "tt": {
+      "g13_rel": {
+        "mrr": 0.7381,
+        "n": 30,
+        "present": 30,
+        "top1": 18,
+        "top3": 24,
+        "top5": 28
+      },
+      "g14_pl_inv": {
+        "mrr": 0.77333,
+        "n": 30,
+        "present": 30,
+        "top1": 19,
+        "top3": 27,
+        "top5": 30
+      },
+      "pl_ridge": 20.0
+    }
+  },
+  "re1_to_re3_combined": {
+    "g13_rel": {
+      "mrr": 0.82418,
+      "n": 90,
+      "top1": 63,
+      "top3": 83
+    },
+    "g14_pl_inv": {
+      "mrr": 0.89111,
+      "n": 90,
+      "top1": 73,
+      "top3": 87
+    }
+  },
+  "re3_loeo_overlap": {
+    "ob": [],
+    "ss": [],
+    "tt": []
+  }
+}

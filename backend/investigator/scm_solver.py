@@ -90,6 +90,9 @@ class SCMResult:
     localized_nodes: tuple[int, ...] = ()
     independent_certified: bool = False
     shared_factor_evidence: dict[str, float | bool] | None = None
+    # Genesis XIV: Incomplete/corrupted topology hypothesis provenance (default empty)
+    graph_hypothesis: str = "declared"
+    topology_uncertainty: dict[str, Any] | None = None
 
 
 def _build_design(data: np.ndarray, parents: tuple[int, ...], basis: str) -> tuple[np.ndarray, np.ndarray]:
@@ -104,6 +107,12 @@ def _build_design(data: np.ndarray, parents: tuple[int, ...], basis: str) -> tup
         return y, D
     if basis == "tanh":
         D = np.column_stack([np.ones(len(y), dtype=float), np.tanh(cur)])
+        return y, D
+    if basis == "softsign":
+        D = np.column_stack([np.ones(len(y), dtype=float), 2.0 * cur / (1.0 + np.abs(cur))])
+        return y, D
+    if basis == "hinge":
+        D = np.column_stack([np.ones(len(y), dtype=float), cur, np.maximum(cur, 0.0)])
         return y, D
     D = np.column_stack([np.ones(len(y), dtype=float), cur])
     return y, D
@@ -167,8 +176,8 @@ def _fit_student_t_nu(resid: np.ndarray) -> tuple[float, float]:
     return best_nu, max(best_s, 0.03)
 
 
-def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...]) -> tuple[tuple[tuple[SCMNodeModel, float], ...], SCMNodeModel, bool]:
-    bases = ("linear", "tanh", "lag") if parents else ("intercept",)
+def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...], *, extended_bases: bool = False) -> tuple[tuple[tuple[SCMNodeModel, float], ...], SCMNodeModel, bool]:
+    bases = ("linear", "tanh", "softsign", "hinge", "lag") if (parents and extended_bases) else (("linear", "tanh", "lag") if parents else ("intercept",))
     y_raw_full = fit_z[:, node]
     fitted_list: list[tuple[SCMNodeModel, float, float]] = []
 
@@ -439,6 +448,8 @@ def _detect_latent_residuals(
 def fit_scm_models(
     fit: np.ndarray,
     edges: list[tuple[int, int]] | tuple[tuple[int, int], ...],
+    *,
+    extended_bases: bool = False,
 ) -> FittedSCM:
     if fit.ndim != 2 or not np.isfinite(fit).all():
         raise ValueError("fit must be a finite 2D array (n, d)")
@@ -467,7 +478,7 @@ def fit_scm_models(
     bests = []
     all_simple = True
     for j in range(d):
-        ens, best, simple = _fit_node_ensemble(fit_z, j, tuple(sorted(parents_map[j])))
+        ens, best, simple = _fit_node_ensemble(fit_z, j, tuple(sorted(parents_map[j])), extended_bases=extended_bases)
         ensembles.append(ens)
         bests.append(best)
         all_simple = all_simple and simple
@@ -602,6 +613,10 @@ def _shared_factor(
 def _partial_identification(
     scm: FittedSCM, fit: np.ndarray, calibration: np.ndarray, observed: np.ndarray,
     alpha: float, windows: dict[int, np.ndarray] | None,
+    *,
+    graph_hypothesis: str = "declared",
+    topology_uncertainty: dict[str, Any] | None = None,
+    empirical_restoration_gates: bool = False,
 ) -> SCMResult:
     """Separate local changes from independent origin under unknown common inputs."""
     if windows is None:
@@ -640,6 +655,9 @@ def _partial_identification(
         raise ValueError("non-finite shift estimates")
     # Joint calibration on intact blocks preserves cross-node dependence.
     maxima = scores[:m].max(axis=1)
+    cal_sorted = np.sort(maxima)
+    k_q = min(m - 1, max(0, int(math.ceil((m + 1) * (1.0 - alpha))) - 1))
+    cal_emp_crit = float(cal_sorted[k_q])
     p_values = (1 + (maxima[:, None] >= scores[m]).sum(axis=0)) / (m + 1)
     critical = NormalDist().inv_cdf(1 - alpha / (2 * d))
     localized = tuple(j for j in range(d) if p_values[j] <= alpha and scores[m, j] >= critical)
@@ -659,13 +677,25 @@ def _partial_identification(
             other = [node for node in localized if node != j]
             delta = np.abs(effects[i] - expected)
             consistent = delta <= critical * np.sqrt(variance[i] + variance[m])
+            if empirical_restoration_gates:
+                # Calibrated heavy-tail gate: require non-target shocks to exceed BOTH
+                # Gaussian Bonferroni floor and empirical (1-alpha) calibration quantile;
+                # untouched nodes must remain above max(critical, cal_emp_crit) rather than
+                # an uncalibrated worst single outlier in 39 blocks.
+                nonloc_hit = any(scores[i, k] >= max(critical, cal_emp_crit) for k in range(d) if k not in localized)
+                other_dropped = np.any(scores[i, other] <= max(critical, cal_emp_crit))
+                target_bad = scores[i, j] >= max(critical, cal_emp_crit)
+            else:
+                nonloc_hit = any(scores[i, k] >= critical for k in range(d) if k not in localized)
+                other_dropped = np.any(scores[i, other] <= max(critical, float(maxima.max())))
+                target_bad = scores[i, j] >= critical
             # Require positive evidence of recovery, persistent untouched shifts
             # and no new anomaly. Failure to reject zero alone is insufficient.
             if (
-                not consistent.all() or scores[i, j] >= critical or np.ptp(blocks[i, :, j]) == 0
+                not consistent.all() or target_bad or np.ptp(blocks[i, :, j]) == 0
                 or np.any(delta[list(localized)] >= 0.5 * np.abs(effects[m, list(localized)]))
-                or np.any(scores[i, other] <= max(critical, float(maxima.max())))
-                or any(scores[i, k] >= critical for k in range(d) if k not in localized)
+                or other_dropped
+                or nonloc_hit
             ):
                 certified = False
                 break
@@ -692,6 +722,7 @@ def _partial_identification(
         node_bases=tuple(md.basis for md in best), node_nus=tuple(md.nu for md in best),
         residuals_obs=residuals[m].copy(), latent_pairs=pairs, latent_bayes_factors=factors,
         latent_eigen_excess=eigen, model_weights=tuple(weights_out),
+        graph_hypothesis=graph_hypothesis, topology_uncertainty=topology_uncertainty,
     )
 
 
@@ -710,6 +741,9 @@ def localize_scm(
     suppress_confounded_roots: bool = False,
     partial_identification: bool = False,
     isolation_windows: dict[int, np.ndarray] | None = None,
+    discover_topology: bool = False,
+    extended_bases: bool = False,
+    empirical_restoration_gates: bool = False,
 ) -> SCMResult:
     """Locate shifts with BMA and separate tentative shifts from causal conclusions.
 
@@ -730,14 +764,34 @@ def localize_scm(
     if not 0.001 <= alpha <= 0.25:
         raise ValueError("alpha must be in [0.001, 0.25]")
 
-    scm = fitted if fitted is not None else fit_scm_models(fit, edges)
+    if discover_topology:
+        if mode != "bma_student_t" or not suppress_confounded_roots or not partial_identification:
+            raise ValueError("discover_topology requires gated partial_identification Student-t mode")
+        from backend.investigator.topology_inference import infer_topology_hypotheses
+
+        topo = infer_topology_hypotheses(fit, observed, edges)
+        if topo.graph_hypothesis != "declared" or extended_bases:
+            scm_use = fit_scm_models(fit, topo.selected_edges, extended_bases=extended_bases)
+        else:
+            scm_use = fitted if (fitted is not None and set(fitted.edges) == set(edges)) else fit_scm_models(fit, edges, extended_bases=extended_bases)
+        return _partial_identification(
+            scm_use, fit, calibration, observed, alpha, isolation_windows,
+            graph_hypothesis=topo.graph_hypothesis,
+            topology_uncertainty=topo.to_summary(),
+            empirical_restoration_gates=empirical_restoration_gates,
+        )
+
+    scm = fitted if fitted is not None else fit_scm_models(fit, edges, extended_bases=extended_bases)
     if partial_identification:
         if mode != "bma_student_t" or not suppress_confounded_roots:
             raise ValueError("partial identification requires gated Student-t inference")
         if scm.d != d or set(scm.edges) != set(edges) or not np.array_equal(scm.med, np.median(fit, axis=0)):
             raise ValueError("inconsistent fitted history or topology")
         # Legacy cache holds different statistics and cannot calibrate the new score.
-        return _partial_identification(scm, fit, calibration, observed, alpha, isolation_windows)
+        return _partial_identification(
+            scm, fit, calibration, observed, alpha, isolation_windows,
+            empirical_restoration_gates=empirical_restoration_gates,
+        )
     if isolation_windows is not None:
         raise ValueError("isolation windows require partial identification")
     edge_set = set(scm.edges)

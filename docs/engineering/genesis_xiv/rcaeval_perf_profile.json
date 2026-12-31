@@ -1,0 +1,132 @@
+{
+  "cache_root": "C:\\Users\\prana\\AppData\\Local\\OpsBlazeCache\\rcaeval",
+  "cpu_count": 16,
+  "loeo_eval_all_735_s": 28.216,
+  "outside_onedrive": true,
+  "parent_peak_rss_mb": 564.8,
+  "pipeline_version": "rcaeval-fast-v2",
+  "re1_combined": {
+    "g10_sustained": {
+      "mrr": 0.78227,
+      "n": 375,
+      "top1": 255,
+      "top3": 320
+    },
+    "g11_student_t": {
+      "mrr": 0.92169,
+      "n": 375,
+      "top1": 329,
+      "top3": 363
+    },
+    "g12_effect": {
+      "mrr": 0.89554,
+      "n": 375,
+      "top1": 308,
+      "top3": 360
+    },
+    "g13_et_rel_loeo": {
+      "mrr": 0.95253,
+      "n": 375,
+      "top1": 346,
+      "top3": 367
+    },
+    "g14_pl_inv_loeo": {
+      "mrr": 0.91186,
+      "n": 375,
+      "top1": 323,
+      "top3": 358
+    },
+    "peer_innovation": {
+      "mrr": 0.73253,
+      "n": 375,
+      "top1": 229,
+      "top3": 309
+    },
+    "simple_zscore": {
+      "mrr": 0.65545,
+      "n": 375,
+      "top1": 186,
+      "top3": 296
+    }
+  },
+  "re1_ingest": {
+    "cache_hit": true,
+    "cache_mb": 10.69,
+    "rows": 13298,
+    "wall_s": 0.074
+  },
+  "re2_ingest": {
+    "cache_hit": true,
+    "cache_mb": 7.11,
+    "rows": 8548,
+    "wall_s": 0.026
+  },
+  "re3_combined": {
+    "g10_sustained": {
+      "mrr": 0.69495,
+      "n": 90,
+      "top1": 47,
+      "top3": 77
+    },
+    "g11_student_t": {
+      "mrr": 0.55267,
+      "n": 90,
+      "top1": 37,
+      "top3": 60
+    },
+    "g12_effect": {
+      "mrr": 0.5805,
+      "n": 90,
+      "top1": 37,
+      "top3": 60
+    },
+    "g13_et_rel_loeo": {
+      "mrr": 0.96111,
+      "n": 90,
+      "top1": 83,
+      "top3": 90
+    },
+    "g14_pl_inv_loeo": {
+      "mrr": 0.98148,
+      "n": 90,
+      "top1": 87,
+      "top3": 90
+    },
+    "mm_effect_light": {
+      "mrr": 0.70692,
+      "n": 90,
+      "top1": 51,
+      "top3": 75
+    },
+    "peer_innovation": {
+      "mrr": 0.67307,
+      "n": 90,
+      "top1": 45,
+      "top3": 74
+    },
+    "simple_zscore": {
+      "mrr": 0.52749,
+      "n": 90,
+      "top1": 31,
+      "top3": 59
+    }
+  },
+  "re3_ingest": {
+    "cache_hit": false,
+    "cache_mb": 2.65,
+    "log_rows_processed": 6021307,
+    "max_worker_rss_mb": 296.43,
+    "rows": 2850,
+    "stage_cpu_s_sum": {
+      "t_logs": 23.89,
+      "t_metrics": 40.19,
+      "t_traces": 12.88
+    },
+    "trace_rows_processed": 8907766,
+    "wall_s": 11.388,
+    "workers": 8
+  },
+  "total_wall_s": 40.738,
+  "warm_all_735_parquet_reload_s": 0.085,
+  "workers": 8
+}
