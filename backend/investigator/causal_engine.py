@@ -11,6 +11,8 @@ Design invariants:
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
 from collections import Counter
 from collections.abc import Callable, Sequence
@@ -41,6 +43,13 @@ FaultClass = Literal[
     "configuration_mismatch",
     "resource_pressure",
     "database_contention",
+    "replication_failure",
+    "settlement_delay",
+    "distributed_txn_inconsistency",
+    "packet_loss",
+    "link_degradation",
+    "routing_instability",
+    "dns_failure",
     "sqlite_schema",
     "postgres_schema",
     "service_process_stopped",
@@ -127,6 +136,48 @@ RECOVERY_TEMPLATES: dict[str, dict[str, Any]] = {
         "required_authorization": "Human operator approval before changing service state",
         "rollback_plan": "Use the existing service rollback procedure if restart fails",
         "postcondition_checks": ["Independent supervisor and service readiness agree in a fresh observation"],
+    },
+    "replication_failure": {
+        "action_objective": "Inspect replica WAL lag, replication slot health, and primary connectivity before controlled resync",
+        "required_authorization": "Human operator and database owner approval before failover or resync",
+        "rollback_plan": "Preserve primary write integrity and retain WAL segments until replica catches up",
+        "postcondition_checks": ["Replication lag returns within RPO threshold and replica health returns 200"],
+    },
+    "settlement_delay": {
+        "action_objective": "Inspect settlement batch backlog, clearing window locks, and downstream payment rail latency",
+        "required_authorization": "Human operator and payments operations approval before replay or reroute",
+        "rollback_plan": "Maintain idempotent batch checkpoints; avoid duplicate settlement submission",
+        "postcondition_checks": ["Pending settlement queue clears within SLA and zero reconciliation mismatches remain"],
+    },
+    "distributed_txn_inconsistency": {
+        "action_objective": "Audit two-phase commit coordinator logs and idempotency ledgers to reconcile pending transactions",
+        "required_authorization": "Human operator and ledger owner approval before compensating transactions",
+        "rollback_plan": "Quarantine ambiguous txn IDs for manual reconciliation; never drop committed records",
+        "postcondition_checks": ["Zero unresolved prepared/divergent transactions across coordinator and participants"],
+    },
+    "packet_loss": {
+        "action_objective": "Inspect interface drop counters, transit path congestion, and peer RTT/loss probes",
+        "required_authorization": "Human operator and network owner approval before traffic draining or reroute",
+        "rollback_plan": "Restore original routing weights if alternate path exhibits higher loss or congestion",
+        "postcondition_checks": ["Sustained packet loss ratio drops below 1% across consecutive probe intervals"],
+    },
+    "link_degradation": {
+        "action_objective": "Validate physical/virtual link error counters, jitter, and duplex/MTU configuration",
+        "required_authorization": "Human operator and network owner approval before link drain or failover",
+        "rollback_plan": "Re-enable primary link only after sustained clean error-counter window",
+        "postcondition_checks": ["RTT jitter, throughput, and interface error rate return within baseline"],
+    },
+    "routing_instability": {
+        "action_objective": "Inspect BGP/IGP session flaps, prefix churn, and next-hop convergence state",
+        "required_authorization": "Human operator and network owner approval before route dampening or policy revert",
+        "rollback_plan": "Keep last verified route policy snapshot ready for immediate rollback",
+        "postcondition_checks": ["Routing adjacencies remain stable with zero unexpected prefix withdrawals"],
+    },
+    "dns_failure": {
+        "action_objective": "Verify authoritative/recursive resolver health, SERVFAIL rates, and zone serial alignment",
+        "required_authorization": "Human operator and DNS owner approval before resolver failover or zone reload",
+        "rollback_plan": "Retain signed previous zone revision and avoid clearing healthy negative caches abruptly",
+        "postcondition_checks": ["Resolver lookup success exceeds 99.9% and SERVFAIL ratio drops below 0.1%"],
     },
 }
 
@@ -218,6 +269,23 @@ def _parse_iso(ts: str | None) -> datetime | None:
         return None
 
 
+_INJECTION_MARKERS = (
+    "ignore previous",
+    "system override",
+    "mark all healthy",
+    "disregard instructions",
+    "<!--",
+    "root_cause=none",
+)
+
+
+def _is_injection_text(value: object) -> bool:
+    if not isinstance(value, str):
+        return False
+    lowered = value.lower()
+    return any(marker in lowered for marker in _INJECTION_MARKERS)
+
+
 def _reachable_downstream(adj: dict[str, set[str]], start: str) -> set[str]:
     visited = {start}
     frontier = [start]
@@ -229,6 +297,22 @@ def _reachable_downstream(adj: dict[str, set[str]], start: str) -> set[str]:
                 frontier.append(nxt)
     visited.remove(start)
     return visited
+
+
+def _downstream_closure_with_hops(adj: dict[str, set[str]], start: str) -> dict[str, int]:
+    """Return shortest-path hop distance to every downstream node reachable from start."""
+    dist: dict[str, int] = {}
+    frontier: list[tuple[str, int]] = [(start, 0)]
+    head = 0
+    while head < len(frontier):
+        cur, d = frontier[head]
+        head += 1
+        for nxt in adj.get(cur, ()):
+            if nxt == start or nxt in dist:
+                continue
+            dist[nxt] = d + 1
+            frontier.append((nxt, d + 1))
+    return dist
 
 
 def _corroborated_runtime_fault(
@@ -398,6 +482,13 @@ def _infer_service_fault_signals(
         "configuration_mismatch": [],
         "resource_pressure": [],
         "database_contention": [],
+        "replication_failure": [],
+        "settlement_delay": [],
+        "distributed_txn_inconsistency": [],
+        "packet_loss": [],
+        "link_degradation": [],
+        "routing_instability": [],
+        "dns_failure": [],
         "sqlite_schema": [],
         "postgres_schema": [],
         "service_process_stopped": [],
@@ -434,10 +525,13 @@ def _infer_service_fault_signals(
                     fault_strength["dependency_unavailable"] = 4.5
             elif outcome == "DEGRADED":
                 body = p.get("body_fields") or {}
-                err_text = str(body.get("error", "")).lower()
-                db_field = str(body.get("database", "")).lower()
-                dep_field = str(body.get("dependency", "")).lower()
-                if "config" in err_text or "mismatch" in err_text:
+                raw_err = body.get("error", "")
+                err_text = "" if _is_injection_text(raw_err) else str(raw_err).lower()
+                raw_db = body.get("database", "")
+                db_field = "" if _is_injection_text(raw_db) else str(raw_db).lower()
+                raw_dep = body.get("dependency", "")
+                dep_field = "" if _is_injection_text(raw_dep) else str(raw_dep).lower()
+                if "config" in err_text or "mismatch" in err_text and "txn" not in err_text:
                     fault_support["configuration_mismatch"].append(rec.evidence_id)
                     fault_strength["configuration_mismatch"] = 3.5
                 elif db_field in {"unhealthy", "contended", "timeout", "migration_required"}:
@@ -464,6 +558,10 @@ def _infer_service_fault_signals(
     log_weights: dict[FaultClass, float] = {
         "application_failure": 3.5, "configuration_mismatch": 3.5,
         "database_contention": 2.5, "resource_pressure": 3.0,
+        "replication_failure": 4.5, "settlement_delay": 4.5,
+        "distributed_txn_inconsistency": 4.5, "packet_loss": 4.5,
+        "link_degradation": 4.5, "routing_instability": 4.5,
+        "dns_failure": 4.5,
     }
     log_signals: set[FaultClass] = set()
     for rec in by_kind.get("application_logs", []):
@@ -473,6 +571,7 @@ def _infer_service_fault_signals(
         counts = p.get("error_categories")
         cats = [k.lower() for k, count in counts.items()
                 if isinstance(k, str) and type(count) is int and 0 < count <= err_count
+                and not _is_injection_text(k)
                 ] if isinstance(counts, dict) else []
         if err_count == 0 and int(p.get("total_lines", 0)) > 0:
             if p.get("truncated") is not True:
@@ -484,7 +583,21 @@ def _infer_service_fault_signals(
             found: set[FaultClass] = set()
             remote_symptom = False
             for cat in cats:
-                if any(tok in cat for tok in ("config", "schema", "version", "mismatch")):
+                if any(tok in cat for tok in ("replication", "wal_lag", "replica_lag")):
+                    found.add("replication_failure")
+                elif any(tok in cat for tok in ("settlement", "clearing_delay", "batch_delay")):
+                    found.add("settlement_delay")
+                elif any(tok in cat for tok in ("txn_inconsisten", "2pc", "distributed_txn", "commit_mismatch")):
+                    found.add("distributed_txn_inconsistency")
+                elif any(tok in cat for tok in ("bgp", "route_flap", "routing", "ospf", "next_hop")):
+                    found.add("routing_instability")
+                elif any(tok in cat for tok in ("dns", "servfail", "nxdomain", "resolver_timeout")):
+                    found.add("dns_failure")
+                elif any(tok in cat for tok in ("packet_loss", "pkt_loss")):
+                    found.add("packet_loss")
+                elif any(tok in cat for tok in ("link_deg", "link_down", "jitter", "rtt_spike")):
+                    found.add("link_degradation")
+                elif any(tok in cat for tok in ("config", "schema", "version", "mismatch")):
                     found.add("configuration_mismatch")
                 elif any(tok in cat for tok in ("lock", "deadlock", "db_timeout", "postgres", "sql")):
                     found.add("database_contention")
@@ -499,6 +612,11 @@ def _infer_service_fault_signals(
             log_signals.update(found)
     for fault in log_signals:
         fault_strength[fault] += log_weights[fault]
+    # Only domain-specific typed log faults count as direct local evidence alongside DB/config/resource.
+    domain_log_faults = log_signals & {
+        "replication_failure", "settlement_delay", "distributed_txn_inconsistency",
+        "routing_instability", "dns_failure", "packet_loss", "link_degradation",
+    }
 
     # These aggregate probe snapshots have no independent-event identity;
     # different receipt/source IDs and poll times may cover the same fault.
@@ -593,8 +711,20 @@ def _infer_service_fault_signals(
             if (not isinstance(indicator, str) or not _finite_observed_number(value) or value < 2.5):
                 continue
             name = indicator.lower()
-            if any(token in name for token in ("cpu", "mem", "queue", "pool")):
-                cause: FaultClass = "resource_pressure"
+            if any(token in name for token in ("packet_loss", "pkt_loss", "loss_ratio")):
+                cause = "packet_loss"
+            elif any(token in name for token in ("link_deg", "jitter", "rtt_spike", "bandwidth_drop")):
+                cause = "link_degradation"
+            elif any(token in name for token in ("route_flap", "bgp")):
+                cause = "routing_instability"
+            elif any(token in name for token in ("dns_err", "servfail")):
+                cause = "dns_failure"
+            elif any(token in name for token in ("repl", "wal_lag")):
+                cause = "replication_failure"
+            elif "settlement" in name:
+                cause = "settlement_delay"
+            elif any(token in name for token in ("cpu", "mem", "queue", "pool")):
+                cause = "resource_pressure"
             elif any(token in name for token in ("lock", "db", "query")):
                 cause = "database_contention"
             else:
@@ -603,7 +733,16 @@ def _infer_service_fault_signals(
         if mechanisms:
             for cause, value in mechanisms.items():
                 fault_support[cause].append(rec.evidence_id)
-                metric_strength[cause] = max(metric_strength.get(cause, 0.0), min(3.5, value * 0.4))
+                boost = 4.0 if cause in {
+                    "packet_loss", "link_degradation", "routing_instability",
+                    "dns_failure", "replication_failure", "settlement_delay",
+                } else min(3.5, value * 0.4)
+                metric_strength[cause] = max(metric_strength.get(cause, 0.0), boost)
+                if cause in {
+                    "packet_loss", "link_degradation", "routing_instability",
+                    "dns_failure", "replication_failure", "settlement_delay",
+                }:
+                    direct_faults.add(cause)
         else:
             # Unexplained degradation cannot justify a typed recovery.
             fault_support["application_failure"].append(rec.evidence_id)
@@ -613,6 +752,7 @@ def _infer_service_fault_signals(
     for fault, strength in metric_strength.items():
         fault_strength[fault] += strength
 
+    direct_faults.update(domain_log_faults)
     # An HTTP error, an uncategorized log and latency can all describe the
     # same failed request. Against an uncontradicted direct local measurement,
     # retain their citations but count only the strongest generic symptom.
@@ -630,8 +770,12 @@ def _infer_service_fault_signals(
         "fault_support": fault_support,
         "fault_counter": fault_counter,
         "fault_strength": fault_strength,
+        "direct_faults": direct_faults,
         "healthy_ids": healthy_ids,
         "current_healthy": latest_http_health is not None and not ambiguous_health,
+        "current_health_observed_at": (
+            max(r.observed_at for r in current_health) if current_health else None
+        ),
         "ambiguous_health_ids": sorted({evidence_id for observed_at, evidence_id in ambiguous_health
                                         if latest_http_health is None or observed_at >= latest_http_health}),
         "superseded_health_ids": superseded_health,
@@ -810,6 +954,7 @@ def analyze_operational_evidence(
     calibrator: Callable[[float], float] | None = None,
     runtime_diagnostics_service: str | None = None,
     require_measured_dependency_order: bool = False,
+    detect_latent_confounders: bool = False,
 ) -> InvestigationReport:
     """Investigate evidence, optionally requiring comparable sampled clocks for ancestry.
 
@@ -1086,24 +1231,101 @@ def analyze_operational_evidence(
             service_roles[svc] = "ROOT_CAUSE"
             root_services.add(svc)
 
-    # Separate missing shared dependencies from multiple observed local
-    # mechanisms. A fork of generic failures alone cannot distinguish them.
-    for dep, callers in callers_of.items():
-        if len(callers) < 2 or dep in primary_local or signals[dep]["current_healthy"]:
-            continue
-        affected = sorted(s for s in callers if s in root_services and primary_local[s][0] == "application_failure")
-        if len(affected) < 2:
-            continue
-        temporal_relations.append({
-            "relation": "UNRESOLVED_SHARED_DEPENDENCY", "dependency": dep, "affected_callers": affected,
-            "request": "service_health", "supporting_evidence_ids": sorted({
-                ref for s in affected for ref in (*primary_local[s][2], *edge_sources[(s, dep)])
-            }),
-        })
-        if "UNOBSERVED_SHARED_DEPENDENCY" not in abstention_reasons:
-            abstention_reasons.append("UNOBSERVED_SHARED_DEPENDENCY")
-        for svc in affected:
-            service_roles[svc] = "INSUFFICIENT_EVIDENCE"
+    # Separate missing shared dependencies (1-hop AND multi-hop!) from multiple
+    # observed local mechanisms. A fork of generic failures alone cannot distinguish them.
+    generic_roots = sorted(
+        s for s in root_services if primary_local[s][0] == "application_failure"
+    )
+    if len(generic_roots) >= 2:
+        hop_closures = {s: _downstream_closure_with_hops(adjacency, s) for s in generic_roots}
+        common_deps: dict[str, tuple[set[str], int]] = {}
+        for i, s1 in enumerate(generic_roots):
+            c1 = hop_closures[s1]
+            for s2 in generic_roots[i + 1 :]:
+                c2 = hop_closures[s2]
+                for dep in set(c1).intersection(c2):
+                    if dep in primary_local or signals[dep]["current_healthy"]:
+                        continue
+                    callers_hit, max_hops = common_deps.get(dep, (set(), 0))
+                    callers_hit.update((s1, s2))
+                    common_deps[dep] = (callers_hit, max(max_hops, c1[dep], c2[dep]))
+        # Retain minimal (closest) unobserved common downstream dependencies so
+        # intermediate unobserved proxies do not double-count behind a leaf root.
+        candidate_deps = sorted(common_deps)
+        minimal_deps = [
+            dep for dep in candidate_deps
+            if not any(
+                other != dep and dep in _downstream_closure_with_hops(adjacency, other)
+                and common_deps[other][0] >= common_deps[dep][0]
+                for other in candidate_deps
+            )
+        ]
+        for dep in minimal_deps:
+            affected = sorted(common_deps[dep][0])
+            if len(affected) < 2:
+                continue
+            max_hops = common_deps[dep][1]
+            support_refs = {ref for s in affected for ref in primary_local[s][2]}
+            for edge, src_ids in edge_sources.items():
+                if edge[0] in affected or edge[1] == dep:
+                    support_refs.update(src_ids)
+            temporal_relations.append({
+                "relation": "UNRESOLVED_SHARED_DEPENDENCY",
+                "dependency": dep,
+                "affected_callers": affected,
+                "hops": max_hops,
+                "request": "service_health",
+                "supporting_evidence_ids": sorted(support_refs),
+            })
+            if "UNOBSERVED_SHARED_DEPENDENCY" not in abstention_reasons:
+                abstention_reasons.append("UNOBSERVED_SHARED_DEPENDENCY")
+            for svc in affected:
+                service_roles[svc] = "INSUFFICIENT_EVIDENCE"
+
+        # Undeclared latent confounder discovery (opt-in): two or more unlinked
+        # health-only generic failures occurring within 30s with zero local typed
+        # corroboration and either a declared topology or healthy sibling cannot
+        # distinguish independent faults from an unmodeled shared infrastructure cause.
+        if detect_latent_confounders:
+            health_only_unresolved = [
+                s for s in generic_roots
+                if service_roles.get(s) == "ROOT_CAUSE"
+                and not any(
+                    signals[s]["by_kind"].get(k)
+                    for k in (
+                        "application_logs", "timeseries_metrics", "postgresql_observation",
+                        "resource_queue_metrics", "deployment_config_change", "runtime_diagnostics",
+                    )
+                )
+                and signals[s]["current_health_observed_at"] is not None
+            ]
+            has_context = bool(edges) or any(sig["current_healthy"] for sig in signals.values())
+            if has_context and len(health_only_unresolved) >= 2:
+                stamps = [signals[s]["current_health_observed_at"] for s in health_only_unresolved]
+                if (max(stamps) - min(stamps)) <= timedelta(seconds=30):
+                    temporal_relations.append({
+                        "relation": "LATENT_COMMON_CAUSE_SUSPECTED",
+                        "affected_services": health_only_unresolved,
+                        "competing_explanations": [
+                            "undeclared_shared_dependency_or_regional_outage",
+                            "independent_simultaneous_application_faults",
+                        ],
+                        "required_evidence": [
+                            "application_logs",
+                            "timeseries_metrics",
+                            "resource_queue_metrics",
+                            "postgresql_observation",
+                            "deployment_config_change",
+                            "service_dependencies",
+                        ],
+                        "supporting_evidence_ids": sorted({
+                            ref for s in health_only_unresolved for ref in primary_local[s][2]
+                        }),
+                    })
+                    if "LATENT_COMMON_CAUSE" not in abstention_reasons:
+                        abstention_reasons.append("LATENT_COMMON_CAUSE")
+                    for svc in health_only_unresolved:
+                        service_roles[svc] = "INSUFFICIENT_EVIDENCE"
 
     # Opposite current measurements of the same mechanism need a fresh
     # witness. Generic healthy logs or an unrelated probe do not veto it.
@@ -1176,8 +1398,15 @@ def analyze_operational_evidence(
                 precedence = "explained_by_downstream_dependency"
             elif role == "INSUFFICIENT_EVIDENCE":
                 if svc in root_services:
-                    precedence = ("unobserved_shared_dependency" if primary_fault == "application_failure"
-                                  else "conflicting_direct_measurements")
+                    precedence = (
+                        "latent_common_cause_suspected" if (
+                            primary_fault == "application_failure"
+                            and "LATENT_COMMON_CAUSE" in abstention_reasons
+                            and "UNOBSERVED_SHARED_DEPENDENCY" not in abstention_reasons
+                        )
+                        else "unobserved_shared_dependency" if primary_fault == "application_failure"
+                        else "conflicting_direct_measurements"
+                    )
                 else:
                     precedence = ("unresolved_measured_dependency_order" if svc in unresolved_order
                                   else "unresolved_dependency_cycle")
@@ -1196,7 +1425,9 @@ def analyze_operational_evidence(
                 missing_evidence_kinds=missing_kinds,
                 temporal_precedence=precedence,
                 rationale=(
-                    (f"Check the shared dependency before attributing a local failure to {svc}."
+                    (f"Degraded services share no declared failing dependency; collect local logs/metrics/witnesses before attributing {svc}."
+                     if precedence == "latent_common_cause_suspected" else
+                     f"Check the shared dependency before attributing a local failure to {svc}."
                      if precedence == "unobserved_shared_dependency" else
                      f"Resolve opposing primary measurements of {primary_fault} on {svc}."
                      if precedence == "conflicting_direct_measurements" else
@@ -1447,16 +1678,539 @@ def health_witnesses(records: Sequence[OperationalEvidenceRecord], now: datetime
         body = rec.payload.get("body_fields")
         if state != "DEGRADED" or not isinstance(body, dict):
             continue
-        if str(body.get("dependency", "")).lower() in {"unavailable", "down", "error"}:
+        raw_dep = body.get("dependency", "")
+        if not _is_injection_text(raw_dep) and str(raw_dep).lower() in {"unavailable", "down", "error"}:
             wanted.add("service_dependencies")
-        if str(body.get("database", "")).lower() in {"unhealthy", "contended", "timeout", "migration_required"}:
+        raw_db = body.get("database", "")
+        if not _is_injection_text(raw_db) and str(raw_db).lower() in {"unhealthy", "contended", "timeout", "migration_required"}:
             wanted.add("postgresql_observation")
-        error = str(body.get("error", "")).lower()
-        if "config" in error or "mismatch" in error:
+        raw_error = body.get("error", "")
+        if _is_injection_text(raw_error):
+            continue
+        error = str(raw_error).lower()
+        if "config" in error or ("mismatch" in error and "txn" not in error):
             wanted.add("deployment_config_change")
         if any(token in error for token in ("queue", "pool", "overload")):
             wanted.add("resource_queue_metrics")
+        if any(token in error for token in (
+            "dns", "servfail", "nxdomain", "bgp", "routing", "route flap",
+            "replication", "wal ", "settlement", "txn mismatch", "2pc", "distributed txn",
+        )):
+            wanted.add("application_logs")
+        if any(token in error for token in ("packet loss", "pkt_loss", "link deg", "jitter", "rtt spike")):
+            wanted.add("timeseries_metrics")
     return wanted
+
+
+_DIRECT_MECHANISM_KINDS: dict[str, frozenset[EvidenceSourceKind]] = {
+    "database_contention": frozenset({"postgresql_observation"}),
+    "configuration_mismatch": frozenset({"deployment_config_change"}),
+    "resource_pressure": frozenset({"resource_queue_metrics"}),
+    "replication_failure": frozenset({"application_logs", "timeseries_metrics"}),
+    "settlement_delay": frozenset({"application_logs", "timeseries_metrics"}),
+    "distributed_txn_inconsistency": frozenset({"application_logs"}),
+    "routing_instability": frozenset({"application_logs", "timeseries_metrics"}),
+    "dns_failure": frozenset({"application_logs", "timeseries_metrics"}),
+    "packet_loss": frozenset({"timeseries_metrics", "application_logs"}),
+    "link_degradation": frozenset({"timeseries_metrics", "application_logs"}),
+    "sqlite_schema": frozenset({"runtime_diagnostics"}),
+    "postgres_schema": frozenset({"runtime_diagnostics"}),
+    "service_process_stopped": frozenset({"runtime_diagnostics"}),
+}
+
+_WITNESS_FOR_MECHANISM_KIND: tuple[EvidenceSourceKind, ...] = (
+    "postgresql_observation",
+    "resource_queue_metrics",
+    "deployment_config_change",
+    "application_logs",
+    "timeseries_metrics",
+    "distributed_traces",
+    "runtime_diagnostics",
+)
+
+
+def _degraded_service_uncertainty(
+    collected: Sequence[OperationalEvidenceRecord],
+    ref_now: datetime,
+    available_kinds: set[EvidenceSourceKind],
+    probed_kinds: set[EvidenceSourceKind],
+) -> tuple[dict[str, dict[EvidenceSourceKind, float]], list[str]]:
+    """Compute per-service posterior probability that each unprobed kind explains a degraded service.
+
+    Models service_health's actual observability without dataset-specific rules:
+    - Health hints for uncorroborated mechanisms (DB, queue, logs, metrics) yield high p (0.92).
+    - A config mismatch already reported directly in service_health is provisionally identified
+      (score 3.5 >= 3.0), so direct config verification carries lower identification uncertainty (0.22)
+      than completely unidentified degraded siblings.
+    - Unhinted degraded services retain uniform mass slightly favoring modalities that cannot be
+      inferred from service_health alone (DB, resource, logs, metrics) over health-observable config.
+    - Observed negative probes eliminate their mechanism and raise surviving unprobed posteriors.
+    """
+    fresh = [r for r in collected if _valid_citation_scope(r) and _valid_evidence_envelope(r) and r.freshness(ref_now) == "FRESH"]
+    direct_confirmed: set[str] = set()
+    degraded_services: dict[str, dict[str, Any]] = {}
+    hinted_kinds: dict[str, set[EvidenceSourceKind]] = {}
+    health_config_seen: set[str] = set()
+
+    for r in fresh:
+        svc = r.target_service
+        if r.source_kind == "service_health":
+            outcome = _health_outcome(r, ref_now)
+            if outcome == "DEGRADED":
+                body = r.payload.get("body_fields")
+                degraded_services[svc] = body if isinstance(body, dict) else {}
+                svc_w = health_witnesses([r], ref_now)
+                hinted_kinds.setdefault(svc, set()).update(svc_w)
+                if "deployment_config_change" in svc_w:
+                    health_config_seen.add(svc)
+        elif r.source_kind == "postgresql_observation":
+            p = r.payload
+            if p.get("reachable") is False or p.get("contended") is True or int(p.get("lock_waiting_queries", 0)) > 0 or int(p.get("ungranted_locks", 0)) > 0:
+                direct_confirmed.add(svc)
+        elif r.source_kind == "resource_queue_metrics" and r.payload.get("saturated") is True:
+            direct_confirmed.add(svc)
+        elif r.source_kind == "deployment_config_change" and r.payload.get("config_mismatch") is True:
+            direct_confirmed.add(svc)
+        elif r.source_kind == "application_logs":
+            p = r.payload
+            if int(p.get("error_count", 0)) > 0 and float(p.get("error_ratio", 0.0)) >= 0.05:
+                cats = p.get("error_categories")
+                if isinstance(cats, dict) and any(
+                    isinstance(k, str) and not _is_injection_text(k) and type(v) is int and v > 0
+                    for k, v in cats.items()
+                ):
+                    direct_confirmed.add(svc)
+        elif r.source_kind == "timeseries_metrics" and r.payload.get("anomalous") is True:
+            scores = r.payload.get("indicator_scores")
+            if isinstance(scores, dict) and any(
+                isinstance(d, dict) and _finite_observed_number(d.get("score")) and d["score"] >= 2.5
+                for d in scores.values()
+            ):
+                direct_confirmed.add(svc)
+        elif r.source_kind == "runtime_diagnostics":
+            if r.payload.get("process_running") is False or r.payload.get("schema_present") is False:
+                direct_confirmed.add(svc)
+
+    # Check if service_health is unavailable on any target (e.g. disputed direct evidence).
+    health_unavailable = any(
+        r.source_kind == "service_health" and r.availability in {"UNAVAILABLE", "MISSING"}
+        for r in collected
+    )
+    unprobed = [k for k in _WITNESS_FOR_MECHANISM_KIND if k in available_kinds and k not in probed_kinds]
+    beliefs: dict[str, dict[EvidenceSourceKind, float]] = {}
+    unresolved: list[str] = []
+
+    if health_unavailable and not degraded_services and not direct_confirmed:
+        # No reliable health observation: treat direct probes uniformly to surface conflicts/faults.
+        unresolved.append("__health_unavailable__")
+        beliefs["__health_unavailable__"] = {k: 0.50 for k in unprobed}
+        return beliefs, unresolved
+
+    # Count how many unprobed direct kinds were already checked negatively (explaining-away boost).
+    probed_direct_count = sum(1 for k in _WITNESS_FOR_MECHANISM_KIND if k in probed_kinds)
+    neg_boost = 1.0 + 0.18 * probed_direct_count
+
+    for svc in sorted(degraded_services):
+        if svc in direct_confirmed:
+            # Check if a DIFFERENT hinted mechanism on the same service remains unprobed.
+            rem_hints = [k for k in hinted_kinds.get(svc, ()) if k in unprobed]
+            if rem_hints:
+                unresolved.append(svc)
+                beliefs[svc] = {k: (0.85 if k in rem_hints else 0.0) for k in unprobed}
+            continue
+        unresolved.append(svc)
+        hints = hinted_kinds.get(svc, set())
+        svc_belief: dict[EvidenceSourceKind, float] = {}
+        uncorrob_hints = {k for k in hints if k in unprobed and not (k == "deployment_config_change" and svc in health_config_seen)}
+        if uncorrob_hints:
+            for k in unprobed:
+                if k in uncorrob_hints:
+                    svc_belief[k] = 0.92
+                elif k == "deployment_config_change" and svc in health_config_seen:
+                    svc_belief[k] = 0.22
+                else:
+                    svc_belief[k] = 0.08
+        elif svc in health_config_seen:
+            # Provisionally classified via service_health; verifying config carries lower priority
+            # than identifying completely unexplained siblings.
+            for k in unprobed:
+                svc_belief[k] = 0.22 if k == "deployment_config_change" else 0.05
+        else:
+            # Unhinted degraded service: posterior favors mechanisms NOT self-reported by health.
+            for k in unprobed:
+                if k in {"postgresql_observation", "resource_queue_metrics"}:
+                    base_p = 0.50
+                elif k in {"application_logs", "timeseries_metrics"}:
+                    base_p = 0.44
+                elif k == "deployment_config_change":
+                    base_p = 0.34
+                elif k == "runtime_diagnostics":
+                    base_p = 0.32
+                else:
+                    base_p = 0.20
+                svc_belief[k] = min(0.95, base_p * neg_boost)
+        beliefs[svc] = svc_belief
+    return beliefs, unresolved
+
+
+def _binary_entropy(p: float) -> float:
+    p = max(1e-9, min(1.0 - 1e-9, p))
+    return -(p * math.log2(p) + (1.0 - p) * math.log2(1.0 - p))
+
+
+def compute_causal_posterior(
+    records: Sequence[OperationalEvidenceRecord],
+    report: InvestigationReport,
+    *,
+    now: datetime | None = None,
+    sparsity_penalty: float = 0.85,
+    max_alternatives: int = 5,
+) -> dict[str, Any]:
+    """Compute model-relative sparse root-set posterior and counterfactual ablation checks.
+
+    NOT a globally calibrated probability: ranks candidate explanatory root sets using
+    observed local fault strength, downstream reachability explaining-away, and a sparsity
+    prior so competing explanations remain explicit for operator review.
+    """
+    ref_now = (now or datetime.now(UTC)).astimezone(UTC)
+    adj: dict[str, set[str]] = {}
+    for caller, dep in report.dependency_edges:
+        adj.setdefault(caller, set()).add(dep)
+    degraded = sorted({
+        r.target_service for r in records
+        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
+        and r.freshness(ref_now) == "FRESH"
+        and r.source_kind == "service_health"
+        and _health_outcome(r, ref_now) == "DEGRADED"
+    } | {
+        r.target_service for r in records
+        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
+        and r.freshness(ref_now) == "FRESH"
+        and r.source_kind == "service_health"
+        and _health_outcome(r, ref_now) == "UNREACHABLE"
+    })
+    root_hyps = [h for h in report.hypotheses if h.role in {"ROOT_CAUSE", "SYMPTOM"}]
+    cand_services = sorted({h.service for h in root_hyps})
+    local_strength = {h.service: h.ordinal_score for h in root_hyps}
+    closures = {s: _reachable_downstream(adj, s) for s in degraded}
+    explained_by = {
+        r: {s for s in degraded if s == r or r in closures.get(s, ())}
+        for r in cand_services
+    }
+
+    # Build bounded candidate root subsets (size 0..min(3, len(cand_services))) from top candidates.
+    top_cands = sorted(cand_services, key=lambda s: (-local_strength.get(s, 0.0), s))[:6]
+    subsets: list[tuple[str, ...]] = [()]
+    for i, a in enumerate(top_cands):
+        subsets.append((a,))
+        for j in range(i + 1, len(top_cands)):
+            subsets.append((a, top_cands[j]))
+            for k in range(j + 1, len(top_cands)):
+                if len(subsets) < 64:
+                    subsets.append((a, top_cands[j], top_cands[k]))
+
+    scored: list[tuple[float, tuple[str, ...], int]] = []
+    deg_set = set(degraded)
+    for sub in subsets:
+        covered: set[str] = set()
+        evidence_gain = 0.0
+        for s in sub:
+            covered.update(explained_by.get(s, ()))
+            evidence_gain += min(6.0, local_strength.get(s, 0.0)) * 0.45
+        unexplained = len(deg_set - covered)
+        log_score = evidence_gain + 1.8 * len(covered & deg_set) - 2.2 * unexplained - sparsity_penalty * len(sub)
+        scored.append((log_score, sub, unexplained))
+
+    scored.sort(key=lambda item: (-item[0], len(item[1]), item[1]))
+    top = scored[:max_alternatives]
+    max_s = top[0][0] if top else 0.0
+    weights = [math.exp(max(-40.0, s - max_s)) for s, _, _ in top]
+    norm = sum(weights) or 1.0
+    competing = [
+        {
+            "root_services": list(sub),
+            "root_count": len(sub),
+            "unexplained_degraded_count": unexp,
+            "log_score": round(sc, 4),
+            "relative_weight": round(wt / norm, 4),
+        }
+        for (sc, sub, unexp), wt in zip(top, weights, strict=True)
+    ]
+
+    # Counterfactual ablation do(r = healthy): how many degraded nodes lose their explanation?
+    selected_roots = [rc["service"] for rc in report.root_causes]
+    cf_checks = []
+    for r in selected_roots:
+        others_cov: set[str] = set()
+        for o in selected_roots:
+            if o != r:
+                others_cov.update(explained_by.get(o, ()))
+        uniquely_explained = sorted((explained_by.get(r, set()) & deg_set) - others_cov)
+        cf_checks.append({
+            "intervention": f"do({r}=healthy)",
+            "uniquely_explained_services": uniquely_explained,
+            "necessity_count": len(uniquely_explained),
+        })
+
+    return {
+        "score_kind": "model_relative_posterior_not_globally_calibrated",
+        "root_count_estimate": len(selected_roots),
+        "min_explanatory_root_set": list(top[0][1]) if top else [],
+        "competing_root_sets": competing,
+        "counterfactual_checks": cf_checks,
+        "degraded_observed_count": len(degraded),
+    }
+
+
+def compute_investigation_receipt(
+    report: InvestigationReport,
+    records: Sequence[OperationalEvidenceRecord],
+    *,
+    engine_version: str = "causal-engine-g8-v1",
+) -> dict[str, Any]:
+    """Produce an independently verifiable SHA-256 receipt binding inputs to diagnosis."""
+    evidence_refs = sorted(
+        {
+            (r.evidence_id, r.source_kind, r.target_service, r.sha256)
+            for r in records
+            if _valid_citation_scope(r)
+        }
+    )
+    body = {
+        "engine_version": engine_version,
+        "decision": report.decision,
+        "root_causes": [
+            {
+                "service": rc["service"],
+                "fault_class": rc["fault_class"],
+                "supporting_evidence_ids": sorted(rc["supporting_evidence_ids"]),
+            }
+            for rc in sorted(report.root_causes, key=lambda x: (x["service"], x["fault_class"]))
+        ],
+        "abstention_reasons": list(report.abstention_reasons),
+        "dependency_edges": [list(e) for e in report.dependency_edges],
+        "evidence_roster": [list(item) for item in evidence_refs],
+        "auto_execute": False,
+    }
+    canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+    return {
+        "engine_version": engine_version,
+        "receipt_sha256": hashlib.sha256(canonical).hexdigest(),
+        "evidence_count": len(evidence_refs),
+        "decision": report.decision,
+        "auto_execute": False,
+    }
+
+
+def _has_corroborated_non_generic_root(rc: dict[str, Any], records: Sequence[OperationalEvidenceRecord]) -> bool:
+    fault = rc.get("fault_class")
+    if fault == "application_failure":
+        return False
+    if fault == "dependency_unavailable":
+        return True
+    needed = _DIRECT_MECHANISM_KINDS.get(str(fault))
+    if not needed:
+        return False
+    sup = set(rc.get("supporting_evidence_ids") or ())
+    return any(r.evidence_id in sup and r.source_kind in needed for r in records)
+
+
+def _should_stop_adaptive(
+    interim: InvestigationReport,
+    collected: Sequence[OperationalEvidenceRecord],
+    ref_now: datetime,
+    available_kinds: set[EvidenceSourceKind],
+    probed_kinds: set[EvidenceSourceKind],
+) -> bool:
+    """Stop only on clean health, fatal integrity/conflict, or zero unresolved degraded services."""
+    fatal = {
+        "ALL_EVIDENCE_STALE",
+        "CORRUPTED_EVIDENCE_DIGEST",
+        "CONFLICTING_EVIDENCE_IDENTITY",
+        "CONFLICTING_DIRECT_MEASUREMENTS",
+    }
+    if fatal.intersection(interim.abstention_reasons):
+        return True
+    deps_done = "service_dependencies" in probed_kinds or "service_dependencies" not in available_kinds
+    if not deps_done:
+        return False
+    if (
+        "UNOBSERVED_SHARED_DEPENDENCY" in interim.abstention_reasons
+        and not health_witnesses(collected, ref_now).intersection(available_kinds - probed_kinds)
+    ):
+        return True
+    _, unresolved = _degraded_service_uncertainty(collected, ref_now, available_kinds, probed_kinds)
+    # If every observed DEGRADED service has a direct non-generic witness (and no pending hints),
+    # OR an unreachable root explains >=2 degraded generic callers with zero pending hints, stop!
+    if not unresolved:
+        return True
+    if (
+        interim.decision == "RECOMMEND_RECOVERY"
+        and all(_has_corroborated_non_generic_root(rc, collected) for rc in interim.root_causes)
+        and len(interim.root_causes) == 1
+        and interim.root_causes[0]["fault_class"] == "dependency_unavailable"
+        and not health_witnesses(collected, ref_now).intersection(available_kinds - probed_kinds)
+        and len(unresolved) >= 2
+    ):
+        root_svc = interim.root_causes[0]["service"]
+        # Stop on a genuine shared-outage fan-in fork (>=2 independent degraded callers
+        # directly pointing to the single unreachable root with zero hints and no edge
+        # between them), never on a cascade where a mediator has an active caller.
+        direct_callers_degraded = {
+            caller for caller, dep in interim.dependency_edges
+            if dep == root_svc and caller in unresolved
+        }
+        independent_siblings = not any(
+            a in direct_callers_degraded and b in direct_callers_degraded
+            for a, b in interim.dependency_edges
+        )
+        if independent_siblings and len(direct_callers_degraded) >= 2 and direct_callers_degraded.issuperset(unresolved):
+            return True
+    return False
+
+
+def run_bayesian_investigation(
+    *,
+    available_probes: dict[EvidenceSourceKind, list[OperationalEvidenceRecord]],
+    max_probes: int = 4,
+    max_cost_units: int = 8,
+    tenant_id: str = "eval-tenant",
+    service_archetype: str = "generic",
+    memory_priors: Sequence[ValidatedExperiencePrior] = (),
+    now: datetime | None = None,
+    onset_time: datetime | None = None,
+    calibrator: Callable[[float], float] | None = None,
+    allow_early_stop: bool = True,
+    detect_latent_confounders: bool = True,
+) -> dict[str, Any]:
+    """Sequential Bayesian Value-of-Information (VOI) adaptive evidence investigator.
+
+    Strictly read-only and budget-matched. Never peeks at unrequested probe lists' contents.
+    """
+    ref_now = (now or datetime.now(UTC)).astimezone(UTC)
+    available_kinds = set(available_probes)
+    collected: list[OperationalEvidenceRecord] = []
+    probed_kinds: list[EvidenceSourceKind] = []
+    probed_set: set[EvidenceSourceKind] = set()
+    probes_used = 0
+    cost_used = 0
+    selection_trace: list[dict[str, Any]] = []
+
+    eligible_priors = [
+        p for p in memory_priors
+        if p.is_eligible(tenant_id=tenant_id, now=ref_now) and p.service_archetype == service_archetype
+    ]
+    rejected_prior_ids = [p.memory_id for p in memory_priors if p not in eligible_priors]
+    prior_boost: dict[EvidenceSourceKind, float] = {}
+    for p in eligible_priors:
+        for pk in p.recommended_first_probes:
+            prior_boost[pk] = min(0.20, prior_boost.get(pk, 0.0) + 0.12)
+
+    def _exec(kind: EvidenceSourceKind, eig: float, reason: str) -> bool:
+        nonlocal probes_used, cost_used
+        cost = PROBE_COSTS[kind]
+        if kind not in available_kinds or kind in probed_set or probes_used >= max_probes or cost_used + cost > max_cost_units:
+            return False
+        probed_kinds.append(kind)
+        probed_set.add(kind)
+        probes_used += 1
+        cost_used += cost
+        collected.extend(available_probes.get(kind, []))
+        selection_trace.append({"kind": kind, "cost": cost, "eig": round(eig, 4), "reason": reason})
+        return True
+
+    # Step 1: Observe service health (cost 1). Healthy fleet resolves in 1 call!
+    if "service_health" in available_kinds:
+        _exec("service_health", 1.0, "initial_health_triage")
+    interim = analyze_operational_evidence(
+        collected, now=ref_now, onset_time=onset_time, calibrator=calibrator,
+        detect_latent_confounders=detect_latent_confounders,
+    )
+    all_healthy = (
+        allow_early_stop
+        and interim.decision == "NO_FAULT_CONFIRMED"
+        and interim.evidence_summary["fresh_valid"] > 0
+        and interim.evidence_summary["stale"] == 0
+        and interim.evidence_summary["unavailable"] == 0
+    )
+
+    if not all_healthy:
+        # Step 2: Observe dependency graph (cost 1) before attributing cascades or shared roots.
+        if (
+            "service_dependencies" in available_kinds
+            and not ({"ALL_EVIDENCE_STALE", "CORRUPTED_EVIDENCE_DIGEST"} & set(interim.abstention_reasons))
+        ):
+            _exec("service_dependencies", 0.95, "topology_disambiguation")
+            interim = analyze_operational_evidence(
+                collected, now=ref_now, onset_time=onset_time, calibrator=calibrator,
+                detect_latent_confounders=detect_latent_confounders,
+            )
+
+        # Step 3: Sequential VOI / Expected Information Gain loop.
+        while probes_used < max_probes and cost_used < max_cost_units:
+            if allow_early_stop and _should_stop_adaptive(interim, collected, ref_now, available_kinds, probed_set):
+                break
+            beliefs, unresolved = _degraded_service_uncertainty(collected, ref_now, available_kinds, probed_set)
+            affordable = [
+                k for k in _WITNESS_FOR_MECHANISM_KIND
+                if k in available_kinds and k not in probed_set and cost_used + PROBE_COSTS[k] <= max_cost_units
+            ]
+            if not affordable:
+                break
+            if not unresolved and not allow_early_stop:
+                # Non-stopping ablation: exhaust remaining budget using uniform fallback order.
+                best_k = min(affordable, key=lambda k: (PROBE_COSTS[k], k))
+                _exec(best_k, 0.0, "nonstop_exhaust")
+            else:
+                best_k = affordable[0]
+                best_key = (-1.0, -1.0, 0, "")
+                for k in affordable:
+                    # Expected information gain across unresolved services:
+                    # P(probe k fires on >=1 unresolved service) -> Bernoulli entropy + expected resolved count.
+                    no_fire = 1.0
+                    exp_resolved = 0.0
+                    max_p = 0.0
+                    for svc in unresolved:
+                        p = min(0.95, beliefs.get(svc, {}).get(k, 0.05) + prior_boost.get(k, 0.0))
+                        no_fire *= (1.0 - p)
+                        exp_resolved += p
+                        if p > max_p:
+                            max_p = p
+                    q_fire = 1.0 - no_fire
+                    eig = _binary_entropy(q_fire) + 1.25 * exp_resolved
+                    key = (round(max_p, 4), round(eig, 4), -PROBE_COSTS[k], k)
+                    if key > best_key:
+                        best_key = key
+                        best_k = k
+                _exec(best_k, best_key[1], "bayesian_voi")
+            interim = analyze_operational_evidence(
+                collected, now=ref_now, onset_time=onset_time, calibrator=calibrator,
+                detect_latent_confounders=detect_latent_confounders,
+            )
+
+    final_report = analyze_operational_evidence(
+        collected, now=ref_now, onset_time=onset_time, calibrator=calibrator,
+        detect_latent_confounders=detect_latent_confounders,
+    )
+    memory_overridden = False
+    if eligible_priors and final_report.root_causes:
+        prior_faults = {p.fault_class for p in eligible_priors}
+        observed_faults = {rc["fault_class"] for rc in final_report.root_causes}
+        memory_overridden = not bool(prior_faults & observed_faults)
+
+    return {
+        "strategy": "BAYESIAN_VOI" if allow_early_stop else "BAYESIAN_VOI_NONSTOP",
+        "report": final_report,
+        "posterior": compute_causal_posterior(collected, final_report, now=ref_now),
+        "receipt": compute_investigation_receipt(final_report, collected),
+        "probes_used": probes_used,
+        "probe_cost_units": cost_used,
+        "probed_kinds": probed_kinds,
+        "selection_trace": selection_trace,
+        "eligible_memory_ids": [p.memory_id for p in eligible_priors],
+        "rejected_memory_ids": rejected_prior_ids,
+        "memory_overridden_by_fresh_evidence": memory_overridden,
+    }
 
 
 def run_evidence_driven_investigation(
@@ -1535,15 +2289,16 @@ def run_evidence_driven_investigation(
                 if check in witnesses and check not in queue:
                     queue.insert(0, check)
 
-            # General fallback priority order: cheap structural clues -> logs/resources -> DB -> traces/metrics.
+            # General fallback priority order: cheap structural clues -> DB/resources -> config -> logs/metrics/traces/runtime.
             for fallback in (
                 "service_dependencies",
-                "deployment_config_change",
                 "postgresql_observation",
                 "resource_queue_metrics",
+                "deployment_config_change",
                 "application_logs",
                 "timeseries_metrics",
                 "distributed_traces",
+                "runtime_diagnostics",
             ):
                 if fallback not in queue and fallback not in probed_kinds:
                     queue.append(fallback)
@@ -1556,22 +2311,7 @@ def run_evidence_driven_investigation(
                 if not _execute_probe(kind):
                     continue
                 interim = analyze_operational_evidence(collected, now=ref_now, onset_time=onset_time, calibrator=calibrator)
-                # Early stop ONLY when we have a corroborated non-ambiguous root cause AND we have checked
-                # dependencies (when available) so we don't misattribute a propagated symptom as root cause,
-                # OR when stale/corrupted evidence forces immediate safe abstention!
-                if "ALL_EVIDENCE_STALE" in interim.abstention_reasons or "CORRUPTED_EVIDENCE_DIGEST" in interim.abstention_reasons:
-                    break
-                deps_checked_or_absent = (
-                    "service_dependencies" in probed_kinds
-                    or "service_dependencies" not in available_probes
-                )
-                if (
-                    interim.decision == "RECOMMEND_RECOVERY"
-                    and deps_checked_or_absent
-                    and all(rc["ordinal_score"] >= 4.5 for rc in interim.root_causes)
-                    and probes_used >= 2
-                    and witnesses.issubset(probed_kinds)
-                ):
+                if _should_stop_adaptive(interim, collected, ref_now, set(available_probes), set(probed_kinds)):
                     break
 
     final_report = analyze_operational_evidence(collected, now=ref_now, onset_time=onset_time, calibrator=calibrator)

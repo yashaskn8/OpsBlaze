@@ -489,22 +489,22 @@ class EvidenceGraph:
         duplicate_citation_mentions = 0
         unresolved_mentions = 0
         total_mentions = 0
-        for node in self.nodes.values():
-            if node.get("superseded_by") is not None or node.get("asset") != asset:
+        for nid in self._claims.get(asset, ()):
+            node = self.nodes[nid]
+            if node.get("superseded_by") is not None:
                 continue
-            if node["kind"] in ("agent_finding", "hypothesis"):
-                declared = _finding_citations(node["source_agent"], node.get("data", {}), node.get("category"))
-                resolved = self._node_refs(node)
-                total_mentions += len(declared)
-                unresolved_mentions += len(declared) - len(resolved)
-                if resolved:
-                    citing_agents.add(str(node["source_agent"]))
-                for binding in resolved:
-                    unique_refs.add(binding.reference)
-                    if binding.record_id in unique_records:
-                        duplicate_citation_mentions += 1
-                    else:
-                        unique_records.add(binding.record_id)
+            declared = _finding_citations(node["source_agent"], node.get("data", {}), node.get("category"))
+            resolved = self._node_refs(node)
+            total_mentions += len(declared)
+            unresolved_mentions += len(declared) - len(resolved)
+            if resolved:
+                citing_agents.add(str(node["source_agent"]))
+            for binding in resolved:
+                unique_refs.add(binding.reference)
+                if binding.record_id in unique_records:
+                    duplicate_citation_mentions += 1
+                else:
+                    unique_records.add(binding.record_id)
         return {
             "asset": asset,
             "citing_agents_count": len(citing_agents),
@@ -527,16 +527,16 @@ class EvidenceGraph:
         disagreements = [d for d in self.detect_disagreements() if d.get("asset") == asset]
         suspicious_records: set[str] = set()
         operational_records: set[str] = set()
-        for node in self.nodes.values():
-            if node.get("superseded_by") is not None or node.get("asset") != asset:
+        for nid in self._claims.get(asset, ()):
+            node = self.nodes[nid]
+            if node.get("superseded_by") is not None or not node.get("category"):
                 continue
-            if node["kind"] in ("agent_finding", "hypothesis") and node.get("category"):
-                category = str(node["category"])
-                records = {b.record_id for b in self._node_refs(node)}
-                if category in ("suspicious_observation", "confirmed_security_incident"):
-                    suspicious_records.update(records)
-                elif category == "operational_failure":
-                    operational_records.update(records)
+            category = str(node["category"])
+            records = {b.record_id for b in self._node_refs(node)}
+            if category in ("suspicious_observation", "confirmed_security_incident"):
+                suspicious_records.update(records)
+            elif category == "operational_failure":
+                operational_records.update(records)
 
         if freshness_unknown:
             outcome = "unknown"

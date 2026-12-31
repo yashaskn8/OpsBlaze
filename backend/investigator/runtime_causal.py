@@ -33,6 +33,7 @@ from backend.adapters.simulator import utc
 from backend.investigator.baseline import _write_step_tx
 from backend.investigator.causal_engine import (
     InvestigationReport,
+    _is_injection_text,
     analyze_operational_evidence,
     health_witnesses,
 )
@@ -804,30 +805,39 @@ def _select_adaptive_queue(
     has_cfg_hint = False
     has_res_hint = False
     has_dep_hint = False
+    has_log_hint = False
     if isinstance(services, dict):
         for info in services.values():
             if not isinstance(info, dict):
                 continue
-            if str(info.get("db", "")).lower() in {"unhealthy", "contended", "timeout", "migration_required"}:
+            raw_db = str(info.get("db", ""))
+            if not _is_injection_text(raw_db) and raw_db.lower() in {"unhealthy", "contended", "timeout", "migration_required"}:
                 has_db_hint = True
-            err_s = str(info.get("e", "")).lower()
-            if "config" in err_s or "mismatch" in err_s:
+            raw_err = str(info.get("e", ""))
+            err_s = "" if _is_injection_text(raw_err) else raw_err.lower()
+            if "config" in err_s or ("mismatch" in err_s and "txn" not in err_s):
                 has_cfg_hint = True
             if "queue" in err_s or "overload" in err_s or "pool" in err_s:
                 has_res_hint = True
+            if any(tok in err_s for tok in (
+                "dns", "servfail", "bgp", "routing", "replication", "settlement", "txn mismatch", "2pc",
+            )):
+                has_log_hint = True
             if info.get("x") or info.get("s") == "X" or str(info.get("dep", "")).lower() in {"unavailable", "down", "error"}:
                 has_dep_hint = True
 
     if target_cfg.runtime_diagnostics is not None:
         queue.append("ops.runtime")
-    if has_cfg_hint and target_cfg.config_endpoint:
-        queue.append("ops.config")
     if has_db_hint and target_cfg.postgres_service:
         queue.append("ops.postgres")
     if has_res_hint and target_cfg.resources_endpoint:
         queue.append("ops.resources")
+    if has_log_hint and target_cfg.logs_endpoint:
+        queue.append("ops.logs")
     if has_dep_hint and target_cfg.dependencies:
         queue.append("ops.dependencies")
+    if has_cfg_hint and target_cfg.config_endpoint:
+        queue.append("ops.config")
 
     for rule in lesson_rules:
         for probe_id in _LESSON_PROBE_HINTS.get(rule, ()):
@@ -1108,13 +1118,21 @@ async def inspect_operational_incident(
             strategy != "FIXED_RUNBOOK"
             and "ALL_EVIDENCE_STALE" in interim_report.abstention_reasons
         )
+        def _report_ready(rep: InvestigationReport) -> bool:
+            if (
+                rep.decision != "RECOMMEND_RECOVERY"
+                or (target_cfg.dependencies and not rep.dependency_edges)
+                or not witnesses.issubset(already_probed)
+            ):
+                return False
+            if not rep.root_causes or not all(rc["fault_class"] != "application_failure" for rc in rep.root_causes):
+                return False
+            return not any(h.role in {"SYMPTOM", "INSUFFICIENT_EVIDENCE"} for h in rep.hypotheses)
+
         already_sufficient = (
             strategy != "FIXED_RUNBOOK"
             and step_no >= 2
-            and interim_report.decision == "RECOMMEND_RECOVERY"
-            and (not target_cfg.dependencies or bool(interim_report.dependency_edges))
-            and all(rc["ordinal_score"] >= 4.5 for rc in interim_report.root_causes)
-            and witnesses.issubset(already_probed)
+            and _report_ready(interim_report)
         )
 
         if timed_out_health:
@@ -1172,7 +1190,8 @@ async def inspect_operational_incident(
                 if (
                     cur_report.decision == "RECOMMEND_RECOVERY"
                     and deps_done
-                    and all(rc["ordinal_score"] >= 4.5 for rc in cur_report.root_causes)
+                    and all(rc["fault_class"] != "application_failure" for rc in cur_report.root_causes)
+                    and not any(h.role in {"SYMPTOM", "INSUFFICIENT_EVIDENCE"} for h in cur_report.hypotheses)
                     and witnesses.issubset(already_probed)
                     and step_no >= 2
                 ):

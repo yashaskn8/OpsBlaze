@@ -1,0 +1,340 @@
+{
+  "protocol": "opsblaze-genesis-viii-mechanism-v1",
+  "script_sha256": "881e3afe62a68729627930c9935fdb8b3aba7e400bf95db64556349d64bc06fd",
+  "summary": {
+    "g3_max": {
+      "by_family": {
+        "dense_diamond": {
+          "exact": 54,
+          "false_null": 0,
+          "fn": 32,
+          "fp": 218,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 224
+        },
+        "heavy_tail_ar": {
+          "exact": 54,
+          "false_null": 2,
+          "fn": 102,
+          "fp": 141,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 154
+        },
+        "lagged_linear": {
+          "exact": 66,
+          "false_null": 2,
+          "fn": 10,
+          "fp": 241,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 246
+        },
+        "latent_confounded": {
+          "exact": 54,
+          "false_null": 1,
+          "fn": 3,
+          "fp": 193,
+          "latent_hits": 0,
+          "latent_n": 32,
+          "n": 192,
+          "null_n": 32,
+          "tp": 189
+        },
+        "linear_dag": {
+          "exact": 81,
+          "false_null": 1,
+          "fn": 3,
+          "fp": 201,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 253
+        },
+        "nonlinear_tanh": {
+          "exact": 87,
+          "false_null": 2,
+          "fn": 6,
+          "fp": 135,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 250
+        }
+      },
+      "overall": {
+        "cpu_seconds": 2.203,
+        "exact": 396,
+        "exact_rate": 0.3438,
+        "f1": 0.6719,
+        "false_null": 8,
+        "latent_hits": 0,
+        "latent_n": 32,
+        "n": 1152,
+        "null_n": 192,
+        "precision": 0.5382,
+        "recall": 0.894
+      }
+    },
+    "g4_sparse": {
+      "by_family": {
+        "dense_diamond": {
+          "exact": 61,
+          "false_null": 0,
+          "fn": 32,
+          "fp": 197,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 224
+        },
+        "heavy_tail_ar": {
+          "exact": 36,
+          "false_null": 1,
+          "fn": 79,
+          "fp": 235,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 177
+        },
+        "lagged_linear": {
+          "exact": 69,
+          "false_null": 3,
+          "fn": 32,
+          "fp": 169,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 224
+        },
+        "latent_confounded": {
+          "exact": 56,
+          "false_null": 2,
+          "fn": 32,
+          "fp": 142,
+          "latent_hits": 0,
+          "latent_n": 32,
+          "n": 192,
+          "null_n": 32,
+          "tp": 160
+        },
+        "linear_dag": {
+          "exact": 57,
+          "false_null": 2,
+          "fn": 31,
+          "fp": 199,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 225
+        },
+        "nonlinear_tanh": {
+          "exact": 58,
+          "false_null": 3,
+          "fn": 32,
+          "fp": 213,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 224
+        }
+      },
+      "overall": {
+        "cpu_seconds": 11.172,
+        "exact": 337,
+        "exact_rate": 0.2925,
+        "f1": 0.6392,
+        "false_null": 11,
+        "latent_hits": 0,
+        "latent_n": 32,
+        "n": 1152,
+        "null_n": 192,
+        "precision": 0.5165,
+        "recall": 0.8383
+      }
+    },
+    "g5_sparse": {
+      "by_family": {
+        "dense_diamond": {
+          "exact": 52,
+          "false_null": 1,
+          "fn": 31,
+          "fp": 276,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 225
+        },
+        "heavy_tail_ar": {
+          "exact": 32,
+          "false_null": 1,
+          "fn": 79,
+          "fp": 343,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 177
+        },
+        "lagged_linear": {
+          "exact": 56,
+          "false_null": 2,
+          "fn": 32,
+          "fp": 233,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 224
+        },
+        "latent_confounded": {
+          "exact": 46,
+          "false_null": 2,
+          "fn": 32,
+          "fp": 203,
+          "latent_hits": 0,
+          "latent_n": 32,
+          "n": 192,
+          "null_n": 32,
+          "tp": 160
+        },
+        "linear_dag": {
+          "exact": 46,
+          "false_null": 2,
+          "fn": 31,
+          "fp": 277,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 225
+        },
+        "nonlinear_tanh": {
+          "exact": 53,
+          "false_null": 3,
+          "fn": 32,
+          "fp": 273,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 224
+        }
+      },
+      "overall": {
+        "cpu_seconds": 9.828,
+        "exact": 285,
+        "exact_rate": 0.2474,
+        "f1": 0.5728,
+        "false_null": 11,
+        "latent_hits": 0,
+        "latent_n": 32,
+        "n": 1152,
+        "null_n": 192,
+        "precision": 0.4349,
+        "recall": 0.839
+      }
+    },
+    "g8_beam": {
+      "by_family": {
+        "dense_diamond": {
+          "exact": 38,
+          "false_null": 3,
+          "fn": 15,
+          "fp": 319,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 241
+        },
+        "heavy_tail_ar": {
+          "exact": 71,
+          "false_null": 4,
+          "fn": 12,
+          "fp": 212,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 244
+        },
+        "lagged_linear": {
+          "exact": 59,
+          "false_null": 3,
+          "fn": 3,
+          "fp": 268,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 253
+        },
+        "latent_confounded": {
+          "exact": 32,
+          "false_null": 3,
+          "fn": 4,
+          "fp": 267,
+          "latent_hits": 14,
+          "latent_n": 32,
+          "n": 192,
+          "null_n": 32,
+          "tp": 188
+        },
+        "linear_dag": {
+          "exact": 59,
+          "false_null": 2,
+          "fn": 2,
+          "fp": 270,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 254
+        },
+        "nonlinear_tanh": {
+          "exact": 67,
+          "false_null": 2,
+          "fn": 1,
+          "fp": 230,
+          "latent_hits": 0,
+          "latent_n": 0,
+          "n": 192,
+          "null_n": 32,
+          "tp": 255
+        }
+      },
+      "overall": {
+        "cpu_seconds": 69.031,
+        "exact": 326,
+        "exact_rate": 0.283,
+        "f1": 0.6416,
+        "false_null": 17,
+        "latent_hits": 14,
+        "latent_n": 32,
+        "n": 1152,
+        "null_n": 192,
+        "precision": 0.4782,
+        "recall": 0.9749
+      }
+    }
+  },
+  "systems_per_family": 32,
+  "total_trials": 1152
+}

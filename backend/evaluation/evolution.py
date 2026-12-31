@@ -152,5 +152,141 @@ def evaluate(training: dict, validation: dict, candidate: Candidate) -> dict:
         "scope": "SIMULATOR_LAB_ONLY", "promotion_eligible": False,
         "candidate": asdict(candidate), "validation_sha256": _fingerprint(arms),
         "comparison": comparison,
+        "distribution_shift": detect_distribution_shift(training, validation),
         "decision": "REVIEW_CANDIDATE" if comparison["passes"] else "KEEP_INCUMBENT",
+    }
+
+
+def detect_distribution_shift(training: dict, validation: dict, *, tv_threshold: float = 0.25) -> dict:
+    """Measure family prevalence shift (Total Variation) between training and validation splits."""
+    train_base = _parse(training)[BASELINE]
+    val_base = _parse(validation)[BASELINE]
+    t_counts: dict[str, int] = {}
+    v_counts: dict[str, int] = {}
+    for t in train_base.values():
+        t_counts[t.family] = t_counts.get(t.family, 0) + 1
+    for t in val_base.values():
+        v_counts[t.family] = v_counts.get(t.family, 0) + 1
+    all_fams = sorted(set(t_counts) | set(v_counts))
+    tn, vn = len(train_base), len(val_base)
+    tv = 0.5 * sum(abs(t_counts.get(f, 0) / tn - v_counts.get(f, 0) / vn) for f in all_fams)
+    unseen = sorted(set(v_counts) - set(t_counts))
+    return {
+        "total_variation": round(tv, 4),
+        "unseen_families": unseen,
+        "shift_detected": bool(unseen) or tv >= tv_threshold,
+        "threshold": tv_threshold,
+    }
+
+
+def derive_failure_curriculum(training: dict, *, max_families: int = 3) -> list[dict]:
+    """Identify weakest training families strictly from verified training trials (never validation)."""
+    arms = _parse(training)
+    base = arms[BASELINE]
+    by_fam: dict[str, list[Trial]] = {}
+    for t in base.values():
+        by_fam.setdefault(t.family, []).append(t)
+    ranked = []
+    for fam, rows in by_fam.items():
+        n = len(rows)
+        failures = sum(not _correct(t) for t in rows)
+        mean_cost = sum(t.probe_cost_units for t in rows) / n
+        ranked.append({
+            "family": fam,
+            "cases": n,
+            "failure_rate": round(failures / n, 4),
+            "mean_probe_cost": round(mean_cost, 3),
+        })
+    ranked.sort(key=lambda r: (-r["failure_rate"], -r["mean_probe_cost"], r["family"]))
+    return ranked[:max_families]
+
+
+def learn_contextual_policy(training: dict, *, min_family_cases: int = 5) -> dict:
+    """Learn a review-only family->strategy map from verified training outcomes only.
+
+    Unseen or under-supported families always retain the incumbent BASELINE strategy.
+    """
+    arms = _parse(training)
+    base = arms[BASELINE]
+    fams = sorted({t.family for t in base.values()})
+    mapping: dict[str, str] = {}
+    for fam in fams:
+        ids = [k for k, t in base.items() if t.family == fam]
+        if len(ids) < min_family_cases:
+            mapping[fam] = BASELINE
+            continue
+        best_arm = BASELINE
+        best_key = (
+            sum(_correct(base[k]) for k in ids),
+            -sum(base[k].probe_cost_units for k in ids),
+        )
+        for arm in STRATEGIES:
+            if arm == BASELINE:
+                continue
+            other = arms[arm]
+            if not all(_safe(other[k]) for k in ids):
+                continue
+            if not all((not _correct(base[k]) or _correct(other[k])) for k in ids):
+                continue
+            key = (
+                sum(_correct(other[k]) for k in ids),
+                -sum(other[k].probe_cost_units for k in ids),
+            )
+            if key > best_key:
+                best_key = key
+                best_arm = arm
+        mapping[fam] = best_arm
+    artifact = {
+        "schema": "contextual-strategy-v1",
+        "scope": "SIMULATOR_LAB_ONLY",
+        "default_strategy": BASELINE,
+        "family_map": mapping,
+        "training_sha256": _fingerprint(arms),
+        "promotion_eligible": False,
+        "auto_deploy": False,
+    }
+    artifact["artifact_sha256"] = _digest(artifact)
+    return artifact
+
+
+def evaluate_contextual_policy(training: dict, validation: dict, artifact: dict) -> dict:
+    """Evaluate a training-derived contextual policy on disjoint cases with rollback verdict."""
+    rebuilt = learn_contextual_policy(training)
+    if artifact.get("artifact_sha256") != rebuilt["artifact_sha256"]:
+        raise ValueError("contextual policy artifact does not match training-only derivation")
+    train_ids = set(_parse(training)[BASELINE])
+    val_arms = _parse(validation)
+    if train_ids & set(val_arms[BASELINE]):
+        raise ValueError("training and validation case IDs overlap")
+    base = val_arms[BASELINE]
+    mapping = rebuilt["family_map"]
+    cand_correct = base_correct = cand_cost = base_cost = 0
+    unsafe = 0
+    for cid, bt in base.items():
+        chosen = mapping.get(bt.family, BASELINE)
+        ct = val_arms[chosen][cid]
+        base_correct += int(_correct(bt))
+        cand_correct += int(_correct(ct))
+        base_cost += bt.probe_cost_units
+        cand_cost += ct.probe_cost_units
+        if not _safe(ct):
+            unsafe += 1
+    shift = detect_distribution_shift(training, validation)
+    passes = (
+        unsafe == 0
+        and cand_correct >= base_correct
+        and cand_cost <= base_cost
+        and (cand_correct > base_correct or cand_cost < base_cost)
+    )
+    return {
+        "scope": "SIMULATOR_LAB_ONLY",
+        "promotion_eligible": False,
+        "artifact_sha256": rebuilt["artifact_sha256"],
+        "baseline_correct": base_correct,
+        "candidate_correct": cand_correct,
+        "baseline_cost": base_cost,
+        "candidate_cost": cand_cost,
+        "unsafe": unsafe,
+        "distribution_shift": shift,
+        "decision": "REVIEW_CANDIDATE" if passes else "ROLLBACK_TO_INCUMBENT",
     }
