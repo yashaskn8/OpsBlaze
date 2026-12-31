@@ -818,18 +818,64 @@ def localize_scm(
         from backend.investigator.topology_inference import infer_topology_hypotheses
 
         topo = infer_topology_hypotheses(fit, observed, edges)
-        if fitted is not None and fitted.d == d and np.array_equal(fitted.med, np.median(fit, axis=0)):
+        fit_med = np.median(fit, axis=0)
+        fitted_matches_ext = (
+            fitted is not None
+            and fitted.d == d
+            and np.array_equal(fitted.med, fit_med)
+            and (not extended_bases or all(len(ens) >= 5 or not ens[0][0].parents for ens in fitted.ensemble_models))
+        )
+        if fitted_matches_ext and fitted is not None:
             scm_use = _refit_changed_nodes(fitted, fit, topo.selected_edges, extended_bases=extended_bases)
         elif topo.graph_hypothesis != "declared" or extended_bases:
             scm_use = fit_scm_models(fit, topo.selected_edges, extended_bases=extended_bases)
         else:
             scm_use = fit_scm_models(fit, edges, extended_bases=extended_bases)
-        return _partial_identification(
+        topo_summary = topo.to_summary()
+        res_primary = _partial_identification(
             scm_use, fit, calibration, observed, alpha, isolation_windows,
             graph_hypothesis=topo.graph_hypothesis,
-            topology_uncertainty=topo.to_summary(),
+            topology_uncertainty=topo_summary,
             empirical_restoration_gates=empirical_restoration_gates,
         )
+        # Genesis XVI: Actually consume `competing_graphs` downstream instead of leaving them as metadata!
+        # Check localized-root invariance across up to 2 alternative Markov-equivalent orientations.
+        alt_graphs = [g for g in topo.competing_graphs if set(g) != set(topo.selected_edges)][:2]
+        if alt_graphs and res_primary.localized_nodes:
+            invariant = True
+            alt_sets: list[list[int]] = []
+            for alt_e in alt_graphs:
+                try:
+                    scm_alt = _refit_changed_nodes(scm_use, fit, alt_e, extended_bases=extended_bases)
+                    res_alt = _partial_identification(
+                        scm_alt, fit, calibration, observed, alpha, None,
+                        graph_hypothesis="competing_alternative",
+                        empirical_restoration_gates=empirical_restoration_gates,
+                    )
+                    alt_sets.append(list(res_alt.localized_nodes))
+                    if set(res_alt.localized_nodes) != set(res_primary.localized_nodes):
+                        invariant = False
+                except ValueError:
+                    continue
+            topo_summary["graph_invariant_localized"] = invariant
+            topo_summary["competing_localized_sets"] = alt_sets
+            if not invariant and len(res_primary.localized_nodes) == 1 and res_primary.selected:
+                # Single-root conclusion flips under an equally plausible Markov-equivalent orientation!
+                return SCMResult(
+                    **{
+                        **res_primary.__dict__,
+                        "identifiability_status": "AMBIGUOUS_MARKOV_EQUIVALENCE",
+                        "required_discriminating_evidence": (
+                            *res_primary.required_discriminating_evidence,
+                            "orientation_discriminating_intervention_across_competing_graphs",
+                        ),
+                        "topology_uncertainty": topo_summary,
+                    }
+                )
+        else:
+            topo_summary["graph_invariant_localized"] = True
+            topo_summary["competing_localized_sets"] = []
+        return res_primary
 
     scm = fitted if fitted is not None else fit_scm_models(fit, edges, extended_bases=extended_bases)
     if partial_identification:

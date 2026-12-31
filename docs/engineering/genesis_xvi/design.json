@@ -1,0 +1,43 @@
+{
+  "baseline": "1c595a8f821e9a01c33c80bcc34dc643588b95e3",
+  "exposed_regression_only": [
+    "OpenRCA Bank (136) & Telecom (51)",
+    "RCAEval RE1 (375), RE2 (270), RE3 (90) \u2014 all 735",
+    "RIPE Atlas W1/W2/W3/W4 & UCI MetroPT-3 (4 failures)",
+    "Genesis XIII causal.json (1008) & acquisition.json (448)",
+    "Genesis XIV topology_xiv1 (864), adaptive_xiv1 (384), calibration_xiv1",
+    "Genesis XV topology_xv1 (864), topology_misspec_xv1, adaptive_xv1 (448), calibration_xv1, rcaeval_synth_xv1, forecast_xv1"
+  ],
+  "exposure_status": {
+    "adaptive_xvi1": "EXPOSED_REGRESSION_ONLY",
+    "calibration_xvi1": "EXPOSED_REGRESSION_ONLY",
+    "collective_multiroots_xvi1": "EXPOSED_REGRESSION_ONLY",
+    "forecast_xvi1": "EXPOSED_REGRESSION_ONLY",
+    "latent_normal_xvi1": "EXPOSED_REGRESSION_ONLY",
+    "multilag_xvi1": "EXPOSED_REGRESSION_ONLY",
+    "rcaeval_synth_xvi1": "EXPOSED_REGRESSION_ONLY",
+    "topology_xvi1": "EXPOSED_REGRESSION_ONLY"
+  },
+  "frozen_utc": "2026-12-31T16:11:49.162742+00:00",
+  "isolation_disclosure": "Single primary agent only (zero subagents, zero delegation). Up to 8 local CPU workers permitted for computation. Procedural isolation on a shared Windows host is NOT equivalent to externally controlled independent evaluation.",
+  "protocol": "opsblaze-genesis-xvi-v1",
+  "safety_invariants": {
+    "auto_execute": false,
+    "default_scm_mode": "off",
+    "preserve_external_caches": true,
+    "preserve_g3_source_pins": true,
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false
+  },
+  "seed_commitments_sha256": {
+    "adaptive_xvi1": "eadbad8a4a7fca4c98d53ddcddde0a4fabea5573c614ae11ad5c8f54d5d10ac6",
+    "calibration_xvi1": "ab2b0205bae4128397a1e4b2584139adac2afd2981af388d669d5bf4f294a0af",
+    "collective_multiroots_xvi1": "c155ad81fc9f1dc13da60459db2537446f264640874f17b76d89b58c62897338",
+    "forecast_xvi1": "e9e3941403c2c7f00134bc2ee79de840daf0ee24d6035334338702657907ee72",
+    "latent_normal_xvi1": "aff08aae45bb5712b0d6b5567767bdb907266b64a53ca1a37fff63aecf955d27",
+    "multilag_xvi1": "69dc28b130a99f9a7842d2ac002ab8f2a8d2f412e6f817992507083ba714448c",
+    "rcaeval_synth_xvi1": "d1f181987f07919eeff8381e485a251464fb3c982365cf898e72b5ea215cfe81",
+    "topology_xvi1": "a5fa1a2a53ed1078fb8efadec6fcdb685f3299c844208aca059710bc6de6e5ae"
+  },
+  "ui_freeze": "Zero modifications permitted under frontend/ (verified via git diff 1c595a8f821e9a01c33c80bcc34dc643588b95e3..HEAD -- frontend/)."
+}

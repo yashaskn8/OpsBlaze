@@ -146,11 +146,16 @@ def fuse_multimodal_evidence(
     w_trace_lat: float = 0.35,
     w_err: float = 0.35,
     w_log_novel: float = 0.25,
+    log_metric_gap_gate: float | None = None,
+    min_log_err_for_gate: float = 2.0,
 ) -> tuple[list[str], dict[str, float], dict[str, Any]]:
     """Reliability-gated multimodal rank fusion (missing modalities carry zero penalty).
 
     Each auxiliary modality is gated by its observable coverage `[0, 1]` and cross-service
     specificity (down-weighting global storms where nearly all services fire simultaneously).
+    When `log_metric_gap_gate` is set, log evidence is additionally softened by a physics-only
+    metric-margin sigmoid (`1 / (1 + exp(1.8 * (gap - gate)))`) and requires an observable
+    log error contrast `>= min_log_err_for_gate` (zero dataset IDs or fault labels).
     """
     svcs = sorted(set(candidates))
     if not svcs:
@@ -158,6 +163,14 @@ def fuse_multimodal_evidence(
 
     t_rel = max(0.0, min(1.0, float(trace_completeness)))
     l_rel = max(0.0, min(1.0, float(log_coverage)))
+    if log_metric_gap_gate is not None and l_rel > 0.0:
+        m_vals = sorted((math.asinh(max(0.0, float(metric_scores.get(s, 0.0)))) for s in svcs), reverse=True)
+        gap = (m_vals[0] - m_vals[1]) if len(m_vals) >= 2 else m_vals[0]
+        l_max = max((float(log_err_z.get(s, 0.0)) for s in svcs), default=0.0) if log_err_z else 0.0
+        if l_max < min_log_err_for_gate:
+            l_rel = 0.0
+        else:
+            l_rel *= 1.0 / (1.0 + math.exp(max(-20.0, min(20.0, 1.8 * (gap - log_metric_gap_gate)))))
 
     def _specificity(m: Mapping[str, float] | None, thr: float) -> float:
         if not m:

@@ -27,6 +27,12 @@ from typing import Any
 import numpy as np
 
 
+from backend.investigator.temporal_latent import (
+    discover_multilag_edges,
+    discover_normal_latent_factors,
+)
+
+
 @dataclass(frozen=True)
 class TopologyHypothesis:
     declared_edges: tuple[tuple[int, int], ...]
@@ -50,6 +56,13 @@ class TopologyHypothesis:
     orientation_used_obs: bool = False
     orientation_split_used: bool = False
     edge_score_note: str = "heuristic_bic_and_fisher_z_not_calibrated_posterior"
+    # Genesis XVI: Adaptive multi-lag temporal & normal-history latent factor provenance
+    selected_lag_order: int = 0
+    edge_lags: dict[tuple[int, int], tuple[int, ...]] | None = None
+    nonlinear_lagged_edges: tuple[tuple[int, int], ...] = ()
+    latent_factor_groups: tuple[dict[str, Any], ...] = ()
+    bidirected_edges: tuple[tuple[int, int], ...] = ()
+    global_n_factors_bic: int = 0
 
     def to_summary(self) -> dict[str, Any]:
         return {
@@ -74,6 +87,12 @@ class TopologyHypothesis:
             "orientation_used_obs": self.orientation_used_obs,
             "orientation_split_used": self.orientation_split_used,
             "edge_score_note": self.edge_score_note,
+            "selected_lag_order": self.selected_lag_order,
+            "edge_lags": {f"{u}->{v}": list(ls) for (u, v), ls in sorted((self.edge_lags or {}).items())},
+            "nonlinear_lagged_edges": [list(e) for e in self.nonlinear_lagged_edges],
+            "latent_factor_groups": list(self.latent_factor_groups),
+            "bidirected_edges": [list(e) for e in self.bidirected_edges],
+            "global_n_factors_bic": self.global_n_factors_bic,
         }
 
 
@@ -197,28 +216,6 @@ def _analyze_normal_history(
 
     lag_edges: set[tuple[int, int]] = set()
     feedback_pairs: set[tuple[int, int]] = set()
-    if auto_max >= 0.25 and n >= 48:
-        half = n // 2
-        for u in range(d):
-            for v in range(u + 1, d):
-                if abs(var1[u, v]) < 0.16 and abs(var1[v, u]) < 0.16:
-                    continue
-                b_uv, t_uv = _node_lag_t_stat(zw, u, v)
-                b_vu, t_vu = _node_lag_t_stat(zw, v, u)
-                if t_uv >= 3.8 and abs(b_uv) >= 0.20 and t_vu >= 3.8 and abs(b_vu) >= 0.20:
-                    feedback_pairs.add((u, v))
-                    continue
-                if t_uv >= 4.0 and abs(b_uv) >= 0.22 and t_uv > t_vu + 1.8:
-                    b1, _ = _node_lag_t_stat(zw[:half], u, v)
-                    b2, _ = _node_lag_t_stat(zw[half:], u, v)
-                    if b1 * b2 > 0.0:
-                        lag_edges.add((u, v))
-                elif t_vu >= 4.0 and abs(b_vu) >= 0.22 and t_vu > t_uv + 1.8:
-                    b1, _ = _node_lag_t_stat(zw[:half], v, u)
-                    b2, _ = _node_lag_t_stat(zw[half:], v, u)
-                    if b1 * b2 > 0.0:
-                        lag_edges.add((v, u))
-
     return med, scale, z, zw, data_use, R, lag_edges, feedback_pairs, auto_max
 
 
@@ -282,10 +279,19 @@ def _pc_stable_cpdag(
     adj: list[set[int]] = [set(j for j in range(d) if j != i) for i in range(d)]
     sepset: dict[tuple[int, int], set[int]] = {}
     pair_strength: dict[tuple[int, int], float] = {}
+    # Precompute two-half correlation matrices ONCE (avoids recomputing inside loop!).
+    half_n = len(zw) // 2
+    R_h1: np.ndarray | None = None
+    R_h2: np.ndarray | None = None
 
     # Cap max_k adaptively for larger graphs so runtime stays strictly bounded.
     eff_max_k = max_k if d <= 20 else 2
     max_nbrs = 6 if d <= 20 else 5
+
+    # Fast check for heavy tails on zw once: use OLS BIC for Gaussian declared edges!
+    col_kurt = np.mean(zw ** 4, axis=0)
+    is_heavy = bool(np.max(col_kurt) >= 5.0)
+    bic_fn = _t_student_bic if is_heavy else _bic_gauss
 
     for k in range(eff_max_k + 1):
         snap = [sorted(s) for s in adj]
@@ -317,8 +323,8 @@ def _pc_stable_cpdag(
                                 cols_base = [np.ones(len(zw), dtype=float)] + [zw[:, c] for c in cl]
                                 X_base = np.column_stack(cols_base)
                                 zi, zj = zw[:, i], zw[:, j]
-                                b_j = _t_student_bic(X_base, zj)
-                                b_i = _t_student_bic(X_base, zi)
+                                b_j = bic_fn(X_base, zj)
+                                b_i = bic_fn(X_base, zi)
                                 best_gain = -1e9
                                 for z_src, z_tgt, b_tgt in ((zi, zj, b_j), (zj, zi, b_i)):
                                     for basis_cols in (
@@ -326,7 +332,7 @@ def _pc_stable_cpdag(
                                         (2.0 * z_src / (1.0 + np.abs(z_src)),),
                                         (z_src, np.maximum(z_src, 0.0)),
                                     ):
-                                        g = b_tgt - _t_student_bic(np.column_stack([*cols_base, *basis_cols]), z_tgt)
+                                        g = b_tgt - bic_fn(np.column_stack([*cols_base, *basis_cols]), z_tgt)
                                         if g > best_gain:
                                             best_gain = g
                                 # Also check lag-1 declared relationship (z_src[t-1] -> z_tgt[t]).
@@ -335,7 +341,7 @@ def _pc_stable_cpdag(
                                     Xb_l = np.column_stack(cb_lag)
                                     for s_id, t_id in ((i, j), (j, i)):
                                         if (s_id, t_id) in decl_set:
-                                            gl = _t_student_bic(Xb_l, zw[1:, t_id]) - _t_student_bic(
+                                            gl = bic_fn(Xb_l, zw[1:, t_id]) - bic_fn(
                                                 np.column_stack([*cb_lag, zw[:-1, s_id]]), zw[1:, t_id],
                                             )
                                             if gl > best_gain:
@@ -406,10 +412,12 @@ def _pc_stable_cpdag(
                 elif (not decl_contra) and adv > 3.0 and (r1 - r0 >= 0.08 or fz1 - fz0 >= 1.8):
                     v_cands.append((adv, u, v, w))
                 elif decl_contra and adv > 16.0 and fz0 <= 1.2 and fz1 >= 4.5 and (r1 - r0 >= 0.22):
-                    # Verify collider jump replicates in both halves of fit (prevents unfaithful triangle flips).
-                    half_n = len(zw) // 2
-                    r1_h1 = abs(_pcorr(np.nan_to_num(np.corrcoef(zw[:half_n], rowvar=False), nan=0.0), u, v, tuple(sorted(sep | {w}))))
-                    r1_h2 = abs(_pcorr(np.nan_to_num(np.corrcoef(zw[half_n:], rowvar=False), nan=0.0), u, v, tuple(sorted(sep | {w}))))
+                    # Verify collider jump replicates in both halves of fit (cached once).
+                    if R_h1 is None or R_h2 is None:
+                        R_h1 = np.nan_to_num(np.corrcoef(zw[:half_n], rowvar=False), nan=0.0)
+                        R_h2 = np.nan_to_num(np.corrcoef(zw[half_n:], rowvar=False), nan=0.0)
+                    r1_h1 = abs(_pcorr(R_h1, u, v, tuple(sorted(sep | {w}))))
+                    r1_h2 = abs(_pcorr(R_h2, u, v, tuple(sorted(sep | {w}))))
                     if r1_h1 >= 0.18 and r1_h2 >= 0.18:
                         v_cands.append((adv, u, v, w))
     v_cands.sort(reverse=True)
@@ -612,15 +620,19 @@ def infer_topology_hypotheses(
     *,
     alpha_z: float = 3.0,
     max_k: int = 3,
+    max_lag: int = 6,
+    timestamps: np.ndarray | None = None,
     allow_reorient_weak: bool = True,
     orientation_split: bool = False,
     max_competing_graphs: int = 8,
 ) -> TopologyHypothesis:
-    """Infer CPDAG, competing Markov-equivalent graphs, lag/feedback edges, and selected DAG.
+    """Infer CPDAG, adaptive multi-lag edges, latent factors, competing DAGs, and selected DAG.
 
-    Zero incident labels are ever accepted. When `orientation_split=True` and `len(observed) >= 8`,
-    Markov-equivalence orientation uses strictly the first half of `observed` to avoid reusing
-    the full incident window for both selection and scoring.
+    Zero incident labels are ever accepted. Combines:
+    - Adaptive-order VAR(p) + PCMCI-style conditioned multi-lag discovery (`max_lag`).
+    - PC-stable contemporaneous skeleton + two-half BIC collider v-structures + Meek R1-R3.
+    - EM factor-analysis + tetrad/spectral normal-history latent confounder discovery.
+    - Optional incident-window Cauchy-slab Markov-equivalence breaking (`orientation_split`).
     """
     n, d = fit.shape
     declared = set(declared_edges)
@@ -631,7 +643,31 @@ def infer_topology_hypotheses(
             competing_graphs=(de,), contemporaneous_edges=de,
         )
 
-    _med, scale, fit_z, zw, data_use, R, lag_edges, feedback_pairs, auto_max = _analyze_normal_history(fit)
+    _med, scale, fit_z, zw, data_use_v1, R_v1, _lag_v1, _fb_v1, auto_max = _analyze_normal_history(fit)
+    # Genesis XVI: Adaptive multi-lag temporal causal discovery (fast early-exit on i.i.d. graphs;
+    # nonlinear sq/abs scan opt-in via discover_multilag_edges(check_nonlinear=True) to prevent AR echoes).
+    ml = discover_multilag_edges(fit, max_lag=max_lag, timestamps=timestamps, check_nonlinear=False)
+    lag_edges = set(ml.lagged_edges)
+    feedback_pairs = set(ml.feedback_pairs)
+    auto_eff = max(auto_max, ml.auto_max)
+    if ml.selected_lag_order >= 1 and ml.whitened_residuals.shape[0] >= 32:
+        data_use = ml.whitened_residuals
+        R_p = np.nan_to_num(np.corrcoef(data_use, rowvar=False), nan=0.0)
+        np.fill_diagonal(R_p, 1.0)
+        ranks = np.empty_like(data_use)
+        for j in range(d):
+            order = np.argsort(data_use[:, j], kind="mergesort")
+            rk = np.empty(len(data_use), dtype=float)
+            rk[order] = np.arange(len(data_use), dtype=float)
+            ranks[:, j] = rk
+        R_s = np.nan_to_num(np.corrcoef(ranks, rowvar=False), nan=0.0)
+        np.fill_diagonal(R_s, 1.0)
+        R = np.where((R_p * R_s >= 0.0) & (np.abs(R_s) > np.abs(R_p)), R_s, R_p)
+        np.fill_diagonal(R, 1.0)
+    else:
+        data_use = data_use_v1
+        R = R_v1
+
     adj, directed, undir, pi_decl, pair_strength = _pc_stable_cpdag(
         zw, R, len(data_use), lag_edges, feedback_pairs, declared, alpha_z=alpha_z, max_k=max_k,
     )
@@ -648,10 +684,13 @@ def infer_topology_hypotheses(
 
     selected, competing, ambiguous, used_obs = _orient_cpdag_and_enumerate(
         d, fit_z, obs_use, directed, undir, declared,
-        auto_max=auto_max, pi_decl=pi_decl, max_competing_graphs=max_competing_graphs,
+        auto_max=auto_eff, pi_decl=pi_decl, max_competing_graphs=max_competing_graphs,
     )
 
-    norm_pairs, norm_excess = _detect_normal_latent_excess(R, data_use, adj, selected)
+    # Genesis XVI: Joint clique EM factor + vanishing tetrad + MP residual latent discovery!
+    lat_res = discover_normal_latent_factors(data_use, adj, selected)
+    norm_pairs = lat_res.normal_confounded_pairs
+    norm_excess = lat_res.normal_latent_eigen_excess
 
     added = tuple(sorted(e for e in selected if e not in declared and (e[1], e[0]) not in declared))
     reoriented = tuple(sorted(e for e in selected if (e[1], e[0]) in declared))
@@ -662,7 +701,9 @@ def infer_topology_hypotheses(
     for u, v in sorted(selected):
         key = (min(u, v), max(u, v))
         base = pair_strength.get(key, 0.5)
-        if (u, v) in directed:
+        if key in lat_res.bidirected_edges:
+            conf[(u, v)] = min(base, 0.45)  # Honest uncertainty downgrade when clique fits latent factor!
+        elif (u, v) in directed:
             conf[(u, v)] = max(base, 0.75)
         elif key in ambiguous:
             conf[(u, v)] = min(base, 0.55)
@@ -698,4 +739,10 @@ def infer_topology_hypotheses(
         declared_orientation_prior=pi_decl,
         orientation_used_obs=used_obs,
         orientation_split_used=split_used,
+        selected_lag_order=ml.selected_lag_order,
+        edge_lags={e: ml.edge_lags[e] for e in sorted(lag_edges & selected) if e in ml.edge_lags},
+        nonlinear_lagged_edges=ml.nonlinear_lagged_edges,
+        latent_factor_groups=tuple(g.to_dict() for g in lat_res.latent_factor_groups),
+        bidirected_edges=lat_res.bidirected_edges,
+        global_n_factors_bic=lat_res.global_n_factors_bic,
     )

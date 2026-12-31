@@ -1,0 +1,383 @@
+{
+  "adaptive_xv1_feasibility_audit": {
+    "clean": {
+      "budget_infeasible": 0,
+      "feasible_with_d": 56,
+      "feasible_without_d": 56,
+      "n": 56
+    },
+    "false_negative_drop": {
+      "budget_infeasible": 47,
+      "feasible_with_d": 9,
+      "feasible_without_d": 0,
+      "n": 56
+    },
+    "misleading": {
+      "budget_infeasible": 18,
+      "feasible_with_d": 38,
+      "feasible_without_d": 0,
+      "n": 56
+    },
+    "mixed": {
+      "budget_infeasible": 13,
+      "feasible_with_d": 43,
+      "feasible_without_d": 0,
+      "n": 56
+    },
+    "repeated": {
+      "budget_infeasible": 0,
+      "feasible_with_d": 56,
+      "feasible_without_d": 0,
+      "n": 56
+    },
+    "shared": {
+      "budget_infeasible": 0,
+      "feasible_with_d": 56,
+      "feasible_without_d": 0,
+      "n": 56
+    },
+    "silent": {
+      "budget_infeasible": 16,
+      "feasible_with_d": 40,
+      "feasible_without_d": 0,
+      "n": 56
+    },
+    "single": {
+      "budget_infeasible": 0,
+      "feasible_with_d": 56,
+      "feasible_without_d": 0,
+      "n": 56
+    }
+  },
+  "calibration_bma_cubic_spline_rejected": {
+    "decision": "REJECTED (substantially degrades nonlinear concept shift across all sample sizes).",
+    "ece_g14_to_spline": {
+      "covariate": {
+        "n100": [
+          0.0294,
+          0.029
+        ],
+        "n200": [
+          0.0271,
+          0.027
+        ],
+        "n50": [
+          0.0346,
+          0.0312
+        ],
+        "n500": [
+          0.0216,
+          0.0232
+        ]
+      },
+      "intercept": {
+        "n100": [
+          0.0463,
+          0.044
+        ],
+        "n200": [
+          0.0348,
+          0.0355
+        ],
+        "n50": [
+          0.0597,
+          0.0612
+        ],
+        "n500": [
+          0.0247,
+          0.0239
+        ]
+      },
+      "nonlinear": {
+        "n100": [
+          0.0548,
+          0.0721
+        ],
+        "n200": [
+          0.0441,
+          0.0634
+        ],
+        "n50": [
+          0.0715,
+          0.0986
+        ],
+        "n500": [
+          0.0283,
+          0.0489
+        ]
+      },
+      "prevalence": {
+        "n100": [
+          0.0392,
+          0.0395
+        ],
+        "n200": [
+          0.0317,
+          0.0287
+        ],
+        "n50": [
+          0.0466,
+          0.0426
+        ],
+        "n500": [
+          0.0266,
+          0.0247
+        ]
+      },
+      "slope": {
+        "n100": [
+          0.0488,
+          0.0427
+        ],
+        "n200": [
+          0.037,
+          0.0338
+        ],
+        "n50": [
+          0.0711,
+          0.0686
+        ],
+        "n500": [
+          0.0295,
+          0.0332
+        ]
+      }
+    },
+    "source_task_log": "task-2045.log"
+  },
+  "calibration_bma_rbf_rejected": {
+    "decision": "REJECTED (ties nonlinear while degrading covariate, intercept, and slope; retain G14 HierarchicalConceptCalibrator).",
+    "ece_g14_to_bma_rbf": {
+      "covariate": {
+        "n100": [
+          0.0294,
+          0.035
+        ],
+        "n200": [
+          0.0271,
+          0.0284
+        ],
+        "n50": [
+          0.0346,
+          0.0432
+        ],
+        "n500": [
+          0.0216,
+          0.0242
+        ]
+      },
+      "intercept": {
+        "n100": [
+          0.0463,
+          0.048
+        ],
+        "n200": [
+          0.0348,
+          0.0375
+        ],
+        "n50": [
+          0.0597,
+          0.058
+        ],
+        "n500": [
+          0.0247,
+          0.0262
+        ]
+      },
+      "nonlinear": {
+        "n100": [
+          0.0548,
+          0.0547
+        ],
+        "n200": [
+          0.0441,
+          0.0432
+        ],
+        "n50": [
+          0.0715,
+          0.0763
+        ],
+        "n500": [
+          0.0283,
+          0.0284
+        ]
+      },
+      "prevalence": {
+        "n100": [
+          0.0392,
+          0.0429
+        ],
+        "n200": [
+          0.0317,
+          0.031
+        ],
+        "n50": [
+          0.0466,
+          0.0443
+        ],
+        "n500": [
+          0.0266,
+          0.0258
+        ]
+      },
+      "slope": {
+        "n100": [
+          0.0488,
+          0.0503
+        ],
+        "n200": [
+          0.037,
+          0.0446
+        ],
+        "n50": [
+          0.0711,
+          0.0729
+        ],
+        "n500": [
+          0.0295,
+          0.0303
+        ]
+      }
+    },
+    "source_task_log": "task-2063.log"
+  },
+  "openrca_coral_unsupervised_rejected": {
+    "decision": "REJECTED (degrades T->B across every representation; zero-shot B->T stays capped <= 20/51 due to weak unsupervised Telecom signal).",
+    "results": {
+      "ratio_only": {
+        "B_to_T": "19/51",
+        "B_to_T_coral": "19/51",
+        "B_to_T_coral_mrr": 0.467,
+        "T_to_B": "77/136",
+        "T_to_B_coral": "63/136",
+        "T_to_B_coral_mrr": 0.584
+      },
+      "raw": {
+        "B_to_T": "18/51",
+        "B_to_T_coral": "19/51",
+        "B_to_T_coral_mrr": 0.463,
+        "T_to_B": "73/136",
+        "T_to_B_coral": "52/136",
+        "T_to_B_coral_mrr": 0.519
+      },
+      "top1_and_exc_ratio": {
+        "B_to_T": "17/51",
+        "B_to_T_coral": "17/51",
+        "B_to_T_coral_mrr": 0.443,
+        "T_to_B": "86/136",
+        "T_to_B_coral": "74/136",
+        "T_to_B_coral_mrr": 0.66
+      },
+      "topk_exc_ratio": {
+        "B_to_T": "18/51",
+        "B_to_T_coral": "16/51",
+        "B_to_T_coral_mrr": 0.424,
+        "T_to_B": "84/136",
+        "T_to_B_coral": "78/136",
+        "T_to_B_coral_mrr": 0.696
+      },
+      "z_within": {
+        "B_to_T": "20/51",
+        "B_to_T_coral": "20/51",
+        "B_to_T_coral_mrr": 0.478,
+        "T_to_B": "74/136",
+        "T_to_B_coral": "71/136",
+        "T_to_B_coral_mrr": 0.631
+      }
+    },
+    "source_task_log": "task-2062.log",
+    "target_unsupervised_signal": {
+      "bank_top_peer": "51/136",
+      "bank_top_z": "44/136",
+      "telecom_top_peer": "8/51",
+      "telecom_top_z": "9/51"
+    }
+  },
+  "protocol": "opsblaze-genesis-xvi-negative-results-and-ablations",
+  "rcaeval_snr_gated_multimodal_exposed": {
+    "re2": {
+      "gap_1.0": {
+        "mrr": 0.9354,
+        "top1": 239
+      },
+      "gap_1.5": {
+        "mrr": 0.9354,
+        "top1": 239
+      },
+      "gap_2.5": {
+        "mrr": 0.9335,
+        "top1": 238
+      },
+      "metrics_only_top1": 247,
+      "n": 270,
+      "observable_medians": {
+        "asinh_gap_1_2": 2.714,
+        "asinh_top1": 7.273,
+        "max_log_err_z": 0.178
+      },
+      "ungated": {
+        "mrr": 0.918,
+        "top1": 230
+      }
+    },
+    "re3": {
+      "gap_1.0": {
+        "mrr": 0.6945,
+        "top1": 50
+      },
+      "gap_1.5": {
+        "mrr": 0.7105,
+        "top1": 52
+      },
+      "gap_2.5": {
+        "mrr": 0.711,
+        "top1": 52
+      },
+      "metrics_only_top1": 37,
+      "n": 90,
+      "observable_medians": {
+        "asinh_gap_1_2": 0.611,
+        "asinh_top1": 3.286,
+        "max_log_err_z": 12.063
+      },
+      "ungated": {
+        "mrr": 0.6968,
+        "top1": 50
+      }
+    }
+  },
+  "topology_xv1_innovation_orthogonality_progression": {
+    "g15_baseline": {
+      "misspec_l2": "0/20",
+      "misspec_lat": "0/20",
+      "mixed_nl_fp": 17,
+      "mixed_nonlinear": "93/108",
+      "score": "733/864",
+      "total_fp": 83
+    },
+    "g16_final_cochrane_orcutt_task2119": {
+      "cpu_ratio_vs_g13": 8.88,
+      "misspec_l2": "20/20",
+      "misspec_lat": "20/20",
+      "mixed_nl_fp": 13,
+      "mixed_nonlinear": "97/108",
+      "score": "731/864",
+      "total_fp": 80
+    },
+    "g16_initial_task2024": {
+      "misspec_l2": "20/20",
+      "misspec_lat": "20/20",
+      "mixed_nonlinear": "75/108",
+      "score": "709/864",
+      "total_fp": 127
+    },
+    "g16_pre_cochrane_task2086": {
+      "misspec_l2": "20/20",
+      "misspec_lat": "20/20",
+      "mixed_nl_fp": 31,
+      "mixed_nonlinear": "85/108",
+      "score": "719/864",
+      "total_fp": 98
+    }
+  }
+}
