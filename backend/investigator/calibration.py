@@ -351,6 +351,109 @@ def fit_venn_abers(scores: Sequence[float], labels: Sequence[int]) -> VennAbersC
     )
 
 
+def _kde_density_ratios(src_x: list[float], tgt_x: list[float], *, bw_scale: float = 1.0, cap: float = 5.0) -> list[float]:
+    """Bounded Gaussian KDE covariate-shift density ratio w(x) = p_tgt(x) / p_src(x)."""
+    ns = len(src_x)
+    nt = len(tgt_x)
+    ms = sum(src_x) / ns
+    sd = max(math.sqrt(sum((x - ms) ** 2 for x in src_x) / ns), 0.20)
+    bw = max(0.15, 1.06 * sd * (ns ** -0.2) * bw_scale)
+    inv_2bw2 = 0.5 / (bw * bw)
+    # Subsample target deterministically to bound cost at O(ns * 200).
+    step = max(1, nt // 200)
+    tgt_sub = tgt_x[::step]
+    ratios: list[float] = []
+    for x in src_x:
+        ps = sum(math.exp(-min(40.0, ((x - s) ** 2) * inv_2bw2)) for s in src_x) / ns
+        pt = sum(math.exp(-min(40.0, ((x - t) ** 2) * inv_2bw2)) for t in tgt_sub) / len(tgt_sub)
+        ratios.append(max(1.0 / cap, min(cap, pt / max(ps, 1e-6))))
+    mean_w = sum(ratios) / ns
+    return [r / max(mean_w, 1e-6) for r in ratios]
+
+
+def adapt_prior_shift(probs: Sequence[float], *, source_prior: float, target_probs: Sequence[float] | None = None, steps: int = 20) -> list[float]:
+    """Saerens-Latinne-Decaestecker (2002) EM label-shift prior correction (unlabeled target!)."""
+    ps0 = max(1e-4, min(1.0 - 1e-4, source_prior))
+    ref = list(target_probs if target_probs is not None and len(target_probs) >= 20 else probs)
+    pt = ps0
+    for _ in range(steps):
+        num_sum = 0.0
+        for p in ref:
+            pc = _clip01(p)
+            a = (pt / ps0) * pc
+            b = ((1.0 - pt) / (1.0 - ps0)) * (1.0 - pc)
+            num_sum += a / max(a + b, 1e-12)
+        pt = max(1e-4, min(1.0 - 1e-4, num_sum / len(ref)))
+    out: list[float] = []
+    for p in probs:
+        pc = _clip01(p)
+        a = (pt / ps0) * pc
+        b = ((1.0 - pt) / (1.0 - ps0)) * (1.0 - pc)
+        out.append(_clip01(a / max(a + b, 1e-12)))
+    return out
+
+
+@dataclass(frozen=True)
+class ShiftAwareVennAbersCalibrator:
+    """Importance-weighted inductive Venn-Abers calibrator under covariate shift."""
+
+    xs: tuple[float, ...]
+    ys: tuple[int, ...]
+    weights: tuple[float, ...]
+    support_n: int
+    score_min: float
+    score_max: float
+    method: str = "shift_aware_venn_abers"
+
+    def _wpava_query(self, x_new: float, y_new: int) -> float:
+        pairs = sorted([*zip(self.xs, self.ys, self.weights, strict=True), (float(x_new), int(y_new), 1.0)], key=lambda p: p[0])
+        blocks: list[list[float]] = []  # [sum_wy, sum_w, x_max, x_min]
+        for x, y, wt in pairs:
+            if blocks and x == blocks[-1][2]:
+                blocks[-1][0] += wt * y
+                blocks[-1][1] += wt
+            else:
+                blocks.append([wt * y, wt, x, x])
+            while len(blocks) >= 2 and (blocks[-2][0] / blocks[-2][1]) > (blocks[-1][0] / blocks[-1][1]):
+                b2 = blocks.pop()
+                blocks[-1][0] += b2[0]
+                blocks[-1][1] += b2[1]
+                blocks[-1][2] = b2[2]
+        for swy, sw, x_max, x_min in blocks:
+            if x_min <= x_new <= x_max:
+                return swy / max(sw, 1e-9)
+        return blocks[-1][0] / max(blocks[-1][1], 1e-9)
+
+    def predict(self, score: float) -> float:
+        p0 = self._wpava_query(float(score), 0)
+        p1 = self._wpava_query(float(score), 1)
+        lo, hi = min(p0, p1), max(p0, p1)
+        return _clip01(hi / max(1.0 - lo + hi, 1e-9))
+
+
+def fit_shift_aware_venn_abers(
+    scores: Sequence[float],
+    labels: Sequence[int],
+    *,
+    target_scores: Sequence[float] | None = None,
+) -> ShiftAwareVennAbersCalibrator:
+    """Fit KDE importance-weighted Venn-Abers calibrator adapting to covariate shift."""
+    n = len(scores)
+    if n < 20 or len(set(labels)) < 2:
+        raise ValueError("need >=20 calibration samples spanning both classes")
+    sc_f = [float(s) for s in scores]
+    ws = _kde_density_ratios(sc_f, [float(s) for s in target_scores]) if (target_scores is not None and len(target_scores) >= 20) else [1.0] * n
+    triples = sorted(zip(sc_f, [int(y) for y in labels], ws, strict=True), key=lambda t: t[0])
+    return ShiftAwareVennAbersCalibrator(
+        xs=tuple(t[0] for t in triples),
+        ys=tuple(t[1] for t in triples),
+        weights=tuple(t[2] for t in triples),
+        support_n=n,
+        score_min=triples[0][0],
+        score_max=triples[-1][0],
+    )
+
+
 def fit_shift_aware_beta(
     probs: Sequence[float],
     labels: Sequence[int],
@@ -488,6 +591,7 @@ def safe_calibrated_confidence(
         | BetaCalibrator
         | IsotonicCalibrator
         | VennAbersCalibrator
+        | ShiftAwareVennAbersCalibrator
         | ShiftAwareEnsembleCalibrator
         | None
     ),

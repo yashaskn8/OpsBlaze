@@ -1,0 +1,204 @@
+{
+  "datasets": {
+    "RE1-OB": {
+      "dataset": "RE1-OB",
+      "methods": {
+        "baro_robust_shift": {
+          "by_fault_top1": {
+            "cpu": "3/25",
+            "delay": "13/25",
+            "disk": "20/25",
+            "loss": "8/25",
+            "mem": "3/25"
+          },
+          "mrr": 0.6407,
+          "n": 125,
+          "top1": 47,
+          "top1_ci95": [
+            0.296,
+            0.4634
+          ],
+          "top1_rate": 0.376,
+          "top3": 115,
+          "top3_rate": 0.92,
+          "top5": 119,
+          "top5_rate": 0.952
+        },
+        "g10_sustained_shift": {
+          "by_fault_top1": {
+            "cpu": "24/25",
+            "delay": "24/25",
+            "disk": "23/25",
+            "loss": "15/25",
+            "mem": "25/25"
+          },
+          "mrr": 0.9253,
+          "n": 125,
+          "top1": 111,
+          "top1_ci95": [
+            0.8208,
+            0.9321
+          ],
+          "top1_rate": 0.888,
+          "top3": 118,
+          "top3_rate": 0.944,
+          "top5": 125,
+          "top5_rate": 1.0
+        },
+        "g11_student_t_shift": {
+          "by_fault_top1": {
+            "cpu": "25/25",
+            "delay": "20/25",
+            "disk": "24/25",
+            "loss": "12/25",
+            "mem": "25/25"
+          },
+          "mrr": 0.9036,
+          "n": 125,
+          "top1": 106,
+          "top1_ci95": [
+            0.7748,
+            0.9005
+          ],
+          "top1_rate": 0.848,
+          "top3": 121,
+          "top3_rate": 0.968,
+          "top5": 125,
+          "top5_rate": 1.0
+        },
+        "simple_zscore": {
+          "by_fault_top1": {
+            "cpu": "13/25",
+            "delay": "13/25",
+            "disk": "16/25",
+            "loss": "5/25",
+            "mem": "12/25"
+          },
+          "mrr": 0.6805,
+          "n": 125,
+          "top1": 59,
+          "top1_ci95": [
+            0.3866,
+            0.559
+          ],
+          "top1_rate": 0.472,
+          "top3": 109,
+          "top3_rate": 0.872,
+          "top5": 118,
+          "top5_rate": 0.944
+        }
+      },
+      "wall_seconds": 18.17
+    },
+    "RE1-SS": {
+      "dataset": "RE1-SS",
+      "methods": {
+        "baro_robust_shift": {
+          "by_fault_top1": {
+            "cpu": "20/25",
+            "delay": "2/25",
+            "disk": "19/25",
+            "loss": "3/25",
+            "mem": "23/25"
+          },
+          "mrr": 0.6979,
+          "n": 125,
+          "top1": 67,
+          "top1_ci95": [
+            0.4488,
+            0.621
+          ],
+          "top1_rate": 0.536,
+          "top3": 102,
+          "top3_rate": 0.816,
+          "top5": 122,
+          "top5_rate": 0.976
+        },
+        "g10_sustained_shift": {
+          "by_fault_top1": {
+            "cpu": "23/25",
+            "delay": "11/25",
+            "disk": "21/25",
+            "loss": "17/25",
+            "mem": "23/25"
+          },
+          "mrr": 0.8693,
+          "n": 125,
+          "top1": 95,
+          "top1_ci95": [
+            0.6781,
+            0.8264
+          ],
+          "top1_rate": 0.76,
+          "top3": 123,
+          "top3_rate": 0.984,
+          "top5": 125,
+          "top5_rate": 1.0
+        },
+        "g11_student_t_shift": {
+          "by_fault_top1": {
+            "cpu": "25/25",
+            "delay": "25/25",
+            "disk": "25/25",
+            "loss": "20/25",
+            "mem": "25/25"
+          },
+          "mrr": 0.9753,
+          "n": 125,
+          "top1": 120,
+          "top1_ci95": [
+            0.9098,
+            0.9828
+          ],
+          "top1_rate": 0.96,
+          "top3": 124,
+          "top3_rate": 0.992,
+          "top5": 125,
+          "top5_rate": 1.0
+        },
+        "simple_zscore": {
+          "by_fault_top1": {
+            "cpu": "13/25",
+            "delay": "9/25",
+            "disk": "25/25",
+            "loss": "6/25",
+            "mem": "17/25"
+          },
+          "mrr": 0.7344,
+          "n": 125,
+          "top1": 70,
+          "top1_ci95": [
+            0.4725,
+            0.6439
+          ],
+          "top1_rate": 0.56,
+          "top3": 112,
+          "top3_rate": 0.896,
+          "top5": 124,
+          "top5_rate": 0.992
+        }
+      },
+      "wall_seconds": 85.93
+    }
+  },
+  "license": "CC-BY-4.0 (Zenodo record 14590730)",
+  "manifest": {
+    "RE1-OB.zip": {
+      "license": "cc-by-4.0",
+      "sha256": "4a709297e0a829f0f2ee8a7792a6d74da32d663c600565b7fffc860963b840c4",
+      "size_bytes": 30966778,
+      "source_url": "https://zenodo.org/api/records/14590730/files/RE1-OB.zip/content",
+      "verified_md5": "md5:47cce26ed24140e8974e68f9db2a5e9c",
+      "zenodo_md5": "md5:47cce26ed24140e8974e68f9db2a5e9c"
+    },
+    "RE1-SS.zip": {
+      "license": "cc-by-4.0",
+      "sha256": "b4424b0b3863b7397712caa0f305ef59964b03784dfcb23e23e0a95a2e746f99",
+      "size_bytes": 79089075,
+      "source_url": "https://zenodo.org/api/records/14590730/files/RE1-SS.zip/content",
+      "verified_md5": "md5:d2b15cbd3bb3cf6ec5f3cc65f7fac225",
+      "zenodo_md5": "md5:d2b15cbd3bb3cf6ec5f3cc65f7fac225"
+    }
+  },
+  "protocol": "opsblaze-genesis-xi-rcaeval-authentic-v1"
+}

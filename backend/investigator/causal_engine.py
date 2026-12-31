@@ -2016,6 +2016,45 @@ def _should_stop_adaptive(
     return False
 
 
+def _best_knapsack_value(
+    cands: list[EvidenceSourceKind],
+    unresolved: list[str],
+    beliefs: dict[str, dict[EvidenceSourceKind, float]],
+    prior_boost: dict[EvidenceSourceKind, float],
+    cost_map: dict[EvidenceSourceKind, int],
+    rem_probes: int,
+    rem_cost: int,
+) -> float:
+    """Exact bounded knapsack expected coverage over remaining feasible probe subsets (|K| <= 7)."""
+    if rem_probes <= 0 or rem_cost <= 0 or not cands or not unresolved:
+        return 0.0
+    best = 0.0
+    k_list = cands[:7]
+    m = len(k_list)
+    for mask in range(1, 1 << m):
+        if mask.bit_count() > rem_probes:
+            continue
+        cost = 0
+        chosen: list[EvidenceSourceKind] = []
+        for idx in range(m):
+            if mask & (1 << idx):
+                ck = int(cost_map.get(k_list[idx], PROBE_COSTS.get(k_list[idx], 2)))
+                cost += ck
+                chosen.append(k_list[idx])
+        if cost > rem_cost:
+            continue
+        val = 0.0
+        for svc in unresolved:
+            miss = 1.0
+            for k in chosen:
+                p = min(0.95, beliefs.get(svc, {}).get(k, 0.05) + prior_boost.get(k, 0.0))
+                miss *= (1.0 - p)
+            val += 1.0 - miss
+        if val > best:
+            best = val
+    return best
+
+
 def run_bayesian_investigation(
     *,
     available_probes: dict[EvidenceSourceKind, list[OperationalEvidenceRecord]],
@@ -2130,6 +2169,7 @@ def run_bayesian_investigation(
             else:
                 best_k = affordable[0]
                 best_key = (-1, -1.0, -1.0, -1.0, 0, "")
+                use_ratio = probe_costs is not None
                 for k in affordable:
                     no_fire = 1.0
                     exp_resolved = 0.0
@@ -2143,22 +2183,38 @@ def run_bayesian_investigation(
                     q_fire = 1.0 - no_fire
                     eig = _binary_entropy(q_fire) + 1.25 * exp_resolved
                     c_k = max(1, int(cost_map.get(k, PROBE_COSTS.get(k, 2))))
-                    # Under default uniform costs (G8/G9 parity), max_p + eig preserves exact tie-breaking;
-                    # under custom heterogeneous costs, rank by uncertainty reduction per unit cost.
-                    use_ratio = probe_costs is not None
-                    hinted_tier = 1 if (use_ratio and max_p >= 0.80) else 0
-                    key = (
-                        hinted_tier,
-                        round(eig / c_k, 4) if use_ratio else round(max_p, 4),
-                        round(max_p, 4) if use_ratio else round(eig, 4),
-                        round(eig, 4),
-                        -c_k,
-                        k,
-                    )
+                    if use_ratio:
+                        # Non-myopic Bellman knapsack VOI: evaluates immediate gain PLUS optimal
+                        # expected coverage of all remaining probes that still fit in (R_p-1, R_c-c_k),
+                        # preventing cheaper probes from stranding essential higher-cost witnesses!
+                        rem_cands = [x for x in affordable if x != k]
+                        rem_val = _best_knapsack_value(
+                            rem_cands, unresolved, beliefs, prior_boost, cost_map,
+                            max_probes - probes_used - 1, max_cost_units - cost_used - c_k,
+                        )
+                        hinted_tier = 1 if max_p >= 0.80 else 0
+                        # Primary: preserve hinted/high-value feasible coverage; secondary: lower cost on ties.
+                        key = (
+                            hinted_tier,
+                            round(rem_val + 0.60 * exp_resolved + 0.05 * _binary_entropy(q_fire), 4),
+                            round(max_p, 4),
+                            round(eig / c_k, 4),
+                            -c_k,
+                            k,
+                        )
+                    else:
+                        key = (
+                            0,
+                            round(max_p, 4),
+                            round(eig, 4),
+                            round(eig, 4),
+                            -c_k,
+                            k,
+                        )
                     if key > best_key:
                         best_key = key
                         best_k = k
-                _exec(best_k, best_key[3], "bayesian_voi_per_cost" if probe_costs is not None else "bayesian_voi")
+                _exec(best_k, best_key[3], "nonmyopic_knapsack_voi" if use_ratio else "bayesian_voi")
             interim = analyze_operational_evidence(
                 collected, now=ref_now, onset_time=onset_time, calibrator=calibrator,
                 detect_latent_confounders=detect_latent_confounders,

@@ -1,0 +1,467 @@
+{
+  "channel_completeness": {
+    "loss": 0.9636,
+    "rtt_avg": 0.9437,
+    "rtt_jitter": 0.9437,
+    "rtt_max": 0.9437,
+    "timeout_any": 0.9636,
+    "ttl": 0.9437
+  },
+  "horizons": {
+    "15m": {
+      "horizon_minutes": 15,
+      "models": {
+        "loss_only_logistic": {
+          "brier": 0.01159,
+          "bss": 0.1217,
+          "ece": 0.00394,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.2034,
+              "recall": 0.0684,
+              "thr": 0.4138,
+              "tp": 36
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.2556,
+              "recall": 0.4582,
+              "thr": 0.2004,
+              "tp": 241
+            }
+          },
+          "n": 39321,
+          "positives": 526,
+          "pr_auc": 0.2005
+        },
+        "multimodal_ensemble": {
+          "brier": 0.01127,
+          "bss": 0.1462,
+          "ece": 0.00419,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.221,
+              "recall": 0.076,
+              "thr": 0.3502,
+              "tp": 40
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.246,
+              "recall": 0.4354,
+              "thr": 0.2158,
+              "tp": 229
+            }
+          },
+          "n": 39321,
+          "positives": 526,
+          "pr_auc": 0.2057
+        },
+        "multimodal_logistic": {
+          "brier": 0.0123,
+          "bss": 0.0683,
+          "ece": 0.00413,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.1706,
+              "recall": 0.0551,
+              "thr": 0.4767,
+              "tp": 29
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.2452,
+              "recall": 0.4335,
+              "thr": 0.2116,
+              "tp": 228
+            }
+          },
+          "n": 39321,
+          "positives": 526,
+          "pr_auc": 0.1876
+        },
+        "trailing_prevalence": {
+          "brier": 0.01098,
+          "bss": 0.1681,
+          "ece": 0.00264,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.2618,
+              "recall": 0.0951,
+              "thr": 0.2299,
+              "tp": 50
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.2328,
+              "recall": 0.4049,
+              "thr": 0.2221,
+              "tp": 213
+            }
+          },
+          "n": 39321,
+          "positives": 526,
+          "pr_auc": 0.196
+        }
+      },
+      "unit_days": 140.36
+    },
+    "30m": {
+      "horizon_minutes": 30,
+      "models": {
+        "loss_only_logistic": {
+          "brier": 0.01917,
+          "bss": 0.2013,
+          "ece": 0.00716,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.4125,
+              "recall": 0.1023,
+              "thr": 0.7043,
+              "tp": 99
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.4213,
+              "recall": 0.5279,
+              "thr": 0.3035,
+              "tp": 511
+            }
+          },
+          "n": 39348,
+          "positives": 968,
+          "pr_auc": 0.3378
+        },
+        "multimodal_ensemble": {
+          "brier": 0.01775,
+          "bss": 0.2605,
+          "ece": 0.00522,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.4076,
+              "recall": 0.1002,
+              "thr": 0.5938,
+              "tp": 97
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.4472,
+              "recall": 0.5868,
+              "thr": 0.3165,
+              "tp": 568
+            }
+          },
+          "n": 39348,
+          "positives": 968,
+          "pr_auc": 0.3545
+        },
+        "multimodal_logistic": {
+          "brier": 0.02013,
+          "bss": 0.1609,
+          "ece": 0.00849,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.4125,
+              "recall": 0.1023,
+              "thr": 0.7551,
+              "tp": 99
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.4101,
+              "recall": 0.5041,
+              "thr": 0.3111,
+              "tp": 488
+            }
+          },
+          "n": 39348,
+          "positives": 968,
+          "pr_auc": 0.3296
+        },
+        "trailing_prevalence": {
+          "brier": 0.01682,
+          "bss": 0.299,
+          "ece": 0.00412,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.4149,
+              "recall": 0.1033,
+              "thr": 0.4159,
+              "tp": 100
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.4251,
+              "recall": 0.5362,
+              "thr": 0.3968,
+              "tp": 519
+            }
+          },
+          "n": 39348,
+          "positives": 968,
+          "pr_auc": 0.3457
+        }
+      },
+      "unit_days": 140.36
+    },
+    "5m": {
+      "horizon_minutes": 5,
+      "models": {
+        "loss_only_logistic": {
+          "brier": 0.00443,
+          "bss": 0.0535,
+          "ece": 0.00119,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.0784,
+              "recall": 0.0649,
+              "thr": 0.1251,
+              "tp": 12
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.0918,
+              "recall": 0.3838,
+              "thr": 0.0818,
+              "tp": 71
+            }
+          },
+          "n": 39325,
+          "positives": 185,
+          "pr_auc": 0.0746
+        },
+        "multimodal_ensemble": {
+          "brier": 0.00443,
+          "bss": 0.0548,
+          "ece": 0.00115,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.0962,
+              "recall": 0.0811,
+              "thr": 0.113,
+              "tp": 15
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.0883,
+              "recall": 0.3676,
+              "thr": 0.0806,
+              "tp": 68
+            }
+          },
+          "n": 39325,
+          "positives": 185,
+          "pr_auc": 0.0782
+        },
+        "multimodal_logistic": {
+          "brier": 0.00459,
+          "bss": 0.0202,
+          "ece": 0.00133,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.0962,
+              "recall": 0.0811,
+              "thr": 0.1401,
+              "tp": 15
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.0859,
+              "recall": 0.3568,
+              "thr": 0.0764,
+              "tp": 66
+            }
+          },
+          "n": 39325,
+          "positives": 185,
+          "pr_auc": 0.0753
+        },
+        "trailing_prevalence": {
+          "brier": 0.0044,
+          "bss": 0.0599,
+          "ece": 0.00094,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.0537,
+              "recall": 0.0432,
+              "thr": 0.0841,
+              "tp": 8
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.0739,
+              "recall": 0.3027,
+              "thr": 0.0816,
+              "tp": 56
+            }
+          },
+          "n": 39325,
+          "positives": 185,
+          "pr_auc": 0.0672
+        }
+      },
+      "unit_days": 140.36
+    },
+    "60m": {
+      "horizon_minutes": 60,
+      "models": {
+        "loss_only_logistic": {
+          "brier": 0.0262,
+          "bss": 0.3284,
+          "ece": 0.01565,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.6987,
+              "recall": 0.2042,
+              "thr": 0.8712,
+              "tp": 327
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.5774,
+              "recall": 0.599,
+              "thr": 0.3701,
+              "tp": 959
+            }
+          },
+          "n": 39362,
+          "positives": 1601,
+          "pr_auc": 0.5111
+        },
+        "multimodal_ensemble": {
+          "brier": 0.0232,
+          "bss": 0.4055,
+          "ece": 0.00944,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.6536,
+              "recall": 0.1661,
+              "thr": 0.7893,
+              "tp": 266
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.6067,
+              "recall": 0.6765,
+              "thr": 0.2966,
+              "tp": 1083
+            }
+          },
+          "n": 39362,
+          "positives": 1601,
+          "pr_auc": 0.5338
+        },
+        "multimodal_logistic": {
+          "brier": 0.02726,
+          "bss": 0.3014,
+          "ece": 0.01678,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.6675,
+              "recall": 0.1768,
+              "thr": 0.9108,
+              "tp": 283
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.5685,
+              "recall": 0.5778,
+              "thr": 0.379,
+              "tp": 925
+            }
+          },
+          "n": 39362,
+          "positives": 1601,
+          "pr_auc": 0.4953
+        },
+        "trailing_prevalence": {
+          "brier": 0.02147,
+          "bss": 0.4497,
+          "ece": 0.00715,
+          "matched_fa_budgets": {
+            "fa_le_1d": {
+              "fa_per_day": 1.005,
+              "fp": 141,
+              "precision": 0.6817,
+              "recall": 0.1886,
+              "thr": 0.6499,
+              "tp": 302
+            },
+            "fa_le_5d": {
+              "fa_per_day": 5.002,
+              "fp": 702,
+              "precision": 0.6149,
+              "recall": 0.7002,
+              "thr": 0.2276,
+              "tp": 1121
+            }
+          },
+          "n": 39362,
+          "positives": 1601,
+          "pr_auc": 0.5515
+        }
+      },
+      "unit_days": 140.36
+    }
+  },
+  "manifest": {
+    "part_0": "56f871d6c42d297513275809a6dc2d6c47d538cf3ebce4b4dfc8eedd5250dbd3",
+    "part_1": "93d725f426dfcc40324c7f7ce483a15560a162ba339177a90e8753eb64f8d703",
+    "part_2": "911c4a29ef163bfca95e927d0504a74f2f2590d7ec731ef5cdfc84b79314539b",
+    "part_3": "eb4cded5ea76e0d0dbde0f98ee74877b998569d716626894c9ce17e8bf316993",
+    "part_4": "f1148d4a10564dc71a2a68f373efcce592fb0e8be9399332b4efe31644cda12b",
+    "part_5": "7652088c00016dc711ee4415938845af5b6cf49ca8cb28543c2bf4ec2f9e99af",
+    "part_6": "b108b8a1be41e1f0e04bfadd77dcd45286a2d8772b3b8d18d6ee07a583629c5c",
+    "part_7": "4269c45ca50acbd578387919b6371303c552e5417c768a75389f8288cca1f751",
+    "roster_sha256": "bad33a6b7517d25e96f34b2eedf212ef332eac40fbc772bd24456704ad887745",
+    "slots": "2304",
+    "start_utc": "2025-11-10T00:00:00Z"
+  },
+  "protocol": "opsblaze-genesis-xi-atlas-multimodal-v1",
+  "source": "RIPE Atlas 1001 public historic archive (2025-11-10..2025-11-17, test probes 8..31)"
+}

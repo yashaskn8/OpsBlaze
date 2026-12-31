@@ -1,0 +1,18 @@
+{
+  "RE1-OB.zip": {
+    "license": "cc-by-4.0",
+    "sha256": "4a709297e0a829f0f2ee8a7792a6d74da32d663c600565b7fffc860963b840c4",
+    "size_bytes": 30966778,
+    "source_url": "https://zenodo.org/api/records/14590730/files/RE1-OB.zip/content",
+    "verified_md5": "md5:47cce26ed24140e8974e68f9db2a5e9c",
+    "zenodo_md5": "md5:47cce26ed24140e8974e68f9db2a5e9c"
+  },
+  "RE1-SS.zip": {
+    "license": "cc-by-4.0",
+    "sha256": "b4424b0b3863b7397712caa0f305ef59964b03784dfcb23e23e0a95a2e746f99",
+    "size_bytes": 79089075,
+    "source_url": "https://zenodo.org/api/records/14590730/files/RE1-SS.zip/content",
+    "verified_md5": "md5:d2b15cbd3bb3cf6ec5f3cc65f7fac225",
+    "zenodo_md5": "md5:d2b15cbd3bb3cf6ec5f3cc65f7fac225"
+  }
+}

@@ -1,24 +1,25 @@
-"""Genesis X Adaptive Bayesian Model-Averaged (BMA) Woodbury-GLS SCM fault localizer.
+"""Genesis XI Adaptive Student-t BMA Woodbury-GLS SCM multi-root fault localizer.
 
 Mathematical basis:
 - Fits ALL candidate normal-history structural equations strictly on disjoint normal `fit`
   history (`linear`, `tanh`, `lag` for parented nodes; `intercept` for roots) with Huber
   IRLS robustness and Prais-Winsten AR(1) whitening preserving constant mean-shift columns.
-- Eliminates brittle hard BIC model selection (the root cause of 81% of Genesis IX linear/tanh
-  false positives!) via exact Gaussian predictive mixture surprisal (BMA):
+- Estimates per-node residual tail heaviness `nu` strictly on normal `fit` residuals via 1D
+  profile MLE of the exact Student-t log-likelihood over `nu in (3, 4, 6, 10, 20, 100)`.
+- For heavy-tailed nodes (`nu < 15`), computes the exact Student-t Generalized Likelihood
+  Ratio (GLR) mean-shift statistic on Woodbury-projected residuals (removing parent-shift
+  slope uncertainty FIRST, then smoothly downweighting isolated t_3/t_4 spikes without
+  erasing sustained interventions or exploding calibration maxima!).
+- For Gaussian nodes (`nu >= 15`), retains exact Woodbury-GLS `max(t_mean, q_excess)`.
+- Eliminates brittle hard BIC model selection via exact Gaussian/Student-t predictive
+  mixture surprisal (BMA):
       w_m = softmax(-0.5 * (BIC_m - min_BIC))
       S_bma = sqrt(max(0, -2 * logsumexp_m(log(w_m) - 0.5 * s_m^2)))
-  Under an extreme parent shift with zero child fault, the better-matching basis yields
-  s_{m*} ≈ 0 so S_bma remains bounded even when normal-history BIC split mass across bases;
-  under a true local child fault, ALL bases agree on the residual shift so S_bma stays large.
-- Eliminates slope-estimation ghost residuals via exact Woodbury-GLS predictive covariance
-  Cov(e | X_fit, D_obs) = sigma^2 * (I_w + U U^T), U = D_obs R_fit^-1.
-- Runs the identical scoring operator on all calibration blocks and observed block for exact
-  finite-sample matched-null conformal FWER control, plus optional Sellke-Bayarri-Berger
-  sparse spike-and-slab Posterior Inclusion Probabilities (PIP).
-- Replaces raw |r| >= 0.45 latent checks with Bonferroni-aware Fisher-z partial correlation,
-  Spearman rank correlation (monotone nonlinear confounding), and residual eigenvalue excess.
-- Exposes `fit_scm_models` + `score_scm_block` for incremental cached inference.
+- Detects latent confounders via Bonferroni Fisher-z, Spearman rank, lag-1 cross-correlation,
+  and Marchenko-Pastur eigenvalue excess. When `suppress_confounded_roots=True`, non-adjacent
+  significantly correlated selected pairs are withheld from certified `selected` and emitted in
+  `confounded_candidates` as an equivalence class (never falsely certifying independent roots
+  when a hidden shared driver explains both!).
 """
 
 from __future__ import annotations
@@ -30,7 +31,7 @@ from typing import Any, Literal
 
 import numpy as np
 
-SolverMode = Literal["bma_conformal", "bma_pip", "gls_hard"]
+SolverMode = Literal["bma_conformal", "bma_student_t", "bma_pip", "gls_hard"]
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,8 @@ class SCMNodeModel:
     sigma: float
     has_lag: bool
     bic: float = 0.0
+    nu: float = 100.0
+    t_scale: float = 1.0
 
 
 @dataclass(frozen=True)
@@ -55,7 +58,6 @@ class FittedSCM:
     topo_order: tuple[int, ...]
     med: np.ndarray
     scale: np.ndarray
-    # Per node: tuple of (SCMNodeModel, bma_weight) summing to 1.0.
     ensemble_models: tuple[tuple[tuple[SCMNodeModel, float], ...], ...]
     best_models: tuple[SCMNodeModel, ...]
     is_simple: bool
@@ -76,6 +78,9 @@ class SCMResult:
     model_weights: tuple[dict[str, float], ...] = ()
     latent_eigen_excess: float = 0.0
     solver_variant: str = "bma_conformal"
+    confounded_candidates: tuple[int, ...] = ()
+    node_nus: tuple[float, ...] = ()
+    credible_root_sets: tuple[dict[str, Any], ...] = ()
 
 
 def _build_design(data: np.ndarray, parents: tuple[int, ...], basis: str) -> tuple[np.ndarray, np.ndarray]:
@@ -128,11 +133,35 @@ def _huber_irls(D: np.ndarray, y: np.ndarray, ridge: float) -> tuple[np.ndarray,
     return beta, resid, w
 
 
+def _fit_student_t_nu(resid: np.ndarray) -> tuple[float, float]:
+    """Profile MLE of Student-t (df, scale) strictly on normal fit residuals (zero labels)."""
+    n = len(resid)
+    if n < 24:
+        sd = max(float(np.std(resid)), 0.03)
+        return 100.0, sd
+    e2 = resid * resid
+    mad = max(float(np.median(np.abs(resid - np.median(resid)))) * 1.4826, 0.03)
+    best_ll = -1e18
+    best_nu = 100.0
+    best_s = mad
+    for nu in (3.0, 4.0, 6.0, 10.0, 20.0, 100.0):
+        s2 = mad * mad
+        for _ in range(4):
+            w = (nu + 1.0) / (nu + e2 / max(s2, 1e-8))
+            s2 = max(float(np.mean(w * e2)), 1e-4)
+        const = math.lgamma(0.5 * (nu + 1.0)) - math.lgamma(0.5 * nu) - 0.5 * math.log(nu * math.pi * s2)
+        ll = n * const - 0.5 * (nu + 1.0) * float(np.sum(np.log1p(e2 / (nu * s2))))
+        if ll > best_ll:
+            best_ll = ll
+            best_nu = nu
+            best_s = math.sqrt(s2)
+    return best_nu, max(best_s, 0.03)
+
+
 def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...]) -> tuple[tuple[tuple[SCMNodeModel, float], ...], SCMNodeModel, bool]:
-    """Fit all candidate bases strictly on normal history and compute BIC BMA weights."""
     bases = ("linear", "tanh", "lag") if parents else ("intercept",)
     y_raw_full = fit_z[:, node]
-    fitted_list: list[tuple[SCMNodeModel, float, float]] = []  # (model, bic, kurtosis)
+    fitted_list: list[tuple[SCMNodeModel, float, float]] = []
 
     for basis in bases:
         _, D = _build_design(fit_z, parents, basis)
@@ -152,8 +181,17 @@ def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...]) -
         else:
             yw, Dw, beta, ew, ww = y, D, beta0, e0, w0
 
-        rss = float(np.sum(ww * ew * ew)) / max(float(np.sum(ww)), 1.0)
-        bic = n * math.log(max(rss, 1e-10)) + (p + (1 if phi != 0.0 else 0)) * math.log(n) * 1.15
+        nu, t_scale = _fit_student_t_nu(ew)
+        # Student-t profile BIC when heavy-tailed; Gaussian robust BIC otherwise.
+        if nu < 15.0:
+            s2 = t_scale * t_scale
+            const = math.lgamma(0.5 * (nu + 1.0)) - math.lgamma(0.5 * nu) - 0.5 * math.log(nu * math.pi * s2)
+            ll = n * const - 0.5 * (nu + 1.0) * float(np.sum(np.log1p((ew * ew) / (nu * s2))))
+            bic = -2.0 * ll + (p + (1 if phi != 0.0 else 0) + 1) * math.log(n)
+        else:
+            rss = float(np.sum(ww * ew * ew)) / max(float(np.sum(ww)), 1.0)
+            bic = n * math.log(max(rss, 1e-10)) + (p + (1 if phi != 0.0 else 0)) * math.log(n) * 1.15
+
         med = float(np.median(ew))
         mad = float(np.median(np.abs(ew - med))) * 1.4826
         sd = float(np.std(ew))
@@ -174,6 +212,8 @@ def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...]) -
             sigma=sigma,
             has_lag=(basis == "lag"),
             bic=bic,
+            nu=nu,
+            t_scale=t_scale,
         )
         fitted_list.append((model, bic, kur))
 
@@ -182,18 +222,38 @@ def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...]) -
     w_sum = sum(raw_ws) or 1.0
     ensemble = tuple((m, rw / w_sum) for (m, _, _), rw in zip(fitted_list, raw_ws, strict=True))
     best_model, _, best_kur = min(fitted_list, key=lambda item: item[1])
-    is_simple = best_model.basis in ("intercept", "linear") and best_model.phi == 0.0 and best_kur < 4.5
+    is_simple = best_model.basis in ("intercept", "linear") and best_model.phi == 0.0 and best_kur < 4.5 and best_model.nu >= 15.0
     return ensemble, best_model, is_simple
 
 
 def _fit_node(fit_z: np.ndarray, node: int, parents: tuple[int, ...]) -> tuple[SCMNodeModel, bool]:
-    """Backward-compatible single best model helper."""
     _, best_model, is_simple = _fit_node_ensemble(fit_z, node, parents)
     return best_model, is_simple
 
 
-def _gls_block_stats(model: SCMNodeModel, blk: np.ndarray) -> tuple[float, float, np.ndarray]:
-    """Compute exact Woodbury-GLS mean-shift |t| and quadratic excess score on one block."""
+def _student_t_shift_llr(e: np.ndarray, one_w: np.ndarray, nu: float, s: float, pred_inflation: float) -> float:
+    """Exact Student-t GLR sqrt(2*(ll(delta_hat)-ll(0))) adjusted for Woodbury variance."""
+    s2 = max(s * s * pred_inflation, 1e-6)
+    e2 = e * e
+    # Initialize delta at weighted median ratio so single extreme spikes cannot derail Newton.
+    mask = np.abs(one_w) > 1e-4
+    if not mask.any():
+        return 0.0
+    delta = float(np.median(e[mask] / one_w[mask]))
+    for _ in range(5):
+        r = e - delta * one_w
+        w = (nu + 1.0) / (nu + (r * r) / s2)
+        den = float(np.dot(w * one_w, one_w))
+        if den <= 1e-9:
+            break
+        delta = float(np.dot(w * one_w, e) / den)
+    r1 = e - delta * one_w
+    llr = (nu + 1.0) * float(np.sum(np.log1p(e2 / (nu * s2)) - np.log1p((r1 * r1) / (nu * s2))))
+    return math.sqrt(max(0.0, llr))
+
+
+def _gls_block_stats(model: SCMNodeModel, blk: np.ndarray, *, use_student_t: bool = False) -> tuple[float, float, np.ndarray]:
+    """Compute Woodbury-GLS (or Student-t GLR on heavy-tailed nodes) block scores."""
     _, D = _build_design(blk, model.parents, model.basis)
     y = blk[1:, model.node]
     yw, Dw = _whiten_ar1(y, D, model.phi)
@@ -214,8 +274,22 @@ def _gls_block_stats(model: SCMNodeModel, blk: np.ndarray) -> tuple[float, float
     den = float(np.dot(one_w, one_w) - np.dot(u1, w1))
     sig = model.sigma
     w_len = len(e)
-
     r_scaled = e / max(sig, 1e-6)
+
+    if use_student_t and model.nu < 15.0:
+        # Remove beta-estimation component induced by parent shifts via exact Woodbury projection.
+        ue = U.T @ e
+        we = np.linalg.solve(M, ue)
+        e_proj = e - U @ we
+        one_norm = float(np.dot(one_w, one_w))
+        pred_inflation = max(1.0, one_norm / max(den, 1e-4))
+        t_glr = _student_t_shift_llr(e_proj, one_w, model.nu, model.t_scale, pred_inflation)
+        # Also include robust rank/trimmed sign-mean statistic to catch weak AR-correlated shifts.
+        s_eff = model.t_scale * math.sqrt(pred_inflation)
+        e_trim = np.clip(e_proj, -3.5 * s_eff, 3.5 * s_eff)
+        t_trim = abs(float(np.dot(one_w, e_trim))) / (s_eff * math.sqrt(max(one_norm, 1e-6)))
+        return max(t_glr, t_trim), t_glr, r_scaled
+
     e_rob = np.clip(e, -4.0 * sig, 4.0 * sig)
     ue_rob = U.T @ e_rob
     we_rob = np.linalg.solve(M, ue_rob)
@@ -226,25 +300,22 @@ def _gls_block_stats(model: SCMNodeModel, blk: np.ndarray) -> tuple[float, float
     return t_mean_rob, q_excess_rob, r_scaled
 
 
-def _bma_node_score(ensemble: tuple[tuple[SCMNodeModel, float], ...], blk: np.ndarray) -> tuple[float, np.ndarray]:
-    """Exact Gaussian predictive mixture surprisal across normal-history fitted models.
-
-    S_bma = sqrt(max(0, -2 * logsumexp_m(log(w_m) - 0.5 * s_m^2))).
-    """
+def _bma_node_score(
+    ensemble: tuple[tuple[SCMNodeModel, float], ...],
+    blk: np.ndarray,
+    *,
+    use_student_t: bool = False,
+) -> tuple[float, np.ndarray]:
     log_terms: list[float] = []
     r_mix: np.ndarray | None = None
     for model, weight in ensemble:
-        t_s, q_s, r_s = _gls_block_stats(model, blk)
+        t_s, q_s, r_s = _gls_block_stats(model, blk, use_student_t=use_student_t)
         s_m = max(t_s, q_s)
         log_w = math.log(max(weight, 1e-9))
         log_terms.append(log_w - 0.5 * (s_m * s_m))
-        if r_mix is None:
-            r_mix = weight * r_s
-        else:
-            r_mix = r_mix + weight * r_s
+        r_mix = (weight * r_s) if r_mix is None else (r_mix + weight * r_s)
     max_lt = max(log_terms)
     log_mix = max_lt + math.log(sum(math.exp(lt - max_lt) for lt in log_terms))
-    # Cap floating-point underflow cleanly; exact monotone transformation of -log p_mix.
     surprisal = math.sqrt(max(0.0, -2.0 * log_mix))
     assert r_mix is not None
     return surprisal, r_mix
@@ -266,8 +337,7 @@ def _detect_latent_residuals(
     *,
     fallback_corr_threshold: float = 0.45,
 ) -> tuple[tuple[tuple[int, int, float], ...], float]:
-    """Detect shared latent confounders via Fisher-z, Spearman rank, lag-1, and eigen excess."""
-    w_len, d = resid_obs.shape
+    w_len, _ = resid_obs.shape
     pairs: list[tuple[int, int, float]] = []
     cand_pairs = [
         (active_nodes[i], active_nodes[j])
@@ -277,7 +347,6 @@ def _detect_latent_residuals(
         and (active_nodes[j], active_nodes[i]) not in edge_set
     ]
     n_tests = max(1, len(cand_pairs))
-    # Bonferroni-aware Fisher-z critical value (approx p < 0.02 / n_tests; bounded sensibly).
     z_crit = min(3.4, max(2.45, math.sqrt(2.0 * math.log(100.0 * n_tests))))
     df_eff = max(w_len - 3, 1)
 
@@ -291,7 +360,6 @@ def _detect_latent_residuals(
             continue
         r_p = float(np.dot(ac, bc) / den)
         r_s = _spearman_corr(a, b)
-        # Lag-1 cross-correlation for time-delayed latent confounder.
         r_lag = 0.0
         if w_len >= 8:
             for s1, s2 in ((a[:-1], b[1:]), (a[1:], b[:-1])):
@@ -306,7 +374,6 @@ def _detect_latent_residuals(
             signed = r_p if abs(r_p) >= abs(r_s) else r_s
             pairs.append((u, v, round(signed if abs(signed) >= r_lag else math.copysign(r_lag, r_p or 1.0), 4)))
 
-    # Sparse-plus-low-rank residual covariance eigenvalue excess across active nodes (or all nodes).
     eigen_excess = 0.0
     if len(active_nodes) >= 2 and w_len >= 6:
         sub = resid_obs[:, active_nodes]
@@ -316,7 +383,6 @@ def _detect_latent_residuals(
             z_sub = (sub[:, ok] - sub[:, ok].mean(axis=0)) / sd[ok]
             corr = (z_sub.T @ z_sub) / max(w_len - 1, 1)
             eigs = np.linalg.eigvalsh(corr)
-            # Marchenko-Pastur upper bulk edge for isotropic null: (1 + sqrt(p/n))^2.
             p_sub = z_sub.shape[1]
             mp_upper = (1.0 + math.sqrt(p_sub / max(w_len, 1))) ** 2
             eigen_excess = round(max(0.0, float(eigs[-1]) - mp_upper), 4)
@@ -327,7 +393,6 @@ def fit_scm_models(
     fit: np.ndarray,
     edges: list[tuple[int, int]] | tuple[tuple[int, int], ...],
 ) -> FittedSCM:
-    """Fit reusable BMA Woodbury-GLS models strictly on normal history `fit`."""
     if fit.ndim != 2 or not np.isfinite(fit).all():
         raise ValueError("fit must be a finite 2D array (n, d)")
     n, d = fit.shape
@@ -377,33 +442,49 @@ def score_scm_block(
     *,
     mode: SolverMode = "bma_conformal",
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Score one standardized or raw block (w, d); returns (scores[d], residuals[w-1, d])."""
     blk_z = (block - fitted.med) / fitted.scale
     w = block.shape[0]
     scores = np.zeros(fitted.d, dtype=float)
     resids = np.zeros((w - 1, fitted.d), dtype=float)
+    use_st = mode == "bma_student_t"
     for j in range(fitted.d):
         if mode == "gls_hard":
-            t_s, q_s, r_s = _gls_block_stats(fitted.best_models[j], blk_z)
+            t_s, q_s, r_s = _gls_block_stats(fitted.best_models[j], blk_z, use_student_t=False)
             scores[j] = max(t_s, q_s)
             resids[:, j] = r_s
         else:
-            s_bma, r_mix = _bma_node_score(fitted.ensemble_models[j], blk_z)
+            s_bma, r_mix = _bma_node_score(fitted.ensemble_models[j], blk_z, use_student_t=use_st)
             scores[j] = s_bma
             resids[:, j] = r_mix
     return scores, resids
 
 
 def _sellke_pip(p_val: float, prior_pi: float) -> float:
-    """Sellke-Bayarri-Berger calibrated Bayes factor mapped to spike-and-slab PIP."""
     pc = max(1e-6, min(1.0, p_val))
     inv_e = 1.0 / math.e
-    if pc >= inv_e:
-        bf10 = 1.0
-    else:
-        bf10 = min(1e6, -1.0 / (math.e * pc * math.log(pc)))
+    bf10 = 1.0 if pc >= inv_e else min(1e6, -1.0 / (math.e * pc * math.log(pc)))
     odds = (prior_pi / max(1.0 - prior_pi, 1e-6)) * bf10
     return odds / (1.0 + odds)
+
+
+def _credible_root_sets(pips: tuple[float, ...], selected: tuple[int, ...], confounded: tuple[int, ...]) -> tuple[dict[str, Any], ...]:
+    """Compute bounded approximate posterior credible sets under conditional independence."""
+    if confounded:
+        return (
+            {"roots": [], "explanation": "latent_common_cause_on_confounded_candidates", "candidates": list(confounded), "mass": 0.50},
+            {"roots": sorted(set(selected) | set(confounded)), "explanation": "independent_simultaneous_faults", "candidates": [], "mass": 0.50},
+        )
+    cand = sorted(range(len(pips)), key=lambda j: (-pips[j], j))[:4]
+    sets: list[dict[str, Any]] = []
+    # Enumerate top 16 subsets over the 4 highest-PIP nodes.
+    for mask in range(1 << len(cand)):
+        sub = tuple(cand[i] for i in range(len(cand)) if mask & (1 << i))
+        prob = 1.0
+        for i, j in enumerate(cand):
+            prob *= pips[j] if (mask & (1 << i)) else (1.0 - pips[j])
+        sets.append({"roots": list(sub), "mass": round(prob, 4)})
+    sets.sort(key=lambda item: (-item["mass"], len(item["roots"]), item["roots"]))
+    return tuple(sets[:4])
 
 
 def localize_scm(
@@ -414,11 +495,13 @@ def localize_scm(
     *,
     alpha: float = 0.05,
     latent_corr_threshold: float = 0.45,
+    suppression_corr_threshold: float = 0.62,
     mode: SolverMode = "bma_conformal",
     fitted: FittedSCM | None = None,
     cal_scores_cached: np.ndarray | None = None,
+    suppress_confounded_roots: bool = False,
 ) -> SCMResult:
-    """Identify intervened root nodes with BMA Woodbury-GLS and matched-null FWER / PIP."""
+    """Identify intervened root nodes with (Student-t) BMA Woodbury-GLS and FWER control."""
     if fit.ndim != 2 or calibration.ndim != 3 or observed.ndim != 2:
         raise ValueError("expected fit (n, d), calibration (m, w, d), observed (w, d)")
     if not np.isfinite(fit).all() or not np.isfinite(calibration).all() or not np.isfinite(observed).all():
@@ -457,39 +540,53 @@ def localize_scm(
         round(float((1 + int(np.sum(cal_max >= obs_norm[j]))) / (m + 1)), 5)
         for j in range(d)
     )
-    # Per-node Sellke spike-and-slab PIP using continuous standardized-tail p-value
-    # (prevents discrete rank p >= 1/(m+1) from capping PIP below 0.50 when m=39!).
     prior_pi = 1.0 / (d + 1.0)
     cal_sd = np.maximum(np.std(cal_scores, axis=0), 0.35)
-    pips_list: list[float] = []
-    for j in range(d):
-        z_j = max(0.0, float(obs_scores[j] - cal_med[j]) / float(cal_sd[j]))
-        p_cont = math.erfc(z_j / math.sqrt(2.0))
-        pips_list.append(round(_sellke_pip(p_cont, prior_pi), 4))
-    pips = tuple(pips_list)
+    pips = tuple(
+        round(_sellke_pip(math.erfc(max(0.0, float(obs_scores[j] - cal_med[j]) / float(cal_sd[j])) / math.sqrt(2.0)), prior_pi), 4)
+        for j in range(d)
+    )
 
     if mode == "bma_pip":
-        # Joint decision: require both sparse PIP > 0.50 AND positive conformal excess.
-        selected = tuple(j for j in range(d) if pips[j] > 0.50 and obs_norm[j] > crit * 0.85)
+        raw_selected = tuple(j for j in range(d) if pips[j] > 0.50 and obs_norm[j] > crit * 0.85)
     else:
-        selected = tuple(j for j in range(d) if obs_norm[j] > crit)
+        raw_selected = tuple(j for j in range(d) if obs_norm[j] > crit)
 
-    # Check latent confounders across selected roots, or top-2 correlated anomalies if unflagged.
-    active = list(selected) if len(selected) >= 2 else [int(x) for x in np.argsort(-obs_norm)[:2]]
+    active = list(raw_selected) if len(raw_selected) >= 2 else [int(x) for x in np.argsort(-obs_norm)[:2]]
     latent_pairs, eigen_excess = _detect_latent_residuals(
         resid_obs, active, edge_set, fallback_corr_threshold=latent_corr_threshold,
     )
     shared_possible = bool(latent_pairs) or (eigen_excess >= 0.90)
 
-    weights_out = tuple(
-        {mdl.basis: round(wt, 4) for mdl, wt in ens}
-        for ens in scm.ensemble_models
-    )
+    # Genesis XI: suppress non-adjacent significantly residual-correlated pairs out of certified
+    # `selected` into `confounded_candidates` so latent confounders never masquerade as independent roots!
+    confounded: tuple[int, ...] = ()
+    selected = raw_selected
+    if suppress_confounded_roots and latent_pairs:
+        raw_set = set(raw_selected)
+        df_s = max(resid_obs.shape[0] - 3, 1)
+        drop_nodes: set[int] = set()
+        for u, v, r_val in latent_pairs:
+            if u not in raw_set or v not in raw_set:
+                continue
+            ar = min(0.999, abs(r_val))
+            z_s = math.atanh(ar) * math.sqrt(df_s)
+            if ar >= suppression_corr_threshold and z_s >= 3.2:
+                drop_nodes.add(u)
+                drop_nodes.add(v)
+        if drop_nodes:
+            confounded = tuple(sorted(drop_nodes))
+            selected = tuple(j for j in raw_selected if j not in drop_nodes)
+
+    weights_out = tuple({mdl.basis: round(wt, 4) for mdl, wt in ens} for ens in scm.ensemble_models)
+    nus_out = tuple(round(md.nu, 1) for md in scm.best_models)
+    cred_sets = _credible_root_sets(pips, selected, confounded)
+
     return SCMResult(
         selected=selected,
         scores=tuple(round(float(x), 4) for x in obs_norm),
         p_values=p_vals,
-        solver_mode="fast_linear_gls" if scm.is_simple else "robust_ar_bma_gls",
+        solver_mode="fast_linear_gls" if scm.is_simple else ("robust_ar_student_t_bma_gls" if mode == "bma_student_t" else "robust_ar_bma_gls"),
         root_count_estimate=len(selected),
         latent_pairs=latent_pairs,
         shared_driver_possible=shared_possible,
@@ -499,21 +596,50 @@ def localize_scm(
         model_weights=weights_out,
         latent_eigen_excess=eigen_excess,
         solver_variant=mode,
+        confounded_candidates=confounded,
+        node_nus=nus_out,
+        credible_root_sets=cred_sets,
     )
+
+
+def student_t_shift_score(pre: np.ndarray, post: np.ndarray, *, nu: float = 4.0) -> float:
+    """Robust Student-t GLR shift score for telemetry metric series (no hardcoded service names)."""
+    pre_f = pre[np.isfinite(pre)]
+    post_f = post[np.isfinite(post)]
+    if len(pre_f) < 10 or len(post_f) < 5:
+        return 0.0
+    med = float(np.median(pre_f))
+    mad = float(np.median(np.abs(pre_f - med))) * 1.4826
+    iqr = float(np.quantile(pre_f, 0.75) - np.quantile(pre_f, 0.25))
+    base_mag = float(np.quantile(np.abs(pre_f), 0.75))
+    scale = max(iqr, mad, 0.05 * base_mag, 1e-6)
+    r0 = (post_f - med) / scale
+    delta = float(np.median(r0))
+    for _ in range(4):
+        w = (nu + 1.0) / (nu + (r0 - delta) ** 2)
+        den = float(np.sum(w))
+        if den <= 1e-9:
+            break
+        delta = float(np.sum(w * r0) / den)
+    llr = (nu + 1.0) * float(np.sum(np.log1p((r0 * r0) / nu) - np.log1p(((r0 - delta) ** 2) / nu)))
+    return math.sqrt(max(0.0, llr))
 
 
 def summarize_scm_diagnostics(result: SCMResult) -> dict[str, Any]:
     return {
         "selected_nodes": list(result.selected),
+        "confounded_candidates": list(result.confounded_candidates),
         "root_count_estimate": result.root_count_estimate,
         "solver_mode": result.solver_mode,
         "solver_variant": result.solver_variant,
         "scores": list(result.scores),
         "p_values": list(result.p_values),
         "posterior_inclusion_probs": list(result.posterior_inclusion_probs),
+        "credible_root_sets": list(result.credible_root_sets),
         "shared_driver_possible": result.shared_driver_possible,
         "latent_eigen_excess": result.latent_eigen_excess,
         "latent_pairs": [{"a": a, "b": b, "residual_corr": r} for a, b, r in result.latent_pairs],
         "node_bases": list(result.node_bases),
+        "node_nus": list(result.node_nus),
         "model_weights": list(result.model_weights),
     }

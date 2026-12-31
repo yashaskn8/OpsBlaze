@@ -1301,52 +1301,78 @@ def build_runtime_enrichment_summary(
     tenant_id: str,
     incident_id: str,
     enable_g10_enrichment: bool = False,
+    scm_inputs: dict[str, Any] | None = None,
+    scm_mode: Literal["off", "bma_conformal", "bma_student_t"] = "off",
+    confidence_calibrator: Any = None,
 ) -> dict[str, Any]:
-    """Opt-in, feature-gated Genesis X runtime envelope (non-executing, fail-closed).
+    """Opt-in, feature-gated Genesis X/XI runtime envelope (non-executing, fail-closed).
 
-    Default `enable_g10_enrichment=False` keeps incumbent runtime paths completely unchanged.
-    When enabled, attaches common-cause geometry, leaf-first dependency-ordered recovery plan
-    (auto_execute=False), and uncalibrated fail-closed confidence status without ever
+    Default `enable_g10_enrichment=False` and `scm_mode="off"` keep incumbent runtime paths
+    completely unchanged. When opted in, attaches common-cause geometry, optional Student-t
+    BMA Woodbury-GLS SCM diagnostics (with confounded-root suppression), leaf-first recovery
+    plan digest (`auto_execute=False`), and fail-closed confidence status without ever
     promoting models or dispatching mutations.
     """
-    if not enable_g10_enrichment:
+    if scm_mode not in ("off", "bma_conformal", "bma_student_t"):
+        raise ValueError(f"unsupported scm_mode: {scm_mode}")
+    if not enable_g10_enrichment and scm_mode == "off":
         return {"enabled": False, "auto_execute": False, "promotion_eligible": False}
     from backend.investigator.calibration import safe_calibrated_confidence
     from backend.investigator.latent_discovery import classify_common_cause_structure
     from backend.investigator.recovery_planner import build_recovery_plan
 
-    typed = {
-        rc["service"]: rc["fault_class"]
-        for rc in report.root_causes
-        if rc["fault_class"] != "application_failure"
-    }
-    degraded = sorted({
-        h.service for h in report.hypotheses
-        if h.role in {"ROOT_CAUSE", "SYMPTOM", "INSUFFICIENT_EVIDENCE"}
-    })
-    cc = classify_common_cause_structure(
-        degraded_services=degraded,
-        typed_local_faults=typed,
-        healthy_services=set(),
-        dependency_edges=[tuple(e) for e in report.dependency_edges],
-    )
-    plan = build_recovery_plan(report, tenant_id=tenant_id, incident_id=incident_id)
-    top_score = max((rc["ordinal_score"] for rc in report.root_causes), default=0.0)
-    conf = safe_calibrated_confidence(
-        top_score,
-        None,
-        has_stale="STALE_PRIMARY_TELEMETRY" in report.abstention_reasons or "ALL_EVIDENCE_STALE" in report.abstention_reasons,
-        has_contradiction="CONFLICTING_DIRECT_MEASUREMENTS" in report.abstention_reasons,
-        has_corrupted="CORRUPTED_EVIDENCE_DIGEST" in report.abstention_reasons,
-    )
-    return {
-        "enabled": True,
-        "common_cause_structure": cc,
-        "recovery_plan_id": plan.plan_id,
-        "recovery_plan_decision": plan.decision,
-        "recovery_plan_sha256": plan.plan_sha256,
-        "recovery_step_order": [s.target_service for s in plan.steps],
-        "calibrated_confidence": conf,
-        "auto_execute": False,
-        "promotion_eligible": False,
-    }
+    out: dict[str, Any] = {"enabled": True, "auto_execute": False, "promotion_eligible": False}
+    if scm_mode != "off" and scm_inputs is not None:
+        from backend.investigator.scm_solver import localize_scm, summarize_scm_diagnostics
+
+        try:
+            scm_res = localize_scm(
+                scm_inputs["fit"],
+                scm_inputs["calibration"],
+                scm_inputs["observed"],
+                scm_inputs["edges"],
+                mode=scm_mode,
+                alpha=float(scm_inputs.get("alpha", 0.025)),
+                suppress_confounded_roots=True,
+                fitted=scm_inputs.get("fitted"),
+                cal_scores_cached=scm_inputs.get("cal_scores_cached"),
+            )
+            out["scm_diagnostics"] = summarize_scm_diagnostics(scm_res)
+        except (KeyError, ValueError) as exc:
+            # Failure isolation: never fail the governed incident review path on optional SCM enrichment.
+            out["scm_diagnostics"] = {"status": "FALLBACK_ERROR", "reason": str(exc)}
+
+    if enable_g10_enrichment:
+        typed = {
+            rc["service"]: rc["fault_class"]
+            for rc in report.root_causes
+            if rc["fault_class"] != "application_failure"
+        }
+        degraded = sorted({
+            h.service for h in report.hypotheses
+            if h.role in {"ROOT_CAUSE", "SYMPTOM", "INSUFFICIENT_EVIDENCE"}
+        })
+        cc = classify_common_cause_structure(
+            degraded_services=degraded,
+            typed_local_faults=typed,
+            healthy_services=set(),
+            dependency_edges=[tuple(e) for e in report.dependency_edges],
+        )
+        plan = build_recovery_plan(report, tenant_id=tenant_id, incident_id=incident_id)
+        top_score = max((rc["ordinal_score"] for rc in report.root_causes), default=0.0)
+        conf = safe_calibrated_confidence(
+            top_score,
+            confidence_calibrator,
+            has_stale="STALE_PRIMARY_TELEMETRY" in report.abstention_reasons or "ALL_EVIDENCE_STALE" in report.abstention_reasons,
+            has_contradiction="CONFLICTING_DIRECT_MEASUREMENTS" in report.abstention_reasons,
+            has_corrupted="CORRUPTED_EVIDENCE_DIGEST" in report.abstention_reasons,
+        )
+        out.update({
+            "common_cause_structure": cc,
+            "recovery_plan_id": plan.plan_id,
+            "recovery_plan_decision": plan.decision,
+            "recovery_plan_sha256": plan.plan_sha256,
+            "recovery_step_order": [s.target_service for s in plan.steps],
+            "calibrated_confidence": conf,
+        })
+    return out

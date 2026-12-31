@@ -1,0 +1,62 @@
+{
+  "base_commit": "bf15899108ae36ae4ffa22003c1f0e71198c197f",
+  "exposure_status": {
+    "adaptive_het_xi1": "EXPOSED_REGRESSION_ONLY",
+    "cal_fit_xi1": "EXPOSED_REGRESSION_ONLY",
+    "cal_prev_xi1": "EXPOSED_REGRESSION_ONLY",
+    "cal_severe_xi1": "EXPOSED_REGRESSION_ONLY",
+    "cal_shift_xi1": "EXPOSED_REGRESSION_ONLY",
+    "disjoint_scm_xi1": "EXPOSED_REGRESSION_ONLY",
+    "latent_xi1": "EXPOSED_REGRESSION_ONLY",
+    "mech_xi1": "EXPOSED_REGRESSION_ONLY",
+    "mech_xi2": "EXPOSED_REGRESSION_ONLY",
+    "stress_xi1": "EXPOSED_REGRESSION_ONLY",
+    "stress_xi2": "EXPOSED_REGRESSION_ONLY"
+  },
+  "frozen_utc": "2026-12-31T11:38:59.942658+00:00",
+  "isolation_disclosure": "Single primary agent only (no subagents). Evaluation protocols, generators, budgets, and SHA-256 seed commitments frozen BEFORE editing any Genesis XI production algorithm. Procedural isolation is NOT equivalent to externally controlled independent evaluation.",
+  "protocol": "opsblaze-genesis-xi-v1",
+  "runtime_safety_invariants": {
+    "auto_execute": false,
+    "default_enrichment_opt_in": true,
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false
+  },
+  "seed_commitments_sha256": {
+    "adaptive_het_xi1": "a85cc08b99b127482550447d7b171f4cecc8cfd7d994f1a49b045d21ce80a125",
+    "cal_fit_xi1": "8a860f62389576e2c056b93f921d8e90ddb2a77bd81b84f4ba1b498e97e714fc",
+    "cal_prev_xi1": "cf192472b828edde54970a7d83e25d10c24d83b2bc2fa0969cefcfbe886d335e",
+    "cal_severe_xi1": "69178510a1df4f95ec404e7dfa73a4c34044d06413f5f67bc4f6a9d727d596b3",
+    "cal_shift_xi1": "fbf231c92dc6e83ff6f5083345891843b1be6059adeb4860d6ad571abf4f199b",
+    "disjoint_scm_xi1": "aec7aa508a3ca545da99a2afdb93fd851856dcd96ccdb9bc2ef1327f7c95a908",
+    "latent_xi1": "887ed69acc1bfc79a0373015de0c36c6cdd48984740e49356f6f33928296d8d0",
+    "mech_xi1": "2f011ce207ef0194f7f259c02e1c49034f59444fae97611edcb8de7cb4758caa",
+    "mech_xi2": "7ce431fa8380dcb2e7d85cbd8b47a6c1e54f168fac0b901c8c41b9323f4a1f1d",
+    "stress_xi1": "fb3cdc39d34ab9a7dd5b97d032f9ab551c5664e8d33a4fff43ba22d488fdc7f3",
+    "stress_xi2": "9805a41926d75f50cbbfbc34e489b62b93635b65cab4cf8f2f65b3d9f6e44615"
+  },
+  "seeds_disclosed_post_scoring": {
+    "adaptive_het_xi1": "d7b9d8a559e1619a065e957557a489ea",
+    "cal_fit_xi1": "894ee4cb1407d318a0b1bb05646e0ed5",
+    "cal_prev_xi1": "3bcc660d66f6829d643906dc142190d9",
+    "cal_severe_xi1": "64ae7280b9fe830a0cc9a45d29e07de5",
+    "cal_shift_xi1": "30265b91797523910df8fbc54c9203c6",
+    "disjoint_scm_xi1": "a1e9b2fc2bcf7f2e2f7650396bb5b7d9",
+    "latent_xi1": "d0945deadaeb23aa2cbd25467a1b535d",
+    "mech_xi1": "2d1cc5a0f6c65b85a3760e86976f6695",
+    "mech_xi2": "e34345b60d7c0721491029cc3a1d73cc",
+    "stress_xi1": "22c5583d1ad1227414aa231e0455db21",
+    "stress_xi2": "d9cfc6968c358f3c6fdd16a7349212b4"
+  },
+  "ui_freeze": "Zero modifications permitted under frontend/ (verified via git diff bf15899..HEAD -- frontend/).",
+  "weakest_link_targets": {
+    "1_predictive_multimodal": "Test authentic RIPE Atlas RTT/jitter/timeout/peer precursors vs loss-only at matched FA/day budgets.",
+    "2_scm_80_misses": "Recover heavy_tail_ar FNs + latent_confounded independent-cert FPs via Student-t BMA likelihood + confounded root suppression.",
+    "3_extreme_and_heavy_tail": "Evaluate Student-t AR(1) BMA across t_3/t_4/Laplace/contamination-mixture + 10sd shifts + weak 1.8sd shifts.",
+    "4_latent_common_cause": "Recover latent_x2/xi1 > 28/32 with 0 false latents on independent nulls, plus non-confounded dual-root preservation.",
+    "5_heterogeneous_adaptive": "Non-myopic knapsack-aware budget-feasible VOI fixing 22 stranding misses on heterogeneous probe costs.",
+    "6_authentic_rcaeval": "Lawfully download & stream-evaluate authentic Zenodo RCAEval RE1-OB (125 cases) and RE1-SS (125 cases) (CC-BY-4.0).",
+    "7_shifted_calibration": "Covariate-shift density-ratio Venn-Abers / kernel calibration targeting < 0.02 ECE under distribution shift without abstention gaming.",
+    "8_runtime_integration": "Wire qualified Genesis XI BMA/Student-t/multimodal/non-myopic hooks cleanly behind backward-compatible validated config."
+  }
+}
