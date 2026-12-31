@@ -1,0 +1,848 @@
+{
+  "classification": "EXPOSED_REGRESSION_ONLY",
+  "mech": {
+    "counts": {
+      "legacy": {
+        "n": 1152,
+        "covered": 1118,
+        "tp": 1444,
+        "fp": 53,
+        "fn": 28,
+        "identifiable_n": 1120,
+        "identifiable_exact": 1053,
+        "exact": 1075,
+        "covered_exact": 1053,
+        "false_shared_certifications": 10,
+        "abstained": 34,
+        "accuracy": 0.93316,
+        "coverage": 0.97049,
+        "selective_accuracy": 0.94186,
+        "precision": 0.9646,
+        "recall": 0.98098,
+        "f1": 0.97272
+      },
+      "localized": {
+        "n": 1152,
+        "covered": 1152,
+        "tp": 1535,
+        "fp": 25,
+        "fn": 1,
+        "identifiable_n": 1120,
+        "identifiable_exact": 1094,
+        "exact": 1126,
+        "covered_exact": 1126,
+        "abstained": 0,
+        "accuracy": 0.97743,
+        "coverage": 1.0,
+        "selective_accuracy": 0.97743,
+        "precision": 0.98397,
+        "recall": 0.99935,
+        "f1": 0.9916
+      },
+      "supported": {
+        "n": 1152,
+        "covered": 567,
+        "tp": 375,
+        "fp": 4,
+        "fn": 1097,
+        "identifiable_n": 1120,
+        "identifiable_exact": 562,
+        "exact": 594,
+        "covered_exact": 562,
+        "false_shared_certifications": 0,
+        "abstained": 585,
+        "accuracy": 0.51562,
+        "coverage": 0.49219,
+        "selective_accuracy": 0.99118,
+        "precision": 0.98945,
+        "recall": 0.25476,
+        "f1": 0.40519
+      }
+    },
+    "exact_by_family": {
+      "linear_dag": {
+        "legacy": 180,
+        "localized": 189,
+        "supported": 95
+      },
+      "lagged_linear": {
+        "legacy": 178,
+        "localized": 186,
+        "supported": 92
+      },
+      "nonlinear_tanh": {
+        "legacy": 178,
+        "localized": 182,
+        "supported": 90
+      },
+      "heavy_tail_ar": {
+        "legacy": 185,
+        "localized": 189,
+        "supported": 94
+      },
+      "latent_confounded": {
+        "legacy": 175,
+        "localized": 190,
+        "supported": 127
+      },
+      "dense_diamond": {
+        "legacy": 179,
+        "localized": 190,
+        "supported": 96
+      }
+    },
+    "scoring_cpu_seconds": {
+      "legacy": 3.109375,
+      "candidate": 7.25
+    },
+    "shared_controls": [
+      {
+        "system": 1,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 6.4838,
+        "residual_variances": [
+          2.4326,
+          3.4669
+        ],
+        "leading_eigenvalue": 5.1354,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 2,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 4.5248,
+        "residual_variances": [
+          3.4572,
+          3.185
+        ],
+        "leading_eigenvalue": 5.6454,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 3,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 2.4816,
+        "residual_variances": [
+          1.7185,
+          1.3492
+        ],
+        "leading_eigenvalue": 2.3966,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 4,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 3.2289,
+        "residual_variances": [
+          2.1743,
+          1.9718
+        ],
+        "leading_eigenvalue": 3.3195,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 5,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": false,
+        "legacy_log_bf": -0.8628,
+        "residual_variances": [
+          1.6272,
+          1.3401
+        ],
+        "leading_eigenvalue": 1.9031,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 6,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 2.3713,
+        "residual_variances": [
+          4.0201,
+          2.2469
+        ],
+        "leading_eigenvalue": 5.2567,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 7,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 4.3957,
+        "residual_variances": [
+          3.1642,
+          3.0326
+        ],
+        "leading_eigenvalue": 5.0735,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 8,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 0.5218,
+        "residual_variances": [
+          2.9239,
+          1.6794
+        ],
+        "leading_eigenvalue": 3.4756,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 9,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 2.2017,
+        "residual_variances": [
+          2.2905,
+          3.8388
+        ],
+        "leading_eigenvalue": 5.0751,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 10,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 2.3959,
+        "residual_variances": [
+          1.9379,
+          2.9741
+        ],
+        "leading_eigenvalue": 4.1034,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 11,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 2.1685,
+        "residual_variances": [
+          4.472,
+          2.7456
+        ],
+        "leading_eigenvalue": 5.9134,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 12,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": false,
+        "legacy_log_bf": -1.4008,
+        "residual_variances": [
+          1.6112,
+          1.3958
+        ],
+        "leading_eigenvalue": 1.6972,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 13,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 7.8097,
+        "residual_variances": [
+          2.02,
+          2.7359
+        ],
+        "leading_eigenvalue": 4.1722,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 14,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 0.0255,
+        "residual_variances": [
+          1.9923,
+          2.165
+        ],
+        "leading_eigenvalue": 3.06,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 15,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 6.1945,
+        "residual_variances": [
+          2.0162,
+          3.6429
+        ],
+        "leading_eigenvalue": 5.1162,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 16,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 4.2106,
+        "residual_variances": [
+          3.7294,
+          4.7276
+        ],
+        "leading_eigenvalue": 7.1757,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 17,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": false,
+        "legacy_log_bf": -0.0352,
+        "residual_variances": [
+          2.874,
+          1.3284
+        ],
+        "leading_eigenvalue": 3.1267,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 18,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 4.6498,
+        "residual_variances": [
+          3.6456,
+          2.0598
+        ],
+        "leading_eigenvalue": 5.0394,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 19,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 6.0091,
+        "residual_variances": [
+          2.9944,
+          4.9431
+        ],
+        "leading_eigenvalue": 7.0406,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 20,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 0.7934,
+        "residual_variances": [
+          1.7086,
+          2.3678
+        ],
+        "leading_eigenvalue": 3.2069,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 21,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 3.347,
+        "residual_variances": [
+          1.6554,
+          2.0765
+        ],
+        "leading_eigenvalue": 2.9723,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 22,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 2.5565,
+        "residual_variances": [
+          1.51,
+          2.8347
+        ],
+        "leading_eigenvalue": 3.5145,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 23,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 2.419,
+        "residual_variances": [
+          1.746,
+          2.7498
+        ],
+        "leading_eigenvalue": 3.5252,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 24,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 3.3716,
+        "residual_variances": [
+          2.3421,
+          2.6046
+        ],
+        "leading_eigenvalue": 4.2396,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 25,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 10.301,
+        "residual_variances": [
+          3.3892,
+          3.0759
+        ],
+        "leading_eigenvalue": 5.8982,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 26,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 0.7576,
+        "residual_variances": [
+          2.0334,
+          2.6598
+        ],
+        "leading_eigenvalue": 3.5834,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 27,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": false,
+        "legacy_log_bf": -0.3483,
+        "residual_variances": [
+          1.5868,
+          2.7379
+        ],
+        "leading_eigenvalue": 3.3041,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 28,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 2.7463,
+        "residual_variances": [
+          3.2418,
+          1.8117
+        ],
+        "leading_eigenvalue": 4.1645,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 29,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 1.0037,
+        "residual_variances": [
+          2.3011,
+          2.759
+        ],
+        "leading_eigenvalue": 3.6812,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 30,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 2.6728,
+        "residual_variances": [
+          2.1577,
+          1.8575
+        ],
+        "leading_eigenvalue": 3.2135,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 31,
+        "legacy_selected": [
+          2,
+          5
+        ],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 0.8419,
+        "residual_variances": [
+          3.0445,
+          3.252
+        ],
+        "leading_eigenvalue": 4.8425,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      },
+      {
+        "system": 32,
+        "legacy_selected": [],
+        "legacy_flagged_shared": true,
+        "legacy_log_bf": 6.5138,
+        "residual_variances": [
+          3.5398,
+          2.026
+        ],
+        "leading_eigenvalue": 4.94,
+        "candidate_localized": [
+          2,
+          5
+        ],
+        "candidate_selected": [],
+        "status": "AMBIGUOUS_LATENT_CONFOUNDING"
+      }
+    ]
+  },
+  "stress": {
+    "counts": {
+      "legacy": {
+        "n": 720,
+        "covered": 713,
+        "tp": 1296,
+        "fp": 27,
+        "fn": 24,
+        "identifiable_n": 720,
+        "identifiable_exact": 678,
+        "exact": 678,
+        "covered_exact": 678,
+        "abstained": 7,
+        "accuracy": 0.94167,
+        "coverage": 0.99028,
+        "selective_accuracy": 0.95091,
+        "precision": 0.97959,
+        "recall": 0.98182,
+        "f1": 0.9807
+      },
+      "localized": {
+        "n": 720,
+        "covered": 720,
+        "tp": 1319,
+        "fp": 15,
+        "fn": 1,
+        "identifiable_n": 720,
+        "identifiable_exact": 704,
+        "exact": 704,
+        "covered_exact": 704,
+        "abstained": 0,
+        "accuracy": 0.97778,
+        "coverage": 1.0,
+        "selective_accuracy": 0.97778,
+        "precision": 0.98876,
+        "recall": 0.99924,
+        "f1": 0.99397
+      },
+      "supported": {
+        "n": 720,
+        "covered": 237,
+        "tp": 117,
+        "fp": 1,
+        "fn": 1203,
+        "identifiable_n": 720,
+        "identifiable_exact": 235,
+        "exact": 235,
+        "covered_exact": 235,
+        "abstained": 483,
+        "accuracy": 0.32639,
+        "coverage": 0.32917,
+        "selective_accuracy": 0.99156,
+        "precision": 0.99153,
+        "recall": 0.08864,
+        "f1": 0.16273
+      }
+    },
+    "exact_by_family": {
+      "extreme_10sd": {
+        "legacy": 127,
+        "localized": 140,
+        "supported": 47
+      },
+      "triple_root": {
+        "legacy": 136,
+        "localized": 141,
+        "supported": 47
+      },
+      "weight_drift": {
+        "legacy": 135,
+        "localized": 139,
+        "supported": 47
+      },
+      "heavy_tail_t3_ar": {
+        "legacy": 141,
+        "localized": 142,
+        "supported": 46
+      },
+      "contam_mixture": {
+        "legacy": 139,
+        "localized": 142,
+        "supported": 48
+      }
+    },
+    "scoring_cpu_seconds": {
+      "legacy": 2.40625,
+      "candidate": 4.46875
+    }
+  },
+  "disjoint_scm": {
+    "counts": {
+      "legacy": {
+        "n": 576,
+        "covered": 573,
+        "tp": 757,
+        "fp": 22,
+        "fn": 11,
+        "identifiable_n": 576,
+        "identifiable_exact": 547,
+        "exact": 547,
+        "covered_exact": 547,
+        "abstained": 3,
+        "accuracy": 0.94965,
+        "coverage": 0.99479,
+        "selective_accuracy": 0.95462,
+        "precision": 0.97176,
+        "recall": 0.98568,
+        "f1": 0.97867
+      },
+      "localized": {
+        "n": 576,
+        "covered": 576,
+        "tp": 768,
+        "fp": 18,
+        "fn": 0,
+        "identifiable_n": 576,
+        "identifiable_exact": 560,
+        "exact": 560,
+        "covered_exact": 560,
+        "abstained": 0,
+        "accuracy": 0.97222,
+        "coverage": 1.0,
+        "selective_accuracy": 0.97222,
+        "precision": 0.9771,
+        "recall": 1.0,
+        "f1": 0.98842
+      },
+      "supported": {
+        "n": 576,
+        "covered": 281,
+        "tp": 186,
+        "fp": 2,
+        "fn": 582,
+        "identifiable_n": 576,
+        "identifiable_exact": 280,
+        "exact": 280,
+        "covered_exact": 279,
+        "abstained": 295,
+        "accuracy": 0.48611,
+        "coverage": 0.48785,
+        "selective_accuracy": 0.99288,
+        "precision": 0.98936,
+        "recall": 0.24219,
+        "f1": 0.38912
+      }
+    },
+    "exact_by_family": {
+      "laplace_noise": {
+        "legacy": 137,
+        "localized": 144,
+        "supported": 72
+      },
+      "unseen_atan_ar": {
+        "legacy": 141,
+        "localized": 141,
+        "supported": 70
+      },
+      "hetero_merge": {
+        "legacy": 130,
+        "localized": 139,
+        "supported": 70
+      },
+      "weak_dual": {
+        "legacy": 139,
+        "localized": 136,
+        "supported": 68
+      }
+    },
+    "scoring_cpu_seconds": {
+      "legacy": 1.765625,
+      "candidate": 3.40625
+    }
+  }
+}

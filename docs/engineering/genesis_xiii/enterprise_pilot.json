@@ -1,0 +1,322 @@
+{
+  "domains": {
+    "Bank": {
+      "coverage": {
+        "conflict": 0,
+        "empty_hypothesis": 0,
+        "has_edge": 24,
+        "has_logs": 34,
+        "has_traces": 4,
+        "malformed_log": 0,
+        "malformed_trace": 0,
+        "multi_hypothesis": 36
+      },
+      "exact_singleton": 2,
+      "methods": {
+        "g10_sustained_shift": {
+          "mrr": 0.40341,
+          "n": 43,
+          "present": 43,
+          "top1": 8,
+          "top3": 22,
+          "top5": 33
+        },
+        "multimodal": {
+          "mrr": 0.45053,
+          "n": 43,
+          "present": 43,
+          "top1": 9,
+          "top3": 27,
+          "top5": 33
+        },
+        "multimodal_no_edges": {
+          "mrr": 0.51003,
+          "n": 43,
+          "present": 43,
+          "top1": 13,
+          "top3": 28,
+          "top5": 33
+        },
+        "peer_innovation": {
+          "mrr": 0.51856,
+          "n": 43,
+          "present": 43,
+          "top1": 14,
+          "top3": 27,
+          "top5": 33
+        },
+        "simple_zscore": {
+          "mrr": 0.51164,
+          "n": 43,
+          "present": 43,
+          "top1": 16,
+          "top3": 23,
+          "top5": 31
+        }
+      },
+      "paired": {
+        "g10_sustained_shift": {
+          "lost": 11,
+          "recovered": 3,
+          "same": 29
+        },
+        "multimodal": {
+          "lost": 9,
+          "recovered": 2,
+          "same": 32
+        },
+        "multimodal_no_edges": {
+          "lost": 5,
+          "recovered": 2,
+          "same": 36
+        },
+        "peer_innovation": {
+          "lost": 5,
+          "recovered": 3,
+          "same": 35
+        },
+        "simple_zscore": {
+          "same": 43
+        }
+      },
+      "paired_baseline": "simple_zscore"
+    },
+    "Bank_next_day": {
+      "coverage": {
+        "conflict": 0,
+        "empty_hypothesis": 0,
+        "has_edge": 15,
+        "has_logs": 16,
+        "has_traces": 3,
+        "malformed_log": 0,
+        "malformed_trace": 0,
+        "multi_hypothesis": 19
+      },
+      "exact_singleton": 1,
+      "methods": {
+        "g10_sustained_shift": {
+          "mrr": 0.41909,
+          "n": 21,
+          "present": 21,
+          "top1": 4,
+          "top3": 12,
+          "top5": 14
+        },
+        "multimodal": {
+          "mrr": 0.52074,
+          "n": 21,
+          "present": 21,
+          "top1": 7,
+          "top3": 14,
+          "top5": 16
+        },
+        "multimodal_no_edges": {
+          "mrr": 0.55336,
+          "n": 21,
+          "present": 21,
+          "top1": 8,
+          "top3": 13,
+          "top5": 16
+        },
+        "peer_innovation": {
+          "mrr": 0.5545,
+          "n": 21,
+          "present": 21,
+          "top1": 8,
+          "top3": 13,
+          "top5": 16
+        },
+        "simple_zscore": {
+          "mrr": 0.36925,
+          "n": 21,
+          "present": 21,
+          "top1": 3,
+          "top3": 10,
+          "top5": 15
+        }
+      },
+      "paired": {
+        "g10_sustained_shift": {
+          "lost": 3,
+          "recovered": 4,
+          "same": 14
+        },
+        "multimodal": {
+          "lost": 1,
+          "recovered": 5,
+          "same": 15
+        },
+        "multimodal_no_edges": {
+          "lost": 1,
+          "recovered": 6,
+          "same": 14
+        },
+        "peer_innovation": {
+          "lost": 1,
+          "recovered": 6,
+          "same": 14
+        },
+        "simple_zscore": {
+          "same": 21
+        }
+      },
+      "paired_baseline": "simple_zscore"
+    },
+    "Telecom": {
+      "coverage": {
+        "conflict": 1,
+        "empty_hypothesis": 0,
+        "has_edge": 0,
+        "has_logs": 0,
+        "has_traces": 9,
+        "malformed_trace": 0,
+        "multi_hypothesis": 16
+      },
+      "exact_singleton": 0,
+      "methods": {
+        "g10_sustained_shift": {
+          "mrr": 0.33502,
+          "n": 16,
+          "present": 15,
+          "top1": 4,
+          "top3": 6,
+          "top5": 6
+        },
+        "multimodal": {
+          "mrr": 0.3044,
+          "n": 16,
+          "present": 15,
+          "top1": 3,
+          "top3": 4,
+          "top5": 6
+        },
+        "multimodal_no_edges": {
+          "mrr": 0.3044,
+          "n": 16,
+          "present": 15,
+          "top1": 3,
+          "top3": 4,
+          "top5": 6
+        },
+        "peer_innovation": {
+          "mrr": 0.30156,
+          "n": 16,
+          "present": 15,
+          "top1": 3,
+          "top3": 4,
+          "top5": 6
+        },
+        "simple_zscore": {
+          "mrr": 0.32171,
+          "n": 16,
+          "present": 15,
+          "top1": 2,
+          "top3": 7,
+          "top5": 8
+        }
+      },
+      "paired": {
+        "g10_sustained_shift": {
+          "same": 16
+        },
+        "multimodal": {
+          "lost": 2,
+          "recovered": 1,
+          "same": 13
+        },
+        "multimodal_no_edges": {
+          "lost": 2,
+          "recovered": 1,
+          "same": 13
+        },
+        "peer_innovation": {
+          "lost": 2,
+          "recovered": 1,
+          "same": 13
+        },
+        "simple_zscore": {
+          "lost": 2,
+          "same": 14
+        }
+      },
+      "paired_baseline": "g10_sustained_shift"
+    },
+    "Telecom_next_day": {
+      "coverage": {
+        "conflict": 2,
+        "empty_hypothesis": 0,
+        "has_edge": 0,
+        "has_logs": 0,
+        "has_traces": 2,
+        "malformed_trace": 0,
+        "multi_hypothesis": 3
+      },
+      "exact_singleton": 0,
+      "methods": {
+        "g10_sustained_shift": {
+          "mrr": 0.05566,
+          "n": 3,
+          "present": 3,
+          "top1": 0,
+          "top3": 0,
+          "top5": 0
+        },
+        "multimodal": {
+          "mrr": 0.10714,
+          "n": 3,
+          "present": 3,
+          "top1": 0,
+          "top3": 0,
+          "top5": 0
+        },
+        "multimodal_no_edges": {
+          "mrr": 0.10714,
+          "n": 3,
+          "present": 3,
+          "top1": 0,
+          "top3": 0,
+          "top5": 0
+        },
+        "peer_innovation": {
+          "mrr": 0.08586,
+          "n": 3,
+          "present": 3,
+          "top1": 0,
+          "top3": 0,
+          "top5": 0
+        },
+        "simple_zscore": {
+          "mrr": 0.21481,
+          "n": 3,
+          "present": 3,
+          "top1": 0,
+          "top3": 1,
+          "top5": 2
+        }
+      },
+      "paired": {
+        "g10_sustained_shift": {
+          "same": 3
+        },
+        "multimodal": {
+          "same": 3
+        },
+        "multimodal_no_edges": {
+          "same": 3
+        },
+        "peer_innovation": {
+          "same": 3
+        },
+        "simple_zscore": {
+          "same": 3
+        }
+      },
+      "paired_baseline": "g10_sustained_shift"
+    }
+  },
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "manifest_sha256": "ea0163ae6d5c6aa0d7d79bb061b64928795ede6c6f276ae2a57ca93f21fd7c72",
+  "promotion_eligible": false,
+  "seconds": 71.44,
+  "source_revision": "7a29a7c3600cc07b7760a6c5097d36ac8573f039"
+}

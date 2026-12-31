@@ -1,0 +1,69 @@
+{
+  "os": "Windows 11",
+  "python": "3.12.10",
+  "packages": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "scikit-learn": "1.9.1",
+    "pyarrow": "27.0.0"
+  },
+  "main_collection": 4553,
+  "final_collection": 4589,
+  "supplemental": {
+    "tests/test_genesis13_enterprise.py": 7,
+    "tests/test_genesis13_qualification.py": 8,
+    "tests/test_genesis13_predict.py": 19,
+    "tests/test_genesis13_scm.py": 2
+  },
+  "shards": [
+    "4 failed, 2083 passed, 2 skipped, 1 warning, 693 subtests passed in 347.90s (0:05:47)",
+    "1228 passed, 10 warnings, 21 subtests passed in 358.67s (0:05:58)",
+    "1236 passed, 5 warnings in 350.21s (0:05:50)"
+  ],
+  "failed_also_on_xii": [
+    "tests/test_genesis2_runtime_receipt_scope.py::test_adaptive_queue_hints_only_reorder_registered_interfaces",
+    "tests/test_genesis3_direct_grade.py::test_protocol_locks_and_source_rejection",
+    "tests/test_genesis3_independent.py::test_source_pins_canonical_lf_and_changed_file_refused",
+    "tests/test_genesis3_independent.py::test_consumed_replay_cannot_overwrite_predictions_or_score_an_unpinned_file"
+  ],
+  "distinct_passed": 4583,
+  "skips": "2 native POSIX trace-open tests on Windows",
+  "log_sha256_lf": {
+    "shard0": "b5ae925a137c23925b56afa1332bb057dc6396ed8da5376e4b1d205bf07230c8",
+    "shard1": "07ac5fe86b074dd38095b9bf846bd2f9702e85688d244ab7c06d1a04354746bc",
+    "shard2": "3a0b7343dc0c4747151f40f69634df75efc33ab6e9fa339291943ad87474416d",
+    "baseline_failures": "4533cbf1dc19c34138e41fbee0ea6a7a4e84627e4b12f2bb6aced98af6ca9ad7",
+    "collect": "6d4f8ca567cab2453cab5088ab133b7402ad26ee4cfb8c90292508350e957590",
+    "final_collect": "289ed24c90b47732b64d69e830b4f908411db5fa799fbb921f1a347f6f9a53cf",
+    "added": "f3533012ae626b97329b16ed07adcb7c7b38ade37c5fe71986d40428784048e4",
+    "restored": "f9a44d87f4d4624dc5fdf411622ca2c7eea65a7c801d331f0f7741c8004b4e5a",
+    "compile": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "lint": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "migrations": "a54731e132ad369833032dadb4fa2376b41e2638fcfcfde50ae4ad9ed7692075",
+    "imports": "3e948f4cf3a3d0854fe2464cf7726f00f1588c980f55dd05adb818074edf6c12",
+    "python_arch": "a2235840dd05d7e1806db58344f9ca570ced7257f5dfc51a95fa5f891b0060af",
+    "qualification": "8cef3038d1858e46c25e9580c8df13aa218d6eaa455a512ee3b019a306f2c759",
+    "bandit": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "webbuild": "36b07c8066d257960300aa240af13b89264682440d959ebb70417066ee1b16ab",
+    "webtests": "a055f63fceee2ba91163383cbcfe8fc89284980bba2407179d1699f982a603fe",
+    "audit": "6d8c5c8f3d7684adb070417bd608d01ae90aa3dc26a65af03ffda4955f38d9a3",
+    "webbrowser": "38601a257e384db4666fe1cb9e42aab9dcd6ad2a72fd4ee0a84a60e3cdff05db",
+    "cruise": "f698530112078406fa2664cf32749db2bad1ad1065e6a24e920770cd04ae47f3"
+  },
+  "authorization_contract_and_extra_checks": "27 passed in 56.38s",
+  "recovered_suites": "36 passed in 5.57s",
+  "gates": {
+    "compile": true,
+    "ruff_F_W_B023_ISC004": true,
+    "bandit_medium_high": 0,
+    "import_contracts": 6,
+    "cycles": 0,
+    "migrations": 64,
+    "gate_contradictions": 0,
+    "node_pass": 72,
+    "frontend_build": true,
+    "packaged_accessibility": true,
+    "dependency_cruiser_violations": 0,
+    "npm_runtime_audit_findings": 0
+  }
+}

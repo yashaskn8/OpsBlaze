@@ -1,0 +1,313 @@
+{
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "promotion_eligible": false,
+  "revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "roster_sha256": "7bc1fa26392cb1927820951aff49af073cf88cea14b7c3b2ec9216866ab82c7f",
+  "seconds": 285.59,
+  "source": "phamquiluan/RCAEval",
+  "systems": {
+    "re3ob": {
+      "coverage": {
+        "conflict": 30,
+        "empty_hypothesis": 0,
+        "has_edge": 30,
+        "has_logs": 30,
+        "has_traces": 30,
+        "multi_hypothesis": 17
+      },
+      "exact_singleton": 11,
+      "methods": {
+        "baro_metric_core": {
+          "mrr": 0.45476,
+          "n": 30,
+          "present": 30,
+          "top1": 0,
+          "top3": 27,
+          "top5": 27
+        },
+        "g10_sustained_shift": {
+          "mrr": 0.73841,
+          "n": 30,
+          "present": 30,
+          "top1": 19,
+          "top3": 26,
+          "top5": 27
+        },
+        "log_only": {
+          "mrr": 0.53198,
+          "n": 30,
+          "present": 30,
+          "top1": 6,
+          "top3": 24,
+          "top5": 26
+        },
+        "multimodal": {
+          "mrr": 0.88889,
+          "n": 30,
+          "present": 30,
+          "top1": 24,
+          "top3": 30,
+          "top5": 30
+        },
+        "multimodal_no_edges": {
+          "mrr": 0.77222,
+          "n": 30,
+          "present": 30,
+          "top1": 17,
+          "top3": 30,
+          "top5": 30
+        },
+        "peer_innovation": {
+          "mrr": 0.95,
+          "n": 30,
+          "present": 30,
+          "top1": 27,
+          "top3": 30,
+          "top5": 30
+        },
+        "simple_zscore": {
+          "mrr": 0.92222,
+          "n": 30,
+          "present": 30,
+          "top1": 26,
+          "top3": 30,
+          "top5": 30
+        }
+      },
+      "paired": {
+        "baro_metric_core": {
+          "same": 30
+        },
+        "g10_sustained_shift": {
+          "recovered": 19,
+          "same": 11
+        },
+        "log_only": {
+          "recovered": 6,
+          "same": 24
+        },
+        "multimodal": {
+          "recovered": 24,
+          "same": 6
+        },
+        "multimodal_no_edges": {
+          "recovered": 17,
+          "same": 13
+        },
+        "peer_innovation": {
+          "recovered": 27,
+          "same": 3
+        },
+        "simple_zscore": {
+          "recovered": 26,
+          "same": 4
+        }
+      },
+      "paired_baseline": "baro_metric_core"
+    },
+    "re3ss": {
+      "coverage": {
+        "conflict": 18,
+        "empty_hypothesis": 0,
+        "has_edge": 0,
+        "has_logs": 30,
+        "has_traces": 0,
+        "multi_hypothesis": 11
+      },
+      "exact_singleton": 9,
+      "methods": {
+        "baro_metric_core": {
+          "mrr": 0.32583,
+          "n": 30,
+          "present": 30,
+          "top1": 0,
+          "top3": 21,
+          "top5": 28
+        },
+        "g10_sustained_shift": {
+          "mrr": 0.82976,
+          "n": 30,
+          "present": 30,
+          "top1": 21,
+          "top3": 28,
+          "top5": 29
+        },
+        "log_only": {
+          "mrr": 0.41696,
+          "n": 30,
+          "present": 30,
+          "top1": 4,
+          "top3": 21,
+          "top5": 22
+        },
+        "multimodal": {
+          "mrr": 0.6166,
+          "n": 30,
+          "present": 30,
+          "top1": 14,
+          "top3": 22,
+          "top5": 24
+        },
+        "multimodal_no_edges": {
+          "mrr": 0.6166,
+          "n": 30,
+          "present": 30,
+          "top1": 14,
+          "top3": 22,
+          "top5": 24
+        },
+        "peer_innovation": {
+          "mrr": 0.54032,
+          "n": 30,
+          "present": 30,
+          "top1": 12,
+          "top3": 17,
+          "top5": 20
+        },
+        "simple_zscore": {
+          "mrr": 0.34906,
+          "n": 30,
+          "present": 30,
+          "top1": 4,
+          "top3": 14,
+          "top5": 19
+        }
+      },
+      "paired": {
+        "baro_metric_core": {
+          "same": 30
+        },
+        "g10_sustained_shift": {
+          "recovered": 21,
+          "same": 9
+        },
+        "log_only": {
+          "recovered": 4,
+          "same": 26
+        },
+        "multimodal": {
+          "recovered": 14,
+          "same": 16
+        },
+        "multimodal_no_edges": {
+          "recovered": 14,
+          "same": 16
+        },
+        "peer_innovation": {
+          "recovered": 12,
+          "same": 18
+        },
+        "simple_zscore": {
+          "recovered": 4,
+          "same": 26
+        }
+      },
+      "paired_baseline": "baro_metric_core"
+    },
+    "re3tt": {
+      "coverage": {
+        "conflict": 23,
+        "empty_hypothesis": 0,
+        "has_edge": 30,
+        "has_logs": 30,
+        "has_traces": 30,
+        "multi_hypothesis": 3
+      },
+      "exact_singleton": 12,
+      "methods": {
+        "baro_metric_core": {
+          "mrr": 0.48722,
+          "n": 30,
+          "present": 30,
+          "top1": 5,
+          "top3": 28,
+          "top5": 30
+        },
+        "g10_sustained_shift": {
+          "mrr": 0.51667,
+          "n": 30,
+          "present": 30,
+          "top1": 7,
+          "top3": 23,
+          "top5": 29
+        },
+        "log_only": {
+          "mrr": 0.58426,
+          "n": 30,
+          "present": 30,
+          "top1": 11,
+          "top3": 23,
+          "top5": 26
+        },
+        "multimodal": {
+          "mrr": 0.64667,
+          "n": 30,
+          "present": 30,
+          "top1": 12,
+          "top3": 26,
+          "top5": 30
+        },
+        "multimodal_no_edges": {
+          "mrr": 0.64667,
+          "n": 30,
+          "present": 30,
+          "top1": 12,
+          "top3": 26,
+          "top5": 30
+        },
+        "peer_innovation": {
+          "mrr": 0.52889,
+          "n": 30,
+          "present": 30,
+          "top1": 6,
+          "top3": 27,
+          "top5": 30
+        },
+        "simple_zscore": {
+          "mrr": 0.31119,
+          "n": 30,
+          "present": 30,
+          "top1": 1,
+          "top3": 15,
+          "top5": 26
+        }
+      },
+      "paired": {
+        "baro_metric_core": {
+          "same": 30
+        },
+        "g10_sustained_shift": {
+          "lost": 5,
+          "recovered": 7,
+          "same": 18
+        },
+        "log_only": {
+          "lost": 3,
+          "recovered": 9,
+          "same": 18
+        },
+        "multimodal": {
+          "lost": 3,
+          "recovered": 10,
+          "same": 17
+        },
+        "multimodal_no_edges": {
+          "lost": 3,
+          "recovered": 10,
+          "same": 17
+        },
+        "peer_innovation": {
+          "lost": 4,
+          "recovered": 5,
+          "same": 21
+        },
+        "simple_zscore": {
+          "lost": 5,
+          "recovered": 1,
+          "same": 24
+        }
+      },
+      "paired_baseline": "baro_metric_core"
+    }
+  }
+}

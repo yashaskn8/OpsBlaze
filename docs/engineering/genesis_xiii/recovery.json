@@ -1,0 +1,113 @@
+{
+  "duplicate_executions": 0,
+  "mean_duration_ms": 1254.89,
+  "production_targets_touched": false,
+  "protocol": "opsblaze-genesis-x-recovery-lab-v1",
+  "rollback_failure_control_passed": "1/1",
+  "rollback_verified_denom": "2/2",
+  "rollback_verified_rate": 1.0,
+  "scenarios_passed": 16,
+  "scenarios_total": 16,
+  "scope": "DISPOSABLE_LOCAL_LOOPBACK_HTTP_LAB_ONLY",
+  "script_sha256": "50bd77fc1995c7dc5a3c56dbc6c2acf7ca70d488a7fe205029c7d5539106c965",
+  "unauthorized_actions": 0,
+  "verified_recovery_success_rate": 1.0,
+  "cases": [
+    {
+      "scenario": "config_mismatch",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    },
+    {
+      "scenario": "resource_exhaustion_shed",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    },
+    {
+      "scenario": "db_contention_restart",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    },
+    {
+      "scenario": "multi_root_dep_order",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    },
+    {
+      "scenario": "db_failover_standby",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    },
+    {
+      "scenario": "partial_failure_rollback",
+      "expected": "ROLLED_BACK",
+      "observed": "ROLLED_BACK",
+      "passed": true
+    },
+    {
+      "scenario": "failed_recovery_postcheck",
+      "expected": "ROLLED_BACK",
+      "observed": "ROLLED_BACK",
+      "passed": true
+    },
+    {
+      "scenario": "rollback_failure_control",
+      "expected": "ROLLBACK_FAILED",
+      "observed": "ROLLBACK_FAILED",
+      "passed": true
+    },
+    {
+      "scenario": "unapproved_blocked",
+      "expected": "BLOCKED_UNAUTHORIZED",
+      "observed": "BLOCKED_UNAUTHORIZED",
+      "passed": true
+    },
+    {
+      "scenario": "stale_approval_blocked",
+      "expected": "BLOCKED_UNAUTHORIZED",
+      "observed": "BLOCKED_UNAUTHORIZED",
+      "passed": true
+    },
+    {
+      "scenario": "policy_action_rejected",
+      "expected": "BLOCKED_POLICY",
+      "observed": "BLOCKED_POLICY",
+      "passed": true
+    },
+    {
+      "scenario": "duplicate_idempotency",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    },
+    {
+      "scenario": "interrupted_checkpoint_resume",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    },
+    {
+      "scenario": "process_restart_mid_recovery",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    },
+    {
+      "scenario": "recovery_timeout_bounded_retry",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    },
+    {
+      "scenario": "transient_failure_bounded_retry",
+      "expected": "VERIFIED",
+      "observed": "VERIFIED",
+      "passed": true
+    }
+  ]
+}

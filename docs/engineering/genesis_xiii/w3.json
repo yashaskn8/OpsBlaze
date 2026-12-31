@@ -1,0 +1,73 @@
+{
+  "start": 1765152000,
+  "slots": 2592,
+  "roster_source": "5300672a5c08c0d38b514e4af17ddfccfd3ae2b15aa9fdd06578cb98bdc285e9",
+  "eligible": 13247,
+  "sites": 48,
+  "overlap": 0,
+  "roster": "6243639c33c92209c421469d8b301dc600f1477c7f086b05b0bb4a552a99fc4e",
+  "pages": [
+    {
+      "source": "85eceb4ca08589310fdebe51b479a7fd5457e0941c0d6e5a21855220fe203902",
+      "rows": 12960,
+      "array": "96a6ebf4d7f6922be147b9ee5f3e0b3e5236435c22057a68e3b86707a412ea7f"
+    },
+    {
+      "source": "be808fef7762e6978bb897f77283093446324122cf2895ebd82d1cc64a780281",
+      "rows": 12959,
+      "array": "0dc5a8ea7b0e0cbbf0bdb226e654e1625d251e9208a8d6b5e3f921713bfa2bb6"
+    },
+    {
+      "source": "4c970a58d9dbac7ef0db189fc5f6174cd2b8265063f7b3ea0ecc06613522f2a4",
+      "rows": 12935,
+      "array": "2b4a4891c7f513a8af286e6e7dffcf79e30105d6e5061091d443d5b5da9e00b5"
+    },
+    {
+      "source": "c27a136e9badd48bd571a7964b580ae6c1ba385c052c32bfab03e8a9944df270",
+      "rows": 12960,
+      "array": "831110b724484a982690581d5ae7ec3d977d702dcca6fe9f676f5e11e35f4e35"
+    },
+    {
+      "source": "870433486456be040effc3bd73d176344cf3d967116f7538d5b842554d0c8b5c",
+      "rows": 12956,
+      "array": "82cfafaf03247071332811b9430b56b5b8a7433d7bcdaa5d73c49c905228c95d"
+    },
+    {
+      "source": "542b60583715d26685044e7eb0e43e087766b8308b14c42990054fd7f0834106",
+      "rows": 12960,
+      "array": "a8c3311f0d6e49753ce31b40c532ae225b3776cbaaa854f51c41d23a5afa49a5"
+    },
+    {
+      "source": "ce91b7e530cbeec2ccf346be0ee0c87dd41febdd36e0663ed7b17c1a0de3d16d",
+      "rows": 12960,
+      "array": "eb6a8902c2eec0de14fff0a146bd1ed1dfde0a38f695c32a5c6f5674b5521829"
+    },
+    {
+      "source": "39cac0ed04c7ac0a4a65d80c4595e0befaa4afb73f225fe30ba861d79e0193d0",
+      "rows": 12958,
+      "array": "d8d277d0d7473dd13ea30bc022cbf7ae66ca92a2c77f08cbcbb6c4e29440d6d6"
+    },
+    {
+      "source": "705e6f0f4ba451cf4f5b5cc973a02f87f7684fa997cfe9c3675349dbd40fa01b",
+      "rows": 12960,
+      "array": "c5a6c91ae4476d5b00c097ff03d9d7acd7d0308f2e9c2b23589e6e561ae934b7"
+    },
+    {
+      "source": "b535cc186d09c07831f015854d35fe16327629f9a16f37adab0c48dbdfa404a0",
+      "rows": 10553,
+      "array": "ca964506f4a95d72bf512896d73c67d92f7daf371b70cc606e1d4b612528a99f"
+    },
+    {
+      "source": "45f9af8aa29c69454aed5487d264de1551958c4367152bd70de4f91e9fee65bc",
+      "rows": 12960,
+      "array": "79977dd39ebb1e946245c07e6b2a2b8e220e98c01527e4d042c3ca84e58602ca"
+    },
+    {
+      "source": "6edc29abfe1360d938ebb87b5939d3590c2fd9a62e1b6f10fd44b6987c9813d3",
+      "rows": 12619,
+      "array": "c2582511f092aab70ee80fe83ae3a3fc356f6b85950a44cb397ff0ab14bda46e"
+    }
+  ],
+  "sha256": "3958eabbf59719b700bf3d1c3893087a6f6c2f6f4315b41fcf52e046886e1a3f",
+  "observed": 122192
+}

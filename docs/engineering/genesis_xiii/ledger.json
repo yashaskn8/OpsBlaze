@@ -1,0 +1,198 @@
+{
+  "events": 198,
+  "onsets": "419efc289b08f13de1545f2f14a5edf055a8eec2af9635ce051ac6bc9f90b30e",
+  "models": {
+    "5m/trailing_prevalence": {
+      "scores": "59eeb055216222a3cd3ee34cb70c4260f5d875674ba58df880506f1293b6a67b",
+      "ledgers": {
+        "0.1": "ae36f3c79089f9a84fa06c6b37d7350417d49f9b2472863f3b8c9315c5226742",
+        "1": "d00582e72a321bde9086d77cdb7f2a1832ee5555445df2b92a45a0c66f636be7",
+        "5": "a9ec62706ea5fe8b7af2d1ea05292837fc74159d6473d259192f5e4a416896bf"
+      }
+    },
+    "5m/loss_only": {
+      "scores": "169f35891835d9a43a82e9c1da4f55f5b8a14d948bea6ee5880a866b725a7c21",
+      "ledgers": {
+        "0.1": "b39959bdc9083fca056bbb7ec30667c0f8112866b5756c4fc263fd3c84a92256",
+        "1": "278504d47cf5b5152ad7dcfabdceebde9ff2cfe654fdc0926e1d297039ced070",
+        "5": "ec2a1a9f024e7fd9c1d407360afb0d4d96dd15e6087da25ee5844cbb7f42a91c"
+      }
+    },
+    "5m/ping_mm": {
+      "scores": "396557ff37ee8ed0159f167a8f264107b87f343a54da55dbf53c70443e744b13",
+      "ledgers": {
+        "0.1": "8dc54ef2ec942171eb9cf2f3811662f6e2e28bf9af88130ee2f926d98f065ff3",
+        "1": "32dda5042e916f146cd199b0122921677c9d37253f203361d2a567fa1a9430ef",
+        "5": "a0b5fd25dc8389bcc9c5ff155633649e2336abe3f300fab587c7f2b4f35ee9b9"
+      }
+    },
+    "5m/renewal": {
+      "scores": "b208c2f3da8eed43361dae628debc29b710ab0b6f89bd068fa1a05e3acc8ffe8",
+      "ledgers": {
+        "0.1": "7d25a7d2602bd7f38c675b068aeb0f54298f6c6f6f7b45a3f3aec6235ca06865",
+        "1": "1cade6f186c386be22c60e6f1527e96d6e8392418fdc53eacf46c6407a00daa3",
+        "5": "d46e6c1457cc1f54857e6913658f683686e012aacfad99928403fd924487463f"
+      }
+    },
+    "5m/hazard": {
+      "scores": "c010994cad6fd6efbab1caa00a7947614ba32321b05534e06b18e74d5115d9ae",
+      "ledgers": {
+        "0.1": "53fd8533d9389f78eea045ad5fb202cf65ec03659ac6705ff8825ddd128a0699",
+        "1": "2069f6a5185fa686a26e8853532839f204e9a3cfc2e60a65c202fea598bea23d",
+        "5": "535b3773d975cde2fb19c71f03513edfbd791eb52ba891141cc4ada881c0ae7c"
+      }
+    },
+    "5m/regime": {
+      "scores": "ff96b7a8a5faf380ca2af5a115f4842fc8c1377843866756799b014f7b5dcb3f",
+      "ledgers": {
+        "0.1": "9c0050cfc1a6f4b72289203de5fc7b2f230a345f47d7b8fc4a44aff44f1bfa1f",
+        "1": "ba9c71a56a34f189b4e2813f3fcc22ca8285fee11491f64e715fed08b0bff051",
+        "5": "00667e7901bf5a2036236cc865a519f4865aa4dc0a54d09b77034601ff56ff2c"
+      }
+    },
+    "15m/trailing_prevalence": {
+      "scores": "815cf551325c768278f27883c3c4774ee18db3750c6847d0a0409313828eded5",
+      "ledgers": {
+        "0.1": "49064397f012a2175e11deb4f561a4a866daa8289c7810f967775e56fee3303a",
+        "1": "a69a3b4254f9b827b3cb43c9065572d9385f120811a59c72a7250469f08e931f",
+        "5": "95b95e1eadd7bd8c1bad5c4058c5b8f71156f1e1777c5d5b2132f7344ba0edca"
+      }
+    },
+    "15m/loss_only": {
+      "scores": "2e4eb74e349ada682038a5b565bec603f6b05ce2ca4642ef031114642c76ac39",
+      "ledgers": {
+        "0.1": "f4e450e0ee4ed08ca9cbcde15837d4cf36488ff1fb352e5f6a08e82ee2c1df4e",
+        "1": "6fe6cec11b5c51a3d574df28869953bb37d859df401e883639a9b79fcb49ca70",
+        "5": "05f06fd4f8b619adb85aa36d1b6d38a84ddfbd253c0aabba1126f4fb499ad88f"
+      }
+    },
+    "15m/ping_mm": {
+      "scores": "3930ad82b1ac2a9e0091fb4fc1eb98ad059975fc033ec7d78accbaa0b7eb18c2",
+      "ledgers": {
+        "0.1": "a14cac604d68c71d2c8e86d426d879409bc7b10aa489c106fc584f11f2a2ec2a",
+        "1": "c9e058e0a093f861dcb8ada36cb3aecba15b5826c1149cf380212101c631737e",
+        "5": "b16231d5cd74dbb7ae7818575c94a9f7998dda158731e501e35d0e93ade1da89"
+      }
+    },
+    "15m/renewal": {
+      "scores": "6f154cb917c83fcf838dba7597998353420d08a94578fbc7fad3cfcc6138be1b",
+      "ledgers": {
+        "0.1": "5d89c5482030d099a7118fa69c453374ebb6d8fc8be47279550404f14d85eec6",
+        "1": "ca130e50cc4c72502b3422c87e4707d0c4cca94a1b3edb2cae04d4b21ccefdf4",
+        "5": "58dbad98572f96783b360338b856be127e5d969655711243b87ec7a2adb91716"
+      }
+    },
+    "15m/hazard": {
+      "scores": "c5e49a34a90b17449a81e5659df9d2dcf033609cd8d9a220bd5bae1017969f73",
+      "ledgers": {
+        "0.1": "db86798fe0326dac9561b8267a336f476fe40e32c9e183971570acce78d6a42d",
+        "1": "aed2fa6e06c1d97cbdbf499f12c43fde01a724dcdac12cfcfe4292327bdf11f6",
+        "5": "3f25b18b2e3e824317d407d61efda5cad64fe3a9d1f113a699e3e7c427384fc5"
+      }
+    },
+    "15m/regime": {
+      "scores": "81baad81b7b7f4a37abe676615eb7dbe715e7a03f49a69c676ef44b626e1b15a",
+      "ledgers": {
+        "0.1": "e8e22b25585f8f6c431da799ec309afe058a19abce8b50a1ce07b66b4680a4f2",
+        "1": "275517a7f1be5a80df9bb6e97e56fefceae5dcf1fbf0de5c3005605721a583de",
+        "5": "994086dd220fa643b0c310dfc60f092a62c0485f0906f8169f00f7e037b5c414"
+      }
+    },
+    "30m/trailing_prevalence": {
+      "scores": "3c1c84c3675518f12c1106e1cb298f3dfcf67958bce6382a7a0fc52bb82c1f42",
+      "ledgers": {
+        "0.1": "d1afb1667ae0e5c4602c35a6649402b005e8f99ea9547698fb49b2d9cd70534a",
+        "1": "3969362530d80f903b8d89b280ad47ee5047f3158949de988bc7e19c9eab585c",
+        "5": "0718766315e2ef533214e714a88fa0ec5845bf1ce130035b1dad4caf29da1141"
+      }
+    },
+    "30m/loss_only": {
+      "scores": "60f50c2275e7dfb72f1416ad644585392cd762ec215e95c7132f54338fc87ce0",
+      "ledgers": {
+        "0.1": "30f7d399ca0352c79ff3d06676162207f914945e59db7492c914b90874255174",
+        "1": "c65dc8af7426af2e30ec31a5406fadd84908c7c0345446405055fd53d6dffee8",
+        "5": "34ac416ddedc5de718b2f9837cd68d3c3b50cbba73bb9d78827a54d8fd8190ef"
+      }
+    },
+    "30m/ping_mm": {
+      "scores": "31bfd7e17f61de0ee3db1b5d0437505efddb5bf068ab496df1332daf0b4b425a",
+      "ledgers": {
+        "0.1": "22d8d196983f5a12ecf39bc7c2fc7e64b707b8af64426e6ee3039a80eb4a6d52",
+        "1": "be3369c55fef111e623469db7f93d5b7c3a49df54b6f90ccd92244e46d959ab6",
+        "5": "563148338532c8ad4e81203cd1921a5140be5a19111220d1755a75b96a3b5032"
+      }
+    },
+    "30m/renewal": {
+      "scores": "14c0f4dbd7508cc87a6917158954a9fee0e7d04949ff05724206f749262c775c",
+      "ledgers": {
+        "0.1": "c8d562240cd6766708fa711ffa435b4665ae5a91c3a02507f640674925dc09a5",
+        "1": "fbc0a4f3692aa905ebcddaab4a2f997d46751958966dda1b1af8f3c2d43c985d",
+        "5": "f4b0ac5ae842cdaa539a9f2408a79a212e7acb5e0a8959704fc02700bd374cbc"
+      }
+    },
+    "30m/hazard": {
+      "scores": "3a9d115fd10948d296cc791373c12b2e76adb911979dfd72d22cbb13287eacba",
+      "ledgers": {
+        "0.1": "d3e827598acfe6c4a5b8d8025d0f4d299b9c0edd7f295dedc71bac7761b7d84d",
+        "1": "dbc6a0eacbdf944f9e8ca3a5f260569cc13b7e40f62eb6c137405891754634d0",
+        "5": "2b2ef1b62929c90053a963b4d49b3838d3aef399eb7c6e2ccb8a943ebbabde87"
+      }
+    },
+    "30m/regime": {
+      "scores": "e73c66ff7bb50e418a46b798cc1df7bb61f9e7dcf52b249effc8de07f9b4fb74",
+      "ledgers": {
+        "0.1": "228aefcb7794e828b1148aff9d4b694ca4232a6993d0541b4166fce18faf0c28",
+        "1": "b60cc2511367d93cea239e72ff4bf89f5472de3e885bbe7cb7ebacbc42e1bb00",
+        "5": "5861c03854317ae14f3fda21de2d727893ced482383567e73be0a1629afa2ee7"
+      }
+    },
+    "60m/trailing_prevalence": {
+      "scores": "8bfb7904db9f539953d3286b7702695a0bbea0744ced278474d48f08b002e332",
+      "ledgers": {
+        "0.1": "0bdc08d7ef6af1f704a486341bbe262445edefb574ffa256a781cb128f1d1b80",
+        "1": "f04d7c94419cd3d5e37facea9caf71cf527f575ef9475304d2349c945c887579",
+        "5": "267b8fd3667e616bf9a74d13149f2a344fc2572662b2835ecb3800a81bb02bdd"
+      }
+    },
+    "60m/loss_only": {
+      "scores": "4d5661f0aad350e73afc2e0b76d60bfb349a111f8349b2d44e321e252461c0eb",
+      "ledgers": {
+        "0.1": "a15458bee4c1264bcb3ec6fdbcef03829312e7623fb7307a94eae2b1b6046335",
+        "1": "c7c75eaa28fbdb9151aab8dabcc4e29c8f0d8438ccda1e53b22a5aca432c06cd",
+        "5": "746cf2eccb2a618ca75c47af6d2362d079453f5a083f4fae9de810d1b1e2b2f6"
+      }
+    },
+    "60m/ping_mm": {
+      "scores": "6f8628da8a8b81305a98fdba94cddb5a6d99f19a6ea6980465628106d26385bd",
+      "ledgers": {
+        "0.1": "62ea260b33489ee1d8bce7d630e38ae530440e33e2853d92653e5b2532d13a18",
+        "1": "72f5333e25ec6ee472b4a1a1cf7d6a72d050f57c8c5e25db40068d0dbdd7a640",
+        "5": "a09683a79cb403d86414de193562cc708fa1211eea23ab01925cf5bc68e2c0be"
+      }
+    },
+    "60m/renewal": {
+      "scores": "3054424432bff4531cfb16472550ed9ca6b0152c949722e04d7fb3f947c38ab8",
+      "ledgers": {
+        "0.1": "e33d0e6f40107ba938939d16cb58aec13f4db6c3cfc75296773108b5c0a3056a",
+        "1": "cea3ebf7d29f126d41f01457ab2d0dc8d0eae1561691acd4c10d33512ccd8547",
+        "5": "46e6e5056093f85850fab6f7ec11f0318711e6019cb75caeee4e5604b7c377f8"
+      }
+    },
+    "60m/hazard": {
+      "scores": "2380f18dea6ed08b4ee39be5d159949ea54a846710ce4e37507fdd61298f9a78",
+      "ledgers": {
+        "0.1": "fe0841e6d2d568765654d3eddb3685f769b073dffc042283a26948458f0aacba",
+        "1": "36e4662805bcf9ad57831db8f06b9a5e334634f8f7da97f7e75d9042df449c59",
+        "5": "ee88ff56329e75615f298811b30466dc21aa01490482f12d96c5566026213762"
+      }
+    },
+    "60m/regime": {
+      "scores": "f144015b37e661f4948cba6fa977a40300c1f09f33121f3c48f42f3397712659",
+      "ledgers": {
+        "0.1": "30a41b4cbe264c0ed8ded53b224dbbe2d90c3b1e5090139bc36897696d5c31f7",
+        "1": "16d795f2ee6ed8caa63cfb61f0bb4cff6d2cbdae5002a67441389957a1aa1190",
+        "5": "ba7d5ebe35aeba0682cc0f59da00236fece7a56310942b1dbdc37e30024a8b3a"
+      }
+    }
+  }
+}

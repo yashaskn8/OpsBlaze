@@ -18,8 +18,7 @@ Mathematical basis:
 - Detects latent confounders via Bonferroni Fisher-z, Spearman rank, lag-1 cross-correlation,
   and Marchenko-Pastur eigenvalue excess. When `suppress_confounded_roots=True`, non-adjacent
   significantly correlated selected pairs are withheld from certified `selected` and emitted in
-  `confounded_candidates` as an equivalence class (never falsely certifying independent roots
-  when a hidden shared driver explains both!).
+  `confounded_candidates` as an equivalence class. This legacy screen misses shared drivers.
 """
 
 from __future__ import annotations
@@ -27,6 +26,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
+from statistics import NormalDist
 from typing import Any, Literal
 
 import numpy as np
@@ -87,6 +87,9 @@ class SCMResult:
     identifiability_status: str = "IDENTIFIABLE"
     latent_bayes_factors: tuple[dict[str, Any], ...] = ()
     required_discriminating_evidence: tuple[str, ...] = ()
+    localized_nodes: tuple[int, ...] = ()
+    independent_certified: bool = False
+    shared_factor_evidence: dict[str, float | bool] | None = None
 
 
 def _build_design(data: np.ndarray, parents: tuple[int, ...], basis: str) -> tuple[np.ndarray, np.ndarray]:
@@ -531,6 +534,167 @@ def _credible_root_sets(pips: tuple[float, ...], selected: tuple[int, ...], conf
     return tuple(sets[:4])
 
 
+def _shift_evidence(
+    model: SCMNodeModel, history: np.ndarray, blocks: np.ndarray,
+) -> tuple[float, np.ndarray, np.ndarray, np.ndarray]:
+    """Fit-only log evidence and block Student-t locations with slope uncertainty."""
+    nu, scale = model.nu, model.t_scale
+    _, design = _build_design(history, model.parents, model.basis)
+    y, design = _whiten_ar1(history[1:, model.node], design, model.phi)
+    err = (y - design @ model.beta) / scale
+    # Put Gaussian-like and heavy-tailed models on the same normalized likelihood.
+    const = math.lgamma((nu + 1) / 2) - math.lgamma(nu / 2) - math.log(scale * math.sqrt(nu * math.pi))
+    log_weight = len(y) * const - 0.5 * (nu + 1) * np.log1p(err**2 / nu).sum()
+    log_weight -= 0.5 * (design.shape[1] + int(model.phi != 0)) * math.log(len(y))
+
+    n, w, d = blocks.shape
+    _, flat = _build_design(blocks.reshape(-1, d), model.parents, model.basis)
+    # Discard the first row of EACH block to prevent lags from crossing boundaries.
+    design = flat[np.arange(n * w).reshape(n, w)[:, 1:] - 1]
+    residual = blocks[:, 1:, model.node] - design @ model.beta
+    loading = np.ones(w - 1)
+    if model.phi:
+        for values in (design, residual):
+            values[:, 1:] -= model.phi * values[:, :-1]
+            values[:, 0] *= math.sqrt(1 - model.phi**2)
+        loading[0] = math.sqrt(1 - model.phi**2)
+        loading[1:] -= model.phi
+    location = np.median(residual / loading, axis=1)
+    for _ in range(5):
+        z = (residual - location[:, None] * loading) / scale
+        weights = loading / (nu + z * z)
+        location = (weights * residual).sum(axis=1) / (weights @ loading)
+    # Delta method for the block mean. Add predictive uncertainty ONCE instead
+    # of first shrinking the intervention itself towards the null.
+    total = float(loading @ loading)
+    influence = (loading @ design) @ model.r_inv / total
+    variance = scale**2 * (nu + 3) / (nu + 1) * (1 / total + (influence**2).sum(axis=1))
+    return float(log_weight), location, variance, residual / model.sigma
+
+
+def _shared_factor(
+    innovations: np.ndarray, m: int, nodes: tuple[int, ...], shifts: np.ndarray,
+) -> dict[str, float | bool] | None:
+    """Assess excess variance along the fitted shift direction on intact blocks.
+
+    A rank-one disturbance raises this projected variance even when a short
+    window has weak sample correlation. Direction and nodes are data-selected,
+    so the tail rank is descriptive, never a test proving independence.
+    """
+    if len(nodes) < 2:
+        return None
+    x = innovations[:m + 1, :, list(nodes)]
+    clipped = np.clip(x - np.median(x, axis=1, keepdims=True), -4, 4)
+    projection = clipped @ np.sign(shifts[list(nodes)]) / math.sqrt(len(nodes))
+    energy = projection.var(axis=1, ddof=1)
+    halves = np.array_split(projection, 2, axis=1)
+    return {
+        "variance": float(energy[m]),
+        "normal_median": float(np.median(energy[:m])),
+        "rank_tail": float((1 + np.count_nonzero(energy[:m] >= energy[m])) / (m + 1)),
+        "both_halves_elevated": all(
+            len(part[m]) >= 2 and part[m].var(ddof=1) > np.median(part[:m].var(axis=1, ddof=1))
+            for part in halves
+        ),
+    }
+
+
+def _partial_identification(
+    scm: FittedSCM, fit: np.ndarray, calibration: np.ndarray, observed: np.ndarray,
+    alpha: float, windows: dict[int, np.ndarray] | None,
+) -> SCMResult:
+    """Separate local changes from independent origin under unknown common inputs."""
+    if windows is None:
+        windows = {}
+    if not isinstance(windows, dict) or len(windows) > scm.d:
+        raise ValueError("expected at most one isolation window per node")
+    for j, block in windows.items():
+        if (
+            type(j) is not int or not 0 <= j < scm.d or not isinstance(block, np.ndarray)
+            or block.shape != observed.shape or block.dtype.kind not in "fiu" or not np.isfinite(block).all()
+        ):
+            raise ValueError("invalid isolation node or block")
+    m, w, d = calibration.shape
+    blocks = np.concatenate((calibration, observed[None], *(block[None] for block in windows.values())))
+    blocks = (blocks - scm.med) / scm.scale
+    history = (fit - scm.med) / scm.scale
+    effects = np.empty((len(blocks), d))
+    variance = np.empty_like(effects)
+    residuals = np.empty((len(blocks), w - 1, d))
+    weights_out = []
+    best = []
+    for j, ensemble in enumerate(scm.ensemble_models):
+        members = [model for model, _ in ensemble]
+        evidence = [_shift_evidence(model, history, blocks) for model in members]
+        log_w, means, variances, innovations = (np.stack(items) for items in zip(*evidence, strict=True))
+        weights = np.exp(log_w - log_w.max())
+        weights /= weights.sum()
+        effects[:, j] = weights @ means
+        # Propagate uncertainty both within and between structural hypotheses.
+        variance[:, j] = weights @ (variances + (means - effects[:, j])**2)
+        residuals[:, :, j] = np.tensordot(weights, innovations, axes=1)
+        best.append(members[int(weights.argmax())])
+        weights_out.append({md.basis: round(float(p), 5) for md, p in zip(members, weights, strict=True)})
+    scores = np.abs(effects) / np.sqrt(variance)
+    if not np.isfinite(scores).all() or not np.isfinite(residuals).all():
+        raise ValueError("non-finite shift estimates")
+    # Joint calibration on intact blocks preserves cross-node dependence.
+    maxima = scores[:m].max(axis=1)
+    p_values = (1 + (maxima[:, None] >= scores[m]).sum(axis=0)) / (m + 1)
+    critical = NormalDist().inv_cdf(1 - alpha / (2 * d))
+    localized = tuple(j for j in range(d) if p_values[j] <= alpha and scores[m, j] >= critical)
+    pairs, eigen, factors = _detect_latent_residuals(residuals[m], list(localized), set())
+    factor = _shared_factor(residuals, m, localized, effects[m])
+    # An arbitrary constant common driver with loadings equal to the fitted
+    # shifts has exactly the same observational law as separate location shifts.
+    # Even infinite data of that kind cannot distinguish these explanations.
+    certified = (
+        len(localized) >= 2 and set(windows) == set(localized)
+        and not (factor and factor["rank_tail"] <= alpha and factor["both_halves_elevated"])
+    )
+    if certified:
+        for i, j in enumerate(windows, start=m + 1):
+            expected = effects[m].copy()
+            expected[j] = 0
+            other = [node for node in localized if node != j]
+            delta = np.abs(effects[i] - expected)
+            consistent = delta <= critical * np.sqrt(variance[i] + variance[m])
+            # Require positive evidence of recovery, persistent untouched shifts
+            # and no new anomaly. Failure to reject zero alone is insufficient.
+            if (
+                not consistent.all() or scores[i, j] >= critical or np.ptp(blocks[i, :, j]) == 0
+                or np.any(delta[list(localized)] >= 0.5 * np.abs(effects[m, list(localized)]))
+                or np.any(scores[i, other] <= max(critical, float(maxima.max())))
+                or any(scores[i, k] >= critical for k in range(d) if k not in localized)
+            ):
+                certified = False
+                break
+    unresolved = len(localized) > 1 and not certified
+    status = "AMBIGUOUS_LATENT_CONFOUNDING" if unresolved else "IDENTIFIABLE"
+    required = ("node_specific_restoration_with_other_drivers_unchanged",) if unresolved else ()
+    if alpha * (m + 1) < 1:
+        status = "INSUFFICIENT_CALIBRATION"
+        required = ("additional_disjoint_normal_blocks",)
+    candidates = list(localized)
+    alternatives = (
+        {"hypothesis": "shared_exogenous_input", "affected_nodes": candidates},
+        {"hypothesis": "independent_simultaneous_faults", "affected_nodes": candidates},
+    ) if unresolved else ({"hypothesis": "localized_shifts", "affected_nodes": candidates},)
+    return SCMResult(
+        selected=() if unresolved else localized, localized_nodes=localized, anomaly_nodes=localized,
+        independent_certified=certified, root_count_estimate=0 if unresolved else len(localized),
+        identifiability_status=status, shared_driver_possible=unresolved,
+        confounded_candidates=localized if unresolved else (), plausible_hypotheses=alternatives,
+        credible_root_sets=({"roots": []}, {"roots": candidates}) if unresolved else ({"roots": candidates},),
+        required_discriminating_evidence=required, shared_factor_evidence=factor,
+        solver_mode="student_t_bma_location", solver_variant="partial_identification",
+        scores=tuple(float(x) for x in scores[m]), p_values=tuple(float(x) for x in p_values),
+        node_bases=tuple(md.basis for md in best), node_nus=tuple(md.nu for md in best),
+        residuals_obs=residuals[m].copy(), latent_pairs=pairs, latent_bayes_factors=factors,
+        latent_eigen_excess=eigen, model_weights=tuple(weights_out),
+    )
+
+
 def localize_scm(
     fit: np.ndarray,
     calibration: np.ndarray,
@@ -544,8 +708,17 @@ def localize_scm(
     fitted: FittedSCM | None = None,
     cal_scores_cached: np.ndarray | None = None,
     suppress_confounded_roots: bool = False,
+    partial_identification: bool = False,
+    isolation_windows: dict[int, np.ndarray] | None = None,
 ) -> SCMResult:
-    """Identify intervened root nodes with (Student-t) BMA Woodbury-GLS and FWER control."""
+    """Locate shifts with BMA and separate tentative shifts from causal conclusions.
+
+    In the optional partial-identification mode, isolation_windows[j] is a
+    pre-collected block after restoring ONLY j's local fault mechanism. Parent
+    inputs and any common causes must still operate. A sensor clamp, coincident
+    infrastructure repair or observation from a different regime is inadmissible.
+    The trusted caller must establish this design. Nothing here acts on a system.
+    """
     if fit.ndim != 2 or calibration.ndim != 3 or observed.ndim != 2:
         raise ValueError("expected fit (n, d), calibration (m, w, d), observed (w, d)")
     if not np.isfinite(fit).all() or not np.isfinite(calibration).all() or not np.isfinite(observed).all():
@@ -558,6 +731,15 @@ def localize_scm(
         raise ValueError("alpha must be in [0.001, 0.25]")
 
     scm = fitted if fitted is not None else fit_scm_models(fit, edges)
+    if partial_identification:
+        if mode != "bma_student_t" or not suppress_confounded_roots:
+            raise ValueError("partial identification requires gated Student-t inference")
+        if scm.d != d or set(scm.edges) != set(edges) or not np.array_equal(scm.med, np.median(fit, axis=0)):
+            raise ValueError("inconsistent fitted history or topology")
+        # Legacy cache holds different statistics and cannot calibrate the new score.
+        return _partial_identification(scm, fit, calibration, observed, alpha, isolation_windows)
+    if isolation_windows is not None:
+        raise ValueError("isolation windows require partial identification")
     edge_set = set(scm.edges)
 
     if cal_scores_cached is not None and cal_scores_cached.shape == (m, d):
@@ -695,6 +877,7 @@ def localize_scm(
         identifiability_status=ident_status,
         latent_bayes_factors=bf_records,
         required_discriminating_evidence=req_disc,
+        localized_nodes=raw_selected,
     )
 
 
@@ -753,7 +936,7 @@ def student_t_effect_score(pre: np.ndarray, post: np.ndarray, *, nu: float = 4.0
 
 
 def summarize_scm_diagnostics(result: SCMResult) -> dict[str, Any]:
-    return {
+    summary = {
         "selected_nodes": list(result.selected),
         "anomaly_nodes": list(result.anomaly_nodes),
         "confounded_candidates": list(result.confounded_candidates),
@@ -775,3 +958,7 @@ def summarize_scm_diagnostics(result: SCMResult) -> dict[str, Any]:
         "node_nus": list(result.node_nus),
         "model_weights": list(result.model_weights),
     }
+    if result.solver_variant == "partial_identification":
+        summary.update(localized_nodes=list(result.localized_nodes), independent_certified=result.independent_certified)
+        summary["shared_factor_evidence"] = result.shared_factor_evidence
+    return summary

@@ -1,0 +1,27 @@
+{
+  "baseline": "66f0e56f80325d8f1c24b9430c8cdf3b7e62d3c8",
+  "time": "2026-12-31T12:36:22.746152+00:00",
+  "seeds": {
+    "mechanism": "9d67b921984e2a8b9ace856bbe92540c3a5855d2f93cd78c3bf5456e49ca1efd",
+    "acquisition": "bd50f392bd8f16f95e9bc4957c71208fafab309c1abba234505dc2051d35fbcc",
+    "calibration": "077ab8515fb7897011f80dc173b78901acc1d06a8f1262f5bcab05db24937d3c",
+    "prediction": "e9c7a107ff8f70e22170b4e67f3e55f18a635fb9327e837b7ef00141e905705e",
+    "stress": "30e6da23e781664fd140ce09987b3344e83902ab8e5c67a2685213f81b557173"
+  },
+  "historical": {
+    "design.json": "56e77cbe136393d0fd444850a10529d2e3da3482916de82f5431ae46a80dfec4",
+    "openrca_results.json": "110646d375f4846820f48d870948a964c7d152a67c273bddd2e718fd5d2d0af1",
+    "preservation_g6.json": "d9eb5abc30e4a070e70cc6c5201c59efcbb5021fa6bebbfaa9d3f25274f5746b",
+    "preservation_g9_g8.json": "fcef531726f25c3b81b70be361f950fd5d14f1d8dc4a866dc7f4b0cd1452822d",
+    "rcaeval_loeo_results.json": "36b0dbacffa7c9c92592149b04b0d32b44b108b2deebae9d18f47815f0af7062",
+    "suite_results_xii1.json": "8a7a4c4d19483c3eceaade08f14b50ec485c1c2c91cf37a32dae5d3b444274d1",
+    "suite_results_xii2.json": "407daa37b8bef33893fe840eb46fa36d14a34d4b47f9c465f04e491673ee02a9",
+    "w2_multimodal_ris_results.json": "064b106dcdb62608faf9b720aade1e3740e14aa64d25e07cb8fcaa233a7b0156"
+  },
+  "scope": "Windows local shared identity. Coordinator alone scores protected challenges. No external certification. Every opened case is EXPOSED_REGRESSION_ONLY.",
+  "causal": "Compare exact pre-change solver vs candidate on all historical synthetic families and construction-disjoint random service graphs. Include heavy-tailed lag innovations, nonlinear response, concurrent independent versus shared drivers with equal observed shifts, single and null. Primary gate zero unsupported certifications, no universal abstention, report independent sensitivity, exact and coverage. No new default without stronger matched exact and preservation. Check all ten historical failures.",
+  "planner": "Compare existing policy with fixed and proposed policies on randomized prices, unhinted and conflicting clues and topology under the same 4-call 9-unit budget. Count every charged attempt. No extra grants. Reject inflated correctness from exposures or unequal costs.",
+  "enterprise": "Retain complete immutable admitted historical roster of 43 Banking / 16 Telecom and RCAEval 3 x 125. Same candidate sets, budgets, and windows, no oracle choice. Report full denominator, modality missingness, AC@1/3/5 and reciprocal rank. Admission to runtime requires fresh architecture transfer, no domain regression and paired evidence over strongest comparator. Public ground truth sequestered at grading where feasible.",
+  "predictive": "Prior W1/W2 for development only. Chronological future archive at disjoint sites. Calibrate on prior time only. Score strict new onsets at 5/15/30/60m at 0.1,1,5 FP/day plus PR, calibration and Brier vs trailing prevalence and prior. No using test outcomes to choose deployable operating points. Preserve true label-shift correction. Do not promote if mixed.",
+  "cost": "Single-threaded numerical kernels, local CPU, timed separately where possible. Paired 95% bootstrap by independent system or site. No independence claims for repeated constructions. No frontend, production authority, external plugins, branch or CI changes."
+}

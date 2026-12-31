@@ -1,0 +1,525 @@
+{
+  "input_manifest": "6b23eeda399ac36503e46a86355d6715fef9fed07faf1db5dbd1673cbc1d5970",
+  "domains": {
+    "Bank": {
+      "training": 80,
+      "days": {
+        "2021_03_12": {
+          "peak": {
+            "n": 13,
+            "present": 13,
+            "top1": 3,
+            "top3": 9,
+            "top5": 9,
+            "mrr": 0.47754
+          },
+          "sustained": {
+            "n": 13,
+            "present": 13,
+            "top1": 3,
+            "top3": 7,
+            "top5": 9,
+            "mrr": 0.45635
+          },
+          "peer": {
+            "n": 13,
+            "present": 13,
+            "top1": 4,
+            "top3": 6,
+            "top5": 7,
+            "mrr": 0.46456
+          },
+          "local_family": {
+            "n": 13,
+            "present": 13,
+            "top1": 7,
+            "top3": 12,
+            "top5": 13,
+            "mrr": 0.72051
+          },
+          "local_sensor": {
+            "n": 13,
+            "present": 13,
+            "top1": 11,
+            "top3": 12,
+            "top5": 12,
+            "mrr": 0.89744
+          }
+        },
+        "2021_03_23": {
+          "peak": {
+            "n": 14,
+            "present": 13,
+            "top1": 5,
+            "top3": 8,
+            "top5": 9,
+            "mrr": 0.5015
+          },
+          "sustained": {
+            "n": 14,
+            "present": 13,
+            "top1": 7,
+            "top3": 8,
+            "top5": 9,
+            "mrr": 0.5733
+          },
+          "peer": {
+            "n": 14,
+            "present": 13,
+            "top1": 6,
+            "top3": 8,
+            "top5": 10,
+            "mrr": 0.55
+          },
+          "local_family": {
+            "n": 14,
+            "present": 13,
+            "top1": 10,
+            "top3": 13,
+            "top5": 13,
+            "mrr": 0.80952
+          },
+          "local_sensor": {
+            "n": 14,
+            "present": 13,
+            "top1": 13,
+            "top3": 13,
+            "top5": 13,
+            "mrr": 0.92857
+          }
+        },
+        "2021_03_24": {
+          "peak": {
+            "n": 10,
+            "present": 10,
+            "top1": 3,
+            "top3": 6,
+            "top5": 7,
+            "mrr": 0.48976
+          },
+          "sustained": {
+            "n": 10,
+            "present": 10,
+            "top1": 4,
+            "top3": 6,
+            "top5": 7,
+            "mrr": 0.51838
+          },
+          "peer": {
+            "n": 10,
+            "present": 10,
+            "top1": 5,
+            "top3": 6,
+            "top5": 7,
+            "mrr": 0.60909
+          },
+          "local_family": {
+            "n": 10,
+            "present": 10,
+            "top1": 7,
+            "top3": 8,
+            "top5": 9,
+            "mrr": 0.78667
+          },
+          "local_sensor": {
+            "n": 10,
+            "present": 10,
+            "top1": 8,
+            "top3": 10,
+            "top5": 10,
+            "mrr": 0.9
+          }
+        },
+        "2021_03_25": {
+          "peak": {
+            "n": 19,
+            "present": 19,
+            "top1": 7,
+            "top3": 11,
+            "top5": 14,
+            "mrr": 0.50309
+          },
+          "sustained": {
+            "n": 19,
+            "present": 19,
+            "top1": 4,
+            "top3": 10,
+            "top5": 16,
+            "mrr": 0.4383
+          },
+          "peer": {
+            "n": 19,
+            "present": 19,
+            "top1": 5,
+            "top3": 11,
+            "top5": 13,
+            "mrr": 0.46811
+          },
+          "local_family": {
+            "n": 19,
+            "present": 19,
+            "top1": 16,
+            "top3": 19,
+            "top5": 19,
+            "mrr": 0.90351
+          },
+          "local_sensor": {
+            "n": 19,
+            "present": 19,
+            "top1": 18,
+            "top3": 19,
+            "top5": 19,
+            "mrr": 0.97368
+          }
+        }
+      },
+      "metrics": {
+        "peak": {
+          "n": 56,
+          "present": 55,
+          "top1": 18,
+          "top3": 34,
+          "top5": 39,
+          "mrr": 0.49438
+        },
+        "sustained": {
+          "n": 56,
+          "present": 55,
+          "top1": 18,
+          "top3": 31,
+          "top5": 41,
+          "mrr": 0.49054
+        },
+        "peer": {
+          "n": 56,
+          "present": 55,
+          "top1": 20,
+          "top3": 31,
+          "top5": 37,
+          "mrr": 0.51293
+        },
+        "local_family": {
+          "n": 56,
+          "present": 55,
+          "top1": 40,
+          "top3": 52,
+          "top5": 54,
+          "mrr": 0.81667
+        },
+        "local_sensor": {
+          "n": 56,
+          "present": 55,
+          "top1": 50,
+          "top3": 54,
+          "top5": 54,
+          "mrr": 0.93155
+        }
+      },
+      "predictions": "8b1f2d2759d7905fd98bcb4e29b4a2a15a6096517db44c9d20295991eeb5c082",
+      "labels": "d48f8ff9d93409c2fe02422b01165092a8361cacaccab7d3710a80a7219ee708",
+      "cpu_seconds": 50.40625
+    },
+    "Telecom": {
+      "training": 22,
+      "days": {
+        "2020_05_26": {
+          "peak": {
+            "n": 7,
+            "present": 7,
+            "top1": 2,
+            "top3": 3,
+            "top5": 4,
+            "mrr": 0.41866
+          },
+          "sustained": {
+            "n": 7,
+            "present": 7,
+            "top1": 1,
+            "top3": 1,
+            "top5": 1,
+            "mrr": 0.19374
+          },
+          "peer": {
+            "n": 7,
+            "present": 7,
+            "top1": 2,
+            "top3": 2,
+            "top5": 2,
+            "mrr": 0.36028
+          },
+          "local_family": {
+            "n": 7,
+            "present": 7,
+            "top1": 2,
+            "top3": 4,
+            "top5": 5,
+            "mrr": 0.48393
+          },
+          "local_sensor": {
+            "n": 7,
+            "present": 7,
+            "top1": 3,
+            "top3": 5,
+            "top5": 5,
+            "mrr": 0.60374
+          }
+        },
+        "2020_05_27": {
+          "peak": {
+            "n": 8,
+            "present": 8,
+            "top1": 1,
+            "top3": 2,
+            "top5": 5,
+            "mrr": 0.31806
+          },
+          "sustained": {
+            "n": 8,
+            "present": 8,
+            "top1": 3,
+            "top3": 3,
+            "top5": 3,
+            "mrr": 0.41277
+          },
+          "peer": {
+            "n": 8,
+            "present": 8,
+            "top1": 1,
+            "top3": 3,
+            "top5": 4,
+            "mrr": 0.32628
+          },
+          "local_family": {
+            "n": 8,
+            "present": 8,
+            "top1": 5,
+            "top3": 5,
+            "top5": 7,
+            "mrr": 0.69261
+          },
+          "local_sensor": {
+            "n": 8,
+            "present": 8,
+            "top1": 5,
+            "top3": 6,
+            "top5": 8,
+            "mrr": 0.75
+          }
+        },
+        "2020_05_28": {
+          "peak": {
+            "n": 2,
+            "present": 2,
+            "top1": 1,
+            "top3": 1,
+            "top5": 2,
+            "mrr": 0.625
+          },
+          "sustained": {
+            "n": 2,
+            "present": 2,
+            "top1": 1,
+            "top3": 1,
+            "top5": 1,
+            "mrr": 0.53125
+          },
+          "peer": {
+            "n": 2,
+            "present": 2,
+            "top1": 1,
+            "top3": 1,
+            "top5": 1,
+            "mrr": 0.54545
+          },
+          "local_family": {
+            "n": 2,
+            "present": 2,
+            "top1": 0,
+            "top3": 2,
+            "top5": 2,
+            "mrr": 0.5
+          },
+          "local_sensor": {
+            "n": 2,
+            "present": 2,
+            "top1": 1,
+            "top3": 2,
+            "top5": 2,
+            "mrr": 0.75
+          }
+        },
+        "2020_05_29": {
+          "peak": {
+            "n": 3,
+            "present": 3,
+            "top1": 0,
+            "top3": 1,
+            "top5": 1,
+            "mrr": 0.22794
+          },
+          "sustained": {
+            "n": 3,
+            "present": 3,
+            "top1": 0,
+            "top3": 0,
+            "top5": 1,
+            "mrr": 0.11032
+          },
+          "peer": {
+            "n": 3,
+            "present": 3,
+            "top1": 0,
+            "top3": 0,
+            "top5": 1,
+            "mrr": 0.17593
+          },
+          "local_family": {
+            "n": 3,
+            "present": 3,
+            "top1": 1,
+            "top3": 1,
+            "top5": 1,
+            "mrr": 0.39444
+          },
+          "local_sensor": {
+            "n": 3,
+            "present": 3,
+            "top1": 2,
+            "top3": 2,
+            "top5": 3,
+            "mrr": 0.75
+          }
+        },
+        "2020_05_30": {
+          "peak": {
+            "n": 5,
+            "present": 5,
+            "top1": 1,
+            "top3": 3,
+            "top5": 4,
+            "mrr": 0.44524
+          },
+          "sustained": {
+            "n": 5,
+            "present": 5,
+            "top1": 1,
+            "top3": 1,
+            "top5": 1,
+            "mrr": 0.26884
+          },
+          "peer": {
+            "n": 5,
+            "present": 5,
+            "top1": 0,
+            "top3": 0,
+            "top5": 1,
+            "mrr": 0.12556
+          },
+          "local_family": {
+            "n": 5,
+            "present": 5,
+            "top1": 2,
+            "top3": 5,
+            "top5": 5,
+            "mrr": 0.7
+          },
+          "local_sensor": {
+            "n": 5,
+            "present": 5,
+            "top1": 2,
+            "top3": 4,
+            "top5": 5,
+            "mrr": 0.65
+          }
+        },
+        "2020_05_31": {
+          "peak": {
+            "n": 4,
+            "present": 4,
+            "top1": 1,
+            "top3": 1,
+            "top5": 3,
+            "mrr": 0.37778
+          },
+          "sustained": {
+            "n": 4,
+            "present": 4,
+            "top1": 0,
+            "top3": 1,
+            "top5": 1,
+            "mrr": 0.1492
+          },
+          "peer": {
+            "n": 4,
+            "present": 4,
+            "top1": 1,
+            "top3": 2,
+            "top5": 2,
+            "mrr": 0.42995
+          },
+          "local_family": {
+            "n": 4,
+            "present": 4,
+            "top1": 4,
+            "top3": 4,
+            "top5": 4,
+            "mrr": 1.0
+          },
+          "local_sensor": {
+            "n": 4,
+            "present": 4,
+            "top1": 4,
+            "top3": 4,
+            "top5": 4,
+            "mrr": 1.0
+          }
+        }
+      },
+      "metrics": {
+        "peak": {
+          "n": 29,
+          "present": 29,
+          "top1": 6,
+          "top3": 11,
+          "top5": 19,
+          "mrr": 0.38435
+        },
+        "sustained": {
+          "n": 29,
+          "present": 29,
+          "top1": 6,
+          "top3": 7,
+          "top5": 8,
+          "mrr": 0.27561
+        },
+        "peer": {
+          "n": 29,
+          "present": 29,
+          "top1": 5,
+          "top3": 8,
+          "top5": 11,
+          "mrr": 0.31374
+        },
+        "local_family": {
+          "n": 29,
+          "present": 29,
+          "top1": 14,
+          "top3": 21,
+          "top5": 24,
+          "mrr": 0.64178
+        },
+        "local_sensor": {
+          "n": 29,
+          "present": 29,
+          "top1": 17,
+          "top3": 23,
+          "top5": 27,
+          "mrr": 0.73194
+        }
+      },
+      "predictions": "d7ddd0cfe12316060ec5fdf216c9b6dc55de947b79dc072bdbd24f9f2f1a72ad",
+      "labels": "74906e49a8b3659e7924af645cf2a4eb0ee7f230745d43eb058e3026df59d792",
+      "cpu_seconds": 24.75
+    }
+  }
+}

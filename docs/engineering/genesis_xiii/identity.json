@@ -1,0 +1,62 @@
+{
+  "Bank": {
+    "verified_predictions": "8b1f2d2759d7905fd98bcb4e29b4a2a15a6096517db44c9d20295991eeb5c082",
+    "unseen_components": 1,
+    "unseen_reason": 0,
+    "recovered": 10,
+    "lost": 0,
+    "day_macro_delta_ci": [
+      0.10263157894736841,
+      0.260989010989011
+    ],
+    "controls": {
+      "excluded": {
+        "n": 56,
+        "present": 55,
+        "top1": 47,
+        "top3": 54,
+        "top5": 54,
+        "mrr": 0.90104
+      },
+      "support_only": {
+        "n": 56,
+        "present": 55,
+        "top1": 1,
+        "top3": 8,
+        "top5": 16,
+        "mrr": 0.17659
+      }
+    },
+    "control_hash": "bc18051430ad133656ad6e2040ee0ee70d4397c797996b2fd07115c0d6a1a74f"
+  },
+  "Telecom": {
+    "verified_predictions": "d7ddd0cfe12316060ec5fdf216c9b6dc55de947b79dc072bdbd24f9f2f1a72ad",
+    "unseen_components": 1,
+    "unseen_reason": 0,
+    "recovered": 3,
+    "lost": 0,
+    "day_macro_delta_ci": [
+      0.023809523809523808,
+      0.32936507936507936
+    ],
+    "controls": {
+      "excluded": {
+        "n": 29,
+        "present": 29,
+        "top1": 14,
+        "top3": 20,
+        "top5": 23,
+        "mrr": 0.62629
+      },
+      "support_only": {
+        "n": 29,
+        "present": 29,
+        "top1": 3,
+        "top3": 5,
+        "top5": 6,
+        "mrr": 0.19192
+      }
+    },
+    "control_hash": "5164283167ab318dfedf94f62957f6a7029cf572de9d0a69ace8539fffee640c"
+  }
+}

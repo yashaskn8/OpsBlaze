@@ -1,0 +1,261 @@
+{
+  "regimes": {
+    "prevalence": {
+      "metrics": {
+        "source": {
+          "ece": 0.16321583333333334,
+          "brier": 0.14576124999999998,
+          "nll": 0.44835625,
+          "high_conf_count": 465.75,
+          "incorrect_high_conf_rate": 0.09223750000000001
+        },
+        "target_platt": {
+          "ece": 0.0337625,
+          "brier": 0.11124333333333332,
+          "nll": 0.35570666666666667,
+          "high_conf_count": 666.2083333333334,
+          "incorrect_high_conf_rate": 0.0482125
+        },
+        "target_laplace": {
+          "ece": 0.03176208333333334,
+          "brier": 0.11094166666666667,
+          "nll": 0.3546354166666667,
+          "high_conf_count": 702.8333333333334,
+          "incorrect_high_conf_rate": 0.05652083333333333
+        },
+        "hierarchical": {
+          "ece": 0.02982291666666667,
+          "brier": 0.11071875000000002,
+          "nll": 0.3538791666666667,
+          "high_conf_count": 690.4583333333334,
+          "incorrect_high_conf_rate": 0.059520833333333335
+        },
+        "em": {
+          "ece": 0.031202500000000005,
+          "brier": 0.11139208333333332,
+          "nll": 0.35597916666666674,
+          "high_conf_count": 756.0833333333334,
+          "incorrect_high_conf_rate": 0.06524999999999999
+        }
+      },
+      "ece_delta_ci_vs": {
+        "source": [
+          -0.14208445833333333,
+          -0.12391156249999999
+        ],
+        "target_platt": [
+          -0.007344749999999999,
+          -0.0006142395833333341
+        ],
+        "target_laplace": [
+          -0.0039270520833333345,
+          7.382291666666767e-05
+        ],
+        "em": [
+          -0.010127270833333334,
+          0.006356593749999998
+        ]
+      },
+      "predictions": "7533edace83bb1c324fec52ead3efc61e5b3d391190a5191fffedfa8559556ff",
+      "labels": "a7a40c16635e6b1bb04e9d78beec340c7d8ee5c40cb488cbcca1cbb663bf1b8d",
+      "inputs": "1d518d76e7bb3ca92f21c6bcaba3195c4548104692031626c36f4acc4ea758b2"
+    },
+    "covariate": {
+      "metrics": {
+        "source": {
+          "ece": 0.024591666666666668,
+          "brier": 0.12085166666666665,
+          "nll": 0.3786129166666667,
+          "high_conf_count": 522.75,
+          "incorrect_high_conf_rate": 0.06687916666666667
+        },
+        "target_platt": {
+          "ece": 0.03535875,
+          "brier": 0.12229,
+          "nll": 0.3828016666666667,
+          "high_conf_count": 490.5,
+          "incorrect_high_conf_rate": 0.05971666666666667
+        },
+        "target_laplace": {
+          "ece": 0.035140833333333336,
+          "brier": 0.12222375,
+          "nll": 0.38299083333333334,
+          "high_conf_count": 532.125,
+          "incorrect_high_conf_rate": 0.06774583333333334
+        },
+        "hierarchical": {
+          "ece": 0.031960833333333334,
+          "brier": 0.12182875,
+          "nll": 0.38141125000000003,
+          "high_conf_count": 526.875,
+          "incorrect_high_conf_rate": 0.06663333333333334
+        }
+      },
+      "ece_delta_ci_vs": {
+        "source": [
+          0.0026356875,
+          0.012150864583333332
+        ],
+        "target_platt": [
+          -0.006437947916666668,
+          -0.00045948958333333475
+        ],
+        "target_laplace": [
+          -0.004640447916666669,
+          -0.001900666666666667
+        ]
+      },
+      "predictions": "266267698890431a8c8cd624ac97287d1157145d41511c8e40a1fe4e19f1b3cf",
+      "labels": "7da20302d49db80a5007b46e31d03e3f7b8c28a6ec69463c68a8c7f2b6156ea3",
+      "inputs": "beaf2b104bf7bd119df9e015118ff8374818ed4301437177b4f2cdd96057a012"
+    },
+    "intercept": {
+      "metrics": {
+        "source": {
+          "ece": 0.17658916666666666,
+          "brier": 0.17767041666666664,
+          "nll": 0.528875,
+          "high_conf_count": 368.0833333333333,
+          "incorrect_high_conf_rate": 0.09323333333333333
+        },
+        "target_platt": {
+          "ece": 0.03388875,
+          "brier": 0.13637208333333334,
+          "nll": 0.42170541666666667,
+          "high_conf_count": 501.2083333333333,
+          "incorrect_high_conf_rate": 0.06097083333333333
+        },
+        "target_laplace": {
+          "ece": 0.03419958333333333,
+          "brier": 0.13644583333333335,
+          "nll": 0.4226441666666667,
+          "high_conf_count": 543.7916666666666,
+          "incorrect_high_conf_rate": 0.0688125
+        },
+        "hierarchical": {
+          "ece": 0.03191,
+          "brier": 0.13611166666666666,
+          "nll": 0.42097416666666665,
+          "high_conf_count": 523.5,
+          "incorrect_high_conf_rate": 0.06780416666666667
+        }
+      },
+      "ece_delta_ci_vs": {
+        "source": [
+          -0.16873998958333333,
+          -0.11845083333333332
+        ],
+        "target_platt": [
+          -0.004942364583333334,
+          0.0015075312499999959
+        ],
+        "target_laplace": [
+          -0.004416291666666666,
+          -0.00020194791666666798
+        ]
+      },
+      "predictions": "59bc1e3479606ac8cc6b8dd164ecc670a624c449a0852dafb1ceae6cf57d5585",
+      "labels": "82dde73241da3afca0ad7a3ec8d0a9c03b994a04954e57c748b9e1f3b8e3f85d",
+      "inputs": "f6cc38f4011e21f0d8949d3abca33b1d84f6aeb668d18e64644060f981604019"
+    },
+    "slope": {
+      "metrics": {
+        "source": {
+          "ece": 0.10159750000000001,
+          "brier": 0.16750416666666668,
+          "nll": 0.5223383333333333,
+          "high_conf_count": 426.5,
+          "incorrect_high_conf_rate": 0.12605
+        },
+        "target_platt": {
+          "ece": 0.043554583333333334,
+          "brier": 0.15754416666666668,
+          "nll": 0.47016750000000007,
+          "high_conf_count": 309.9166666666667,
+          "incorrect_high_conf_rate": 0.07401666666666668
+        },
+        "target_laplace": {
+          "ece": 0.038532083333333335,
+          "brier": 0.15718083333333333,
+          "nll": 0.4683629166666667,
+          "high_conf_count": 354.2083333333333,
+          "incorrect_high_conf_rate": 0.0813625
+        },
+        "hierarchical": {
+          "ece": 0.042104583333333334,
+          "brier": 0.15731125,
+          "nll": 0.4694195833333333,
+          "high_conf_count": 339.5833333333333,
+          "incorrect_high_conf_rate": 0.0798625
+        }
+      },
+      "ece_delta_ci_vs": {
+        "source": [
+          -0.07106442708333334,
+          -0.048360968750000025
+        ],
+        "target_platt": [
+          -0.004668020833333333,
+          0.0021162187499999983
+        ],
+        "target_laplace": [
+          -0.00012168750000000042,
+          0.0071276666666666615
+        ]
+      },
+      "predictions": "7708f09d47165f3a869b41c008149456f0ad28e47b73b07db3bbf50fb004ff44",
+      "labels": "ef61cafb6a532b4678c0958276af0952ead1a49bff19412a272cafd974c7c137",
+      "inputs": "ecfc7455711a7e724b2934f0e84b35c7b2baf9e85c97998fa999a84d02f7d60e"
+    },
+    "nonlinear": {
+      "metrics": {
+        "source": {
+          "ece": 0.14216791666666667,
+          "brier": 0.17215625,
+          "nll": 0.5153395833333333,
+          "high_conf_count": 350.375,
+          "incorrect_high_conf_rate": 0.09891666666666665
+        },
+        "target_platt": {
+          "ece": 0.13640541666666667,
+          "brier": 0.16905291666666666,
+          "nll": 0.5112708333333333,
+          "high_conf_count": 256.75,
+          "incorrect_high_conf_rate": 0.07214583333333334
+        },
+        "target_laplace": {
+          "ece": 0.13297708333333333,
+          "brier": 0.16808625,
+          "nll": 0.51002625,
+          "high_conf_count": 285.375,
+          "incorrect_high_conf_rate": 0.07173333333333333
+        },
+        "hierarchical": {
+          "ece": 0.13318041666666666,
+          "brier": 0.1684004166666667,
+          "nll": 0.5097370833333333,
+          "high_conf_count": 289.3333333333333,
+          "incorrect_high_conf_rate": 0.07225
+        }
+      },
+      "ece_delta_ci_vs": {
+        "source": [
+          -0.013253083333333337,
+          -0.004775947916666667
+        ],
+        "target_platt": [
+          -0.005992114583333331,
+          -0.00024492708333333235
+        ],
+        "target_laplace": [
+          -0.0017090624999999968,
+          0.0021655416666666637
+        ]
+      },
+      "predictions": "4aacfb92b29eea16db10359bbfe623be45de65e98d75004f44f9f4fd02c89650",
+      "labels": "1ac894f140f0751a610b5eac2ede1b4aebb17d5bcb0886938b717e1d845ffa73",
+      "inputs": "afa031a01283ad8361f515b6c3f0839ff1eae87dae5502d13ceba468ee02cb30"
+    }
+  },
+  "cpu_seconds": 7.609375
+}

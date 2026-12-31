@@ -1,0 +1,46 @@
+{
+  "requested_configuration": "gpt-6.3-astra / persistent for each worker per model catalog when launched",
+  "primary": "Coordinator model and effort cannot be independently attested.",
+  "history": "Three concurrent detached workers at design baseline. Service usage interruption after code saved. Same workers resumed to finish documentation. No replacements. The coordinator recorded raw handoffs locally after resumption, including the unfinished pin check in enterprise. Integrated sources differ by review, formatting, metadata guards and follow-up research. No checkpoint commit is required at runtime.",
+  "local_snapshots": {
+    "causal": {
+      "local_handoff_commit": "a2f40afd747ad6accbd8ec6bf99c0c50c89907d4",
+      "diff_sha256_lf": "cc77b408a344d414a5f17d14de40034a6f23b74955e95a9c60b4c363052e6f24",
+      "files": {
+        "backend/investigator/scm_solver.py": "938c92bf1549e8982fe306b107688eceb16506e363349d84d56780cfb9a571ae",
+        "docs/engineering/genesis_xiii/scm.md": "308463a079ae8c95827fc0d618be13d66117d396883c2af7c4b9b1680a5a5707",
+        "docs/engineering/genesis_xiii/scm_replay.json": "54abb4fbdf2b00b43a7cef85274a2a1238a1fbf1e7cc4a8695fa04f2e3dece3a",
+        "docs/engineering/genesis_xiii/scm_replay_initial.json": "ffc6545a938f72053f9bb99f0d3bb1960d8d889721127be0c2e510b693c65d01",
+        "scripts/genesis13_scm_replay.py": "1a3b7fa83b57f6e9ebb73263590e3e78fa0bcb8e78a3b0c4444f7faa949fda7c",
+        "tests/test_genesis13_scm.py": "f71e224721f7d935a46d919d83c11dabd186647c94d6fc08f9f7f54546d62ccd"
+      }
+    },
+    "prediction": {
+      "local_handoff_commit": "35306fe8e78f4319e077893f4f5d6f8b6fe48be2",
+      "diff_sha256_lf": "2e560e395074b9cc833a0bc4bf3690ebb620b6a4746311e00104ea024557c2ff",
+      "files": {
+        "docs/engineering/genesis_xiii/predict.md": "f1741f7fdbd31f4013ac5ea09603a448e582726d3062d7c7f0de4bb6ec630909",
+        "docs/engineering/genesis_xiii/predict_cold_start_failure.json": "7bf302ddce268650aa29b2af064b8de896d1f5e6982035a7c4e13c1018608770",
+        "docs/engineering/genesis_xiii/predict_development.json": "c3f27ef0a3a059989a2fea1ad264ffe60911a17073b1eeefbe9e4b1104ce2210",
+        "docs/engineering/genesis_xiii/predict_static_failure.json": "bbfeadb28ffca6be58174241c27bba88d00c1018719a30312a30af7ff826826f",
+        "scripts/genesis13_predict.py": "dcf0e081f6ee41f164c5f5e74b714a39a1fba80a5183105808ffdaada100211f",
+        "scripts/genesis13_predict_eval.py": "27967a8606baf1ea16cc6e02749e8234293125deafa3eba397a19f2fa2fe9efb",
+        "tests/test_genesis13_predict.py": "557841802d39a25ad7492588884dbc7eed850eaea33a13040fc1dfe1077b0800"
+      }
+    },
+    "enterprise": {
+      "local_handoff_commit": "2eccdb7f721b9c3e7619c038ee8d2a850a39ca65",
+      "diff_sha256_lf": "047bfdd3e233f5d79fb86bdc7a11fefb774c21d46d96b6a84fd767ca8e8ea544",
+      "files": {
+        "docs/engineering/genesis_xiii/enterprise.md": "b0b22190abcc2d00437db744c0224c9f544b5fcc42d62d00ab528fbe17b14e8c",
+        "docs/engineering/genesis_xiii/enterprise_openrca.json": "71fba6b4eb4490bc22b7fe9700c41b2740ce4cb7530c3cee81e87efd07fe49c9",
+        "docs/engineering/genesis_xiii/enterprise_re3.json": "cbfba6477c2626af0b1be3b41f2af5f875857ed0d2dac10ce1c3fc5c34a75157",
+        "scripts/genesis13_enterprise.py": "b668ae30232ad3679ac58670e3621aa33dc00a65474dfd7d4f9301d13684b4a1",
+        "scripts/genesis13_enterprise_acquire.py": "6dbeee57cb82289bf72e7327c7be65ff5dd7f33b2f3f0a0ef1633419efd2f96c",
+        "scripts/genesis13_enterprise_model.py": "cd8ea61f2b1b75a68de0fef93693d527c50d6bfbf655ba5d46a351d09f2c0529",
+        "scripts/genesis13_enterprise_re3.py": "63e05d829654066ea4c3a70a68dd2938f15be79f32c56352dcbcfd6230710793",
+        "tests/test_genesis13_enterprise.py": "fa316158f57a39f06de653e0bfeabee48cdec1ae1ad31fdbd563f6a0a33a33f5"
+      }
+    }
+  }
+}

@@ -1,0 +1,718 @@
+{
+  "sources": {
+    "OB": "4a709297e0a829f0f2ee8a7792a6d74da32d663c600565b7fffc860963b840c4",
+    "SS": "b4424b0b3863b7397712caa0f305ef59964b03784dfcb23e23e0a95a2e746f99",
+    "TT": "2b33b7ab07198e0d69f229e697bfcef794a656e8db73a1d732142effde17c595"
+  },
+  "domains": {
+    "RE1-OB": {
+      "n": 125,
+      "fit_score_cpu": 5.921875,
+      "prediction_hash": "e02d02c9214a823a2ca931d218da8d755ccee995035f103df1efda8e344f74b3",
+      "labels_hash": "195153605bca9a5a93ab49588ededc0a87b6802debb1b9e771f1a6bee8302da6",
+      "peak": {
+        "top": [
+          59,
+          109,
+          118
+        ],
+        "mrr": 0.6804666666666667,
+        "wins_losses_vs_student": [
+          3,
+          50
+        ],
+        "by_fault": {
+          "cpu": 13,
+          "delay": 13,
+          "disk": 16,
+          "loss": 5,
+          "mem": 12
+        }
+      },
+      "sustained": {
+        "top": [
+          111,
+          118,
+          125
+        ],
+        "mrr": 0.9253333333333332,
+        "wins_losses_vs_student": [
+          11,
+          6
+        ],
+        "by_fault": {
+          "cpu": 24,
+          "delay": 24,
+          "disk": 23,
+          "loss": 15,
+          "mem": 25
+        }
+      },
+      "student": {
+        "top": [
+          106,
+          121,
+          125
+        ],
+        "mrr": 0.9036000000000001,
+        "wins_losses_vs_student": [
+          0,
+          0
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 20,
+          "disk": 24,
+          "loss": 12,
+          "mem": 25
+        }
+      },
+      "effect": {
+        "top": [
+          111,
+          117,
+          124
+        ],
+        "mrr": 0.9231555555555556,
+        "wins_losses_vs_student": [
+          11,
+          6
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 23,
+          "disk": 23,
+          "loss": 15,
+          "mem": 25
+        }
+      },
+      "learned_max": {
+        "top": [
+          105,
+          121,
+          125
+        ],
+        "mrr": 0.8982666666666667,
+        "wins_losses_vs_student": [
+          2,
+          3
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 19,
+          "disk": 23,
+          "loss": 13,
+          "mem": 25
+        }
+      },
+      "relative_shift": {
+        "top": [
+          112,
+          122,
+          125
+        ],
+        "mrr": 0.9366666666666668,
+        "wins_losses_vs_student": [
+          12,
+          6
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 22,
+          "disk": 25,
+          "loss": 15,
+          "mem": 25
+        }
+      }
+    },
+    "RE1-SS": {
+      "n": 125,
+      "fit_score_cpu": 1.515625,
+      "prediction_hash": "bb68944bee0f6241e4faad47fafa9be67539e4f0a63f60d5ed30bf4774ba744b",
+      "labels_hash": "643062bc09a475a274ebc4adec3e0ee4f4053ec5061bbcad57936fa048e04991",
+      "peak": {
+        "top": [
+          70,
+          112,
+          124
+        ],
+        "mrr": 0.7343999999999999,
+        "wins_losses_vs_student": [
+          0,
+          50
+        ],
+        "by_fault": {
+          "cpu": 13,
+          "delay": 9,
+          "disk": 25,
+          "loss": 6,
+          "mem": 17
+        }
+      },
+      "sustained": {
+        "top": [
+          95,
+          123,
+          125
+        ],
+        "mrr": 0.8693333333333334,
+        "wins_losses_vs_student": [
+          3,
+          28
+        ],
+        "by_fault": {
+          "cpu": 23,
+          "delay": 11,
+          "disk": 21,
+          "loss": 17,
+          "mem": 23
+        }
+      },
+      "student": {
+        "top": [
+          120,
+          124,
+          125
+        ],
+        "mrr": 0.9753333333333334,
+        "wins_losses_vs_student": [
+          0,
+          0
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 25,
+          "disk": 25,
+          "loss": 20,
+          "mem": 25
+        }
+      },
+      "effect": {
+        "top": [
+          108,
+          122,
+          125
+        ],
+        "mrr": 0.9242666666666667,
+        "wins_losses_vs_student": [
+          2,
+          14
+        ],
+        "by_fault": {
+          "cpu": 24,
+          "delay": 20,
+          "disk": 23,
+          "loss": 18,
+          "mem": 23
+        }
+      },
+      "learned_max": {
+        "top": [
+          118,
+          122,
+          125
+        ],
+        "mrr": 0.966,
+        "wins_losses_vs_student": [
+          1,
+          3
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 25,
+          "disk": 25,
+          "loss": 18,
+          "mem": 25
+        }
+      },
+      "relative_shift": {
+        "top": [
+          121,
+          125,
+          125
+        ],
+        "mrr": 0.984,
+        "wins_losses_vs_student": [
+          3,
+          2
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 25,
+          "disk": 24,
+          "loss": 22,
+          "mem": 25
+        }
+      }
+    },
+    "RE1-TT": {
+      "n": 125,
+      "fit_score_cpu": 0.984375,
+      "prediction_hash": "a418757df04e971001d036f21d6160b6bf235e017553e91e3ab5146581ab9d88",
+      "labels_hash": "ef9d50866b6157772189a8c1010a101be8587141c27d4dd3a1259b0f462edaca",
+      "peak": {
+        "top": [
+          57,
+          75,
+          80
+        ],
+        "mrr": 0.551481818353314,
+        "wins_losses_vs_student": [
+          3,
+          49
+        ],
+        "by_fault": {
+          "cpu": 7,
+          "delay": 5,
+          "disk": 23,
+          "loss": 1,
+          "mem": 21
+        }
+      },
+      "sustained": {
+        "top": [
+          49,
+          79,
+          96
+        ],
+        "mrr": 0.5521352258852259,
+        "wins_losses_vs_student": [
+          1,
+          55
+        ],
+        "by_fault": {
+          "cpu": 20,
+          "delay": 0,
+          "disk": 5,
+          "loss": 1,
+          "mem": 23
+        }
+      },
+      "student": {
+        "top": [
+          103,
+          118,
+          121
+        ],
+        "mrr": 0.8861333333333333,
+        "wins_losses_vs_student": [
+          0,
+          0
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 17,
+          "disk": 25,
+          "loss": 11,
+          "mem": 25
+        }
+      },
+      "effect": {
+        "top": [
+          89,
+          121,
+          123
+        ],
+        "mrr": 0.8391816993464054,
+        "wins_losses_vs_student": [
+          10,
+          24
+        ],
+        "by_fault": {
+          "cpu": 22,
+          "delay": 15,
+          "disk": 16,
+          "loss": 12,
+          "mem": 24
+        }
+      },
+      "learned_max": {
+        "top": [
+          103,
+          119,
+          123
+        ],
+        "mrr": 0.889471635610766,
+        "wins_losses_vs_student": [
+          9,
+          9
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 13,
+          "disk": 25,
+          "loss": 15,
+          "mem": 25
+        }
+      },
+      "relative_shift": {
+        "top": [
+          113,
+          120,
+          123
+        ],
+        "mrr": 0.9369147435897437,
+        "wins_losses_vs_student": [
+          14,
+          4
+        ],
+        "by_fault": {
+          "cpu": 25,
+          "delay": 20,
+          "disk": 25,
+          "loss": 18,
+          "mem": 25
+        }
+      }
+    },
+    "RE3-OB": {
+      "n": 30,
+      "fit_score_cpu": 2.625,
+      "prediction_hash": "0e647f739c626d5503b43267d3f8f0cfb4a4f674b3e89ff319b9776fc6b51938",
+      "labels_hash": "dbf1ea9c5ded5b7dc5647182688a4674e2080f9bb6a09f69002a252b48628acd",
+      "peak": {
+        "top": [
+          26,
+          30,
+          30
+        ],
+        "mrr": 0.9222222222222222,
+        "wins_losses_vs_student": [
+          9,
+          3
+        ],
+        "by_fault": {
+          "f1": 8,
+          "f2": 3,
+          "f3": 6,
+          "f4": 3,
+          "f5": 6
+        }
+      },
+      "sustained": {
+        "top": [
+          19,
+          26,
+          27
+        ],
+        "mrr": 0.7384126984126983,
+        "wins_losses_vs_student": [
+          0,
+          1
+        ],
+        "by_fault": {
+          "f1": 3,
+          "f2": 3,
+          "f3": 6,
+          "f4": 1,
+          "f5": 6
+        }
+      },
+      "student": {
+        "top": [
+          20,
+          24,
+          26
+        ],
+        "mrr": 0.7442857142857142,
+        "wins_losses_vs_student": [
+          0,
+          0
+        ],
+        "by_fault": {
+          "f1": 3,
+          "f2": 3,
+          "f3": 6,
+          "f4": 2,
+          "f5": 6
+        }
+      },
+      "effect": {
+        "top": [
+          20,
+          25,
+          28
+        ],
+        "mrr": 0.7661904761904761,
+        "wins_losses_vs_student": [
+          0,
+          0
+        ],
+        "by_fault": {
+          "f1": 3,
+          "f2": 3,
+          "f3": 6,
+          "f4": 2,
+          "f5": 6
+        }
+      },
+      "learned_max": {
+        "top": [
+          18,
+          21,
+          22
+        ],
+        "mrr": 0.6825264550264549,
+        "wins_losses_vs_student": [
+          0,
+          2
+        ],
+        "by_fault": {
+          "f1": 3,
+          "f2": 3,
+          "f3": 5,
+          "f4": 2,
+          "f5": 5
+        }
+      },
+      "relative_shift": {
+        "top": [
+          22,
+          29,
+          30
+        ],
+        "mrr": 0.8566666666666667,
+        "wins_losses_vs_student": [
+          2,
+          0
+        ],
+        "by_fault": {
+          "f1": 4,
+          "f2": 3,
+          "f3": 6,
+          "f4": 3,
+          "f5": 6
+        }
+      }
+    },
+    "RE3-SS": {
+      "n": 30,
+      "fit_score_cpu": 2.125,
+      "prediction_hash": "caf2955665e6c7a4d966b1e98bf0100b789aaa45c3cae04fcee0d53398fe0467",
+      "labels_hash": "c534a785b06681cb8f4fa47c45cfb0cc5221b2e0cf71fb5a0d30202c05a1372c",
+      "peak": {
+        "top": [
+          4,
+          14,
+          19
+        ],
+        "mrr": 0.34906084656084657,
+        "wins_losses_vs_student": [
+          0,
+          11
+        ],
+        "by_fault": {
+          "f1": 4,
+          "f2": 0,
+          "f3": 0,
+          "f4": 0
+        }
+      },
+      "sustained": {
+        "top": [
+          21,
+          28,
+          29
+        ],
+        "mrr": 0.8297619047619047,
+        "wins_losses_vs_student": [
+          8,
+          2
+        ],
+        "by_fault": {
+          "f1": 10,
+          "f2": 2,
+          "f3": 7,
+          "f4": 2
+        }
+      },
+      "student": {
+        "top": [
+          15,
+          27,
+          27
+        ],
+        "mrr": 0.6777777777777777,
+        "wins_losses_vs_student": [
+          0,
+          0
+        ],
+        "by_fault": {
+          "f1": 6,
+          "f2": 2,
+          "f3": 6,
+          "f4": 1
+        }
+      },
+      "effect": {
+        "top": [
+          17,
+          28,
+          30
+        ],
+        "mrr": 0.7611111111111111,
+        "wins_losses_vs_student": [
+          4,
+          2
+        ],
+        "by_fault": {
+          "f1": 9,
+          "f2": 2,
+          "f3": 6,
+          "f4": 0
+        }
+      },
+      "learned_max": {
+        "top": [
+          14,
+          25,
+          27
+        ],
+        "mrr": 0.6541666666666667,
+        "wins_losses_vs_student": [
+          0,
+          1
+        ],
+        "by_fault": {
+          "f1": 6,
+          "f2": 2,
+          "f3": 5,
+          "f4": 1
+        }
+      },
+      "relative_shift": {
+        "top": [
+          23,
+          30,
+          30
+        ],
+        "mrr": 0.8777777777777778,
+        "wins_losses_vs_student": [
+          10,
+          2
+        ],
+        "by_fault": {
+          "f1": 9,
+          "f2": 2,
+          "f3": 9,
+          "f4": 3
+        }
+      }
+    },
+    "RE3-TT": {
+      "n": 30,
+      "fit_score_cpu": 0.921875,
+      "prediction_hash": "329c9713922319a5a27699c4ed1dd1a847c0997aa521a0e93ce13466354a1058",
+      "labels_hash": "c8ef02f9736d81835cfb55838bb652a72fb819b0aeaeb9e062c29e3772ee8ee0",
+      "peak": {
+        "top": [
+          1,
+          15,
+          26
+        ],
+        "mrr": 0.3111904761904762,
+        "wins_losses_vs_student": [
+          0,
+          1
+        ],
+        "by_fault": {
+          "f1": 1,
+          "f2": 0,
+          "f3": 0,
+          "f4": 0
+        }
+      },
+      "sustained": {
+        "top": [
+          7,
+          23,
+          29
+        ],
+        "mrr": 0.5166666666666667,
+        "wins_losses_vs_student": [
+          6,
+          1
+        ],
+        "by_fault": {
+          "f1": 3,
+          "f2": 2,
+          "f3": 1,
+          "f4": 1
+        }
+      },
+      "student": {
+        "top": [
+          2,
+          9,
+          14
+        ],
+        "mrr": 0.235933483641688,
+        "wins_losses_vs_student": [
+          0,
+          0
+        ],
+        "by_fault": {
+          "f1": 1,
+          "f2": 1,
+          "f3": 0,
+          "f4": 0
+        }
+      },
+      "effect": {
+        "top": [
+          0,
+          7,
+          14
+        ],
+        "mrr": 0.21419958061262404,
+        "wins_losses_vs_student": [
+          0,
+          2
+        ],
+        "by_fault": {
+          "f1": 0,
+          "f2": 0,
+          "f3": 0,
+          "f4": 0
+        }
+      },
+      "learned_max": {
+        "top": [
+          3,
+          11,
+          14
+        ],
+        "mrr": 0.268457868384339,
+        "wins_losses_vs_student": [
+          2,
+          1
+        ],
+        "by_fault": {
+          "f1": 2,
+          "f2": 1,
+          "f3": 0,
+          "f4": 0
+        }
+      },
+      "relative_shift": {
+        "top": [
+          18,
+          24,
+          28
+        ],
+        "mrr": 0.7380952380952379,
+        "wins_losses_vs_student": [
+          16,
+          0
+        ],
+        "by_fault": {
+          "f1": 6,
+          "f2": 4,
+          "f3": 4,
+          "f4": 4
+        }
+      }
+    }
+  },
+  "project_cpu": 244.96875
+}

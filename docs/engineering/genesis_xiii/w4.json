@@ -1,0 +1,73 @@
+{
+  "start": 1766361600,
+  "slots": 2592,
+  "roster_source": "5300672a5c08c0d38b514e4af17ddfccfd3ae2b15aa9fdd06578cb98bdc285e9",
+  "eligible": 13247,
+  "sites": 48,
+  "overlap": 0,
+  "roster": "6243639c33c92209c421469d8b301dc600f1477c7f086b05b0bb4a552a99fc4e",
+  "pages": [
+    {
+      "source": "1e3a8b8130b4d72e09055b7b0113a6c3bbe0d58b7389ef314979bac0aff8edf7",
+      "rows": 12960,
+      "array": "9c8f022c872f722cc85df34a8612c8786afd55ed1d1456d136172ef99fff9f27"
+    },
+    {
+      "source": "e41007bc5e915062274bebf62536d7ceaf29bc8bd07ea16ed6fe7f0f13af0819",
+      "rows": 12960,
+      "array": "48cf62ade46217e8e2d0de89a73375717c5485bc012e8180759144fb5c9061c5"
+    },
+    {
+      "source": "8b7eca32de597dacffe534ef97ff0f614aa1539ec5f7a263d02526eb53bc4cfd",
+      "rows": 12960,
+      "array": "4eaeb536ff889072557c073d25889da1453e4d3664edf38aa31dffc2b0b2285e"
+    },
+    {
+      "source": "0a3483f318e40dd932176698a358175d1b1ec19e84d3d9b50148d52f64a74c84",
+      "rows": 12959,
+      "array": "2e51a216873928bfa9abcb8f50d50a79d2be413641630cf02a75201cc1fb4772"
+    },
+    {
+      "source": "a76632f1d7363a5142cc91988cd009cfcb1a65901d8dd047abe6db92c620a668",
+      "rows": 10800,
+      "array": "ef3dc84270e120c8ce3569e801cc9aaa83fdc72bfa01a09a8eefced843a105de"
+    },
+    {
+      "source": "f71a716f464a55fbf75aba31d14ebb635569e02eceeb65503262a9b535c1802c",
+      "rows": 12960,
+      "array": "0a4faa7917b10dad95917df5ead3010a134d4cc8fb5fef744e80f30cf4c4c3c0"
+    },
+    {
+      "source": "3a81f1c6f2156b72589ac52ee2a458ed05e203d26e1553574bcde78d194c7ef7",
+      "rows": 12960,
+      "array": "dc587d780bc0e2800ce1b31728cfbaddd7b25e6acef9ecf77900a52c2c6976ea"
+    },
+    {
+      "source": "1e800a571fbd0523f8e8e2b932c3b9ce85cc60890aa976ccb90eeb16fe7ef754",
+      "rows": 12960,
+      "array": "055b05680e916a7cc3f686fc04c3fbe2638ab0dfc5783986f820a81f72f1b138"
+    },
+    {
+      "source": "ff15baf8dbcd548c95ceff123338c27d93fd6cc82a5a26f14746a442ecd95391",
+      "rows": 12960,
+      "array": "bfd14965cc12e7f9dec77bb6bbbe5a9fb20826d42639610e4004ec3abf6985f3"
+    },
+    {
+      "source": "732f152ed09e40b674678a4d19f3677f73304b7a4056b0323bb1e63f276adbd7",
+      "rows": 12709,
+      "array": "688fbeb5250421bebb9efa2143ee974dc6db0337f4640c631c296fadb28c1ab7"
+    },
+    {
+      "source": "71b028e6f255500517e00d98527cc4cd3acd555d676a1a98458ed208edf6c0f9",
+      "rows": 12960,
+      "array": "6b42d6d2f3e507333cdb0f66fdbdcf5e87a534597117062579963ba7e372066a"
+    },
+    {
+      "source": "91eca2cc6ef1c47feecb077788e6176fa88ed7a7fe16d08e0b11e30aad31bf5c",
+      "rows": 12802,
+      "array": "fcd8819922f46d1e767e8eef593aa9db81bebc6df9479841d4013555efdf30fc"
+    }
+  ],
+  "sha256": "f50f8515a64948f2c5a8cec76d290fea9baedfb9572096d8e8eab36a54b6e828",
+  "observed": 122369
+}

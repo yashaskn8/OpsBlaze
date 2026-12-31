@@ -2107,7 +2107,13 @@ def run_bayesian_investigation(
     Strictly read-only and budget-matched. Never peeks at unrequested probe lists' contents.
     Supports custom unfamiliar `probe_costs` and emits an explicit `stopping_certificate`.
     """
-    cost_map = probe_costs if probe_costs is not None else PROBE_COSTS
+    if any(type(limit) is not int or limit < 0 for limit in (max_probes, max_cost_units)):
+        raise ValueError("probe and cost limits must be nonnegative integers")
+    # Freeze custom prices before reading any evidence. Coercing floats or
+    # booleans here could make observations free or even replenish the budget.
+    cost_map = dict(probe_costs) if probe_costs is not None else PROBE_COSTS
+    if any(type(price) is not int or price <= 0 for price in cost_map.values()):
+        raise ValueError("probe prices must be positive integers")
     ref_now = (now or datetime.now(UTC)).astimezone(UTC)
     available_kinds = set(available_probes)
     collected: list[OperationalEvidenceRecord] = []
