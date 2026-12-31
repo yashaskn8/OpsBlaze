@@ -31,6 +31,9 @@ class PAGResult:
     undirected_ambiguous: tuple[tuple[str, str], ...]
     separating_sets: dict[tuple[str, str], tuple[str, ...]]
     minimal_intervention_targets: tuple[str, ...]
+    delayed_latent_edges: tuple[tuple[str, str, int, float], ...] = ()
+    low_rank_eigen_excess: float = 0.0
+    ambiguity_status: str = "IDENTIFIABLE"
 
 
 def _partial_corr(corr: np.ndarray, i: int, j: int, cond: tuple[int, ...]) -> float:
@@ -60,6 +63,13 @@ def _fisher_z_independent(r: float, n: int, cond_size: int, alpha: float) -> boo
     return abs(z) <= crit
 
 
+def _spearman_matrix(data: np.ndarray) -> np.ndarray:
+    ranks = np.empty_like(data, dtype=float)
+    for j in range(data.shape[1]):
+        ranks[:, j] = np.argsort(np.argsort(data[:, j])).astype(float)
+    return np.corrcoef(ranks, rowvar=False)
+
+
 def discover_latent_pag(
     data: np.ndarray,
     variables: list[str] | tuple[str, ...] | None = None,
@@ -68,6 +78,8 @@ def discover_latent_pag(
     max_cond_size: int = 3,
     known_residuals: np.ndarray | None = None,
     latent_resid_threshold: float = 0.45,
+    max_lag: int = 2,
+    nonlinear_rank: bool = True,
 ) -> PAGResult:
     """FCI-inspired skeleton + collider orientation + residual latent-confounder PAG.
 
@@ -128,16 +140,53 @@ def discover_latent_pag(
                 arrowheads[(i, k)] = True
                 arrowheads[(j, k)] = True
 
-    # 3. Check residual co-movement for bidirected <-> latent confounders (when residuals supplied
-    #    or via pair of variables sharing arrowheads into a collider with dependent errors).
+    # 3. Check residual co-movement for bidirected <-> latent confounders using
+    #    Fisher-z significance + Spearman monotone rank + time-delayed cross-lag + MP eigen excess.
+    delayed_latent: list[tuple[str, str, int, float]] = []
+    eigen_excess = 0.0
     if known_residuals is not None and known_residuals.shape[1] == d and known_residuals.shape[0] >= 8:
+        rn = known_residuals.shape[0]
         r_stds = known_residuals.std(axis=0)
+        ok_cols = np.where(r_stds >= 1e-6)[0]
+        n_pairs = max(1, len(ok_cols) * (len(ok_cols) - 1) // 2)
+        z_crit = min(3.4, max(2.45, math.sqrt(2.0 * math.log(100.0 * n_pairs))))
+        df_r = max(rn - 3, 1)
+        spear = _spearman_matrix(known_residuals) if nonlinear_rank and len(ok_cols) >= 2 else None
         for i, j in itertools.combinations(range(d), 2):
             if r_stds[i] < 1e-6 or r_stds[j] < 1e-6:
                 continue
-            rc = float(np.corrcoef(known_residuals[:, i], known_residuals[:, j])[0, 1])
-            if abs(rc) >= latent_resid_threshold:
+            rp = float(np.corrcoef(known_residuals[:, i], known_residuals[:, j])[0, 1])
+            rs = float(spear[i, j]) if spear is not None else 0.0
+            best_r = max(abs(rp), abs(rs))
+            z_stat = math.atanh(min(0.999, best_r)) * math.sqrt(df_r)
+            if best_r >= latent_resid_threshold or (best_r >= 0.30 and z_stat >= z_crit):
                 bidirected.add((i, j))
+            # Check time-delayed latent confounder across lags 1..max_lag.
+            best_lag = (0, 0.0)
+            for lag in range(1, max_lag + 1):
+                if rn - lag < 8:
+                    continue
+                for s1, s2, sign_l in (
+                    (known_residuals[:-lag, i], known_residuals[lag:, j], lag),
+                    (known_residuals[lag:, i], known_residuals[:-lag, j], -lag),
+                ):
+                    if s1.std() < 1e-6 or s2.std() < 1e-6:
+                        continue
+                    rl = float(np.corrcoef(s1, s2)[0, 1])
+                    if abs(rl) > abs(best_lag[1]):
+                        best_lag = (sign_l, rl)
+            if abs(best_lag[1]) >= max(0.35, latent_resid_threshold - 0.05):
+                z_lag = math.atanh(min(0.999, abs(best_lag[1]))) * math.sqrt(max(rn - abs(best_lag[0]) - 3, 1))
+                if z_lag >= z_crit:
+                    bidirected.add((i, j))
+                    delayed_latent.append((names[i], names[j], best_lag[0], round(best_lag[1], 4)))
+        if len(ok_cols) >= 2:
+            sub = known_residuals[:, ok_cols]
+            z_sub = (sub - sub.mean(axis=0)) / r_stds[ok_cols]
+            rcorr = (z_sub.T @ z_sub) / max(rn - 1, 1)
+            eigs = np.linalg.eigvalsh(rcorr)
+            mp_upper = (1.0 + math.sqrt(len(ok_cols) / max(rn, 1))) ** 2
+            eigen_excess = round(max(0.0, float(eigs[-1]) - mp_upper), 4)
 
     # 4. Classify skeleton edges using arrowheads (bidirectional -> latent <->, one -> directed, else undirected).
     skeleton: list[tuple[str, str]] = []
@@ -179,6 +228,10 @@ def discover_latent_pag(
         names[x] for pair in und_set for x in pair
     })
     sep_named = {(names[i], names[j]): tuple(names[c] for c in cs) for (i, j), cs in sorted(sep.items()) if i < j}
+    ambiguity = (
+        "LATENT_CONFOUNDING_DETECTED" if bidirected
+        else ("MARKOV_EQUIVALENCE_CLASS_AMBIGUOUS" if und_set else "IDENTIFIABLE")
+    )
     return PAGResult(
         variables=names,
         skeleton_edges=tuple(sorted(skeleton)),
@@ -187,6 +240,9 @@ def discover_latent_pag(
         undirected_ambiguous=tuple(sorted((names[min(u, v)], names[max(u, v)]) for u, v in und_set)),
         separating_sets=sep_named,
         minimal_intervention_targets=tuple(targets),
+        delayed_latent_edges=tuple(delayed_latent),
+        low_rank_eigen_excess=eigen_excess,
+        ambiguity_status=ambiguity,
     )
 
 

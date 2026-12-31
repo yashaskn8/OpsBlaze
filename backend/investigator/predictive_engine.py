@@ -1,4 +1,4 @@
-"""Genesis IX pre-incident predictive intelligence engine.
+"""Genesis X pre-incident predictive intelligence engine.
 
 Distinct, strictly causal prediction tasks (zero future leakage, no zero-fill for NaN):
 1. `new_incident_onset`: P(any event in (t, t+h] | currently healthy y[t] == 0).
@@ -8,9 +8,18 @@ Distinct, strictly causal prediction tasks (zero future leakage, no zero-fill fo
 4. `escalation_sla_risk`: EVT Peaks-Over-Threshold exceedance risk for resource/SLA breach.
 5. `cascading_failure_risk`: cross-service precursor probability using peer degradation.
 
-Compares persistence, trailing prevalence, regime-routed 2-state sticky HMM, discrete
-survival hazard, onset-specific online logistic hazard, EVT tail risk, and a regime-routed
-Brier-weighted calibrated ensemble with windowed Page-Hinkley drift detection.
+Genesis X additions:
+- `hawkes_process`: dual-kernel discrete self-exciting intensity lambda(t) = mu + a1*E1 + a2*E2.
+- `bocpd`: Adams-MacKay (2007) Beta-Bernoulli Bayesian Online Change-Point Detection (bounded R_max=96).
+- `hsmm_hazard`: Hidden Semi-Markov renewal dwell-time hazard conditioned on gap since last event.
+- `cusum_glr`: Sequential Page/CUSUM likelihood-ratio detector mapped online to calibrated probability.
+- `cross_probe_precursor`: contemporaneous + lagged peer outage intensity precursor model.
+- `regime_ensemble_x`: regime-routed Brier Hedge ensemble over all 11 base predictors.
+- Strict in-horizon warning lead-time audit: credits ONLY warnings fired at `1 <= lead <= horizon`.
+  Extended `2 * horizon` warnings are reported separately as `extended_2h_episode_recall`.
+- Separates predictable precursor-present onsets (local/peer event in prior 12 slots) from
+  cold-start isolated onsets with zero observable precursor history.
+- Conformalized time-to-event lower-bound summary.
 """
 
 from __future__ import annotations
@@ -63,10 +72,7 @@ class PrecursorFeatures:
 
 
 def _hmm_filter_step(p_bad: float, y: int, p01: float, p10: float) -> float:
-    """2-state sticky Hidden Markov Model forward update."""
-    # Transition prediction
     pred_bad = (1.0 - p_bad) * p01 + p_bad * (1.0 - p10)
-    # Soft emission likelihood (prevents single spike or brief dip from collapsing state)
     e_obs_given_bad = 0.90 if y == 1 else 0.10
     e_obs_given_ok = 0.08 if y == 1 else 0.92
     num = pred_bad * e_obs_given_bad
@@ -75,7 +81,6 @@ def _hmm_filter_step(p_bad: float, y: int, p01: float, p10: float) -> float:
 
 
 def _hmm_horizon_prob(p_bad: float, p01: float, p10: float, horizon: int) -> float:
-    """Exact h-step transition probability under 2-state sticky HMM."""
     p = p_bad
     for _ in range(horizon):
         p = (1.0 - p) * p01 + p * (1.0 - p10)
@@ -83,8 +88,65 @@ def _hmm_horizon_prob(p_bad: float, p01: float, p10: float, horizon: int) -> flo
 
 
 def _hmm_any_onset_prob(p01: float, horizon: int) -> float:
-    """Exact P(at least one outage in next `horizon` slots | healthy now) = 1 - (1 - p01)^h."""
     return _clip01(1.0 - ((1.0 - _clip01(p01)) ** horizon))
+
+
+class _BetaBernoulliBOCPD:
+    """Bounded Adams-MacKay (2007) Bayesian Online Change-Point Detection."""
+
+    def __init__(self, *, hazard_rate: float = 1.0 / 96.0, alpha0: float = 0.5, beta0: float = 19.5, max_run: int = 96) -> None:
+        self.h = hazard_rate
+        self.alpha0 = alpha0
+        self.beta0 = beta0
+        self.max_run = max_run
+        self.run_probs = np.array([1.0], dtype=float)
+        self.alphas = np.array([alpha0], dtype=float)
+        self.betas = np.array([beta0], dtype=float)
+
+    def predict_one_step(self) -> float:
+        pred_r = self.alphas / (self.alphas + self.betas)
+        return _clip01(float(np.dot(self.run_probs, pred_r)))
+
+    def update(self, y: int) -> float:
+        pred_r = self.alphas / (self.alphas + self.betas)
+        lik = pred_r if y == 1 else (1.0 - pred_r)
+        growth = self.run_probs * lik * (1.0 - self.h)
+        cp = float(np.sum(self.run_probs * lik * self.h))
+        new_probs = np.empty(min(len(growth) + 1, self.max_run), dtype=float)
+        new_probs[0] = cp
+        keep = len(new_probs) - 1
+        new_probs[1:] = growth[:keep]
+        if len(growth) > keep:
+            new_probs[-1] += float(growth[keep:].sum())
+        total = float(new_probs.sum())
+        self.run_probs = new_probs / total if total > 1e-18 else np.array([1.0], dtype=float)
+
+        new_a = np.empty(len(new_probs), dtype=float)
+        new_b = np.empty(len(new_probs), dtype=float)
+        new_a[0] = self.alpha0
+        new_b[0] = self.beta0
+        new_a[1:] = self.alphas[:keep] + (1.0 if y == 1 else 0.0)
+        new_b[1:] = self.betas[:keep] + (0.0 if y == 1 else 1.0)
+        self.alphas = new_a
+        self.betas = new_b
+        return self.predict_one_step()
+
+
+def _gap_bucket(gap: int) -> int:
+    """Renewal dwell-time bucket for Hidden Semi-Markov hazard."""
+    if gap <= 1:
+        return 0
+    if gap <= 3:
+        return 1
+    if gap <= 6:
+        return 2
+    if gap <= 12:
+        return 3
+    if gap <= 24:
+        return 4
+    if gap <= 48:
+        return 5
+    return 6
 
 
 def _evaluate_regime_stream(
@@ -96,20 +158,29 @@ def _evaluate_regime_stream(
     eval_start: int,
     period_slots: int,
     step_minutes: int,
+    fixed_threshold: float = 0.10,
 ) -> dict[str, Any]:
     """Strictly causal onset vs continuation evaluation across environment indices."""
-    models = (
+    g9_bases = (
         "persistence",
         "trailing_prevalence",
         "sticky_hmm",
         "survival_hazard",
         "onset_logistic",
         "evt_tail_risk",
-        "regime_ensemble",
     )
-    # Separate score buckets: ALL, ONSET (y[t]==0 -> any(y[t+1..t+h]==1)), CONTINUATION (y[t]==1 -> y[t+h]==1)
-    buckets = {
-        "onset": {"y": [], "p": {m: [] for m in models}, "lead_origins": {}},
+    g10_new = (
+        "hawkes_process",
+        "bocpd",
+        "hsmm_hazard",
+        "cusum_glr",
+        "cross_probe_precursor",
+    )
+    base_names = g9_bases + g10_new
+    models = (*base_names, "regime_ensemble", "regime_ensemble_x")
+
+    buckets: dict[str, Any] = {
+        "onset": {"y": [], "has_precursor": [], "p": {m: [] for m in models}, "lead_origins": {}},
         "continuation": {"y": [], "p": {m: [] for m in models}},
         "all": {"y": [], "p": {m: [] for m in models}, "drift": []},
     }
@@ -118,7 +189,8 @@ def _evaluate_regime_stream(
     sum_loss = np.nansum(np.where(finite, data, 0.0), axis=0)
     sum_evt = np.nansum(np.where(finite, events, 0.0), axis=0)
     cnt_all = finite.sum(axis=0)
-    episodes_by_probe: dict[int, list[int]] = {}
+    episodes_by_probe: dict[int, list[tuple[int, bool]]] = {}
+    inter_event_gaps: list[int] = []
     unit_days = 0.0
 
     for pi in probe_indices:
@@ -126,52 +198,83 @@ def _evaluate_regime_stream(
         ev = events[pi]
         n_slots = len(row)
         unit_days += int(np.isfinite(ev[eval_start:]).sum()) * step_minutes / 1440.0
-        # Record true incident onset slots (>= eval_start) strictly for scoring.
-        onsets: list[int] = []
+        # Record true incident onset slots (>= eval_start) & precursor-presence flag strictly for scoring.
+        onsets: list[tuple[int, bool]] = []
         prev_v = -1
+        last_ev_idx_score = -10**9
         for t in range(n_slots):
             if not np.isfinite(ev[t]):
                 prev_v = -1
                 continue
             iv = int(ev[t])
             if iv == 1 and prev_v == 0 and t >= eval_start:
-                onsets.append(t)
+                local_recent = (t - last_ev_idx_score) <= 12
+                peer_recent = False
+                if data.shape[0] > 1:
+                    lo_p = max(0, t - 12)
+                    other_ev = sum_evt[lo_p:t] - np.where(np.isfinite(ev[lo_p:t]), ev[lo_p:t], 0.0)
+                    peer_recent = bool(np.any(other_ev > 0.5))
+                onsets.append((t, local_recent or peer_recent))
+            if iv == 1:
+                if last_ev_idx_score >= 0:
+                    inter_event_gaps.append(t - last_ev_idx_score)
+                last_ev_idx_score = t
             prev_v = iv
         episodes_by_probe[pi] = onsets
 
-        # Per-probe online state
-        obs_cnt = 0
-        obs_pos = 0
-        onset_cnt = 0
-        onset_pos = 0
-        ewma_fast = 0.03
-        ewma_slow = 0.03
+        obs_cnt = obs_pos = onset_cnt = onset_pos = 0
+        ewma_fast = ewma_slow = 0.03
         rec12: deque[int] = deque(maxlen=12)
         rec48: deque[int] = deque(maxlen=48)
         recent_vals: deque[float] = deque(maxlen=192)
         last_ev: int | None = None
-        last_val = 0.0
-        prev_val = 0.0
+        last_val = prev_val = 0.0
         streak = 0
+        gap_since_event = 999
         p_bad_hmm = 0.05
-        # Beta-smoothed empirical transition rates (1-step!)
         t00, t01, t10, t11 = 19.0, 1.0, 2.0, 8.0
-        # Discrete survival/hazard by (state, duration bucket) for target h-step
         surv = [[[1.0, 1.0] for _ in range(5)] for _ in range(2)]
         surv_onset = [[19.0, 1.0] for _ in range(5)]
-        # Onset-specific online logistic regression (trained ONLY on y[t] == 0!)
+        # HSMM empirical renewal hazard by time-since-last-event bucket.
+        hsmm_tbl = [[19.0, 1.0] for _ in range(7)]
+
+        # Dual-kernel Hawkes state + online logistic parameters (fitted strictly on matured y[t]==0).
+        hk_fast = 0.0
+        hk_slow = 0.0
+        hk_decay_fast = math.exp(-1.0 / 3.0)
+        hk_decay_slow = math.exp(-1.0 / 12.0)
+        hk_w = np.array([1.2, 0.7], dtype=float)
+        hk_b = -4.2
+
+        # BOCPD state.
+        bocpd = _BetaBernoulliBOCPD(hazard_rate=1.0 / 96.0, alpha0=0.4, beta0=19.6, max_run=96)
+        p_bocpd_1 = bocpd.predict_one_step()
+
+        # CUSUM sequential likelihood-ratio tracker mapped online via logistic.
+        cusum_stat = 0.0
+        cusum_w = 0.8
+        cusum_b = -4.0
+
+        # Cross-probe precursor tracker (contemporaneous + lagged peer burst).
+        peer_ema = 0.0
+        xp_w = np.array([1.0, 0.8], dtype=float)
+        xp_b = -4.2
+
+        # Onset-specific online logistic regression (G9 feature set).
         w_on = np.zeros(11, dtype=float)
         b_on = -3.0
-        # Separate Hedge weights for onset and continuation regimes
-        base_names = models[:-1]
-        loss_onset = np.zeros(len(base_names), dtype=float)
-        loss_cont = np.zeros(len(base_names), dtype=float)
-        # Windowed Page-Hinkley drift tracker on ALL regime ensemble residuals
+
+        # Separate Hedge losses for G9 6-model ensemble vs G10 11-model ensemble.
+        loss_onset_g9 = np.zeros(len(g9_bases), dtype=float)
+        loss_cont_g9 = np.zeros(len(g9_bases), dtype=float)
+        loss_onset_x = np.zeros(len(base_names), dtype=float)
+        loss_cont_x = np.zeros(len(base_names), dtype=float)
+
         err_win: deque[float] = deque(maxlen=64)
-        ph_sum = 0.0
-        ph_min = 0.0
+        ph_sum = ph_min = 0.0
         in_drift = False
-        pending: deque[tuple[int, int, int, dict[str, float], np.ndarray, float]] = deque()
+        # Store compact tuples in pending maturation queue (strictly causal!).
+        pending: deque[tuple[int, int, int, int, dict[str, float], np.ndarray, float, float, float, float, float, float]] = deque()
         prev_1step_state: int | None = None
 
         def _bkt(s: int) -> int:
@@ -180,7 +283,6 @@ def _evaluate_regime_stream(
         for t in range(n_slots):
             y_now = ev[t]
             v_now = row[t]
-            # Update 1-step Markov transitions strictly from observed consecutive pair (t-1, t).
             if np.isfinite(y_now):
                 iv_now = int(y_now)
                 if prev_1step_state is not None:
@@ -195,19 +297,18 @@ def _evaluate_regime_stream(
                         else:
                             t10 += 1.0
                 prev_1step_state = iv_now
+                p_bocpd_1 = bocpd.update(iv_now)
             else:
                 prev_1step_state = None
 
-            # Mature pending forecasts whose horizon window has completely elapsed (target = t).
+            # Mature pending forecasts whose target window has fully elapsed (tgt <= t).
             while pending and pending[0][0] <= t:
-                tgt, orig_s, orig_bkt, pmap, feat, p_ens = pending.popleft()
+                tgt, orig_s, orig_bkt, orig_gbkt, pmap, feat, p_ens_x, o_hkf, o_hks, o_cu, o_pe, o_pe_now = pending.popleft()
                 if not np.isfinite(ev[tgt]):
                     continue
                 yt = int(ev[tgt])
-                # Update survival table
                 surv[orig_s][orig_bkt][yt] += 1.0
                 if orig_s == 0:
-                    # Onset target: did ANY observed slot in (tgt-horizon, tgt] cross threshold?
                     win = ev[tgt - horizon + 1 : tgt + 1]
                     fin_w = win[np.isfinite(win)]
                     if len(fin_w) == 0:
@@ -216,30 +317,59 @@ def _evaluate_regime_stream(
                     onset_cnt += 1
                     onset_pos += y_on
                     surv_onset[orig_bkt][y_on] += 1.0
+                    hsmm_tbl[orig_gbkt][y_on] += 1.0
+                    # Onset logistic update (G9).
                     pl = _sigmoid(float(w_on @ feat + b_on))
                     err = pl - y_on
                     w_on -= 0.04 * (err * feat + 0.015 * w_on)
                     b_on -= 0.04 * err
-                    for i, bn in enumerate(base_names):
-                        loss_onset[i] = 0.96 * loss_onset[i] + 0.04 * ((pmap[bn] - y_on) ** 2)
-                else:
-                    for i, bn in enumerate(base_names):
-                        loss_cont[i] = 0.96 * loss_cont[i] + 0.04 * ((pmap[bn] - yt) ** 2)
+                    # Hawkes dual-kernel onset update.
+                    hk_vec = np.array([o_hkf, o_hks], dtype=float)
+                    e_hk = _sigmoid(float(hk_w @ hk_vec + hk_b)) - y_on
+                    hk_w -= 0.05 * (e_hk * hk_vec + 0.01 * hk_w)
+                    hk_b -= 0.05 * e_hk
+                    hk_w = np.maximum(0.0, hk_w)  # Non-negative self-excitation invariant!
+                    # CUSUM onset calibration update.
+                    e_cu = _sigmoid(cusum_w * o_cu + cusum_b) - y_on
+                    cusum_w = max(0.0, cusum_w - 0.05 * (e_cu * o_cu + 0.01 * cusum_w))
+                    cusum_b -= 0.05 * e_cu
+                    # Cross-probe precursor onset update.
+                    xp_vec = np.array([o_pe_now, o_pe], dtype=float)
+                    e_xp = _sigmoid(float(xp_w @ xp_vec + xp_b)) - y_on
+                    xp_w -= 0.05 * (e_xp * xp_vec + 0.01 * xp_w)
+                    xp_b -= 0.05 * e_xp
+                    xp_w = np.maximum(0.0, xp_w)
 
-                # Drift tracker
-                ae = abs(yt - p_ens)
+                    for i, bn in enumerate(g9_bases):
+                        loss_onset_g9[i] = 0.96 * loss_onset_g9[i] + 0.04 * ((pmap[bn] - y_on) ** 2)
+                    for i, bn in enumerate(base_names):
+                        loss_onset_x[i] = 0.96 * loss_onset_x[i] + 0.04 * ((pmap[bn] - y_on) ** 2)
+                else:
+                    for i, bn in enumerate(g9_bases):
+                        loss_cont_g9[i] = 0.96 * loss_cont_g9[i] + 0.04 * ((pmap[bn] - yt) ** 2)
+                    for i, bn in enumerate(base_names):
+                        loss_cont_x[i] = 0.96 * loss_cont_x[i] + 0.04 * ((pmap[bn] - yt) ** 2)
+
+                ae = abs(yt - p_ens_x)
                 ref = (sum(err_win) / len(err_win)) if err_win else ae
                 err_win.append(ae)
                 ph_sum += ae - ref - 0.02
                 ph_min = min(ph_min, ph_sum)
                 if len(err_win) >= 16 and (ph_sum - ph_min) > 2.5:
                     in_drift = True
-                    loss_onset *= 0.5
-                    loss_cont *= 0.5
+                    loss_onset_g9 *= 0.5
+                    loss_cont_g9 *= 0.5
+                    loss_onset_x *= 0.5
+                    loss_cont_x *= 0.5
                     ph_sum = 0.0
                     ph_min = 0.0
                 else:
                     in_drift = False
+
+            other_cnt = int(cnt_all[t]) - (1 if np.isfinite(y_now) else 0)
+            peer_loss = float((sum_loss[t] - (float(v_now) if np.isfinite(v_now) else 0.0)) / other_cnt) if other_cnt > 0 else last_val
+            peer_ev = float((sum_evt[t] - (float(y_now) if np.isfinite(y_now) else 0.0)) / other_cnt) if other_cnt > 0 else 0.0
+            peer_ema = 0.25 * peer_ev + 0.75 * peer_ema
 
             if np.isfinite(y_now):
                 iv = int(y_now)
@@ -258,14 +388,19 @@ def _evaluate_regime_stream(
                 p01_hat = t01 / (t00 + t01)
                 p10_hat = t10 / (t10 + t11)
                 p_bad_hmm = _hmm_filter_step(p_bad_hmm, iv, p01_hat, p10_hat)
+                hk_fast = hk_decay_fast * hk_fast + float(iv)
+                hk_slow = hk_decay_slow * hk_slow + float(iv)
+                base_p_ref = max(0.005, (obs_pos + 1.0) / (obs_cnt + 2.0))
+                cusum_stat = max(0.0, min(12.0, cusum_stat + (float(iv) - base_p_ref - 0.02)))
+                if iv == 1:
+                    gap_since_event = 0
+                else:
+                    gap_since_event = min(999, gap_since_event + 1)
 
             tgt = t + horizon
             if tgt >= n_slots or last_ev is None or not np.isfinite(y_now):
                 continue
 
-            other_cnt = int(cnt_all[t]) - 1
-            peer_loss = float((sum_loss[t] - float(v_now)) / other_cnt) if other_cnt > 0 else last_val
-            peer_ev = float((sum_evt[t] - float(y_now)) / other_cnt) if other_cnt > 0 else float(last_ev)
             angle = 2.0 * math.pi * (t % period_slots) / period_slots
             pf = PrecursorFeatures(
                 last_value=last_val,
@@ -284,6 +419,7 @@ def _evaluate_regime_stream(
             p01_hat = t01 / (t00 + t01)
             p10_hat = t10 / (t10 + t11)
             bkt = _bkt(streak)
+            gbkt = _gap_bucket(gap_since_event)
 
             p_pers = float(last_ev)
             p_prev = (obs_pos + 1.0) / (obs_cnt + 2.0) if last_ev == 1 else (onset_pos + 1.0) / (onset_cnt + 2.0)
@@ -292,10 +428,21 @@ def _evaluate_regime_stream(
                 sc = surv_onset[bkt]
                 p_surv = sc[1] / (sc[0] + sc[1])
                 p_log = _clip01(_sigmoid(float(w_on @ feat + b_on)))
+                p_hk = _clip01(_sigmoid(float(hk_w[0] * hk_fast + hk_w[1] * hk_slow + hk_b)))
+                p_bocpd = _hmm_any_onset_prob(p_bocpd_1, horizon)
+                hc = hsmm_tbl[gbkt]
+                p_hsmm = _clip01(hc[1] / (hc[0] + hc[1]))
+                p_cusum = _clip01(_sigmoid(cusum_w * cusum_stat + cusum_b))
+                p_xp = _clip01(_sigmoid(float(xp_w[0] * peer_ev + xp_w[1] * peer_ema + xp_b))) if data.shape[0] > 1 else p_prev
             else:
                 sc = surv[1][bkt]
                 p_surv = sc[1] / (sc[0] + sc[1])
                 p_log = _clip01(0.5 * p_surv + 0.5 * p_hmm)
+                p_hk = p_hmm
+                p_bocpd = _clip01(p_bocpd_1)
+                p_hsmm = p_surv
+                p_cusum = p_hmm
+                p_xp = p_hmm
 
             if len(recent_vals) >= 24:
                 arr = np.fromiter(recent_vals, dtype=float)
@@ -318,19 +465,28 @@ def _evaluate_regime_stream(
                 "survival_hazard": p_surv,
                 "onset_logistic": p_log,
                 "evt_tail_risk": p_evt,
+                "hawkes_process": p_hk,
+                "bocpd": p_bocpd,
+                "hsmm_hazard": p_hsmm,
+                "cusum_glr": p_cusum,
+                "cross_probe_precursor": p_xp,
             }
-            loss_vec = loss_onset if last_ev == 0 else loss_cont
-            best_l = float(loss_vec.min())
-            wts = np.exp(-5.0 * (loss_vec - best_l))
-            wts /= wts.sum()
-            p_ens = _clip01(float(sum(wt * pmap[bn] for wt, bn in zip(wts, base_names, strict=True))))
-            pmap["regime_ensemble"] = p_ens
+            lg9 = loss_onset_g9 if last_ev == 0 else loss_cont_g9
+            wg9 = np.exp(-6.0 * (lg9 - float(lg9.min())))
+            wg9 /= wg9.sum()
+            p_ens_g9 = _clip01(float(sum(wt * pmap[bn] for wt, bn in zip(wg9, g9_bases, strict=True))))
 
-            pending.append((tgt, last_ev, bkt, pmap, feat, p_ens))
+            lx = loss_onset_x if last_ev == 0 else loss_cont_x
+            wx = np.exp(-8.0 * (lx - float(lx.min())))
+            wx /= wx.sum()
+            p_ens_x = _clip01(float(sum(wt * pmap[bn] for wt, bn in zip(wx, base_names, strict=True))))
+
+            pmap["regime_ensemble"] = p_ens_g9
+            pmap["regime_ensemble_x"] = p_ens_x
+            pending.append((tgt, last_ev, bkt, gbkt, pmap, feat, p_ens_x, hk_fast, hk_slow, cusum_stat, peer_ema, peer_ev))
 
             if tgt >= eval_start and np.isfinite(ev[tgt]):
                 yt_eval = int(ev[tgt])
-                # Record ALL bucket
                 buckets["all"]["y"].append(yt_eval)
                 buckets["all"]["drift"].append(in_drift)
                 for m in models:
@@ -340,7 +496,10 @@ def _evaluate_regime_stream(
                     fin_w = win[np.isfinite(win)]
                     if len(fin_w) > 0:
                         y_on = int(np.any(fin_w >= 1.0))
+                        # Strict causal precursor flag: local/peer activity strictly BEFORE t+1 (<= t)!
+                        has_prec = (gap_since_event <= 12) or (data.shape[0] > 1 and peer_ema > 0.02)
                         buckets["onset"]["y"].append(y_on)
+                        buckets["onset"]["has_precursor"].append(has_prec)
                         for m in models:
                             buckets["onset"]["p"][m].append(pmap[m])
                             buckets["onset"]["lead_origins"].setdefault(m, {})[(pi, t)] = pmap[m]
@@ -349,8 +508,20 @@ def _evaluate_regime_stream(
                     for m in models:
                         buckets["continuation"]["p"][m].append(pmap[m])
 
-    def _score_bucket(y_list: list[int], p_list: list[float], *, onset_mode: bool = False,
-                      model_name: str = "") -> dict[str, Any]:
+    # Conformal lower-bound time-to-event (10th percentile of observed inter-event gaps in minutes).
+    conformal_tte_min = (
+        round(float(np.quantile(inter_event_gaps, 0.10)) * step_minutes, 2)
+        if len(inter_event_gaps) >= 5 else None
+    )
+
+    def _score_bucket(
+        y_list: list[int],
+        p_list: list[float],
+        *,
+        onset_mode: bool = False,
+        model_name: str = "",
+        prec_list: list[bool] | None = None,
+    ) -> dict[str, Any]:
         n = len(y_list)
         if n == 0:
             return {"n": 0}
@@ -360,7 +531,6 @@ def _evaluate_regime_stream(
         base_rate = float(y_arr.mean())
         brier_ref = base_rate * (1.0 - base_rate)
         bss = (1.0 - brier / brier_ref) if brier_ref > 1e-9 else None
-        # ECE 10-bin
         ece = 0.0
         for b in range(10):
             lo, hi = b * 0.1, (b + 1) * 0.1
@@ -368,63 +538,118 @@ def _evaluate_regime_stream(
             c = int(mask.sum())
             if c:
                 ece += (c / n) * abs(float(y_arr[mask].mean()) - float(p_arr[mask].mean()))
-        # PR-AUC
         pos = int(y_arr.sum())
         pr_auc = None
         if pos > 0:
             order = np.argsort(-p_arr, kind="mergesort")
             ys = y_arr[order]
             pr_auc = float(np.sum((np.cumsum(ys) / np.arange(1, n + 1, dtype=float)) * ys) / pos)
-        # Adaptive operating threshold for rare-event onset (max(0.15, 2*base_rate)) vs 0.50
-        thr = min(0.5, max(0.10, 2.0 * base_rate)) if onset_mode else 0.50
-        pred = (p_arr >= thr).astype(int)
-        tp = int(np.sum((pred == 1) & (y_arr == 1)))
-        fp = int(np.sum((pred == 1) & (y_arr == 0)))
-        fn = int(np.sum((pred == 0) & (y_arr == 1)))
+
+        def _thr_stats(thr_val: float) -> dict[str, Any]:
+            pred = (p_arr >= thr_val).astype(int)
+            tp = int(np.sum((pred == 1) & (y_arr == 1)))
+            fp = int(np.sum((pred == 1) & (y_arr == 0)))
+            fn = int(np.sum((pred == 0) & (y_arr == 1)))
+            res_t: dict[str, Any] = {
+                "threshold": round(thr_val, 4),
+                "precision": round(tp / (tp + fp), 4) if tp + fp else None,
+                "recall": round(tp / (tp + fn), 4) if tp + fn else None,
+                "f1": round(2 * tp / (2 * tp + fp + fn), 4) if 2 * tp + fp + fn else None,
+                "false_alerts_per_unit_day": round(fp / max(unit_days, 1e-9), 3),
+            }
+            if onset_mode:
+                origins = buckets["onset"]["lead_origins"].get(model_name, {})
+                in_h_missed = 0
+                in_h_leads: list[float] = []
+                ext_hits = 0
+                prec_total = prec_hit = cold_total = cold_hit = 0
+                tot_ep = 0
+                for pi, ep_list in episodes_by_probe.items():
+                    for start_t, has_prec in ep_list:
+                        tot_ep += 1
+                        # STRICT in-horizon credit: 1 <= lead <= horizon ONLY!
+                        best_in_h = None
+                        for lead in range(1, horizon + 1):
+                            pv = origins.get((pi, start_t - lead))
+                            if pv is not None and pv >= thr_val:
+                                best_in_h = lead * step_minutes
+                        # Separate extended 2*horizon warning episode tracking (never mixed into lead!).
+                        any_ext = best_in_h is not None or any(
+                            (origins.get((pi, start_t - lead)) or -1.0) >= thr_val
+                            for lead in range(horizon + 1, horizon * 2 + 1)
+                        )
+                        if any_ext:
+                            ext_hits += 1
+                        if best_in_h is None:
+                            in_h_missed += 1
+                        else:
+                            in_h_leads.append(float(best_in_h))
+                        if has_prec:
+                            prec_total += 1
+                            prec_hit += int(best_in_h is not None)
+                        else:
+                            cold_total += 1
+                            cold_hit += int(best_in_h is not None)
+                res_t.update({
+                    "total_onsets": tot_ep,
+                    "missed_onsets_in_horizon": in_h_missed,
+                    "detected_in_horizon": tot_ep - in_h_missed,
+                    "mean_in_horizon_lead_min": round(float(np.mean(in_h_leads)), 2) if in_h_leads else None,
+                    "extended_2h_episode_hits": ext_hits,
+                    "extended_2h_episode_recall": round(ext_hits / tot_ep, 4) if tot_ep else None,
+                    "precursor_onsets_detected": f"{prec_hit}/{prec_total}",
+                    "cold_start_onsets_detected": f"{cold_hit}/{cold_total}",
+                })
+            return res_t
+
+        # Adaptive calibrated lift threshold (2x base rate, floor 0.015) — fair for rare onsets!
+        lift_thr = min(0.5, max(0.015, 2.0 * base_rate)) if onset_mode else 0.50
         out: dict[str, Any] = {
             "n": n,
             "positives": pos,
-            "threshold": round(thr, 3),
+            "base_rate": round(base_rate, 5),
             "brier": round(brier, 5),
             "bss_vs_base_rate": round(bss, 4) if bss is not None else None,
             "ece_10bin": round(ece, 5),
             "pr_auc": round(pr_auc, 4) if pr_auc is not None else None,
-            "precision": round(tp / (tp + fp), 4) if tp + fp else None,
-            "recall": round(tp / (tp + fn), 4) if tp + fn else None,
-            "f1": round(2 * tp / (2 * tp + fp + fn), 4) if 2 * tp + fp + fn else None,
-            "false_alerts_per_unit_day": round(fp / max(unit_days, 1e-9), 3),
+            **_thr_stats(lift_thr),
         }
         if onset_mode:
-            origins = buckets["onset"]["lead_origins"].get(model_name, {})
-            missed = 0
-            leads: list[float] = []
-            tot_ep = 0
-            for pi, ep_list in episodes_by_probe.items():
-                for start_t in ep_list:
-                    tot_ep += 1
-                    best_lead = None
-                    for lead in range(1, horizon * 2 + 1):
-                        pv = origins.get((pi, start_t - lead))
-                        if pv is not None and pv >= thr:
-                            best_lead = lead * step_minutes
-                    if best_lead is None:
-                        missed += 1
-                    else:
-                        leads.append(float(best_lead))
-            out["total_onsets"] = tot_ep
-            out["missed_onsets"] = missed
-            out["mean_warning_lead_min"] = round(float(np.mean(leads)), 2) if leads else None
+            out["at_fixed_thr_010"] = _thr_stats(fixed_threshold)
+            if prec_list is not None and len(prec_list) == n:
+                pm = np.asarray(prec_list, dtype=bool)
+                if pm.any():
+                    out["precursor_subset_pr_auc"] = _subset_pr_auc(y_arr[pm], p_arr[pm])
+                if (~pm).any():
+                    out["cold_start_subset_pr_auc"] = _subset_pr_auc(y_arr[~pm], p_arr[~pm])
         return out
 
     return {
         "horizon_slots": horizon,
         "horizon_minutes": horizon * step_minutes,
         "unit_days": round(unit_days, 2),
-        "onset": {m: _score_bucket(buckets["onset"]["y"], buckets["onset"]["p"][m], onset_mode=True, model_name=m) for m in models},
+        "lead_time_audit": "STRICT_IN_HORIZON_1_TO_H_ONLY",
+        "conformal_inter_event_tte_p10_min": conformal_tte_min,
+        "onset": {
+            m: _score_bucket(
+                buckets["onset"]["y"], buckets["onset"]["p"][m],
+                onset_mode=True, model_name=m, prec_list=buckets["onset"]["has_precursor"],
+            )
+            for m in models
+        },
         "continuation": {m: _score_bucket(buckets["continuation"]["y"], buckets["continuation"]["p"][m]) for m in models},
         "all": {m: _score_bucket(buckets["all"]["y"], buckets["all"]["p"][m]) for m in models},
         "drift_slots": int(sum(buckets["all"]["drift"])),
     }
+
+
+def _subset_pr_auc(y_sub: np.ndarray, p_sub: np.ndarray) -> float | None:
+    pos = int(y_sub.sum())
+    if pos == 0 or len(y_sub) == 0:
+        return None
+    order = np.argsort(-p_sub, kind="mergesort")
+    ys = y_sub[order]
+    return round(float(np.sum((np.cumsum(ys) / np.arange(1, len(ys) + 1, dtype=float)) * ys) / pos), 4)
 
 
 def predict_incident_risks(
@@ -456,7 +681,7 @@ def predict_incident_risks(
         )
         best_onset = min(
             res["onset"].items(),
-            key=lambda kv: (kv[1].get("brier", 1e9), kv[0] != "sticky_hmm"),
+            key=lambda kv: (kv[1].get("brier", 1e9), kv[0] != "hawkes_process"),
         )
         best_cont = min(
             res["continuation"].items(),
@@ -465,11 +690,13 @@ def predict_incident_risks(
         tasks[f"{h * step_minutes}m"] = {
             "new_incident_onset": {"selected_model": best_onset[0], **best_onset[1]},
             "incident_continuation": {"selected_model": best_cont[0], **best_cont[1]},
+            "conformal_tte_p10_min": res["conformal_inter_event_tte_p10_min"],
         }
     return {
         "state": "empirical" if tasks else "insufficient_data",
         "event_threshold": event_threshold,
         "tasks": tasks,
+        "lead_time_audit": "STRICT_IN_HORIZON_1_TO_H_ONLY",
         "promotion_eligible": False,
         "effect_authorized": False,
     }

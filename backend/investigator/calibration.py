@@ -261,9 +261,236 @@ def conformal_threshold(nonconformity_scores: Sequence[float], *, alpha: float =
     return ordered[rank - 1]
 
 
+@dataclass(frozen=True)
+class VennAbersCalibrator:
+    """Inductive Venn-Abers probability predictor yielding calibrated [p0, p1] intervals."""
+
+    xs: tuple[float, ...]
+    ys: tuple[int, ...]
+    support_n: int
+    score_min: float
+    score_max: float
+    method: str = "venn_abers"
+
+    def predict_interval(self, score: float) -> tuple[float, float, float]:
+        """Return (point_p, p0, p1) where [p0, p1] is the guaranteed Venn-Abers interval."""
+        s = float(score)
+        p0 = _pava_query_point(self.xs, self.ys, s, 0)
+        p1 = _pava_query_point(self.xs, self.ys, s, 1)
+        lo, hi = min(p0, p1), max(p0, p1)
+        denom = max(1.0 - lo + hi, 1e-9)
+        return _clip01(hi / denom), _clip01(lo), _clip01(hi)
+
+    def predict(self, score: float) -> float:
+        return self.predict_interval(score)[0]
+
+
+@dataclass(frozen=True)
+class ShiftAwareEnsembleCalibrator:
+    """Cross-validated probability ensemble (Beta + Platt + Venn-Abers) with shift awareness."""
+
+    weights: tuple[float, float, float]  # (beta, platt, venn_abers)
+    beta: BetaCalibrator
+    platt: PlattCalibrator
+    venn_abers: VennAbersCalibrator
+    support_n: int
+    score_min: float
+    score_max: float
+    method: str = "ensemble_va_beta_platt"
+
+    def predict_components(self, prob_or_score: float, *, raw_score: float | None = None) -> tuple[float, float, float]:
+        sc = float(raw_score if raw_score is not None else _logit(prob_or_score))
+        pr = _clip01(prob_or_score if (raw_score is None or 0.0 <= prob_or_score <= 1.0) else _sigmoid(sc))
+        return self.beta.predict(pr), self.platt.predict(sc), self.venn_abers.predict(sc)
+
+    def predict(self, prob_or_score: float, *, raw_score: float | None = None) -> float:
+        pb, pp, pv = self.predict_components(prob_or_score, raw_score=raw_score)
+        wb, wp, wv = self.weights
+        return _clip01(wb * pb + wp * pp + wv * pv)
+
+    def epistemic_spread(self, prob_or_score: float, *, raw_score: float | None = None) -> float:
+        pb, pp, pv = self.predict_components(prob_or_score, raw_score=raw_score)
+        mean = (pb + pp + pv) / 3.0
+        var = ((pb - mean) ** 2 + (pp - mean) ** 2 + (pv - mean) ** 2) / 3.0
+        return math.sqrt(max(0.0, var))
+
+
+def _pava_query_point(xs: tuple[float, ...], ys: tuple[int, ...], x_new: float, y_new: int) -> float:
+    """Evaluate exact PAVA pooled probability at augmented sample (x_new, y_new)."""
+    pairs = sorted([*zip(xs, ys, strict=True), (float(x_new), int(y_new))], key=lambda p: p[0])
+    blocks: list[list[float]] = []  # [sum_y, count, x_max, x_min]
+    for x, y in pairs:
+        if blocks and x == blocks[-1][2]:
+            blocks[-1][0] += y
+            blocks[-1][1] += 1.0
+        else:
+            blocks.append([float(y), 1.0, x, x])
+        while len(blocks) >= 2 and (blocks[-2][0] / blocks[-2][1]) > (blocks[-1][0] / blocks[-1][1]):
+            b2 = blocks.pop()
+            blocks[-1][0] += b2[0]
+            blocks[-1][1] += b2[1]
+            blocks[-1][2] = b2[2]
+    for sy, cnt, x_max, x_min in blocks:
+        if x_min <= x_new <= x_max:
+            return sy / cnt
+    return blocks[-1][0] / blocks[-1][1]
+
+
+def fit_venn_abers(scores: Sequence[float], labels: Sequence[int]) -> VennAbersCalibrator:
+    """Fit an inductive Venn-Abers calibrator (zero hyperparameters, exact probability interval)."""
+    n = len(scores)
+    if n < 20 or len(set(labels)) < 2:
+        raise ValueError("need >=20 calibration samples spanning both classes")
+    pairs = sorted((float(s), int(y)) for s, y in zip(scores, labels, strict=True))
+    return VennAbersCalibrator(
+        xs=tuple(p[0] for p in pairs),
+        ys=tuple(p[1] for p in pairs),
+        support_n=n,
+        score_min=pairs[0][0],
+        score_max=pairs[-1][0],
+    )
+
+
+def fit_shift_aware_beta(
+    probs: Sequence[float],
+    labels: Sequence[int],
+    *,
+    target_probs: Sequence[float] | None = None,
+    l2: float = 0.015,
+    steps: int = 320,
+) -> BetaCalibrator:
+    """Importance-weighted Beta calibration adapting to unlabeled target covariate shift."""
+    n = len(probs)
+    if n < 20 or len(set(labels)) < 2:
+        raise ValueError("need >=20 calibration samples spanning both classes")
+    src_l = [_logit(p) for p in probs]
+    if target_probs is not None and len(target_probs) >= 20:
+        tgt_l = [_logit(p) for p in target_probs]
+        m_s = sum(src_l) / n
+        sd_s = max(math.sqrt(sum((x - m_s) ** 2 for x in src_l) / n), 0.25)
+        m_t = sum(tgt_l) / len(tgt_l)
+        sd_t = max(math.sqrt(sum((x - m_t) ** 2 for x in tgt_l) / len(tgt_l)), 0.25)
+        raw_w = []
+        for x in src_l:
+            lt = -0.5 * ((x - m_t) / sd_t) ** 2 - math.log(sd_t)
+            ls = -0.5 * ((x - m_s) / sd_s) ** 2 - math.log(sd_s)
+            raw_w.append(max(0.25, min(4.0, math.exp(max(-4.0, min(4.0, lt - ls))))))
+        mean_w = sum(raw_w) / n
+        weights = [w / mean_w for w in raw_w]
+    else:
+        weights = [1.0] * n
+
+    a, b, c = 1.0, 1.0, 0.0
+    lr = 0.08
+    for _ in range(steps):
+        ga = gb = gc = 0.0
+        for pv, y, wt in zip(probs, labels, weights, strict=True):
+            p = _clip01(pv)
+            lp = math.log(p)
+            lnp = -math.log(1.0 - p)
+            err = (_sigmoid(a * lp + b * lnp + c) - int(y)) * wt
+            ga += err * lp
+            gb += err * lnp
+            gc += err
+        a -= lr * (ga / n + l2 * (a - 1.0))
+        b -= lr * (gb / n + l2 * (b - 1.0))
+        c -= lr * (gc / n)
+    return BetaCalibrator(
+        a=round(a, 6), b=round(b, 6), c=round(c, 6), support_n=n,
+        score_min=float(min(probs)), score_max=float(max(probs)),
+        method="shift_aware_beta" if target_probs is not None else "beta",
+    )
+
+
+def fit_calibration_ensemble(
+    scores: Sequence[float],
+    raw_probs: Sequence[float],
+    labels: Sequence[int],
+    *,
+    target_probs: Sequence[float] | None = None,
+) -> ShiftAwareEnsembleCalibrator:
+    """5-fold CV NLL-weighted ensemble of shift-aware Beta, Platt, and Venn-Abers."""
+    n = len(scores)
+    if n < 40 or n != len(raw_probs) or n != len(labels) or len(set(labels)) < 2:
+        raise ValueError("need >=40 matched samples spanning both classes")
+    nlls = [0.0, 0.0, 0.0]
+    folds = 5
+    for f in range(folds):
+        tr_idx = [i for i in range(n) if i % folds != f]
+        va_idx = [i for i in range(n) if i % folds == f]
+        if len({labels[i] for i in tr_idx}) < 2:
+            continue
+        fb = fit_shift_aware_beta([raw_probs[i] for i in tr_idx], [labels[i] for i in tr_idx])
+        fp = fit_platt([scores[i] for i in tr_idx], [labels[i] for i in tr_idx])
+        fv = fit_venn_abers([scores[i] for i in tr_idx], [labels[i] for i in tr_idx])
+        for i in va_idx:
+            y = int(labels[i])
+            for k, pk in enumerate((fb.predict(raw_probs[i]), fp.predict(scores[i]), fv.predict(scores[i]))):
+                pc = _clip01(pk)
+                nlls[k] -= y * math.log(pc) + (1 - y) * math.log(1.0 - pc)
+    min_n = min(nlls)
+    raw_w = [math.exp(max(-20.0, -0.5 * (v - min_n))) for v in nlls]
+    ws = tuple(rw / sum(raw_w) for rw in raw_w)
+    beta_f = fit_shift_aware_beta(raw_probs, labels, target_probs=target_probs)
+    platt_f = fit_platt(scores, labels)
+    va_f = fit_venn_abers(scores, labels)
+    return ShiftAwareEnsembleCalibrator(
+        weights=(round(ws[0], 4), round(ws[1], 4), round(ws[2], 4)),
+        beta=beta_f, platt=platt_f, venn_abers=va_f,
+        support_n=n, score_min=float(min(scores)), score_max=float(max(scores)),
+    )
+
+
+def adaptive_conformal_threshold(
+    scores: Sequence[float],
+    labels: Sequence[int],
+    *,
+    alpha: float = 0.10,
+    gamma: float = 0.05,
+) -> tuple[float, float]:
+    """Gibbs-Candes Adaptive Conformal Inference (ACI) returning (final_q, empirical_coverage)."""
+    if len(scores) < 10 or len(scores) != len(labels):
+        raise ValueError("need >=10 matched scores and labels")
+    a_t = alpha
+    hits = 0
+    window: list[float] = []
+    q_t = 1.0
+    for sc, y in zip(scores, labels, strict=True):
+        if len(window) >= 5:
+            q_t = conformal_threshold(window, alpha=max(0.01, min(0.99, a_t)))
+        err = 0.0 if abs(float(y) - float(sc)) <= q_t else 1.0
+        hits += int(err == 0.0)
+        window.append(abs(float(y) - float(sc)))
+        if len(window) > 128:
+            window.pop(0)
+        a_t = max(0.01, min(0.50, a_t + gamma * (alpha - err)))
+    return round(q_t, 4), round(hits / len(labels), 4)
+
+
+def group_conformal_thresholds(
+    nonconformity_by_group: dict[str, Sequence[float]],
+    *,
+    alpha: float = 0.10,
+) -> dict[str, float]:
+    """Group-conditional finite-sample split conformal quantiles (e.g., banking vs telecom)."""
+    return {
+        grp: round(conformal_threshold(vals, alpha=alpha), 4)
+        for grp, vals in sorted(nonconformity_by_group.items())
+        if len(vals) > 0
+    }
+
+
 def safe_calibrated_confidence(
     raw_score: float,
-    calibrator: PlattCalibrator | TemperatureCalibrator | BetaCalibrator | IsotonicCalibrator | None,
+    calibrator: (
+        PlattCalibrator
+        | TemperatureCalibrator
+        | BetaCalibrator
+        | IsotonicCalibrator
+        | VennAbersCalibrator
+        | ShiftAwareEnsembleCalibrator
+        | None
+    ),
     *,
     has_missing_primary: bool = False,
     has_stale: bool = False,
@@ -295,6 +522,15 @@ def safe_calibrated_confidence(
         }
 
     p = calibrator.predict(raw_score)
+    aleatoric = p * (1.0 - p)
+    epistemic = 0.0
+    interval: tuple[float, float] | None = None
+    if isinstance(calibrator, VennAbersCalibrator):
+        p, lo_va, hi_va = calibrator.predict_interval(raw_score)
+        epistemic = hi_va - lo_va
+        interval = (round(lo_va, 4), round(hi_va, 4))
+    elif isinstance(calibrator, ShiftAwareEnsembleCalibrator):
+        epistemic = calibrator.epistemic_spread(raw_score, raw_score=raw_score)
     reasons = []
     if has_missing_primary:
         p = 0.5 + 0.65 * (p - 0.5)
@@ -308,6 +544,9 @@ def safe_calibrated_confidence(
         "status": "CALIBRATED_DEGRADED" if reasons else "CALIBRATED",
         "method": calibrator.method,
         "support_n": calibrator.support_n,
+        "aleatoric_variance": round(aleatoric, 5),
+        "epistemic_uncertainty": round(epistemic, 5),
+        **({"probability_interval": list(interval)} if interval is not None else {}),
         "reasons": reasons,
         "degraded": bool(reasons),
     }

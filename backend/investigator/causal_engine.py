@@ -2029,11 +2029,14 @@ def run_bayesian_investigation(
     calibrator: Callable[[float], float] | None = None,
     allow_early_stop: bool = True,
     detect_latent_confounders: bool = True,
+    probe_costs: dict[EvidenceSourceKind, int] | None = None,
 ) -> dict[str, Any]:
     """Sequential Bayesian Value-of-Information (VOI) adaptive evidence investigator.
 
     Strictly read-only and budget-matched. Never peeks at unrequested probe lists' contents.
+    Supports custom unfamiliar `probe_costs` and emits an explicit `stopping_certificate`.
     """
+    cost_map = probe_costs if probe_costs is not None else PROBE_COSTS
     ref_now = (now or datetime.now(UTC)).astimezone(UTC)
     available_kinds = set(available_probes)
     collected: list[OperationalEvidenceRecord] = []
@@ -2042,6 +2045,8 @@ def run_bayesian_investigation(
     probes_used = 0
     cost_used = 0
     selection_trace: list[dict[str, Any]] = []
+    stop_kind = "BUDGET_EXHAUSTED"
+    stop_reason = "probe_or_cost_budget_reached"
 
     eligible_priors = [
         p for p in memory_priors
@@ -2055,7 +2060,7 @@ def run_bayesian_investigation(
 
     def _exec(kind: EvidenceSourceKind, eig: float, reason: str) -> bool:
         nonlocal probes_used, cost_used
-        cost = PROBE_COSTS[kind]
+        cost = int(cost_map.get(kind, PROBE_COSTS.get(kind, 2)))
         if kind not in available_kinds or kind in probed_set or probes_used >= max_probes or cost_used + cost > max_cost_units:
             return False
         probed_kinds.append(kind)
@@ -2081,7 +2086,10 @@ def run_bayesian_investigation(
         and interim.evidence_summary["unavailable"] == 0
     )
 
-    if not all_healthy:
+    if all_healthy:
+        stop_kind = "ALL_HEALTHY"
+        stop_reason = "fresh_health_clean_zero_degradation"
+    else:
         # Step 2: Observe dependency graph (cost 1) before attributing cascades or shared roots.
         if (
             "service_dependencies" in available_kinds
@@ -2093,27 +2101,36 @@ def run_bayesian_investigation(
                 detect_latent_confounders=detect_latent_confounders,
             )
 
-        # Step 3: Sequential VOI / Expected Information Gain loop.
+        # Step 3: Sequential VOI / Expected Information Gain per unit cost loop.
         while probes_used < max_probes and cost_used < max_cost_units:
             if allow_early_stop and _should_stop_adaptive(interim, collected, ref_now, available_kinds, probed_set):
+                fatal = {"ALL_EVIDENCE_STALE", "CORRUPTED_EVIDENCE_DIGEST", "CONFLICTING_EVIDENCE_IDENTITY", "CONFLICTING_DIRECT_MEASUREMENTS"}
+                if fatal.intersection(interim.abstention_reasons):
+                    stop_kind = "FATAL_INTEGRITY_CONFLICT"
+                    stop_reason = ",".join(sorted(fatal.intersection(interim.abstention_reasons)))
+                elif "UNOBSERVED_SHARED_DEPENDENCY" in interim.abstention_reasons:
+                    stop_kind = "SHARED_DEPENDENCY_UNRESOLVED"
+                    stop_reason = "unobserved_shared_dependency_no_pending_hint"
+                else:
+                    stop_kind = "ALL_ROOTS_CORROBORATED"
+                    stop_reason = "no_unresolved_degraded_services_remaining"
                 break
             beliefs, unresolved = _degraded_service_uncertainty(collected, ref_now, available_kinds, probed_set)
             affordable = [
                 k for k in _WITNESS_FOR_MECHANISM_KIND
-                if k in available_kinds and k not in probed_set and cost_used + PROBE_COSTS[k] <= max_cost_units
+                if k in available_kinds and k not in probed_set and cost_used + int(cost_map.get(k, PROBE_COSTS.get(k, 2))) <= max_cost_units
             ]
             if not affordable:
+                stop_kind = "NO_AFFORDABLE_DISCRIMINATOR"
+                stop_reason = "remaining_probes_exceed_cost_or_unavailable"
                 break
             if not unresolved and not allow_early_stop:
-                # Non-stopping ablation: exhaust remaining budget using uniform fallback order.
-                best_k = min(affordable, key=lambda k: (PROBE_COSTS[k], k))
+                best_k = min(affordable, key=lambda k: (int(cost_map.get(k, PROBE_COSTS.get(k, 2))), k))
                 _exec(best_k, 0.0, "nonstop_exhaust")
             else:
                 best_k = affordable[0]
-                best_key = (-1.0, -1.0, 0, "")
+                best_key = (-1, -1.0, -1.0, -1.0, 0, "")
                 for k in affordable:
-                    # Expected information gain across unresolved services:
-                    # P(probe k fires on >=1 unresolved service) -> Bernoulli entropy + expected resolved count.
                     no_fire = 1.0
                     exp_resolved = 0.0
                     max_p = 0.0
@@ -2125,11 +2142,23 @@ def run_bayesian_investigation(
                             max_p = p
                     q_fire = 1.0 - no_fire
                     eig = _binary_entropy(q_fire) + 1.25 * exp_resolved
-                    key = (round(max_p, 4), round(eig, 4), -PROBE_COSTS[k], k)
+                    c_k = max(1, int(cost_map.get(k, PROBE_COSTS.get(k, 2))))
+                    # Under default uniform costs (G8/G9 parity), max_p + eig preserves exact tie-breaking;
+                    # under custom heterogeneous costs, rank by uncertainty reduction per unit cost.
+                    use_ratio = probe_costs is not None
+                    hinted_tier = 1 if (use_ratio and max_p >= 0.80) else 0
+                    key = (
+                        hinted_tier,
+                        round(eig / c_k, 4) if use_ratio else round(max_p, 4),
+                        round(max_p, 4) if use_ratio else round(eig, 4),
+                        round(eig, 4),
+                        -c_k,
+                        k,
+                    )
                     if key > best_key:
                         best_key = key
                         best_k = k
-                _exec(best_k, best_key[1], "bayesian_voi")
+                _exec(best_k, best_key[3], "bayesian_voi_per_cost" if probe_costs is not None else "bayesian_voi")
             interim = analyze_operational_evidence(
                 collected, now=ref_now, onset_time=onset_time, calibrator=calibrator,
                 detect_latent_confounders=detect_latent_confounders,
@@ -2139,6 +2168,23 @@ def run_bayesian_investigation(
         collected, now=ref_now, onset_time=onset_time, calibrator=calibrator,
         detect_latent_confounders=detect_latent_confounders,
     )
+    _, final_unresolved = _degraded_service_uncertainty(collected, ref_now, available_kinds, probed_set)
+    exhaustive_cost = sum(int(cost_map.get(k, PROBE_COSTS.get(k, 2))) for k in available_kinds)
+    rem_affordable = sorted(
+        k for k in available_kinds - probed_set
+        if cost_used + int(cost_map.get(k, PROBE_COSTS.get(k, 2))) <= max_cost_units and probes_used < max_probes
+    )
+    stopping_certificate = {
+        "certificate_kind": stop_kind,
+        "reason": stop_reason,
+        "unresolved_services": final_unresolved,
+        "affordable_unprobed_kinds": rem_affordable,
+        "cost_used": cost_used,
+        "cost_budget": max_cost_units,
+        "cost_saved_vs_exhaustive": max(0, exhaustive_cost - cost_used),
+        "probes_used": probes_used,
+        "probe_budget": max_probes,
+    }
     memory_overridden = False
     if eligible_priors and final_report.root_causes:
         prior_faults = {p.fault_class for p in eligible_priors}
@@ -2150,6 +2196,7 @@ def run_bayesian_investigation(
         "report": final_report,
         "posterior": compute_causal_posterior(collected, final_report, now=ref_now),
         "receipt": compute_investigation_receipt(final_report, collected),
+        "stopping_certificate": stopping_certificate,
         "probes_used": probes_used,
         "probe_cost_units": cost_used,
         "probed_kinds": probed_kinds,

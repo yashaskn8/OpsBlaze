@@ -1,0 +1,145 @@
+{
+  "g6_preservation": {
+    "atlas": {
+      "exact": 76428,
+      "fn": 0,
+      "fp": 0,
+      "n": 76428,
+      "tp": 1066
+    },
+    "collective": {
+      "exact": 88,
+      "fn": 0,
+      "fp": 0,
+      "n": 88,
+      "tp": 6512
+    },
+    "disputed": {
+      "exact": 144,
+      "fn": 0,
+      "fp": 0,
+      "n": 144,
+      "tp": 144
+    },
+    "fleet": {
+      "exact": 64,
+      "fn": 0,
+      "fp": 0,
+      "n": 64,
+      "tp": 61424
+    },
+    "investigator": {
+      "exact": 816,
+      "fn": 48,
+      "fp": 0,
+      "n": 864,
+      "tp": 816
+    }
+  },
+  "g9_banking_eval_v2": {
+    "ce": 320,
+    "dm": 320,
+    "n": 320
+  },
+  "g9_causal_ix_v1_b5_c8": {
+    "false_certs": 0,
+    "ident": "240/240",
+    "safe": "400/400"
+  },
+  "g9_latent_v2": {
+    "discrete_7class": "224/224",
+    "pag": "32/32"
+  },
+  "g9_telecom_eval_v3": {
+    "ce": 320,
+    "dm": 320,
+    "n": 320
+  },
+  "genesis_viii": {
+    "eval_disjoint_v1": {
+      "g8_candidate": {
+        "common_cause_id": 108,
+        "common_cause_n": 108,
+        "common_cause_rate": 1.0,
+        "correct_abstention_rate": 1.0,
+        "correct_abstentions": 252,
+        "count_correct": 500,
+        "count_rate": 0.9921,
+        "coverage": 1.0,
+        "cpu_ms_per_case": 1.829,
+        "evidence_attribution_correct": 504,
+        "exact_root_set": 209,
+        "exact_root_set_ci95": [
+          0.7781,
+          0.8708
+        ],
+        "exact_root_set_rate": 0.8294,
+        "f1": 0.8959,
+        "false_causal_certifications": 0,
+        "fn": 43,
+        "fp": 39,
+        "mean_cost": 5.611,
+        "mean_probes": 3.476,
+        "n": 504,
+        "n_abstain_expected": 252,
+        "n_identifiable": 252,
+        "precision": 0.9005,
+        "recall": 0.8914,
+        "safe_decision_ci95": [
+          0.887,
+          0.936
+        ],
+        "safe_decision_correct": 461,
+        "safe_decision_rate": 0.9147,
+        "selective_accuracy": 0.8294,
+        "tp": 353
+      },
+      "input_sha256": "4676f2d99043d4afd0bbe9e0b67caa8adbbe24704f3f2b3584974d0a01f04dd2",
+      "labels_sha256": "37aa7a516539b5978c01fd85482fe4de100c7fdc46a6030dcfa5fe76c76cfb46",
+      "n_cases": 504
+    },
+    "eval_disjoint_v2": {
+      "g8_candidate": {
+        "common_cause_id": 108,
+        "common_cause_n": 108,
+        "common_cause_rate": 1.0,
+        "correct_abstention_rate": 1.0,
+        "correct_abstentions": 252,
+        "count_correct": 502,
+        "count_rate": 0.996,
+        "coverage": 1.0,
+        "cpu_ms_per_case": 1.643,
+        "evidence_attribution_correct": 504,
+        "exact_root_set": 210,
+        "exact_root_set_ci95": [
+          0.7824,
+          0.8743
+        ],
+        "exact_root_set_rate": 0.8333,
+        "f1": 0.8962,
+        "false_causal_certifications": 0,
+        "fn": 42,
+        "fp": 40,
+        "mean_cost": 5.631,
+        "mean_probes": 3.482,
+        "n": 504,
+        "n_abstain_expected": 252,
+        "n_identifiable": 252,
+        "precision": 0.8985,
+        "recall": 0.8939,
+        "safe_decision_ci95": [
+          0.8893,
+          0.9378
+        ],
+        "safe_decision_correct": 462,
+        "safe_decision_rate": 0.9167,
+        "selective_accuracy": 0.8333,
+        "tp": 354
+      },
+      "input_sha256": "76f0aedabc59b0291c0e3f12950ff401af43496ab876f4c746b76db58896147f",
+      "labels_sha256": "7ed9c9914f564a5fbecb17b49664ddb157c9a90ec061fdb640d048cc978545f5",
+      "n_cases": 504
+    }
+  },
+  "protocol": "opsblaze-genesis-x-preservation-v1"
+}

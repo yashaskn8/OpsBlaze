@@ -1293,3 +1293,60 @@ async def inspect_operational_incident(
 
     # Always hand off to human review (`NEEDS_REVIEW`); external execution remains disabled.
     return "ABSTAINED"
+
+
+def build_runtime_enrichment_summary(
+    report: InvestigationReport,
+    *,
+    tenant_id: str,
+    incident_id: str,
+    enable_g10_enrichment: bool = False,
+) -> dict[str, Any]:
+    """Opt-in, feature-gated Genesis X runtime envelope (non-executing, fail-closed).
+
+    Default `enable_g10_enrichment=False` keeps incumbent runtime paths completely unchanged.
+    When enabled, attaches common-cause geometry, leaf-first dependency-ordered recovery plan
+    (auto_execute=False), and uncalibrated fail-closed confidence status without ever
+    promoting models or dispatching mutations.
+    """
+    if not enable_g10_enrichment:
+        return {"enabled": False, "auto_execute": False, "promotion_eligible": False}
+    from backend.investigator.calibration import safe_calibrated_confidence
+    from backend.investigator.latent_discovery import classify_common_cause_structure
+    from backend.investigator.recovery_planner import build_recovery_plan
+
+    typed = {
+        rc["service"]: rc["fault_class"]
+        for rc in report.root_causes
+        if rc["fault_class"] != "application_failure"
+    }
+    degraded = sorted({
+        h.service for h in report.hypotheses
+        if h.role in {"ROOT_CAUSE", "SYMPTOM", "INSUFFICIENT_EVIDENCE"}
+    })
+    cc = classify_common_cause_structure(
+        degraded_services=degraded,
+        typed_local_faults=typed,
+        healthy_services=set(),
+        dependency_edges=[tuple(e) for e in report.dependency_edges],
+    )
+    plan = build_recovery_plan(report, tenant_id=tenant_id, incident_id=incident_id)
+    top_score = max((rc["ordinal_score"] for rc in report.root_causes), default=0.0)
+    conf = safe_calibrated_confidence(
+        top_score,
+        None,
+        has_stale="STALE_PRIMARY_TELEMETRY" in report.abstention_reasons or "ALL_EVIDENCE_STALE" in report.abstention_reasons,
+        has_contradiction="CONFLICTING_DIRECT_MEASUREMENTS" in report.abstention_reasons,
+        has_corrupted="CORRUPTED_EVIDENCE_DIGEST" in report.abstention_reasons,
+    )
+    return {
+        "enabled": True,
+        "common_cause_structure": cc,
+        "recovery_plan_id": plan.plan_id,
+        "recovery_plan_decision": plan.decision,
+        "recovery_plan_sha256": plan.plan_sha256,
+        "recovery_step_order": [s.target_service for s in plan.steps],
+        "calibrated_confidence": conf,
+        "auto_execute": False,
+        "promotion_eligible": False,
+    }
