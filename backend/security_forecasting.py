@@ -571,3 +571,25 @@ def forecast_event_risk(
         "horizons": horizon_reports,
         "promotion_eligible": False,
     }
+
+
+def predict_incident_onsets(
+    values: list[float | None],
+    *,
+    event_threshold: float,
+    peer_values: list[float | None] | None = None,
+    step_minutes: int = 5,
+    horizons: tuple[int, ...] = (1, 3, 6, 12),
+    period_slots: int = 288,
+) -> dict[str, Any]:
+    """Runtime entrypoint to Genesis IX regime-separated onset & continuation prediction."""
+    from backend.investigator.predictive_engine import predict_incident_risks
+
+    return predict_incident_risks(
+        values,
+        event_threshold=event_threshold,
+        peer_series=peer_values,
+        step_minutes=step_minutes,
+        horizons=horizons,
+        period_slots=period_slots,
+    )

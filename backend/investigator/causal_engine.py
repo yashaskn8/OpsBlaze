@@ -46,10 +46,17 @@ FaultClass = Literal[
     "replication_failure",
     "settlement_delay",
     "distributed_txn_inconsistency",
+    "payment_authorization_failure",
+    "ledger_inconsistency",
+    "reconciliation_mismatch",
+    "duplicate_processing",
     "packet_loss",
     "link_degradation",
     "routing_instability",
     "dns_failure",
+    "control_data_plane_inconsistency",
+    "network_congestion",
+    "intermittent_connectivity",
     "sqlite_schema",
     "postgres_schema",
     "service_process_stopped",
@@ -85,110 +92,9 @@ FIXED_PROBE_ORDER: tuple[EvidenceSourceKind, ...] = (
     "distributed_traces",
 )
 
-RECOVERY_TEMPLATES: dict[str, dict[str, Any]] = {
-    "application_failure": {
-        "action_objective": "Inspect application error traces and perform controlled restart or rollback of degraded service",
-        "required_authorization": "Human operator approval (distinct reviewer required before mutation)",
-        "rollback_plan": "Restore previous known-good container/process release and verify error budget",
-        "postcondition_checks": [
-            "Independent HTTP /health and /health/ready return 200 across stability window",
-            "Application ERROR log ratio drops below 1% on fresh traffic",
-        ],
-    },
-    "dependency_unavailable": {
-        "action_objective": "Restore unavailable downstream dependency process/endpoint and validate upstream circuit recovery",
-        "required_authorization": "Human operator approval for affected dependency service",
-        "rollback_plan": "Maintain fail-closed degradation on callers; do not bypass auth/isolation checks",
-        "postcondition_checks": [
-            "Downstream dependency /health returns 200 independently",
-            "Upstream caller /health/ready and error rate recover over stability window",
-        ],
-    },
-    "configuration_mismatch": {
-        "action_objective": "Reconcile drifted or mismatched runtime configuration back to pinned valid revision",
-        "required_authorization": "Human operator and configuration owner approval with exact diff review",
-        "rollback_plan": "Retain signed pre-change configuration snapshot for immediate revert",
-        "postcondition_checks": [
-            "Observed runtime config/version matches pinned revision",
-            "Service /health/ready == 200 with zero config-error logs over stability window",
-        ],
-    },
-    "resource_pressure": {
-        "action_objective": "Relieve CPU, memory, connection-pool, or worker-queue saturation through bounded shedding or scaling",
-        "required_authorization": "Human operator approval within capacity policy bounds",
-        "rollback_plan": "Revert concurrency/pool adjustments if downstream saturation increases",
-        "postcondition_checks": [
-            "Queue depth and pool/CPU/memory utilization drop below 75% across stability window",
-            "Request latency p95 returns within baseline envelope",
-        ],
-    },
-    "database_contention": {
-        "action_objective": "Clear blocking database lock contention or rebalance connection pool without destructive data loss",
-        "required_authorization": "Human operator and DBA approval with query/lock inspection",
-        "rollback_plan": "Preserve transaction integrity; avoid force-restarting primary without backup verification",
-        "postcondition_checks": [
-            "PostgreSQL pg_stat_activity waiting lock count == 0 and ungranted pg_locks == 0",
-            "Dependent service /health/ready == 200 and query latency normalizes across stability window",
-        ],
-    },
-    "service_process_stopped": {
-        "action_objective": "Review the supervisor exit record before proposing a controlled restart",
-        "required_authorization": "Human operator approval before changing service state",
-        "rollback_plan": "Use the existing service rollback procedure if restart fails",
-        "postcondition_checks": ["Independent supervisor and service readiness agree in a fresh observation"],
-    },
-    "replication_failure": {
-        "action_objective": "Inspect replica WAL lag, replication slot health, and primary connectivity before controlled resync",
-        "required_authorization": "Human operator and database owner approval before failover or resync",
-        "rollback_plan": "Preserve primary write integrity and retain WAL segments until replica catches up",
-        "postcondition_checks": ["Replication lag returns within RPO threshold and replica health returns 200"],
-    },
-    "settlement_delay": {
-        "action_objective": "Inspect settlement batch backlog, clearing window locks, and downstream payment rail latency",
-        "required_authorization": "Human operator and payments operations approval before replay or reroute",
-        "rollback_plan": "Maintain idempotent batch checkpoints; avoid duplicate settlement submission",
-        "postcondition_checks": ["Pending settlement queue clears within SLA and zero reconciliation mismatches remain"],
-    },
-    "distributed_txn_inconsistency": {
-        "action_objective": "Audit two-phase commit coordinator logs and idempotency ledgers to reconcile pending transactions",
-        "required_authorization": "Human operator and ledger owner approval before compensating transactions",
-        "rollback_plan": "Quarantine ambiguous txn IDs for manual reconciliation; never drop committed records",
-        "postcondition_checks": ["Zero unresolved prepared/divergent transactions across coordinator and participants"],
-    },
-    "packet_loss": {
-        "action_objective": "Inspect interface drop counters, transit path congestion, and peer RTT/loss probes",
-        "required_authorization": "Human operator and network owner approval before traffic draining or reroute",
-        "rollback_plan": "Restore original routing weights if alternate path exhibits higher loss or congestion",
-        "postcondition_checks": ["Sustained packet loss ratio drops below 1% across consecutive probe intervals"],
-    },
-    "link_degradation": {
-        "action_objective": "Validate physical/virtual link error counters, jitter, and duplex/MTU configuration",
-        "required_authorization": "Human operator and network owner approval before link drain or failover",
-        "rollback_plan": "Re-enable primary link only after sustained clean error-counter window",
-        "postcondition_checks": ["RTT jitter, throughput, and interface error rate return within baseline"],
-    },
-    "routing_instability": {
-        "action_objective": "Inspect BGP/IGP session flaps, prefix churn, and next-hop convergence state",
-        "required_authorization": "Human operator and network owner approval before route dampening or policy revert",
-        "rollback_plan": "Keep last verified route policy snapshot ready for immediate rollback",
-        "postcondition_checks": ["Routing adjacencies remain stable with zero unexpected prefix withdrawals"],
-    },
-    "dns_failure": {
-        "action_objective": "Verify authoritative/recursive resolver health, SERVFAIL rates, and zone serial alignment",
-        "required_authorization": "Human operator and DNS owner approval before resolver failover or zone reload",
-        "rollback_plan": "Retain signed previous zone revision and avoid clearing healthy negative caches abruptly",
-        "postcondition_checks": ["Resolver lookup success exceeds 99.9% and SERVFAIL ratio drops below 0.1%"],
-    },
-}
+from backend.investigator.recovery_planner import RECOVERY_TEMPLATES
 
 _SCHEMA_CAUSES: dict[str, FaultClass] = {"sqlite": "sqlite_schema", "postgres": "postgres_schema"}
-for _cause in _SCHEMA_CAUSES.values():
-    RECOVERY_TEMPLATES[_cause] = {
-        "action_objective": "Review required schema and migration history with the database owner",
-        "required_authorization": "Human operator and database owner approval before any schema change",
-        "rollback_plan": "Require a verified backup and a revision-specific rollback before migration",
-        "postcondition_checks": ["Required schema is present and independent service readiness recovers"],
-    }
 
 
 @dataclass(frozen=True)
@@ -485,10 +391,17 @@ def _infer_service_fault_signals(
         "replication_failure": [],
         "settlement_delay": [],
         "distributed_txn_inconsistency": [],
+        "payment_authorization_failure": [],
+        "ledger_inconsistency": [],
+        "reconciliation_mismatch": [],
+        "duplicate_processing": [],
         "packet_loss": [],
         "link_degradation": [],
         "routing_instability": [],
         "dns_failure": [],
+        "control_data_plane_inconsistency": [],
+        "network_congestion": [],
+        "intermittent_connectivity": [],
         "sqlite_schema": [],
         "postgres_schema": [],
         "service_process_stopped": [],
@@ -559,9 +472,12 @@ def _infer_service_fault_signals(
         "application_failure": 3.5, "configuration_mismatch": 3.5,
         "database_contention": 2.5, "resource_pressure": 3.0,
         "replication_failure": 4.5, "settlement_delay": 4.5,
-        "distributed_txn_inconsistency": 4.5, "packet_loss": 4.5,
+        "distributed_txn_inconsistency": 4.5, "payment_authorization_failure": 4.5,
+        "ledger_inconsistency": 4.5, "reconciliation_mismatch": 4.5,
+        "duplicate_processing": 4.5, "packet_loss": 4.5,
         "link_degradation": 4.5, "routing_instability": 4.5,
-        "dns_failure": 4.5,
+        "dns_failure": 4.5, "control_data_plane_inconsistency": 4.5,
+        "network_congestion": 4.5, "intermittent_connectivity": 4.5,
     }
     log_signals: set[FaultClass] = set()
     for rec in by_kind.get("application_logs", []):
@@ -583,20 +499,34 @@ def _infer_service_fault_signals(
             found: set[FaultClass] = set()
             remote_symptom = False
             for cat in cats:
-                if any(tok in cat for tok in ("replication", "wal_lag", "replica_lag")):
+                if any(tok in cat for tok in ("replication", "wal_lag", "replica_lag", "slot_inactive")):
                     found.add("replication_failure")
-                elif any(tok in cat for tok in ("settlement", "clearing_delay", "batch_delay")):
+                elif any(tok in cat for tok in ("settlement", "clearing_delay", "batch_delay", "cutover_miss")):
                     found.add("settlement_delay")
                 elif any(tok in cat for tok in ("txn_inconsisten", "2pc", "distributed_txn", "commit_mismatch")):
                     found.add("distributed_txn_inconsistency")
-                elif any(tok in cat for tok in ("bgp", "route_flap", "routing", "ospf", "next_hop")):
+                elif any(tok in cat for tok in ("ledger_mismatch", "balance_drift", "checksum_fail", "double_entry")):
+                    found.add("ledger_inconsistency")
+                elif any(tok in cat for tok in ("reconcil", "unmatched_entry", "break_count")):
+                    found.add("reconciliation_mismatch")
+                elif any(tok in cat for tok in ("duplicate_txn", "idempotency_conflict", "replay_collision")):
+                    found.add("duplicate_processing")
+                elif any(tok in cat for tok in ("auth_decline", "authz_reject", "payment_auth", "token_invalid")):
+                    found.add("payment_authorization_failure")
+                elif any(tok in cat for tok in ("fib_mismatch", "rib_fib", "plane_diverg", "control_data")):
+                    found.add("control_data_plane_inconsistency")
+                elif any(tok in cat for tok in ("bgp", "route_flap", "routing", "ospf", "prefix_withdraw", "next_hop")):
                     found.add("routing_instability")
                 elif any(tok in cat for tok in ("dns", "servfail", "nxdomain", "resolver_timeout")):
                     found.add("dns_failure")
-                elif any(tok in cat for tok in ("packet_loss", "pkt_loss")):
+                elif any(tok in cat for tok in ("congestion", "buffer_full", "ecn_mark", "queue_drop")):
+                    found.add("network_congestion")
+                elif any(tok in cat for tok in ("packet_loss", "pkt_loss", "drop_rate")):
                     found.add("packet_loss")
-                elif any(tok in cat for tok in ("link_deg", "link_down", "jitter", "rtt_spike")):
+                elif any(tok in cat for tok in ("link_deg", "link_down", "jitter", "rtt_spike", "crc_error")):
                     found.add("link_degradation")
+                elif any(tok in cat for tok in ("intermittent", "reachability_loss")):
+                    found.add("intermittent_connectivity")
                 elif any(tok in cat for tok in ("config", "schema", "version", "mismatch")):
                     found.add("configuration_mismatch")
                 elif any(tok in cat for tok in ("lock", "deadlock", "db_timeout", "postgres", "sql")):
@@ -615,7 +545,10 @@ def _infer_service_fault_signals(
     # Only domain-specific typed log faults count as direct local evidence alongside DB/config/resource.
     domain_log_faults = log_signals & {
         "replication_failure", "settlement_delay", "distributed_txn_inconsistency",
-        "routing_instability", "dns_failure", "packet_loss", "link_degradation",
+        "payment_authorization_failure", "ledger_inconsistency", "reconciliation_mismatch",
+        "duplicate_processing", "routing_instability", "dns_failure",
+        "control_data_plane_inconsistency", "network_congestion", "packet_loss",
+        "link_degradation", "intermittent_connectivity",
     }
 
     # These aggregate probe snapshots have no independent-event identity;
@@ -711,11 +644,15 @@ def _infer_service_fault_signals(
             if (not isinstance(indicator, str) or not _finite_observed_number(value) or value < 2.5):
                 continue
             name = indicator.lower()
-            if any(token in name for token in ("packet_loss", "pkt_loss", "loss_ratio")):
+            if any(token in name for token in ("packet_loss", "pkt_loss", "loss_ratio", "drop_rate")):
                 cause = "packet_loss"
-            elif any(token in name for token in ("link_deg", "jitter", "rtt_spike", "bandwidth_drop")):
+            elif any(token in name for token in ("link_deg", "jitter", "rtt_spike", "bandwidth_drop", "crc_error")):
                 cause = "link_degradation"
-            elif any(token in name for token in ("route_flap", "bgp")):
+            elif any(token in name for token in ("congestion", "buffer_full", "ecn_mark", "queue_drop")):
+                cause = "network_congestion"
+            elif any(token in name for token in ("intermittent", "reachability_loss")):
+                cause = "intermittent_connectivity"
+            elif any(token in name for token in ("route_flap", "bgp", "prefix_withdraw")):
                 cause = "routing_instability"
             elif any(token in name for token in ("dns_err", "servfail")):
                 cause = "dns_failure"
@@ -733,15 +670,13 @@ def _infer_service_fault_signals(
         if mechanisms:
             for cause, value in mechanisms.items():
                 fault_support[cause].append(rec.evidence_id)
-                boost = 4.0 if cause in {
-                    "packet_loss", "link_degradation", "routing_instability",
-                    "dns_failure", "replication_failure", "settlement_delay",
-                } else min(3.5, value * 0.4)
+                _dom_metric_faults = {
+                    "packet_loss", "link_degradation", "network_congestion", "intermittent_connectivity",
+                    "routing_instability", "dns_failure", "replication_failure", "settlement_delay",
+                }
+                boost = 4.0 if cause in _dom_metric_faults else min(3.5, value * 0.4)
                 metric_strength[cause] = max(metric_strength.get(cause, 0.0), boost)
-                if cause in {
-                    "packet_loss", "link_degradation", "routing_instability",
-                    "dns_failure", "replication_failure", "settlement_delay",
-                }:
+                if cause in _dom_metric_faults:
                     direct_faults.add(cause)
         else:
             # Unexplained degradation cannot justify a typed recovery.
@@ -1695,9 +1630,14 @@ def health_witnesses(records: Sequence[OperationalEvidenceRecord], now: datetime
         if any(token in error for token in (
             "dns", "servfail", "nxdomain", "bgp", "routing", "route flap",
             "replication", "wal ", "settlement", "txn mismatch", "2pc", "distributed txn",
+            "ledger", "balance drift", "reconcil", "duplicate txn", "idempotency",
+            "auth decline", "payment auth", "fib mismatch", "rib", "plane diverg",
         )):
             wanted.add("application_logs")
-        if any(token in error for token in ("packet loss", "pkt_loss", "link deg", "jitter", "rtt spike")):
+        if any(token in error for token in (
+            "packet loss", "pkt_loss", "link deg", "jitter", "rtt spike",
+            "congestion", "buffer full", "ecn", "intermittent", "flap", "crc error",
+        )):
             wanted.add("timeseries_metrics")
     return wanted
 
@@ -1709,10 +1649,17 @@ _DIRECT_MECHANISM_KINDS: dict[str, frozenset[EvidenceSourceKind]] = {
     "replication_failure": frozenset({"application_logs", "timeseries_metrics"}),
     "settlement_delay": frozenset({"application_logs", "timeseries_metrics"}),
     "distributed_txn_inconsistency": frozenset({"application_logs"}),
+    "payment_authorization_failure": frozenset({"application_logs"}),
+    "ledger_inconsistency": frozenset({"application_logs", "postgresql_observation"}),
+    "reconciliation_mismatch": frozenset({"application_logs"}),
+    "duplicate_processing": frozenset({"application_logs"}),
     "routing_instability": frozenset({"application_logs", "timeseries_metrics"}),
     "dns_failure": frozenset({"application_logs", "timeseries_metrics"}),
+    "control_data_plane_inconsistency": frozenset({"application_logs", "deployment_config_change"}),
     "packet_loss": frozenset({"timeseries_metrics", "application_logs"}),
     "link_degradation": frozenset({"timeseries_metrics", "application_logs"}),
+    "network_congestion": frozenset({"timeseries_metrics", "resource_queue_metrics", "application_logs"}),
+    "intermittent_connectivity": frozenset({"timeseries_metrics", "application_logs"}),
     "sqlite_schema": frozenset({"runtime_diagnostics"}),
     "postgres_schema": frozenset({"runtime_diagnostics"}),
     "service_process_stopped": frozenset({"runtime_diagnostics"}),
@@ -2330,4 +2277,127 @@ def run_evidence_driven_investigation(
         "eligible_memory_ids": [p.memory_id for p in eligible_priors],
         "rejected_memory_ids": rejected_prior_ids,
         "memory_overridden_by_fresh_evidence": memory_overridden,
+    }
+
+
+def run_unified_investigation(
+    *,
+    available_probes: dict[EvidenceSourceKind, list[OperationalEvidenceRecord]],
+    tenant_id: str,
+    incident_id: str,
+    domain: Literal["generic", "banking", "telecom"] = "generic",
+    max_probes: int = 4,
+    max_cost_units: int = 8,
+    batched_snapshot_kinds: tuple[EvidenceSourceKind, ...] = (),
+    confidence_calibrator: Any = None,
+    memory_priors: Sequence[ValidatedExperiencePrior] = (),
+    service_archetype: str = "generic",
+    now: datetime | None = None,
+) -> dict[str, Any]:
+    """Genesis IX unified end-to-end read-only intelligence pipeline.
+
+    Telemetry -> validated evidence -> adaptive Bayesian VOI acquisition ->
+    latent common-cause classification -> domain invariant reasoning ->
+    calibrated uncertainty (fail-closed) -> dependency-ordered recovery plan ->
+    tamper-evident receipt. Never auto-executes or promotes policy.
+    """
+    from backend.investigator.calibration import safe_calibrated_confidence
+    from backend.investigator.domain_models import evaluate_banking_domain, evaluate_telecom_domain
+    from backend.investigator.latent_discovery import classify_common_cause_structure
+    from backend.investigator.recovery_planner import build_recovery_plan
+
+    ref_now = (now or datetime.now(UTC)).astimezone(UTC)
+    if batched_snapshot_kinds:
+        # Cost-honest batched snapshot: charges exact sum of every included probe cost (zero free probes!).
+        batch = [k for k in dict.fromkeys(batched_snapshot_kinds) if k in available_probes]
+        batch_cost = sum(PROBE_COSTS[k] for k in batch)
+        if len(batch) > max_probes or batch_cost > max_cost_units:
+            raise ValueError("batched_snapshot_kinds exceeds declared probe/cost budget")
+        collected = [r for k in batch for r in available_probes[k]]
+        report = analyze_operational_evidence(collected, now=ref_now, detect_latent_confounders=True)
+        bayesian = {
+            "strategy": "COST_HONEST_BATCHED_SNAPSHOT",
+            "report": report,
+            "posterior": compute_causal_posterior(collected, report, now=ref_now),
+            "receipt": compute_investigation_receipt(report, collected),
+            "probes_used": len(batch),
+            "probe_cost_units": batch_cost,
+            "probed_kinds": batch,
+            "eligible_memory_ids": [],
+            "rejected_memory_ids": [],
+            "memory_overridden_by_fresh_evidence": False,
+        }
+    else:
+        bayesian = run_bayesian_investigation(
+            available_probes=available_probes,
+            max_probes=max_probes,
+            max_cost_units=max_cost_units,
+            tenant_id=tenant_id,
+            service_archetype=service_archetype,
+            memory_priors=memory_priors,
+            now=ref_now,
+        )
+        collected = [r for k in bayesian["probed_kinds"] for r in available_probes.get(k, ())]
+        report = bayesian["report"]
+
+    # Hidden common-cause structure classification.
+    typed_roots = {
+        rc["service"]: rc["fault_class"]
+        for rc in report.root_causes
+        if rc["fault_class"] != "application_failure"
+    }
+    degraded_svcs = sorted({
+        r.target_service for r in collected
+        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
+        and r.freshness(ref_now) == "FRESH"
+        and r.source_kind == "service_health"
+        and _health_outcome(r, ref_now) in {"DEGRADED", "UNREACHABLE"}
+    })
+    healthy_svcs = {
+        r.target_service for r in collected
+        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
+        and r.freshness(ref_now) == "FRESH"
+        and r.source_kind == "service_health"
+        and _health_outcome(r, ref_now) == "HEALTHY"
+    }
+    unavail_svcs = {
+        r.target_service for r in collected
+        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
+        and r.source_kind == "service_health"
+        and r.availability in {"UNAVAILABLE", "MISSING"}
+    }
+    common_cause = classify_common_cause_structure(
+        degraded_services=degraded_svcs,
+        typed_local_faults=typed_roots,
+        healthy_services=healthy_svcs,
+        dependency_edges=[tuple(e) for e in report.dependency_edges],
+        unavailable_services=unavail_svcs,
+    )
+
+    domain_analysis: dict[str, Any] | None = None
+    if domain == "banking":
+        domain_analysis = evaluate_banking_domain(collected, now=ref_now)
+    elif domain == "telecom":
+        domain_analysis = evaluate_telecom_domain(collected, now=ref_now)
+
+    # Fail-closed calibrated confidence (never invents probabilities without a qualified calibrator).
+    summary = report.evidence_summary
+    top_score = max((rc["ordinal_score"] for rc in report.root_causes), default=0.0)
+    confidence = safe_calibrated_confidence(
+        top_score,
+        confidence_calibrator,
+        has_missing_primary=bool(summary.get("missing", 0) or summary.get("unavailable", 0)),
+        has_stale=bool(summary.get("stale", 0)),
+        has_contradiction="CONFLICTING_DIRECT_MEASUREMENTS" in report.abstention_reasons,
+        has_corrupted=bool(summary.get("corrupted", 0)),
+    )
+    recovery_plan = build_recovery_plan(report, tenant_id=tenant_id, incident_id=incident_id)
+    return {
+        **bayesian,
+        "common_cause_structure": common_cause,
+        "domain_analysis": domain_analysis,
+        "calibrated_confidence": confidence,
+        "recovery_plan": recovery_plan,
+        "promotion_eligible": False,
+        "auto_execute": False,
     }

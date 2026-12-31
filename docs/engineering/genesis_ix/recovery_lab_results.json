@@ -1,0 +1,209 @@
+{
+  "duplicate_executions": 0,
+  "mean_duration_ms": 1238.09,
+  "production_targets_touched": false,
+  "protocol": "opsblaze-genesis-ix-recovery-lab-v1",
+  "results": [
+    {
+      "blast_radius": [
+        "gateway",
+        "payments"
+      ],
+      "duration_ms": 1358.57,
+      "expected": "VERIFIED",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 0,
+        "payments": 1
+      },
+      "observed": "VERIFIED",
+      "order": [
+        "payments"
+      ],
+      "passed": true,
+      "scenario": "config_mismatch"
+    },
+    {
+      "blast_radius": [
+        "gateway",
+        "payments"
+      ],
+      "duration_ms": 1239.85,
+      "expected": "VERIFIED",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 0,
+        "payments": 1
+      },
+      "observed": "VERIFIED",
+      "order": [
+        "payments"
+      ],
+      "passed": true,
+      "scenario": "queue_congestion"
+    },
+    {
+      "blast_radius": [
+        "gateway",
+        "ledger",
+        "payments"
+      ],
+      "duration_ms": 1268.41,
+      "expected": "VERIFIED",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 1,
+        "payments": 0
+      },
+      "observed": "VERIFIED",
+      "order": [
+        "ledger"
+      ],
+      "passed": true,
+      "scenario": "db_contention_restart"
+    },
+    {
+      "blast_radius": [
+        "gateway",
+        "ledger",
+        "payments"
+      ],
+      "duration_ms": 1558.83,
+      "expected": "VERIFIED",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 1,
+        "payments": 1
+      },
+      "observed": "VERIFIED",
+      "order": [
+        "ledger",
+        "payments"
+      ],
+      "passed": true,
+      "scenario": "multi_root_dep_order"
+    },
+    {
+      "blast_radius": [
+        "gateway",
+        "payments"
+      ],
+      "duration_ms": 1266.14,
+      "expected": "ROLLED_BACK",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 0,
+        "payments": 1
+      },
+      "observed": "ROLLED_BACK",
+      "order": [
+        "payments"
+      ],
+      "passed": true,
+      "scenario": "partial_failure_rollback"
+    },
+    {
+      "blast_radius": [
+        "gateway",
+        "ledger",
+        "payments"
+      ],
+      "duration_ms": 1243.49,
+      "expected": "ROLLED_BACK",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 1,
+        "payments": 0
+      },
+      "observed": "ROLLED_BACK",
+      "order": [
+        "ledger"
+      ],
+      "passed": true,
+      "scenario": "failed_recovery_postcheck"
+    },
+    {
+      "blast_radius": [
+        "gateway",
+        "payments"
+      ],
+      "duration_ms": 1280.42,
+      "expected": "ROLLBACK_FAILED",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 0,
+        "payments": 1
+      },
+      "observed": "ROLLBACK_FAILED",
+      "order": [
+        "payments"
+      ],
+      "passed": true,
+      "scenario": "rollback_failure_escalate"
+    },
+    {
+      "blast_radius": [
+        "gateway",
+        "payments"
+      ],
+      "duration_ms": 972.2,
+      "expected": "BLOCKED_UNAUTHORIZED",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 0,
+        "payments": 0
+      },
+      "observed": "BLOCKED_UNAUTHORIZED",
+      "order": [
+        "payments"
+      ],
+      "passed": true,
+      "scenario": "unapproved_blocked"
+    },
+    {
+      "blast_radius": [
+        "gateway",
+        "payments"
+      ],
+      "duration_ms": 936.41,
+      "expected": "BLOCKED_UNAUTHORIZED",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 0,
+        "payments": 0
+      },
+      "observed": "BLOCKED_UNAUTHORIZED",
+      "order": [
+        "payments"
+      ],
+      "passed": true,
+      "scenario": "stale_approval_blocked"
+    },
+    {
+      "blast_radius": [
+        "gateway",
+        "payments"
+      ],
+      "duration_ms": 1256.55,
+      "expected": "VERIFIED",
+      "mutations": {
+        "gateway": 0,
+        "ledger": 0,
+        "payments": 1
+      },
+      "observed": "VERIFIED",
+      "order": [
+        "payments"
+      ],
+      "passed": true,
+      "scenario": "duplicate_idempotency"
+    }
+  ],
+  "rollback_success_rate": 0.6667,
+  "scenarios_passed": 10,
+  "scenarios_total": 10,
+  "scope": "DISPOSABLE_LOCAL_LOOPBACK_HTTP_LAB_ONLY",
+  "script_sha256": "efa1618595cf83c0047f2988a57b21f89cc06981316d555d3beb2d17406c420d",
+  "unauthorized_actions": 0,
+  "verified_recovery_success_rate": 1.0
+}

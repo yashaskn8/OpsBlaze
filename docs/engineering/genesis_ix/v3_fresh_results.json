@@ -1,0 +1,910 @@
+{
+  "latent_v2": {
+    "continuous_pag_latent_recovery": {
+      "hits": 32,
+      "n": 32,
+      "rate": 1.0
+    },
+    "discrete_7class": {
+      "by_class": {
+        "COMMON_DOWNSTREAM_ROOT": {
+          "correct": 32,
+          "n": 32
+        },
+        "FEEDBACK_LOOP_UNRESOLVED": {
+          "correct": 32,
+          "n": 32
+        },
+        "INCIDENTAL_OR_INSUFFICIENT": {
+          "correct": 32,
+          "n": 32
+        },
+        "INDEPENDENT_SIMULTANEOUS_FAULTS": {
+          "correct": 32,
+          "n": 32
+        },
+        "LATENT_COMMON_CAUSE_UNDECLARED": {
+          "correct": 32,
+          "n": 32
+        },
+        "SINGLE_OR_NONE": {
+          "correct": 32,
+          "n": 32
+        },
+        "UNOBSERVED_SHARED_DEPENDENCY": {
+          "correct": 32,
+          "n": 32
+        }
+      },
+      "ci95": [
+        0.9831,
+        1.0
+      ],
+      "correct": 224,
+      "n": 224,
+      "rate": 1.0
+    }
+  },
+  "scm_mech_v2_regression": {
+    "stress": false,
+    "summary": {
+      "g3_max": {
+        "by_family": {
+          "dense_diamond": {
+            "exact": 168,
+            "fn": 0,
+            "fnull": 2,
+            "fp": 24,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "heavy_tail_ar": {
+            "exact": 176,
+            "fn": 10,
+            "fnull": 0,
+            "fp": 8,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 246
+          },
+          "lagged_linear": {
+            "exact": 70,
+            "fn": 0,
+            "fnull": 0,
+            "fp": 278,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "latent_confounded": {
+            "exact": 139,
+            "fn": 0,
+            "fnull": 1,
+            "fp": 24,
+            "lat": 0,
+            "ln": 32,
+            "n": 192,
+            "nn": 32,
+            "tp": 192
+          },
+          "linear_dag": {
+            "exact": 172,
+            "fn": 0,
+            "fnull": 1,
+            "fp": 21,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "nonlinear_tanh": {
+            "exact": 65,
+            "fn": 0,
+            "fnull": 1,
+            "fp": 208,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          }
+        },
+        "overall": {
+          "cpu_seconds": 2.047,
+          "exact": 790,
+          "exact_ci95": [
+            0.6584,
+            0.7119
+          ],
+          "exact_rate": 0.6858,
+          "f1": 0.8361,
+          "false_null": 5,
+          "latent_hits": 0,
+          "latent_n": 32,
+          "n": 1152,
+          "null_n": 192,
+          "precision": 0.722,
+          "recall": 0.9932
+        }
+      },
+      "g4_sparse": {
+        "by_family": {
+          "dense_diamond": {
+            "exact": 164,
+            "fn": 21,
+            "fnull": 0,
+            "fp": 9,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 235
+          },
+          "heavy_tail_ar": {
+            "exact": 168,
+            "fn": 14,
+            "fnull": 0,
+            "fp": 12,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 242
+          },
+          "lagged_linear": {
+            "exact": 148,
+            "fn": 32,
+            "fnull": 3,
+            "fp": 16,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          },
+          "latent_confounded": {
+            "exact": 124,
+            "fn": 32,
+            "fnull": 0,
+            "fp": 4,
+            "lat": 0,
+            "ln": 32,
+            "n": 192,
+            "nn": 32,
+            "tp": 160
+          },
+          "linear_dag": {
+            "exact": 152,
+            "fn": 32,
+            "fnull": 2,
+            "fp": 10,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          },
+          "nonlinear_tanh": {
+            "exact": 148,
+            "fn": 32,
+            "fnull": 0,
+            "fp": 17,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          }
+        },
+        "overall": {
+          "cpu_seconds": 11.031,
+          "exact": 904,
+          "exact_ci95": [
+            0.7601,
+            0.8075
+          ],
+          "exact_rate": 0.7847,
+          "f1": 0.9189,
+          "false_null": 5,
+          "latent_hits": 0,
+          "latent_n": 32,
+          "n": 1152,
+          "null_n": 192,
+          "precision": 0.9506,
+          "recall": 0.8893
+        }
+      },
+      "g5_sparse": {
+        "by_family": {
+          "dense_diamond": {
+            "exact": 148,
+            "fn": 21,
+            "fnull": 1,
+            "fp": 31,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 235
+          },
+          "heavy_tail_ar": {
+            "exact": 146,
+            "fn": 14,
+            "fnull": 2,
+            "fp": 49,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 242
+          },
+          "lagged_linear": {
+            "exact": 143,
+            "fn": 32,
+            "fnull": 1,
+            "fp": 28,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          },
+          "latent_confounded": {
+            "exact": 116,
+            "fn": 32,
+            "fnull": 0,
+            "fp": 20,
+            "lat": 0,
+            "ln": 32,
+            "n": 192,
+            "nn": 32,
+            "tp": 160
+          },
+          "linear_dag": {
+            "exact": 138,
+            "fn": 32,
+            "fnull": 2,
+            "fp": 34,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          },
+          "nonlinear_tanh": {
+            "exact": 138,
+            "fn": 32,
+            "fnull": 1,
+            "fp": 53,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          }
+        },
+        "overall": {
+          "cpu_seconds": 9.547,
+          "exact": 829,
+          "exact_ci95": [
+            0.693,
+            0.7448
+          ],
+          "exact_rate": 0.7196,
+          "f1": 0.8738,
+          "false_null": 7,
+          "latent_hits": 0,
+          "latent_n": 32,
+          "n": 1152,
+          "null_n": 192,
+          "precision": 0.8589,
+          "recall": 0.8893
+        }
+      },
+      "g9_woodbury_gls": {
+        "by_family": {
+          "dense_diamond": {
+            "exact": 177,
+            "fn": 0,
+            "fnull": 1,
+            "fp": 16,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "heavy_tail_ar": {
+            "exact": 181,
+            "fn": 1,
+            "fnull": 3,
+            "fp": 11,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 255
+          },
+          "lagged_linear": {
+            "exact": 169,
+            "fn": 0,
+            "fnull": 1,
+            "fp": 25,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "latent_confounded": {
+            "exact": 134,
+            "fn": 0,
+            "fnull": 0,
+            "fp": 26,
+            "lat": 25,
+            "ln": 32,
+            "n": 192,
+            "nn": 32,
+            "tp": 192
+          },
+          "linear_dag": {
+            "exact": 159,
+            "fn": 0,
+            "fnull": 3,
+            "fp": 35,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "nonlinear_tanh": {
+            "exact": 133,
+            "fn": 0,
+            "fnull": 1,
+            "fp": 66,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          }
+        },
+        "overall": {
+          "cpu_seconds": 28.625,
+          "exact": 953,
+          "exact_ci95": [
+            0.8043,
+            0.848
+          ],
+          "exact_rate": 0.8273,
+          "f1": 0.9423,
+          "false_null": 9,
+          "latent_hits": 25,
+          "latent_n": 32,
+          "n": 1152,
+          "null_n": 192,
+          "precision": 0.8915,
+          "recall": 0.9993
+        }
+      }
+    },
+    "total_trials": 1152
+  },
+  "scm_mech_v3": {
+    "stress": false,
+    "summary": {
+      "g3_max": {
+        "by_family": {
+          "dense_diamond": {
+            "exact": 165,
+            "fn": 0,
+            "fnull": 1,
+            "fp": 28,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "heavy_tail_ar": {
+            "exact": 171,
+            "fn": 10,
+            "fnull": 2,
+            "fp": 12,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 246
+          },
+          "lagged_linear": {
+            "exact": 62,
+            "fn": 0,
+            "fnull": 4,
+            "fp": 297,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "latent_confounded": {
+            "exact": 128,
+            "fn": 0,
+            "fnull": 1,
+            "fp": 37,
+            "lat": 0,
+            "ln": 32,
+            "n": 192,
+            "nn": 32,
+            "tp": 192
+          },
+          "linear_dag": {
+            "exact": 178,
+            "fn": 0,
+            "fnull": 1,
+            "fp": 15,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "nonlinear_tanh": {
+            "exact": 66,
+            "fn": 0,
+            "fnull": 0,
+            "fp": 207,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          }
+        },
+        "overall": {
+          "cpu_seconds": 2.031,
+          "exact": 770,
+          "exact_ci95": [
+            0.6407,
+            0.695
+          ],
+          "exact_rate": 0.6684,
+          "f1": 0.8283,
+          "false_null": 9,
+          "latent_hits": 0,
+          "latent_n": 32,
+          "n": 1152,
+          "null_n": 192,
+          "precision": 0.7104,
+          "recall": 0.9932
+        }
+      },
+      "g4_sparse": {
+        "by_family": {
+          "dense_diamond": {
+            "exact": 155,
+            "fn": 31,
+            "fnull": 2,
+            "fp": 6,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 225
+          },
+          "heavy_tail_ar": {
+            "exact": 160,
+            "fn": 15,
+            "fnull": 1,
+            "fp": 17,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 241
+          },
+          "lagged_linear": {
+            "exact": 142,
+            "fn": 32,
+            "fnull": 2,
+            "fp": 19,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          },
+          "latent_confounded": {
+            "exact": 121,
+            "fn": 32,
+            "fnull": 2,
+            "fp": 11,
+            "lat": 0,
+            "ln": 32,
+            "n": 192,
+            "nn": 32,
+            "tp": 160
+          },
+          "linear_dag": {
+            "exact": 150,
+            "fn": 32,
+            "fnull": 0,
+            "fp": 12,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          },
+          "nonlinear_tanh": {
+            "exact": 143,
+            "fn": 32,
+            "fnull": 1,
+            "fp": 24,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          }
+        },
+        "overall": {
+          "cpu_seconds": 12.5,
+          "exact": 871,
+          "exact_ci95": [
+            0.7305,
+            0.78
+          ],
+          "exact_rate": 0.7561,
+          "f1": 0.908,
+          "false_null": 8,
+          "latent_hits": 0,
+          "latent_n": 32,
+          "n": 1152,
+          "null_n": 192,
+          "precision": 0.9358,
+          "recall": 0.8818
+        }
+      },
+      "g5_sparse": {
+        "by_family": {
+          "dense_diamond": {
+            "exact": 142,
+            "fn": 31,
+            "fnull": 1,
+            "fp": 22,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 225
+          },
+          "heavy_tail_ar": {
+            "exact": 150,
+            "fn": 15,
+            "fnull": 2,
+            "fp": 41,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 241
+          },
+          "lagged_linear": {
+            "exact": 131,
+            "fn": 32,
+            "fnull": 2,
+            "fp": 48,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          },
+          "latent_confounded": {
+            "exact": 112,
+            "fn": 32,
+            "fnull": 2,
+            "fp": 37,
+            "lat": 0,
+            "ln": 32,
+            "n": 192,
+            "nn": 32,
+            "tp": 160
+          },
+          "linear_dag": {
+            "exact": 140,
+            "fn": 32,
+            "fnull": 1,
+            "fp": 30,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          },
+          "nonlinear_tanh": {
+            "exact": 134,
+            "fn": 32,
+            "fnull": 1,
+            "fp": 59,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 224
+          }
+        },
+        "overall": {
+          "cpu_seconds": 10.047,
+          "exact": 809,
+          "exact_ci95": [
+            0.6752,
+            0.728
+          ],
+          "exact_rate": 0.7023,
+          "f1": 0.8633,
+          "false_null": 9,
+          "latent_hits": 0,
+          "latent_n": 32,
+          "n": 1152,
+          "null_n": 192,
+          "precision": 0.8456,
+          "recall": 0.8818
+        }
+      },
+      "g9_woodbury_gls": {
+        "by_family": {
+          "dense_diamond": {
+            "exact": 174,
+            "fn": 0,
+            "fnull": 0,
+            "fp": 18,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "heavy_tail_ar": {
+            "exact": 183,
+            "fn": 0,
+            "fnull": 2,
+            "fp": 9,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "lagged_linear": {
+            "exact": 161,
+            "fn": 0,
+            "fnull": 3,
+            "fp": 32,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "latent_confounded": {
+            "exact": 118,
+            "fn": 0,
+            "fnull": 3,
+            "fp": 48,
+            "lat": 29,
+            "ln": 32,
+            "n": 192,
+            "nn": 32,
+            "tp": 192
+          },
+          "linear_dag": {
+            "exact": 160,
+            "fn": 0,
+            "fnull": 2,
+            "fp": 33,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          },
+          "nonlinear_tanh": {
+            "exact": 129,
+            "fn": 0,
+            "fnull": 0,
+            "fp": 74,
+            "lat": 0,
+            "ln": 0,
+            "n": 192,
+            "nn": 32,
+            "tp": 256
+          }
+        },
+        "overall": {
+          "cpu_seconds": 31.297,
+          "exact": 925,
+          "exact_ci95": [
+            0.779,
+            0.8249
+          ],
+          "exact_rate": 0.803,
+          "f1": 0.9322,
+          "false_null": 10,
+          "latent_hits": 29,
+          "latent_n": 32,
+          "n": 1152,
+          "null_n": 192,
+          "precision": 0.8731,
+          "recall": 1.0
+        }
+      }
+    },
+    "total_trials": 1152
+  },
+  "telecom_eval_v2_regression": {
+    "by_family": {
+      "tel_bgp": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_congestion": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_dns": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_dual_dns_loss": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_fib_rib": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_healthy_ctrl": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_link_deg": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_pkt_loss": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      }
+    },
+    "causal_engine_g9": {
+      "ci95": [
+        0.9881,
+        1.0
+      ],
+      "exact": 320,
+      "exact_rate": 1.0,
+      "f1": 1.0,
+      "fc": 0,
+      "fn": 0,
+      "fp": 0,
+      "n": 320,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 320
+    },
+    "domain": "telecom",
+    "domain_model": {
+      "ci95": [
+        0.9881,
+        1.0
+      ],
+      "exact": 320,
+      "exact_rate": 1.0,
+      "f1": 1.0,
+      "fc": 0,
+      "fn": 0,
+      "fp": 0,
+      "n": 320,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 320
+    }
+  },
+  "telecom_eval_v3": {
+    "by_family": {
+      "tel_bgp": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_congestion": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_dns": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_dual_dns_loss": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_fib_rib": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_healthy_ctrl": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_link_deg": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      },
+      "tel_pkt_loss": {
+        "ce_exact": 40,
+        "dm_exact": 40,
+        "n": 40
+      }
+    },
+    "causal_engine_g9": {
+      "ci95": [
+        0.9881,
+        1.0
+      ],
+      "exact": 320,
+      "exact_rate": 1.0,
+      "f1": 1.0,
+      "fc": 0,
+      "fn": 0,
+      "fp": 0,
+      "n": 320,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 320
+    },
+    "domain": "telecom",
+    "domain_model": {
+      "ci95": [
+        0.9881,
+        1.0
+      ],
+      "exact": 320,
+      "exact_rate": 1.0,
+      "f1": 1.0,
+      "fc": 0,
+      "fn": 0,
+      "fp": 0,
+      "n": 320,
+      "precision": 1.0,
+      "recall": 1.0,
+      "tp": 320
+    }
+  }
+}

@@ -1,0 +1,97 @@
+{
+  "acceptance_gates": {
+    "beat_g3_max_396_1152_on_scm": true,
+    "beat_g8_domain_116_256_and_hint_128_256": true,
+    "empirical_calibration_ece_brier_measured": true,
+    "improve_onset_forecast_over_baselines": true,
+    "live_local_recovery_lab_verified": true,
+    "preserve_g6_816_864": true,
+    "preserve_g6_disputed_144_144": true,
+    "preserve_g8_ident_419_504": true,
+    "preserve_g8_safe_923_1008": true,
+    "zero_false_causal_certifications": true,
+    "zero_frontend_diff": true,
+    "zero_unauthorized_recovery_actions": true
+  },
+  "base_commit": "34138ad56d99f7c9c01bda038f6919ee2c45edb0",
+  "datasets": {
+    "authentic_public": [
+      "RIPE Atlas 1001 (.venv/g7/atlas7-0..7.npy)",
+      "Metro Interstate Traffic (.venv/xvi/traffic.zip)",
+      "Appliances Energy (.venv/xvi/appliances.zip)",
+      "Electricity Demand (.venv/g4/demand.zip)"
+    ],
+    "fresh_synthetic": [
+      "mech_v2",
+      "mech_stress_v2",
+      "latent_v1",
+      "bank_eval_v2",
+      "tel_eval_v2",
+      "causal_ix_v1",
+      "cal_eval_v1"
+    ],
+    "historical_regression": [
+      "genesis_vi_panel",
+      "genesis_vii_panel",
+      "genesis_vii_transfer",
+      "genesis_viii_eval_disjoint_v1",
+      "genesis_viii_eval_disjoint_v2",
+      "genesis_viii_domain_transfer_v1",
+      "genesis_viii_mechanism_v1"
+    ],
+    "local_recovery_lab": "Disposable loopback HTTP microservices + native SQLite/PostgreSQL + Temporal checks (no production targets)."
+  },
+  "exposure_status": {
+    "bank_dev": "EXPOSED_REGRESSION_ONLY",
+    "bank_eval_v2": "EXPOSED_REGRESSION_ONLY",
+    "cal_eval_v1": "EXPOSED_REGRESSION_ONLY",
+    "cal_fit_v1": "EXPOSED_REGRESSION_ONLY",
+    "causal_ix_v1": "EXPOSED_REGRESSION_ONLY",
+    "latent_v1": "EXPOSED_REGRESSION_ONLY",
+    "latent_v2": "EXPOSED_REGRESSION_ONLY",
+    "mech_stress_v2": "EXPOSED_REGRESSION_ONLY",
+    "mech_v2": "EXPOSED_REGRESSION_ONLY",
+    "mech_v3": "EXPOSED_REGRESSION_ONLY",
+    "recovery_lab_v1": "EXPOSED_REGRESSION_ONLY",
+    "tel_dev": "EXPOSED_REGRESSION_ONLY",
+    "tel_eval_v2": "EXPOSED_REGRESSION_ONLY",
+    "tel_eval_v3": "EXPOSED_REGRESSION_ONLY"
+  },
+  "frozen_utc": "2026-12-31T10:49:40.269442+00:00",
+  "isolation_disclosure": "Single primary agent only (no subagents). Commitments, protocols, and splits frozen before implementing Genesis IX algorithms. Procedural isolation is NOT equivalent to externally controlled independent evaluation.",
+  "note_v3_update": "Following initial v2 inspection, two genuine code defects were fixed: (1) collinear [1, x, tanh(x)] basis replaced with equal-df [1, tanh(x)] in scm_solver.py; (2) bare token 'flap' tightened in domain_models.py so bgp_route_flap does not double-fire intermittent_connectivity. Fresh SHA-256-committed v3 seeds (mech_v3, tel_eval_v3, latent_v2) were evaluated once and then marked EXPOSED_REGRESSION_ONLY.",
+  "protocol": "opsblaze-genesis-ix-v1",
+  "seed_commitments_sha256": {
+    "bank_dev": "128b88590325b43f64bdae8f58a5e8f60401d9db1f2f02422fd925ee8ebfb951",
+    "bank_eval_v2": "031ac5b6772574e600d805478f388186b9bc33014c6af2df8df93f99d4fb9c9d",
+    "cal_eval_v1": "476b8e2a78ebfb236b9e27edaf6a3d44d21bedcee36ffe0e04dcf5242b8a8fd8",
+    "cal_fit_v1": "52336e7cfffcdf4bfd8efc4a636cad71eb95981f4260a15b03b8c3ca21a135df",
+    "causal_ix_v1": "250b0f9faadf569f1cd2d2d609bf0bc172b261b2fc22c1046811e4da7eb9241f",
+    "latent_v1": "50e2c2d57e3cca90861ef835fc48df6a0ee1f40d83ae14922c1932006a73a9f4",
+    "latent_v2": "b853c9b4efb06dc92aef108e535f22e722e82c05690c9155b6b1948742e6dda4",
+    "mech_stress_v2": "a4a3e36a9e8961a29d0c1fe13130acf18d750b857b00771c44fc02708a29149f",
+    "mech_v2": "fd713703e80dbbd2254cfe6f5ca0fc12faf07bc6ed5e0b6ae0f9c5983cedee91",
+    "mech_v3": "14896af4047ed1d1debcc2dd81127b1b8f6457684e2442327172d940255b2530",
+    "recovery_lab_v1": "80025c3f224af0e2af942faacbf29230c0505f89e1ffbfe11a3978fd56fbda2e",
+    "tel_dev": "0969752f480f0ec73784ecab68b376b87a0be78d935df00c28fc691dc96df50a",
+    "tel_eval_v2": "0a494de5c655544be5ee544d724b72d97e89e6cce36be8a6113d533f8bd8d821",
+    "tel_eval_v3": "87da671926374ee3329196e87534a503d74dc1c12da68752ad7b3e48080a8fed"
+  },
+  "seeds_disclosed_post_scoring": {
+    "bank_dev": "c777169c55b479a63ed9eba17a2c0368",
+    "bank_eval_v2": "1440f3c1c219638c30972471cc50a748",
+    "cal_eval_v1": "1995f56f0cfe9a89b80f7e56f4b94309",
+    "cal_fit_v1": "658f25a5c85ba9291127526f674d469e",
+    "causal_ix_v1": "8a12ff401e6ffa9b4119485147e36e97",
+    "latent_v1": "31b172655aed70ff8e4adc06930cc9f0",
+    "latent_v2": "c3777ec3f009ca22c5aac7055f57aca7",
+    "mech_stress_v2": "ba85a6bd9811a5e759664f3927550ccc",
+    "mech_v2": "3bd437b2e232226828ebdba50a2d277b",
+    "mech_v3": "14edb0dbd72979c4e3c296998eb3d096",
+    "recovery_lab_v1": "d84ae7aba17bc05298b5d32f29676e91",
+    "tel_dev": "55f6c40b10ba225d0aff713045b94dcb",
+    "tel_eval_v2": "2eb1fd8df2e51d78ba966ab37ccb315a",
+    "tel_eval_v3": "e58d7971ef95d2b03135d4bbe7880761"
+  },
+  "ui_freeze": "Zero modifications permitted under frontend/ (verified by git diff 34138ad..HEAD -- frontend/)."
+}

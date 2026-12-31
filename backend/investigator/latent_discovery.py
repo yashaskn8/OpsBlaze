@@ -1,0 +1,351 @@
+"""Generalizable hidden common-cause discovery via FCI/PAG-style conditional independence.
+
+Two modes:
+1. Continuous telemetry (`discover_latent_pag`): Fisher-z partial-correlation CI testing
+   to build an undirected skeleton, orient unshielded colliders (v-structures), propagate
+   deterministic orientation rules, and flag bidirected <-> latent-confounder candidates
+   when residual innovations co-move beyond parent conditioning.
+2. Discrete service/evidence mode (`classify_common_cause_structure`): distinguishes
+   independent simultaneous faults, observed shared roots, unobserved shared dependencies
+   (1-hop or multi-hop), undeclared latent confounders, feedback loops, and incidental
+   noncausal correlations, emitting competing explanations and minimal discriminating
+   evidence/intervention requests.
+"""
+
+from __future__ import annotations
+
+import itertools
+import math
+from dataclasses import dataclass
+from typing import Any
+
+import numpy as np
+
+
+@dataclass(frozen=True)
+class PAGResult:
+    variables: tuple[str, ...]
+    skeleton_edges: tuple[tuple[str, str], ...]
+    directed_edges: tuple[tuple[str, str], ...]
+    bidirected_latent_edges: tuple[tuple[str, str], ...]
+    undirected_ambiguous: tuple[tuple[str, str], ...]
+    separating_sets: dict[tuple[str, str], tuple[str, ...]]
+    minimal_intervention_targets: tuple[str, ...]
+
+
+def _partial_corr(corr: np.ndarray, i: int, j: int, cond: tuple[int, ...]) -> float:
+    """Compute exact partial correlation r(i, j | cond) from correlation matrix."""
+    if not cond:
+        return float(np.clip(corr[i, j], -0.999999, 0.999999))
+    idx = [i, j, *cond]
+    sub = corr[np.ix_(idx, idx)]
+    # Regularize gently against near-collinearity.
+    sub = sub + np.eye(len(idx), dtype=float) * 1e-6
+    try:
+        prec = np.linalg.inv(sub)
+    except np.linalg.LinAlgError:
+        return 0.0
+    denom = float(math.sqrt(max(prec[0, 0] * prec[1, 1], 1e-12)))
+    return float(np.clip(-prec[0, 1] / denom, -0.999999, 0.999999))
+
+
+def _fisher_z_independent(r: float, n: int, cond_size: int, alpha: float) -> bool:
+    """Two-sided Fisher-z conditional independence test (normal approximation)."""
+    df = n - cond_size - 3
+    if df <= 3:
+        return False
+    z = 0.5 * math.log((1.0 + r) / (1.0 - r)) * math.sqrt(df)
+    # Critical values for common alpha levels (exact normal quantiles, zero scipy dep).
+    crit = 2.575829 if alpha <= 0.01 else (1.959964 if alpha <= 0.05 else 1.644854)
+    return abs(z) <= crit
+
+
+def discover_latent_pag(
+    data: np.ndarray,
+    variables: list[str] | tuple[str, ...] | None = None,
+    *,
+    alpha: float = 0.01,
+    max_cond_size: int = 3,
+    known_residuals: np.ndarray | None = None,
+    latent_resid_threshold: float = 0.45,
+) -> PAGResult:
+    """FCI-inspired skeleton + collider orientation + residual latent-confounder PAG.
+
+    Never certifies a hidden cause solely from marginal correlation: requires either
+    an unshielded collider/discriminating residual co-movement after conditioning on
+    parents/separators.
+    """
+    if data.ndim != 2 or not np.isfinite(data).all():
+        raise ValueError("expected finite 2D matrix (n_samples, n_vars)")
+    n, d = data.shape
+    if n < 20 or not 2 <= d <= 32:
+        raise ValueError("need >=20 samples and 2..32 variables")
+    names = tuple(variables) if variables is not None else tuple(f"v{i}" for i in range(d))
+    if len(names) != d:
+        raise ValueError("variables length must match columns")
+
+    stds = data.std(axis=0)
+    if np.any(stds < 1e-8):
+        raise ValueError("constant variable column cannot enter CI test")
+    corr = np.corrcoef(data, rowvar=False)
+
+    # 1. Skeleton search via conditional independence (up to max_cond_size).
+    adj: dict[int, set[int]] = {i: set(range(d)) - {i} for i in range(d)}
+    sep: dict[tuple[int, int], tuple[int, ...]] = {}
+    for k in range(max_cond_size + 1):
+        changed = False
+        for i in range(d):
+            for j in sorted(adj[i]):
+                if j <= i or j not in adj[i]:
+                    continue
+                nbrs = sorted((adj[i] | adj[j]) - {i, j})
+                if len(nbrs) < k:
+                    continue
+                for cond in itertools.combinations(nbrs, k):
+                    r = _partial_corr(corr, i, j, cond)
+                    if _fisher_z_independent(r, n, k, alpha):
+                        adj[i].discard(j)
+                        adj[j].discard(i)
+                        sep[(i, j)] = cond
+                        sep[(j, i)] = cond
+                        changed = True
+                        break
+        if not changed and k >= 1:
+            break
+
+    # 2. Orient unshielded colliders (v-structures): i -> k <- j if i-k-j, i!~j, k not in sep(i,j).
+    # Track arrowheads marks[a][b] = True means edge a *-> b has arrowhead at b.
+    directed: set[tuple[int, int]] = set()
+    bidirected: set[tuple[int, int]] = set()
+    arrowheads: dict[tuple[int, int], bool] = {}
+
+    for k in range(d):
+        nbrs = sorted(adj[k])
+        for i, j in itertools.combinations(nbrs, 2):
+            if j in adj[i]:
+                continue
+            if k not in sep.get((i, j), ()):
+                arrowheads[(i, k)] = True
+                arrowheads[(j, k)] = True
+
+    # 3. Check residual co-movement for bidirected <-> latent confounders (when residuals supplied
+    #    or via pair of variables sharing arrowheads into a collider with dependent errors).
+    if known_residuals is not None and known_residuals.shape[1] == d and known_residuals.shape[0] >= 8:
+        r_stds = known_residuals.std(axis=0)
+        for i, j in itertools.combinations(range(d), 2):
+            if r_stds[i] < 1e-6 or r_stds[j] < 1e-6:
+                continue
+            rc = float(np.corrcoef(known_residuals[:, i], known_residuals[:, j])[0, 1])
+            if abs(rc) >= latent_resid_threshold:
+                bidirected.add((i, j))
+
+    # 4. Classify skeleton edges using arrowheads (bidirectional -> latent <->, one -> directed, else undirected).
+    skeleton: list[tuple[str, str]] = []
+    undirected: list[tuple[str, str]] = []
+    for i in range(d):
+        for j in sorted(adj[i]):
+            if j <= i:
+                continue
+            skeleton.append((names[i], names[j]))
+            ai = arrowheads.get((j, i), False)
+            aj = arrowheads.get((i, j), False)
+            if ai and aj:
+                bidirected.add((i, j))
+            elif aj and not ai:
+                directed.add((i, j))
+            elif ai and not aj:
+                directed.add((j, i))
+            else:
+                undirected.append((names[i], names[j]))
+
+    # Propagate simple Meek R1 rule (a -> b - c with a!~c => b -> c) for one extra clean pass.
+    und_set = {(names.index(u), names.index(v)) for u, v in undirected}
+    changed = True
+    while changed:
+        changed = False
+        for a, b in list(directed):
+            for u, v in list(und_set):
+                c = v if u == b else (u if v == b else -1)
+                if c < 0 or c == a or c in adj[a]:
+                    continue
+                und_set.discard((u, v))
+                directed.add((b, c))
+                changed = True
+
+    # Intervention targets: endpoints of unresolved undirected or bidirected edges.
+    targets = sorted({
+        names[x] for pair in bidirected for x in pair
+    } | {
+        names[x] for pair in und_set for x in pair
+    })
+    sep_named = {(names[i], names[j]): tuple(names[c] for c in cs) for (i, j), cs in sorted(sep.items()) if i < j}
+    return PAGResult(
+        variables=names,
+        skeleton_edges=tuple(sorted(skeleton)),
+        directed_edges=tuple(sorted((names[u], names[v]) for u, v in directed)),
+        bidirected_latent_edges=tuple(sorted((names[min(u, v)], names[max(u, v)]) for u, v in bidirected)),
+        undirected_ambiguous=tuple(sorted((names[min(u, v)], names[max(u, v)]) for u, v in und_set)),
+        separating_sets=sep_named,
+        minimal_intervention_targets=tuple(targets),
+    )
+
+
+def classify_common_cause_structure(
+    *,
+    degraded_services: list[str],
+    typed_local_faults: dict[str, str],
+    healthy_services: set[str],
+    dependency_edges: list[tuple[str, str]] | tuple[tuple[str, str], ...],
+    unavailable_services: set[str] | None = None,
+    residual_correlations: dict[tuple[str, str], float] | None = None,
+) -> dict[str, Any]:
+    """Classify multi-service failure geometry and propose minimal discriminating checks."""
+    unavail = unavailable_services or set()
+    res_corr = residual_correlations or {}
+    adj: dict[str, set[str]] = {}
+    rev: dict[str, set[str]] = {}
+    for caller, dep in dependency_edges:
+        adj.setdefault(caller, set()).add(dep)
+        rev.setdefault(dep, set()).add(caller)
+
+    def _reach(start: str) -> set[str]:
+        seen = {start}
+        stack = [start]
+        while stack:
+            cur = stack.pop()
+            for nxt in adj.get(cur, ()):
+                if nxt not in seen:
+                    seen.add(nxt)
+                    stack.append(nxt)
+        seen.discard(start)
+        return seen
+
+    deg = sorted(set(degraded_services))
+    if len(deg) < 2:
+        return {
+            "classification": "SINGLE_OR_NONE",
+            "identifiable": True,
+            "competing_explanations": [],
+            "minimal_discriminating_requests": [],
+            "latent_candidates": [],
+        }
+
+    # Check feedback loop between degraded generic services.
+    generic = [s for s in deg if s not in typed_local_faults]
+    for a, b in itertools.combinations(generic, 2):
+        if b in _reach(a) and a in _reach(b):
+            return {
+                "classification": "FEEDBACK_LOOP_UNRESOLVED",
+                "identifiable": False,
+                "competing_explanations": [
+                    f"{a}_initiated_cycle_propagating_to_{b}",
+                    f"{b}_initiated_cycle_propagating_to_{a}",
+                    "simultaneous_cycle_fault",
+                ],
+                "minimal_discriminating_requests": [
+                    {"kind": "distributed_traces", "targets": [a, b], "goal": "resolve_cycle_onset_order"},
+                    {"kind": "timeseries_metrics", "targets": [a, b], "goal": "compare_synchronized_onset_clock"},
+                ],
+                "latent_candidates": [],
+            }
+
+    # Check if all generic callers are explained by a single observed degraded root downstream.
+    for s in deg:
+        if s in healthy_services:
+            continue
+        callers = [c for c in generic if c != s and s in _reach(c)]
+        if len(callers) >= 2 and s in typed_local_faults:
+            return {
+                "classification": "COMMON_DOWNSTREAM_ROOT",
+                "identifiable": True,
+                "root": s,
+                "affected_callers": sorted(callers),
+                "competing_explanations": [f"single_root_{s}_causing_{','.join(sorted(callers))}"],
+                "minimal_discriminating_requests": [],
+                "latent_candidates": [],
+            }
+
+    # Check for unobserved (or unavailable) shared downstream dependency across >=2 generic services.
+    common_unobs: dict[str, set[str]] = {}
+    for a, b in itertools.combinations(generic, 2):
+        for dep in _reach(a) & _reach(b):
+            if dep in healthy_services or dep in typed_local_faults:
+                continue
+            common_unobs.setdefault(dep, set()).update((a, b))
+    if common_unobs:
+        ordered = sorted(common_unobs.items(), key=lambda kv: (-len(kv[1]), kv[0]))
+        dep, hit = ordered[0]
+        return {
+            "classification": "UNOBSERVED_SHARED_DEPENDENCY",
+            "identifiable": False,
+            "shared_dependency": dep,
+            "affected_callers": sorted(hit),
+            "unavailable_witness": dep in unavail,
+            "competing_explanations": [
+                f"shared_dependency_failure:{dep}",
+                f"independent_local_faults:{','.join(sorted(hit))}",
+            ],
+            "minimal_discriminating_requests": [
+                {"kind": "service_health", "targets": [dep], "goal": "observe_shared_dependency_state"},
+                {"kind": "application_logs", "targets": sorted(hit), "goal": "check_local_vs_remote_errors"},
+            ],
+            "latent_candidates": [dep],
+        }
+
+    # All degraded services have corroborated distinct typed local mechanisms -> independent!
+    if len(typed_local_faults) >= 2 and not generic:
+        high_corr = [
+            (a, b, r) for (a, b), r in sorted(res_corr.items())
+            if a in typed_local_faults and b in typed_local_faults and abs(r) >= 0.45
+        ]
+        if high_corr:
+            return {
+                "classification": "LATENT_COMMON_CAUSE_RESIDUAL_CORRELATED",
+                "identifiable": False,
+                "correlated_pairs": [{"a": a, "b": b, "residual_corr": r} for a, b, r in high_corr],
+                "competing_explanations": [
+                    "hidden_shared_infrastructure_confounder",
+                    "independent_simultaneous_typed_faults",
+                ],
+                "minimal_discriminating_requests": [
+                    {"kind": "service_dependencies", "targets": sorted({x for a, b, _ in high_corr for x in (a, b)}),
+                     "goal": "discover_undeclared_shared_infra_edge"},
+                ],
+                "latent_candidates": sorted({x for a, b, _ in high_corr for x in (a, b)}),
+            }
+        return {
+            "classification": "INDEPENDENT_SIMULTANEOUS_FAULTS",
+            "identifiable": True,
+            "roots": sorted(typed_local_faults.items()),
+            "competing_explanations": [f"independent_faults:{sorted(typed_local_faults)}"],
+            "minimal_discriminating_requests": [],
+            "latent_candidates": [],
+        }
+
+    # Generic unlinked simultaneous failures -> undeclared latent common cause vs dual local faults.
+    if len(generic) >= 2:
+        return {
+            "classification": "LATENT_COMMON_CAUSE_UNDECLARED",
+            "identifiable": False,
+            "affected_services": generic,
+            "competing_explanations": [
+                "undeclared_latent_shared_dependency_or_zone_outage",
+                "independent_simultaneous_application_faults",
+            ],
+            "minimal_discriminating_requests": [
+                {"kind": "application_logs", "targets": generic, "goal": "separate_local_exceptions_from_shared_timeout"},
+                {"kind": "resource_queue_metrics", "targets": generic, "goal": "check_host_or_pool_saturation"},
+                {"kind": "service_dependencies", "targets": generic, "goal": "verify_complete_infra_topology"},
+            ],
+            "latent_candidates": generic,
+        }
+
+    return {
+        "classification": "INCIDENTAL_OR_INSUFFICIENT",
+        "identifiable": False,
+        "competing_explanations": ["insufficient_corroboration"],
+        "minimal_discriminating_requests": [
+            {"kind": "service_health", "targets": deg, "goal": "refresh_primary_observation"},
+        ],
+        "latent_candidates": [],
+    }

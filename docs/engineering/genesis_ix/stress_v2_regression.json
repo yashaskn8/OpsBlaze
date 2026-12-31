@@ -1,0 +1,266 @@
+{
+  "stress": true,
+  "summary": {
+    "g3_max": {
+      "by_family": {
+        "extreme_10sd": {
+          "exact": 122,
+          "fn": 0,
+          "fnull": 3,
+          "fp": 87,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 352
+        },
+        "heavy_tail_ar": {
+          "exact": 173,
+          "fn": 9,
+          "fnull": 2,
+          "fp": 11,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 343
+        },
+        "triple_root": {
+          "exact": 171,
+          "fn": 0,
+          "fnull": 3,
+          "fp": 24,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 352
+        },
+        "weight_drift": {
+          "exact": 166,
+          "fn": 0,
+          "fnull": 1,
+          "fp": 29,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 352
+        }
+      },
+      "overall": {
+        "cpu_seconds": 1.297,
+        "exact": 632,
+        "exact_ci95": [
+          0.7943,
+          0.8483
+        ],
+        "exact_rate": 0.8229,
+        "f1": 0.9459,
+        "false_null": 9,
+        "latent_hits": 0,
+        "latent_n": 0,
+        "n": 768,
+        "null_n": 128,
+        "precision": 0.9026,
+        "recall": 0.9936
+      }
+    },
+    "g4_sparse": {
+      "by_family": {
+        "extreme_10sd": {
+          "exact": 93,
+          "fn": 128,
+          "fnull": 1,
+          "fp": 5,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 224
+        },
+        "heavy_tail_ar": {
+          "exact": 161,
+          "fn": 16,
+          "fnull": 2,
+          "fp": 19,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 336
+        },
+        "triple_root": {
+          "exact": 122,
+          "fn": 76,
+          "fnull": 0,
+          "fp": 5,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 276
+        },
+        "weight_drift": {
+          "exact": 118,
+          "fn": 79,
+          "fnull": 0,
+          "fp": 8,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 273
+        }
+      },
+      "overall": {
+        "cpu_seconds": 7.906,
+        "exact": 494,
+        "exact_ci95": [
+          0.6087,
+          0.6763
+        ],
+        "exact_rate": 0.6432,
+        "f1": 0.8684,
+        "false_null": 3,
+        "latent_hits": 0,
+        "latent_n": 0,
+        "n": 768,
+        "null_n": 128,
+        "precision": 0.9677,
+        "recall": 0.7876
+      }
+    },
+    "g5_sparse": {
+      "by_family": {
+        "extreme_10sd": {
+          "exact": 88,
+          "fn": 128,
+          "fnull": 0,
+          "fp": 27,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 224
+        },
+        "heavy_tail_ar": {
+          "exact": 127,
+          "fn": 16,
+          "fnull": 1,
+          "fp": 89,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 336
+        },
+        "triple_root": {
+          "exact": 103,
+          "fn": 76,
+          "fnull": 1,
+          "fp": 41,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 276
+        },
+        "weight_drift": {
+          "exact": 108,
+          "fn": 79,
+          "fnull": 0,
+          "fp": 30,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 273
+        }
+      },
+      "overall": {
+        "cpu_seconds": 6.797,
+        "exact": 426,
+        "exact_ci95": [
+          0.5194,
+          0.5895
+        ],
+        "exact_rate": 0.5547,
+        "f1": 0.8203,
+        "false_null": 2,
+        "latent_hits": 0,
+        "latent_n": 0,
+        "n": 768,
+        "null_n": 128,
+        "precision": 0.8557,
+        "recall": 0.7876
+      }
+    },
+    "g9_woodbury_gls": {
+      "by_family": {
+        "extreme_10sd": {
+          "exact": 150,
+          "fn": 0,
+          "fnull": 2,
+          "fp": 50,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 352
+        },
+        "heavy_tail_ar": {
+          "exact": 187,
+          "fn": 1,
+          "fnull": 1,
+          "fp": 5,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 351
+        },
+        "triple_root": {
+          "exact": 174,
+          "fn": 0,
+          "fnull": 1,
+          "fp": 21,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 352
+        },
+        "weight_drift": {
+          "exact": 164,
+          "fn": 0,
+          "fnull": 0,
+          "fp": 30,
+          "lat": 0,
+          "ln": 0,
+          "n": 192,
+          "nn": 32,
+          "tp": 352
+        }
+      },
+      "overall": {
+        "cpu_seconds": 20.016,
+        "exact": 675,
+        "exact_ci95": [
+          0.8539,
+          0.9001
+        ],
+        "exact_rate": 0.8789,
+        "f1": 0.9634,
+        "false_null": 4,
+        "latent_hits": 0,
+        "latent_n": 0,
+        "n": 768,
+        "null_n": 128,
+        "precision": 0.9299,
+        "recall": 0.9993
+      }
+    }
+  },
+  "total_trials": 768
+}

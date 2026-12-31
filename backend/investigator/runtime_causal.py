@@ -821,6 +821,7 @@ def _select_adaptive_queue(
                 has_res_hint = True
             if any(tok in err_s for tok in (
                 "dns", "servfail", "bgp", "routing", "replication", "settlement", "txn mismatch", "2pc",
+                "ledger", "reconcil", "duplicate txn", "auth decline", "payment auth", "fib mismatch",
             )):
                 has_log_hint = True
             if info.get("x") or info.get("s") == "X" or str(info.get("dep", "")).lower() in {"unavailable", "down", "error"}:
