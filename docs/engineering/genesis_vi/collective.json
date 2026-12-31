@@ -1,0 +1,82 @@
+{
+  "receipts": [
+    {
+      "cpu_s": 1.21875,
+      "inputs": "b0d7ad384f259aa4f585cbf33983c0fab60bf946510952b514800744de97758b",
+      "predictions": "f978f2993810c1208b2526008e418d003bb9945184b0d9132ec43d2ea999b4d7",
+      "truth": "40f4929dc1c0b2a7a2773d1813df5f285329f6a9c7941afa7bfc8a35a1ba2d42",
+      "wall_s": 1.2217026999860536
+    },
+    {
+      "cpu_s": 1.46875,
+      "inputs": "b0d7ad384f259aa4f585cbf33983c0fab60bf946510952b514800744de97758b",
+      "predictions": "ea95fd5385cfef31c3572f7a48e9ab6413c78c80ecee058f86fff540836c8cf2",
+      "truth": "40f4929dc1c0b2a7a2773d1813df5f285329f6a9c7941afa7bfc8a35a1ba2d42",
+      "wall_s": 1.4693283000087831
+    }
+  ],
+  "results": {
+    "core": {
+      "before": {
+        "n": 44,
+        "exact": 16,
+        "tp": 732,
+        "fp": 0,
+        "fn": 2524,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 0.22481572481572482,
+        "f1": 0.36710130391173523
+      },
+      "after": {
+        "n": 44,
+        "exact": 44,
+        "tp": 3256,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "paired_exact_delta_95": [
+        0.5,
+        0.7727272727272727
+      ],
+      "gained": 28,
+      "lost": 0
+    },
+    "extended": {
+      "before": {
+        "n": 44,
+        "exact": 16,
+        "tp": 732,
+        "fp": 0,
+        "fn": 2524,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 0.22481572481572482,
+        "f1": 0.36710130391173523
+      },
+      "after": {
+        "n": 44,
+        "exact": 44,
+        "tp": 3256,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "paired_exact_delta_95": [
+        0.5,
+        0.7727272727272727
+      ],
+      "gained": 28,
+      "lost": 0
+    }
+  },
+  "judge": "55dfa018de651243e30ca441152dfdba289143c15c6eaf490e516439fc56165a",
+  "design": "a9922b7c833716b4e92a9416cf5100bcf4cdc84ab67198bb3cf13f8bec0747ff"
+}

@@ -166,7 +166,9 @@ async def set_state(
         if state == "SENT" and plan_id is not None:
             from datetime import datetime
 
-            from backend.adapters.conformance import current_simulator_is_conformant
+            from backend.adapters.simulator_qualification import (
+                current_simulator_is_conformant,
+            )
             from backend.plan_evidence import current_plan_evidence_is_intact
             from backend.settings import get_settings
 

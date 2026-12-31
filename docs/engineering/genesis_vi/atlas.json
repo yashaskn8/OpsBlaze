@@ -1,0 +1,223 @@
+{
+  "receipts": [
+    {
+      "cpu_s": 3.296875,
+      "inputs": "f7892ac3ef71483f5f0937e37d4d283f19cbb94985a78788aa6e9a0b45b60639",
+      "predictions": "6e53f21b4901286bfd9100216f0bd9fb4614710471c714f002640605372266b4",
+      "truth": "d543263b22ea9ec1b00ad561fbe039aec88cd7aa21e7f45d84e00e47e14b106f",
+      "wall_s": 3.2903497999941465
+    },
+    {
+      "cpu_s": 3.21875,
+      "inputs": "f7892ac3ef71483f5f0937e37d4d283f19cbb94985a78788aa6e9a0b45b60639",
+      "predictions": "cbb1326dc8b044fd3b382335714a62ee45a7fd27847ba0118f4e0d78b4274182",
+      "truth": "d543263b22ea9ec1b00ad561fbe039aec88cd7aa21e7f45d84e00e47e14b106f",
+      "wall_s": 3.2355037000088487
+    }
+  ],
+  "results": {
+    "packed_2": {
+      "before": {
+        "n": 12783,
+        "exact": 12783,
+        "tp": 161,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "after": {
+        "n": 12783,
+        "exact": 12783,
+        "tp": 161,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "paired_exact_delta_95": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0
+    },
+    "packed_5": {
+      "before": {
+        "n": 12792,
+        "exact": 12792,
+        "tp": 192,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "after": {
+        "n": 12792,
+        "exact": 12792,
+        "tp": 192,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "paired_exact_delta_95": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0
+    },
+    "packed_8": {
+      "before": {
+        "n": 12639,
+        "exact": 12639,
+        "tp": 180,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "after": {
+        "n": 12639,
+        "exact": 12639,
+        "tp": 180,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "paired_exact_delta_95": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0
+    },
+    "split_2": {
+      "before": {
+        "n": 12783,
+        "exact": 12745,
+        "tp": 123,
+        "fp": 0,
+        "fn": 38,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 0.7639751552795031,
+        "f1": 0.8661971830985915
+      },
+      "after": {
+        "n": 12783,
+        "exact": 12783,
+        "tp": 161,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "paired_exact_delta_95": [
+        0.0020339513416255963,
+        0.003989673785496362
+      ],
+      "gained": 38,
+      "lost": 0
+    },
+    "split_5": {
+      "before": {
+        "n": 12792,
+        "exact": 12746,
+        "tp": 145,
+        "fp": 0,
+        "fn": 47,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 0.7552083333333334,
+        "f1": 0.8605341246290801
+      },
+      "after": {
+        "n": 12792,
+        "exact": 12792,
+        "tp": 192,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "paired_exact_delta_95": [
+        0.0025797373358348967,
+        0.004690431519699813
+      ],
+      "gained": 46,
+      "lost": 0
+    },
+    "split_8": {
+      "before": {
+        "n": 12639,
+        "exact": 12601,
+        "tp": 142,
+        "fp": 0,
+        "fn": 38,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 0.7888888888888889,
+        "f1": 0.8819875776397516
+      },
+      "after": {
+        "n": 12639,
+        "exact": 12639,
+        "tp": 180,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "paired_exact_delta_95": [
+        0.0020571247725294723,
+        0.003956009177941293
+      ],
+      "gained": 38,
+      "lost": 0
+    }
+  },
+  "judge": "55dfa018de651243e30ca441152dfdba289143c15c6eaf490e516439fc56165a",
+  "design": "a9922b7c833716b4e92a9416cf5100bcf4cdc84ab67198bb3cf13f8bec0747ff",
+  "projection": "fb879ce1d3009498a2fa13ee6a540bce6e22555de1c2fea634e2188c8c1fe29b",
+  "inputs": {
+    "2": {
+      "source": "44aab34b7c3992b875fa5dbe4f84342281f098bc446656400fdcd68a166aff84",
+      "projected": "b2627e05a4f5f18494102e1865ab65c3fbf7fb58e3a06daf1a7f2eb1c77d0f36",
+      "rows": 16136,
+      "admitted": 16071
+    },
+    "5": {
+      "source": "d8158d7123ee8c6f02d1ca5caa3d2756b68328cb326a6653fd7e4a88e11a2718",
+      "projected": "85e8e5e2749e2e5a4d1f70c8609ee291edebe847adde79bc47149f34dfebffa6",
+      "rows": 16064,
+      "admitted": 15985
+    },
+    "8": {
+      "source": "14206fee0b8a1a373c7bb6e2b875d209f2b7c68b49979e7203c5b8baddf548f6",
+      "projected": "b3a0f4383b888a279c1ef4a373e0eb3aa67d8ae50f21f758da47dc4b31fba509",
+      "rows": 15862,
+      "admitted": 15780
+    }
+  }
+}

@@ -1,0 +1,92 @@
+{
+  "receipts": [
+    {
+      "cpu_s": 0.078125,
+      "inputs": "de3f8d950d80406760c6c69821dc1d2d810f2437ae4e892c9e436f8b61da0184",
+      "predictions": "10a4d1ba96371336594ebc277ea131ccc46e48805d0f29658d8d0b21f75ddbbe",
+      "truth": "686f2c5792f67bcf319fa49e3e780cac5f9921ed10e5c63ff7d5902df355d681",
+      "wall_s": 0.07833880002726801
+    },
+    {
+      "cpu_s": 0.078125,
+      "inputs": "de3f8d950d80406760c6c69821dc1d2d810f2437ae4e892c9e436f8b61da0184",
+      "predictions": "10a4d1ba96371336594ebc277ea131ccc46e48805d0f29658d8d0b21f75ddbbe",
+      "truth": "686f2c5792f67bcf319fa49e3e780cac5f9921ed10e5c63ff7d5902df355d681",
+      "wall_s": 0.07826789998216555
+    }
+  ],
+  "results": {
+    "disputed": {
+      "before": {
+        "n": 144,
+        "exact": 144,
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "after": {
+        "n": 144,
+        "exact": 144,
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "any_extra": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0
+      },
+      "paired_exact_delta_95": [
+        0.0,
+        0.0
+      ],
+      "gained": 0,
+      "lost": 0
+    }
+  },
+  "direct": {
+    "inputs": "de3f8d950d80406760c6c69821dc1d2d810f2437ae4e892c9e436f8b61da0184",
+    "truth": "686f2c5792f67bcf319fa49e3e780cac5f9921ed10e5c63ff7d5902df355d681",
+    "predictions": "d337113afc72a71f08344c688d3880b3a04a37e4274874a6ade9433a4b455af3",
+    "cpu_s": 0.0625,
+    "wall_s": 0.058609900006558746,
+    "groups": {
+      "disputed": {
+        "n": 144,
+        "exact": 0,
+        "tp": 0,
+        "fp": 144,
+        "fn": 144,
+        "any_extra": 144,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    }
+  },
+  "fallback": {
+    "inputs": "de3f8d950d80406760c6c69821dc1d2d810f2437ae4e892c9e436f8b61da0184",
+    "truth": "686f2c5792f67bcf319fa49e3e780cac5f9921ed10e5c63ff7d5902df355d681",
+    "predictions": "d7a70cfcc0f1de53d6718f239884cd9310deabeeb43f7b4d37e552478401bd29",
+    "cpu_s": 0.046875,
+    "wall_s": 0.059259100002236664,
+    "groups": {
+      "disputed": {
+        "n": 144,
+        "exact": 0,
+        "tp": 0,
+        "fp": 144,
+        "fn": 144,
+        "any_extra": 144,
+        "precision": 0.0,
+        "recall": 0.0,
+        "f1": 0.0
+      }
+    }
+  },
+  "judge": "55dfa018de651243e30ca441152dfdba289143c15c6eaf490e516439fc56165a",
+  "design": "a9922b7c833716b4e92a9416cf5100bcf4cdc84ab67198bb3cf13f8bec0747ff"
+}

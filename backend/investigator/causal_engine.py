@@ -460,6 +460,7 @@ def _infer_service_fault_signals(
             fault_support[fault].extend(evidence_ids)
             fault_strength[fault] = 6.0
 
+    generic_health = fault_strength["application_failure"]
     # Error category strings and overlapping collector snapshots do not identify
     # independent observations. Keep each receipt, but award this modality only
     # once per local mechanism. Other typed sources may still corroborate it.
@@ -525,6 +526,7 @@ def _infer_service_fault_signals(
             fault_counter["database_contention"].append(rec.evidence_id)
     for fault, strength in db_strength.items():
         fault_strength[fault] += strength
+    direct_faults = set(db_strength)
 
     # Repeated collection of a single mechanism is not additional independent
     # fault evidence. Keep all audit citations but contribute at most its
@@ -535,6 +537,7 @@ def _infer_service_fault_signals(
     for rec in by_kind.get("deployment_config_change", []):
         p = rec.payload
         if p.get("config_mismatch") is True:
+            direct_faults.add("configuration_mismatch")
             degraded_ids.append(rec.evidence_id)
             fault_support["configuration_mismatch"].append(rec.evidence_id)
             config_strength = max(config_strength, 4.5)
@@ -557,6 +560,7 @@ def _infer_service_fault_signals(
     for rec in by_kind.get("resource_queue_metrics", []):
         p = rec.payload
         if p.get("saturated") is True:
+            direct_faults.add("resource_pressure")
             degraded_ids.append(rec.evidence_id)
             fault_support["resource_pressure"].append(rec.evidence_id)
             measured_utils = [
@@ -611,6 +615,17 @@ def _infer_service_fault_signals(
             )
     for fault, strength in metric_strength.items():
         fault_strength[fault] += strength
+
+    # An HTTP error, an uncategorized log and latency can all describe the
+    # same failed request. Against an uncontradicted direct local measurement,
+    # retain their citations but count only the strongest generic symptom.
+    # A change timestamp, category name or anomalous series alone cannot do this.
+    if direct_faults and not any(fault_counter[fault] for fault in direct_faults):
+        fault_strength["application_failure"] = max(
+            generic_health,
+            log_weights["application_failure"] if "application_failure" in log_signals else 0.0,
+            metric_strength.get("application_failure", 0.0),
+        )
 
     return {
         "service": service,

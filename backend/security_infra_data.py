@@ -1338,7 +1338,10 @@ def triage_alerts_independently(
         investigation_id=investigation_id,
         tenant=tenant,
         input_evidence_refs=refs,
-        observations=tuple(prioritized[:20]),
+        # Independent verification checks recommendations from the entire queue.
+        # Let the bounded collective review report overflow instead of silently
+        # losing lower-ranked findings and one side of mixed-category conflicts.
+        observations=tuple(prioritized),
         hypotheses=(),
         counterevidence=(),
         confidence=0.84 if prioritized else 0.70,

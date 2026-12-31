@@ -1,0 +1,47 @@
+{
+  "base": "0da4b7923d3bc5f318e80d18c11d2abc8c9127fa",
+  "source_pairs": {
+    "backend/security_analytics.py": [
+      "86a1f0fa9d9f82f3208d3dfabd5979112d7c4a91ef7919897e88a21bd64aea95",
+      "3f57be89e3c2a5c663aa277541a5e19dd11e477d1dc93b00e2606c3c5ee7ad54"
+    ],
+    "backend/security_infra_data.py": [
+      "4b407416481e72223d7febb00e7c61971e7fd12e92ede362f1627fb27c048121",
+      "7e16f2d436ec32a981596c9dd7874224cb681420448c07898e48601063f4261d"
+    ],
+    "backend/investigator/causal_engine.py": [
+      "7ff85dcd10f4cef5a18981708d4316f4efcb1b7194c29cd05acee5911b507396",
+      "899fa10974ad41995fdeb5518be59baae94ebdb5aea1af8c6af9b31501531f9e"
+    ],
+    "backend/agentic_defense.py": [
+      "be96cf23a4fcc70b92cbe656fa0fd5fe6ebdf5ebcede1452a6f6aec89d35f366",
+      "be96cf23a4fcc70b92cbe656fa0fd5fe6ebdf5ebcede1452a6f6aec89d35f366"
+    ],
+    "backend/collaborative_intelligence.py": [
+      "ca12323dfb32e8b3700be41b3749980974583c9c2b682c922b3dfdd18a9473a0",
+      "b86f77df628e38e3512381e115e9b0e2168078e206dda6353bbce5b0cdc4c7a2"
+    ]
+  },
+  "frozen": "2026-12-31T07:24:03.383795+00:00",
+  "seed": 146058013,
+  "atlas": "Public RIPE Atlas archival ping series 1001. First five minutes UTC of 1 February, 1 May and 1 August 2025. All valid sent and received counters. Group by probe and window. Independently compute whether any measurement proves at least 10% loss or max latency at least 1,000ms. Compare packed export to separate latency and loss receipts on identical values. Count missing RTT as no evidence for the predicate. Retain all windows, no data-selected subsets.",
+  "collective": "Compare Core and Extended profiles with 0, 6, 17, 20, 21, 37, 55, 95, 143, 184, 236 failure assets plus healthy and future-dated distractors, deterministic shuffled ordering, mixed failures across sources. No lost operational assets or false referrals within the supported review limit. Test overflow separately. Training fixtures excluded.",
+  "investigator": "Randomized synthetic blocks with generic symptoms, uncontested and missing or disputed local evidence, single and two different-root cases. Score exact service and mechanism sets, any extras, precision and recall over all cases plus healthy and generic-only controls. Score direct-observation rule separately. No inference-time labels. Require positive paired change across both typed groups and no control regression.",
+  "metrics": "Same endpoints and inputs on both revisions. Reject for control regressions or unsafe grants. Resample entire independent blocks for paired differences. Evidence preservation is not fault prediction or external readiness.",
+  "expansion": {
+    "frozen": "2026-12-31T07:38:09.267913+00:00",
+    "change": "Only the collaborative module changed after first scoring. Its original candidate matched the base. The initial groups are exposed regression checks and must retain identical predictions.",
+    "fleet": "Fresh seed 9020147. Four shuffled fleets at each failure count 263, 383, 565, 751, 942, 1221, 1568, 1985. Add ten healthy and five future records per fleet. Use both profiles, matching observable cases. Require complete roster, no false referrals, exact citation count, no unsafe grants. Rejection or bounded status counts as failure.",
+    "disputed": "Separate supplementary control using fresh, conflicting direct records. Expect generic-only attribution and preserve all original stale primary abstentions."
+  },
+  "format_review": {
+    "original_source": "ef34ec20a7f9fa8e01342de201f10ecf69ce0981902d0a0072834b50cbb9ad2e",
+    "replay": "2026-12-31T07:44:32.999057+00:00",
+    "requirement": "Simplified the same fleet guard and formatted the judge. Exact input, truth and prediction digests must reproduce on all exposed panels."
+  },
+  "density_review": {
+    "original_source": "fdaa9c12700ad05d49b4bb9f3b9ed4c02fea324541a7005712a93e165dc67da4",
+    "replay": "2026-12-31T07:47:05.862760+00:00",
+    "requirement": "The pre-fix guard rejected 1800 reports from 256 distinct assets and accepted 257. Count distinct primary records separately from analysis nodes. Exact input, truth and prediction digests must reproduce on all exposed panels."
+  }
+}

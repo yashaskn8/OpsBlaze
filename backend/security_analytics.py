@@ -81,7 +81,7 @@ def features(rows):
     return _features(rows, count_outcomes(rows))
 
 
-def _features(rows, counts: OutcomeCounts):
+def _features(rows, counts: OutcomeCounts, *, lower_bounds=None):
     if not rows:
         return {}
     result = {"records": counts.records}
@@ -92,8 +92,15 @@ def _features(rows, counts: OutcomeCounts):
         result["peers"] = len({e.peer for e in rows})
     for field in FEATURES[4:]:
         values = [getattr(e, field, None) for e in rows]
+        aggregate = sum if field in ("connections", "bytes_sent") else max
         if None not in values:
-            result[field] = (sum if field in ("connections", "bytes_sent") else max)(values)
+            result[field] = aggregate(values)
+        elif lower_bounds is not None:
+            # Counts are nonnegative. Extra measurements can only increase a
+            # sum or maximum. A wholly missing channel supplies no bound.
+            known = [v for v in values if v is not None]
+            if known:
+                lower_bounds[field] = aggregate(known)
     return result
 
 
@@ -295,8 +302,11 @@ def analyze(events: list[AnySecurityEvent], tenant: str, until: datetime, *, sha
             result["category"] = "operational_failure"
             continue
         current_counts = count_outcomes(latest)
-        current = _features(latest, current_counts)
+        lower_bounds = {}
+        current = _features(latest, current_counts, lower_bounds=lower_bounds)
         result["current"] = current
+        if lower_bounds:
+            result["measurement_lower_bounds"] = lower_bounds
         incomplete = int(bool(current_counts.unresolved))
         unresolved = current_counts.unresolved
         history = []
@@ -348,7 +358,9 @@ def analyze(events: list[AnySecurityEvent], tenant: str, until: datetime, *, sha
             else:
                 result["classification"] = "unknown"
 
-        for sig in _detect_defensive_signals(kind, latest, current, deviations, approved):
+        # Only the absolute, one-sided tests use partial measurements. Keep
+        # relative deviations, forecasts and shadow features on exact data.
+        for sig in _detect_defensive_signals(kind, latest, current | lower_bounds, deviations, approved):
             if sig not in result["signals"]:
                 result["signals"].append(sig)
 

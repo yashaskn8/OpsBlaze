@@ -97,6 +97,10 @@ def _citation_strings(value: object) -> tuple[str, ...]:
 _CONCLUSION_CATEGORIES = frozenset({"suspicious_observation", "confirmed_security_incident", "operational_failure"})
 _MAX_REVIEW_NODES = 2048
 _MAX_REVIEW_ASSETS = 256
+# A full default investigation can carry one primary and one finding
+# per event, plus the shared role summaries. Only bound fleets can grow.
+_MAX_FLEET_ASSETS = 2_000
+_MAX_FLEET_NODES = 4_096
 _MAX_REVIEW_REFS_PER_NODE = 100
 _MAX_REVIEW_TOTAL_REFS = 10_000
 
@@ -156,6 +160,8 @@ class EvidenceGraph:
         self._bindings_sealed = False
         self.investigation_id = investigation_id
         self.nodes: dict[str, dict[str, Any]] = {}
+        self._claims: dict[str | None, list[str]] = defaultdict(list)
+        self._counters: dict[str | None, list[str]] = defaultdict(list)
         self.edges: list[dict[str, Any]] = []
         self._edge_keys: set[tuple[str, str, str]] = set()
         self.revision_count: int = 0
@@ -255,9 +261,9 @@ class EvidenceGraph:
             ):
                 self.add_edge(source=cite, target=node_id, relation="supports", agent=node["source_agent"])
         # The arrival order of a counterevidence node must not change graph links.
-        for cid, ce in tuple(self.nodes.items()):
-            if (ce["kind"] == "counterevidence" and ce.get("superseded_by") is None
-                    and self._counter_applies(ce, node)):
+        for cid in self._counters.get(node.get("asset"), ()):
+            ce = self.nodes[cid]
+            if ce.get("superseded_by") is None and self._counter_applies(ce, node):
                 self.add_edge(source=cid, target=node_id, relation="contradicts", agent=ce["source_agent"])
 
     def add_node(
@@ -285,6 +291,11 @@ class EvidenceGraph:
         existing = self.nodes.get(node_id)
         if existing is not None and existing != value:
             raise ValueError("evidence node identity already assigned")
+        if existing is None:
+            if kind == "counterevidence":
+                self._counters[asset].append(node_id)
+            elif kind in ("agent_finding", "hypothesis"):
+                self._claims[asset].append(node_id)
         self.nodes[node_id] = value
         return node_id
 
@@ -323,17 +334,12 @@ class EvidenceGraph:
             raise PermissionError("only the originating analyst may revise its own derived finding")
         self.revision_count += 1
         prior["superseded_by"] = new_node_id
-        self.nodes[new_node_id] = {
-            "node_id": new_node_id,
-            "kind": prior["kind"],
-            "source_agent": source_agent,
-            "asset": prior.get("asset"),
-            "category": updated_data.get("category", prior.get("category")),
-            "confidence": updated_data.get("confidence", prior.get("confidence")),
-            "data": deepcopy(updated_data),
-            "revision": int(prior.get("revision", 1)) + 1,
-            "superseded_by": None,
-        }
+        self.add_node(
+            node_id=new_node_id, kind=prior["kind"], source_agent=source_agent,
+            asset=prior.get("asset"), category=updated_data.get("category", prior.get("category")),
+            confidence=updated_data.get("confidence", prior.get("confidence")), data=updated_data,
+        )
+        self.nodes[new_node_id]["revision"] = int(prior.get("revision", 1)) + 1
         self.add_edge(source=new_node_id, target=prior_node_id, relation="supersedes", agent=source_agent, note=reason)
         self._link_citations(new_node_id, self.nodes[new_node_id])
         return new_node_id
@@ -413,9 +419,8 @@ class EvidenceGraph:
                 data=ce,
             )
             # Link counterevidence against hypotheses on the same asset/subject
-            for node_id, node in list(self.nodes.items()):
-                if (node["kind"] in ("hypothesis", "agent_finding")
-                        and self._counter_applies(self.nodes[cid], node)):
+            for node_id in self._claims.get(asset, ()):
+                if self._counter_applies(self.nodes[cid], self.nodes[node_id]):
                     self.add_edge(source=cid, target=node_id, relation="contradicts", agent=output.agent_id)
 
     def detect_disagreements(self) -> list[dict[str, Any]]:
@@ -585,10 +590,11 @@ class EvidenceGraph:
             "promotion_eligible": False,
             "effect_authorized": False,
         }
-        if len(self.nodes) > _MAX_REVIEW_NODES:
+        if len(self.nodes) > _MAX_FLEET_NODES:
             base["status"] = "bounded_incomplete"
             return base
         grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        primary_records: set[str] = set()
         for node in self.nodes.values():
             if check_active is not None:
                 check_active()
@@ -596,12 +602,27 @@ class EvidenceGraph:
             asset = node.get("asset")
             if not asset or asset in ("global", "unknown") or node.get("superseded_by") is not None:
                 continue
+            if node["kind"] == "evidence_ref" and node["source_agent"] == "admitted_input":
+                binding = self._primary.get(node["node_id"])
+                if binding is not None and binding.asset == asset:
+                    primary_records.add(binding.record_id)
+                continue
             if ((node["kind"] in ("agent_finding", "hypothesis") and node.get("category") in _CONCLUSION_CATEGORIES)
                     or node["kind"] == "counterevidence"):
                 grouped[asset].append(node)
-            if len(grouped) > _MAX_REVIEW_ASSETS:
+            if len(grouped) > _MAX_FLEET_ASSETS:
                 base["status"] = "bounded_incomplete"
                 return base
+        # Count one node per distinct primary outside the analysis budget.
+        # Aliases and repeated claims still consume the original allowance.
+        if len(self.nodes) - len(primary_records) > _MAX_REVIEW_NODES:
+            base["status"] = "bounded_incomplete"
+            return base
+        if len(grouped) > _MAX_REVIEW_ASSETS and (
+                len(self._primary) > _MAX_REVIEW_TOTAL_REFS
+                or not grouped.keys() <= {b.asset for b in self._primary.values()}):
+            base["status"] = "bounded_incomplete"
+            return base
         for asset, nodes in sorted(grouped.items()):
             gaps: dict[str, int] = defaultdict(int)
             evidence: dict[tuple[str, str], dict[str, Any]] = {}
@@ -1378,6 +1399,8 @@ def run_independent_verification(
             warnings.append(f"collective_review_unresolved_assets:{unresolved}")
 
     # 1. Substantive citation resolution against authoritative authenticated inputs
+    observations_by_role: dict[str, dict[str, list[dict[str, Any]]]] = {}
+
     def _is_valid_citation(cite: str, rec: dict[str, Any]) -> bool:
         action = rec.get("action_type")
         target = rec.get("target_asset")
@@ -1411,9 +1434,16 @@ def run_independent_verification(
             if (record is None or record.agent_id != role or record.tenant != tenant
                     or record.investigation_id != investigation_id or record.execution_status != "completed"):
                 continue
-            for obs in record.observations:
-                if obs.get("asset") != target:
-                    continue
+            # Request-local lookup only. Keep every finding for the target
+            # and verify its own citations and action-specific predicate.
+            if role not in observations_by_role:
+                by_asset: dict[str, list[dict[str, Any]]] = defaultdict(list)
+                for finding in record.observations:
+                    asset = finding.get("asset")
+                    if isinstance(asset, str):
+                        by_asset[asset].append(finding)
+                observations_by_role[role] = by_asset
+            for obs in observations_by_role[role].get(target, ()):
                 if action == "data_access_policy_review":
                     # A graph binding resolves identity; it cannot by itself
                     # establish a sensitive dataset, policy mismatch or transfer.
