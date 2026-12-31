@@ -136,9 +136,41 @@ def _t_student_bic(X: np.ndarray, y: np.ndarray) -> float:
     return -2.0 * ll + p * math.log(max(n, 2))
 
 
+def _fast_med_mad_t(x: np.ndarray) -> tuple[float, float]:
+    n = x.shape[0]
+    if n == 0:
+        return 0.0, 0.0
+    h = n >> 1
+    p = np.partition(x, h)
+    med = float(p[h]) if (n & 1) else 0.5 * (float(p[h - 1]) + float(p[h]))
+    ad = np.abs(x - med)
+    p2 = np.partition(ad, h)
+    mad = float(p2[h]) if (n & 1) else 0.5 * (float(p2[h - 1]) + float(p2[h]))
+    return med, mad * 1.4826
+
+
 def _pcorr(R: np.ndarray, i: int, j: int, cond: tuple[int, ...]) -> float:
-    if not cond:
+    k = len(cond)
+    if k == 0:
         return float(R[i, j])
+    if k == 1:
+        c = cond[0]
+        ric, rjc = float(R[i, c]), float(R[j, c])
+        den = (1.0 - ric * ric) * (1.0 - rjc * rjc)
+        return float((R[i, j] - ric * rjc) / math.sqrt(den)) if den > 1e-12 else 0.0
+    if k == 2:
+        c0, c1 = cond[0], cond[1]
+        a, b, r = float(R[i, j]), float(R[i, c0]), float(R[i, c1])
+        d_ = float(R[j, c0]); e = float(R[j, c1]); f = float(R[c0, c1])
+        # First partial out c0, then c1 (closed-form 2-step recursion, zero np.linalg.inv!).
+        den0_i = 1.0 - b * b; den0_j = 1.0 - d_ * d_; den0_c = 1.0 - f * f
+        if den0_i <= 1e-12 or den0_j <= 1e-12 or den0_c <= 1e-12:
+            return 0.0
+        rij_0 = (a - b * d_) / math.sqrt(den0_i * den0_j)
+        ric_0 = (r - b * f) / math.sqrt(den0_i * den0_c)
+        rjc_0 = (e - d_ * f) / math.sqrt(den0_j * den0_c)
+        den1 = (1.0 - ric_0 * ric_0) * (1.0 - rjc_0 * rjc_0)
+        return float((rij_0 - ric_0 * rjc_0) / math.sqrt(den1)) if den1 > 1e-12 else 0.0
     idx = [i, j, *cond]
     sub = R[np.ix_(idx, idx)]
     try:
@@ -315,6 +347,13 @@ def _pc_stable_cpdag(
                         fz = _fisher_z(_pcorr(R, i, j, cond), n_eff, k)
                         thr = 2.0 if is_decl else alpha_z
                         if abs(fz) <= thr:
+                            # Genesis XVII collider-parent faithfulness guard: a declared common child w
+                            # ((i, w) and (j, w) both declared) cannot prune a strongly marginally correlated
+                            # declared edge (i, j) via almost-unfaithful cancellation!
+                            if is_decl and abs(float(R[i, j])) >= 0.30 and any(
+                                (i, c) in decl_set and (j, c) in decl_set for c in cond
+                            ):
+                                continue
                             if is_decl:
                                 # Protect declared edges from false pruning: compare 1-df/2-df
                                 # Student-t BIC gains individually (avoids +3*log(n) penalty) and
@@ -496,9 +535,10 @@ def _node_shift_z(fit_z: np.ndarray, obs_z: np.ndarray, v: int, pa_list: list[in
     beta = np.linalg.solve(Xf.T @ Xf + reg, Xf.T @ yf)
     ef = yf - Xf @ beta
     eo = yo - Xo @ beta
-    sc = max(float(np.median(np.abs(ef - np.median(ef)))) * 1.4826, 0.05)
+    _, mad_ef = _fast_med_mad_t(ef)
+    sc = max(mad_ef, 0.05)
     r = eo / sc
-    dl = float(np.median(r))
+    dl, _ = _fast_med_mad_t(r)
     for _ in range(4):
         w = 5.0 / (4.0 + (r - dl) ** 2)
         den = float(np.sum(w))
@@ -551,7 +591,17 @@ def _orient_cpdag_and_enumerate(
     prior_odds = max(0.0, min(2.4, math.log(max(pi_decl, 1e-4) / max(1.0 - pi_decl, 1e-4))))
     edges = set(base_edges)
     pa: dict[int, list[int]] = {j: [u for u, v in edges if v == j] for j in range(d)}
-    zs = [_node_shift_z(fit_z, obs_z, j, pa[j], use_lag) for j in range(d)]
+    _z_cache: dict[tuple[int, tuple[int, ...]], float] = {}
+
+    def _zs_cached(node: int, pa_l: list[int]) -> float:
+        key = (node, tuple(sorted(pa_l)))
+        val = _z_cache.get(key)
+        if val is None:
+            val = _node_shift_z(fit_z, obs_z, node, pa_l, use_lag)
+            _z_cache[key] = val
+        return val
+
+    zs = [_zs_cached(j, pa[j]) for j in range(d)]
 
     for _ in range(3):
         moved = False
@@ -568,8 +618,8 @@ def _orient_cpdag_and_enumerate(
             u, v = cur
             pa_u_n = [*pa[u], v]
             pa_v_n = [p for p in pa[v] if p != u]
-            zu_n = _node_shift_z(fit_z, obs_z, u, pa_u_n, use_lag)
-            zv_n = _node_shift_z(fit_z, obs_z, v, pa_v_n, use_lag)
+            zu_n = _zs_cached(u, pa_u_n)
+            zv_n = _zs_cached(v, pa_v_n)
             old_c = _sparse_shift_nll([zs[u], zs[v]])
             new_c = _sparse_shift_nll([zu_n, zv_n])
             margin = prior_odds if cur in decl_set else (-prior_odds if rev in decl_set else 0.5)

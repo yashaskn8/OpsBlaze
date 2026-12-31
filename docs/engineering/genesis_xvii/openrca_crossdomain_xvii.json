@@ -1,0 +1,170 @@
+{
+  "conclusion": "Zero-shot B->T remains capped near 19-20/51 because db (0/12 peer_top1) and docker (1/18 peer_top1, rel_norm=1.073) faults in OpenRCA Telecom exhibit weak metric observability vs os (7/20, med_rank=2.0). At k=5 verified target examples, source-prior Hierarchical-Bayes PL decisively beats target-only PL (T->B 75/130 vs 4/130; B->T 18/45 vs 13/45), while pooled ExtraTrees leads at k=5 B->T (24/45, MRR 0.694).",
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "hierarchical_bayes_pl_fewshot_task2296": {
+    "B_to_T": {
+      "k0": {
+        "et_pool": "18/50 (mrr 0.468)",
+        "hb_pl": "8/50 (mrr 0.314)"
+      },
+      "k10": {
+        "et_pool": "19/40 (mrr 0.645)",
+        "hb_pl": "18/40 (mrr 0.549)",
+        "tgt_only_pl": "0/40 (mrr 0.055)"
+      },
+      "k20": {
+        "et_pool": "16/30 (mrr 0.662)",
+        "hb_pl": "2/30 (mrr 0.125)",
+        "tgt_only_pl": "8/30 (mrr 0.385)"
+      },
+      "k5": {
+        "et_pool": "24/45 (mrr 0.694)",
+        "hb_pl": "18/45 (mrr 0.520)",
+        "tgt_only_pl": "13/45 (mrr 0.466)"
+      }
+    },
+    "T_to_B": {
+      "k0": {
+        "et_pool": "71/135 (mrr 0.665)",
+        "hb_pl": "68/135 (mrr 0.671)"
+      },
+      "k10": {
+        "et_pool": "75/125 (mrr 0.745)",
+        "hb_pl": "74/125 (mrr 0.731)",
+        "tgt_only_pl": "71/125 (mrr 0.709)"
+      },
+      "k20": {
+        "et_pool": "78/115 (mrr 0.792)",
+        "hb_pl": "72/115 (mrr 0.765)",
+        "tgt_only_pl": "32/115 (mrr 0.460)"
+      },
+      "k5": {
+        "et_pool": "76/130 (mrr 0.727)",
+        "hb_pl": "75/130 (mrr 0.717)",
+        "tgt_only_pl": "4/130 (mrr 0.135)"
+      },
+      "k50": {
+        "et_pool": "58/85 (mrr 0.797)",
+        "hb_pl": "57/85 (mrr 0.786)",
+        "tgt_only_pl": "27/85 (mrr 0.413)"
+      }
+    }
+  },
+  "protocol": "opsblaze-genesis-xvii-openrca-crossdomain-exposed",
+  "row_denominators": {
+    "Bank": {
+      "label_missing_from_inv": 1,
+      "label_present_in_inv": 135,
+      "total": 136
+    },
+    "Telecom": {
+      "label_missing_from_inv": 1,
+      "label_present_in_inv": 50,
+      "total": 51
+    }
+  },
+  "telecom_observability_breakdown": {
+    "bank_unsupervised_top1": {
+      "inv_l2": "54/136",
+      "peer": "51/136",
+      "rel_l2": "54/135",
+      "z": "44/136"
+    },
+    "db": {
+      "med_rank": 9.0,
+      "n": 12,
+      "peer_top1": 0,
+      "top10": 7,
+      "top5": 2
+    },
+    "docker": {
+      "med_rank": 11.0,
+      "n": 18,
+      "peer_top1": 1,
+      "top10": 8,
+      "top5": 3
+    },
+    "os": {
+      "med_rank": 2.0,
+      "n": 20,
+      "peer_top1": 7,
+      "top10": 18,
+      "top5": 14
+    },
+    "rel_norm_docker_median": 1.073,
+    "rel_norm_non_docker_median": 1.775,
+    "telecom_unsupervised_top1": {
+      "inv_l2": "6/51",
+      "peer": "8/51",
+      "rel_l2": "10/50",
+      "z": "9/51"
+    }
+  },
+  "zero_shot_matrix_task2270": {
+    "inv_pct_plus_z": {
+      "et": {
+        "B_to_T": "18/50",
+        "T_to_B": "73/135"
+      }
+    },
+    "mechanism_log_ratio": {
+      "et": {
+        "B_to_T": "19/50",
+        "B_to_T_mrr": 0.482,
+        "T_to_B": "67/135"
+      },
+      "pl_listwise": {
+        "B_to_T": "10/50",
+        "T_to_B": "68/135"
+      }
+    },
+    "pure_peer_max_ratio": {
+      "et": {
+        "B_to_T": "18/50",
+        "T_to_B": "73/135"
+      },
+      "pl_listwise": {
+        "B_to_T": "7/50",
+        "T_to_B": "75/135",
+        "T_to_B_mrr": 0.691
+      }
+    },
+    "raw_inv": {
+      "et": {
+        "B_to_T": "18/50",
+        "B_to_T_mrr": 0.471,
+        "T_to_B": "72/135",
+        "T_to_B_mrr": 0.673
+      },
+      "pl_listwise": {
+        "B_to_T": "9/50",
+        "T_to_B": "0/135"
+      }
+    },
+    "rel_only": {
+      "et": {
+        "B_to_T": "8/50",
+        "T_to_B": "16/135"
+      }
+    },
+    "within_inc_pct": {
+      "et": {
+        "B_to_T": "19/50",
+        "B_to_T_mrr": 0.485,
+        "T_to_B": "68/135"
+      },
+      "pl_listwise": {
+        "B_to_T": "17/50",
+        "T_to_B": "62/135"
+      }
+    },
+    "within_inc_z": {
+      "et": {
+        "B_to_T": "19/50",
+        "B_to_T_mrr": 0.476,
+        "T_to_B": "72/135",
+        "T_to_B_mrr": 0.674
+      }
+    }
+  }
+}

@@ -131,6 +131,27 @@ def _whiten_ar1(y: np.ndarray, D: np.ndarray, phi: float) -> tuple[np.ndarray, n
     return yw, Dw
 
 
+def _fast_med_mad(x: np.ndarray) -> tuple[float, float]:
+    """Fast 1D median and MAD avoiding np.median's _ureduce/issubdtype overhead."""
+    n = x.shape[0]
+    if n == 0:
+        return 0.0, 0.0
+    h = n >> 1
+    part = np.partition(x, h)
+    med = float(part[h]) if (n & 1) else 0.5 * (float(part[h - 1]) + float(part[h]))
+    ad = np.abs(x - med)
+    part2 = np.partition(ad, h)
+    mad = float(part2[h]) if (n & 1) else 0.5 * (float(part2[h - 1]) + float(part2[h]))
+    return med, mad * 1.4826
+
+
+def _fast_median_axis1(a: np.ndarray) -> np.ndarray:
+    n = a.shape[1]
+    h = n >> 1
+    p = np.partition(a, h, axis=1)
+    return p[:, h] if (n & 1) else 0.5 * (p[:, h - 1] + p[:, h])
+
+
 def _huber_irls(D: np.ndarray, y: np.ndarray, ridge: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     p = D.shape[1]
     reg = np.eye(p, dtype=float) * ridge
@@ -143,8 +164,7 @@ def _huber_irls(D: np.ndarray, y: np.ndarray, ridge: float) -> tuple[np.ndarray,
         gram = Dw @ D + reg
         beta = np.linalg.solve(gram, Dw @ y)
         resid = y - D @ beta
-        med = float(np.median(resid))
-        mad = float(np.median(np.abs(resid - med))) * 1.4826
+        _, mad = _fast_med_mad(resid)
         scale = max(mad, 1e-4)
         ae = np.abs(resid)
         w = np.where(ae <= 2.0 * scale, 1.0, (2.0 * scale) / np.maximum(ae, 1e-8))
@@ -158,7 +178,14 @@ def _fit_student_t_nu(resid: np.ndarray) -> tuple[float, float]:
         sd = max(float(np.std(resid)), 0.03)
         return 100.0, sd
     e2 = resid * resid
-    mad = max(float(np.median(np.abs(resid - np.median(resid)))) * 1.4826, 0.03)
+    _, mad_s = _fast_med_mad(resid)
+    mad = max(mad_s, 0.03)
+    # Fast Gaussian short-circuit: when excess kurtosis is low and max |e|/mad < 4, nu=100 always wins.
+    s2_raw = float(np.mean(e2))
+    if s2_raw > 1e-8 and float(np.max(e2)) < 16.0 * mad * mad:
+        kurt = float(np.mean(e2 * e2)) / (s2_raw * s2_raw)
+        if kurt < 3.8:
+            return 100.0, max(math.sqrt(s2_raw), 0.03)
     best_ll = -1e18
     best_nu = 100.0
     best_s = mad
@@ -210,8 +237,7 @@ def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...], *
             rss = float(np.sum(ww * ew * ew)) / max(float(np.sum(ww)), 1.0)
             bic = n * math.log(max(rss, 1e-10)) + (p + (1 if phi != 0.0 else 0)) * math.log(n) * 1.15
 
-        med = float(np.median(ew))
-        mad = float(np.median(np.abs(ew - med))) * 1.4826
+        _, mad = _fast_med_mad(ew)
         sd = float(np.std(ew))
         sigma = max(min(sd, 1.35 * max(mad, 1e-4)), mad, 0.03)
         reg = np.eye(p, dtype=float) * ridge
@@ -618,7 +644,7 @@ def _shift_evidence(
             values[:, 0] *= math.sqrt(1 - model.phi**2)
         loading[0] = math.sqrt(1 - model.phi**2)
         loading[1:] -= model.phi
-    location = np.median(residual / loading, axis=1)
+    location = _fast_median_axis1(residual / loading)
     for _ in range(5):
         z = (residual - location[:, None] * loading) / scale
         weights = loading / (nu + z * z)
@@ -665,6 +691,7 @@ def _partial_identification(
     graph_hypothesis: str = "declared",
     topology_uncertainty: dict[str, Any] | None = None,
     empirical_restoration_gates: bool = False,
+    evidence_cache: dict[tuple[int, tuple[int, ...], str], tuple[float, np.ndarray, np.ndarray, np.ndarray]] | None = None,
 ) -> SCMResult:
     """Separate local changes from independent origin under unknown common inputs."""
     if windows is None:
@@ -686,9 +713,24 @@ def _partial_identification(
     residuals = np.empty((len(blocks), w - 1, d))
     weights_out = []
     best = []
+    n_base = m + 1
     for j, ensemble in enumerate(scm.ensemble_models):
         members = [model for model, _ in ensemble]
-        evidence = [_shift_evidence(model, history, blocks) for model in members]
+        if evidence_cache is not None:
+            evidence = []
+            for model in members:
+                ek = (model.node, model.parents, model.basis)
+                cached = evidence_cache.get(ek)
+                if cached is not None and cached[1].shape[0] >= len(blocks):
+                    lw_c, mn_c, vr_c, in_c = cached
+                    evidence.append((lw_c, mn_c[: len(blocks)], vr_c[: len(blocks)], in_c[: len(blocks)]))
+                else:
+                    ev_j = _shift_evidence(model, history, blocks)
+                    if len(blocks) >= n_base:
+                        evidence_cache[ek] = ev_j
+                    evidence.append(ev_j)
+        else:
+            evidence = [_shift_evidence(model, history, blocks) for model in members]
         log_w, means, variances, innovations = (np.stack(items) for items in zip(*evidence, strict=True))
         weights = np.exp(log_w - log_w.max())
         weights /= weights.sum()
@@ -831,27 +873,54 @@ def localize_scm(
             scm_use = fit_scm_models(fit, topo.selected_edges, extended_bases=extended_bases)
         else:
             scm_use = fit_scm_models(fit, edges, extended_bases=extended_bases)
+        # Genesis XVII: Bounded full equivalence-class exploration (up to all 8 competing graphs)
+        # using shared per-call node-ensemble & shift-evidence caches so unchanged nodes cost ~0ms!
+        alt_all = [g for g in topo.competing_graphs if set(g) != set(topo.selected_edges)]
+        alt_graphs = alt_all[:8]
+        ev_cache: dict[tuple[int, tuple[int, ...], str], tuple[float, np.ndarray, np.ndarray, np.ndarray]] = {}
+        ens_cache: dict[tuple[int, tuple[int, ...]], tuple[tuple[tuple[SCMNodeModel, float], ...], SCMNodeModel, bool]] = {
+            (j, scm_use.best_models[j].parents): (scm_use.ensemble_models[j], scm_use.best_models[j], scm_use.is_simple)
+            for j in range(d)
+        }
         topo_summary = topo.to_summary()
         res_primary = _partial_identification(
             scm_use, fit, calibration, observed, alpha, isolation_windows,
             graph_hypothesis=topo.graph_hypothesis,
             topology_uncertainty=topo_summary,
             empirical_restoration_gates=empirical_restoration_gates,
+            evidence_cache=ev_cache,
         )
-        # Genesis XVI: Actually consume `competing_graphs` downstream instead of leaving them as metadata!
-        # Check localized-root invariance across up to 2 alternative Markov-equivalent orientations.
-        alt_graphs = [g for g in topo.competing_graphs if set(g) != set(topo.selected_edges)][:2]
         if alt_graphs and res_primary.localized_nodes:
             invariant = True
             alt_sets: list[list[int]] = []
+            explored = 0
+            fit_z_cached = (fit - scm_use.med) / scm_use.scale
             for alt_e in alt_graphs:
                 try:
-                    scm_alt = _refit_changed_nodes(scm_use, fit, alt_e, extended_bases=extended_bases)
+                    pa_alt: list[list[int]] = [[] for _ in range(d)]
+                    for u_e, v_e in alt_e:
+                        pa_alt[v_e].append(u_e)
+                    ens_l, mod_l = [], []
+                    all_sim = True
+                    for j in range(d):
+                        pt = tuple(sorted(pa_alt[j]))
+                        key_np = (j, pt)
+                        if key_np not in ens_cache:
+                            ens_cache[key_np] = _fit_node_ensemble(fit_z_cached, j, pt, extended_bases=extended_bases)
+                        e_j, m_j, s_j = ens_cache[key_np]
+                        ens_l.append(e_j); mod_l.append(m_j); all_sim = all_sim and s_j
+                    order_alt = tuple(range(d))
+                    scm_alt = FittedSCM(
+                        d=d, edges=tuple(sorted(alt_e)), topo_order=order_alt, med=scm_use.med, scale=scm_use.scale,
+                        ensemble_models=tuple(ens_l), best_models=tuple(mod_l), is_simple=all_sim,
+                    )
                     res_alt = _partial_identification(
                         scm_alt, fit, calibration, observed, alpha, None,
                         graph_hypothesis="competing_alternative",
                         empirical_restoration_gates=empirical_restoration_gates,
+                        evidence_cache=ev_cache,
                     )
+                    explored += 1
                     alt_sets.append(list(res_alt.localized_nodes))
                     if set(res_alt.localized_nodes) != set(res_primary.localized_nodes):
                         invariant = False
@@ -859,8 +928,10 @@ def localize_scm(
                     continue
             topo_summary["graph_invariant_localized"] = invariant
             topo_summary["competing_localized_sets"] = alt_sets
+            topo_summary["explored_competing_graphs"] = explored
+            topo_summary["total_competing_graphs"] = len(alt_all)
+            topo_summary["invariance_complete"] = (explored == len(alt_all))
             if not invariant and len(res_primary.localized_nodes) == 1 and res_primary.selected:
-                # Single-root conclusion flips under an equally plausible Markov-equivalent orientation!
                 return SCMResult(
                     **{
                         **res_primary.__dict__,
@@ -875,6 +946,9 @@ def localize_scm(
         else:
             topo_summary["graph_invariant_localized"] = True
             topo_summary["competing_localized_sets"] = []
+            topo_summary["explored_competing_graphs"] = 0
+            topo_summary["total_competing_graphs"] = len(alt_all)
+            topo_summary["invariance_complete"] = (len(alt_all) == 0 or not res_primary.localized_nodes)
         return res_primary
 
     scm = fitted if fitted is not None else fit_scm_models(fit, edges, extended_bases=extended_bases)

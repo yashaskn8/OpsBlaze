@@ -1,0 +1,46 @@
+{
+  "baseline": "bbee514ab7866b70ac61e859856ac43215545a7a",
+  "exposed_regression_only": [
+    "OpenRCA Bank (136) & Telecom (51)",
+    "RCAEval RE1 (375), RE2 (270), RE3 (90) \u2014 all 735",
+    "RIPE Atlas W1/W2/W3/W4 & UCI MetroPT-3 (4 failures)",
+    "Genesis XIII causal.json (1008) & acquisition.json (448)",
+    "Genesis XIV-XVI frozen suites (xiv1, xv1, xvi1 \u2014 all EXPOSED_REGRESSION_ONLY)"
+  ],
+  "exposure_status": {
+    "adaptive_oracles_xvii1": "EXPOSED_REGRESSION_ONLY",
+    "calibration_xvii1": "EXPOSED_REGRESSION_ONLY",
+    "collective_preserv_xvii1": "EXPOSED_REGRESSION_ONLY",
+    "latent_precision_xvii1": "EXPOSED_REGRESSION_ONLY",
+    "multilag_preserv_xvii1": "EXPOSED_REGRESSION_ONLY",
+    "rcaeval_synth_xvii1": "EXPOSED_REGRESSION_ONLY",
+    "topology_competing_xvii1": "EXPOSED_REGRESSION_ONLY"
+  },
+  "external_natural_precursor_plan": {
+    "dataset": "Backblaze Hard Drive SMART Stats Q1 2025 (official public B2 bucket)",
+    "method": "HTTP Range selective daily CSV extraction into %LOCALAPPDATA%/OpsBlazeCache/backblaze (no OneDrive storage)",
+    "split_protocol": "Strict chronological train/holdout (Jan-Feb 2025 vs Mar 2025) + drive-model-disjoint holdout",
+    "url": "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q1_2025.zip"
+  },
+  "frozen_utc": "2026-12-31T16:46:57.029727+00:00",
+  "isolation_disclosure": "Single primary agent only (zero subagents, zero delegation). Up to 8 local CPU workers permitted for computation (no nested BLAS oversubscription). Procedural isolation on a shared Windows host is NOT equivalent to externally controlled independent evaluation.",
+  "protocol": "opsblaze-genesis-xvii-v1",
+  "safety_invariants": {
+    "auto_execute": false,
+    "default_scm_mode": "off",
+    "preserve_external_caches": true,
+    "preserve_g3_source_pins": true,
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false
+  },
+  "seed_commitments_sha256": {
+    "adaptive_oracles_xvii1": "2bd6b14a7e960ace739e31b52b84b06f248699cf4125dd35f9019dcead7ec0fa",
+    "calibration_xvii1": "35292d79eb6d52c537ddc3ad4a0de779bd0eb0f63e37888a48d82a7271f504e0",
+    "collective_preserv_xvii1": "ca4603d73acfa3a710f6246aeb658b2a985ff2fb8d8653e72e5c9d28f3c937e5",
+    "latent_precision_xvii1": "5103f579534ab7ac09e7518f3d0d1e53eba25114e245212027cd6de0d6329ab4",
+    "multilag_preserv_xvii1": "c4de272e89e5e1312b49462415a71599c0605b1b5353b84827b369126c32b85e",
+    "rcaeval_synth_xvii1": "c5cbe159e5241e8200bab9f7e0dd0db99fdf9ef16c9e33f27758fb5ae779bf8c",
+    "topology_competing_xvii1": "8dc4bf74e40742de1b594636c07875e351331ca5554e8401f193052c19344345"
+  },
+  "ui_freeze": "Zero modifications permitted under frontend/ (verified via git diff bbee514ab7866b70ac61e859856ac43215545a7a..HEAD -- frontend/)."
+}

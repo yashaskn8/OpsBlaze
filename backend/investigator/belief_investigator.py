@@ -221,9 +221,10 @@ def _plan_belief_next_probe(
                 best = val
         return best
 
-    # Weight adversarial/uniform hedging higher after ANY contradiction or silent service!
+    # Weight adversarial/uniform hedging strictly after a contradiction or silent service;
+    # when every unresolved service carries an uncontradicted hint, trust the Bayesian mixture.
     n_silent = sum(1 for s in svcs if hint_count_by_svc.get(s, 0) == 0)
-    adv_weight = 0.55 if has_contradiction else (0.30 if n_silent > 0 else 0.15)
+    adv_weight = 0.55 if has_contradiction else (0.25 if n_silent > 0 else 0.0)
     full_s = (1 << len(svcs)) - 1
     full_k = (1 << len(ks)) - 1
     rem_ks = [ki for ki in range(len(ks)) if costs[ki] <= budget_left]
@@ -311,7 +312,7 @@ def run_belief_state_investigation(
     max_probes: int = 4,
     max_cost_units: int = 9,
     now: datetime,
-    prior_reliable_hint: float = 0.50,
+    prior_reliable_hint: float = 0.60,
     repeated_prior: float = 0.14,
 ) -> dict[str, Any]:
     """Read-only unified belief-state investigator with explicit 6-state observation tracking."""

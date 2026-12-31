@@ -698,28 +698,25 @@ def discover_normal_latent_factors(
 
     # 2. Per-clique rank-1 latent factor screening (catches absorbed confounded cliques!).
     cliques = _find_dense_cliques(adj)
+    # Genesis XVII: Merge overlapping candidate cliques sharing >= 2 nodes whose union still passes
+    # strict rank-1 factor diagnostics (fixes PC-stable splitting a 5-node factor into two 4-cliques).
+    cand_sets: list[tuple[int, ...]] = list(cliques)
     groups: list[LatentFactorGroup] = []
     bidirected: set[tuple[int, int]] = set()
-    for cl in cliques:
+
+    def _eval_clique(cl: tuple[int, ...]) -> LatentFactorGroup | None:
         m = len(cl)
         sub_R = R_raw[np.ix_(cl, cl)].copy()
         np.fill_diagonal(sub_R, 1.0)
-        # Check whether the clique exhibits a symmetric rank-1 latent signature:
-        #   - Every off-diagonal correlation is substantial (not a weak accidental edge)
-        #   - Spectral dominance: lam_1 sharply exceeds lam_2
-        #   - Sign-flip invariant triangle positivity: r_ab * r_bc * r_ac > 0 for all triples!
-        #     (A true single-factor model x_i = l_i * U + eps_i ALWAYS yields strictly positive
-        #     product r_ij*r_jk*r_ik for every triple regardless of loading signs; an arbitrary
-        #     DAG triangle with negative/canceling edges frequently fails this or has wide spread.)
         off_vals = [abs(float(sub_R[a, b])) for a in range(m) for b in range(a + 1, m)]
         if min(off_vals) < 0.35:
-            continue
+            return None
         tri_pos = all(
             float(sub_R[a, b] * sub_R[b, c] * sub_R[a, c]) > 0.0
             for a in range(m) for b in range(a + 1, m) for c in range(b + 1, m)
         )
         if not tri_pos:
-            continue
+            return None
         ev_c = np.sort(np.linalg.eigvalsh(sub_R))[::-1]
         lam1 = float(ev_c[0])
         lam2 = max(float(ev_c[1]), 1e-4)
@@ -728,11 +725,9 @@ def discover_normal_latent_factors(
         _L0, _psi0, bic0, _rmsea0 = _em_factor_analysis_bic(sub_R, n_obs, 0)
         bic_gain = bic0 - bic1
         loadings = tuple(float(x) for x in L1[:, 0])
-        # Balance test: genuine shared factor has roughly comparable loadings across clique nodes,
-        # whereas a high-R^2 linear DAG triangle with unequal SNR skews heavily!
         abs_l = [abs(x) for x in loadings]
         if min(abs_l) < 0.55:
-            continue
+            return None
         tetrad_max: float | None = None
         if m >= 4:
             tets = []
@@ -741,16 +736,14 @@ def discover_normal_latent_factors(
                 tets.append(abs(float(sub_R[a, b] * sub_R[c, e] - sub_R[a, e] * sub_R[b, c])))
                 tets.append(abs(float(sub_R[a, c] * sub_R[b, e] - sub_R[a, e] * sub_R[b, c])))
             tetrad_max = max(tets) if tets else 0.0
-        # Require decisive factor structure: high residual fit (`rmsea1 <= 0.08`),
-        # strong eigenvalue ratio (`>= 5.0`), AND vanishing tetrads when m >= 4!
         if bic_gain >= 20.0 and rmsea1 <= 0.08 and ratio >= 5.0:
             if m >= 4 and tetrad_max is not None and tetrad_max <= 0.14:
                 status = "LIKELY_LATENT_FACTOR"
             elif m == 3 and ratio >= 8.0 and (max(abs_l) - min(abs_l)) <= 0.22:
                 status = "EQUIV_CLIQUE_OR_LATENT"
             else:
-                continue
-            groups.append(LatentFactorGroup(
+                return None
+            return LatentFactorGroup(
                 nodes=cl,
                 n_factors=1,
                 eigen_top=lam1,
@@ -761,15 +754,47 @@ def discover_normal_latent_factors(
                 tetrad_max_abs=tetrad_max,
                 confounder_status=status,
                 bic_delta_vs_indep=bic_gain,
-            ))
-            for a in range(m):
-                for b in range(a + 1, m):
-                    bidirected.add((cl[a], cl[b]))
+            )
+        return None
 
-    # 3. Also evaluate global multi-factor BIC (counts 0..max_factors latent structure if present).
+    accepted: list[LatentFactorGroup] = []
+    for cl in cand_sets:
+        g = _eval_clique(cl)
+        if g is not None:
+            accepted.append(g)
+
+    # Iteratively merge overlapping accepted cliques sharing >= 2 nodes if their union passes 1-factor + tetrad check!
+    merged_changed = True
+    while merged_changed and len(accepted) >= 2:
+        merged_changed = False
+        for i in range(len(accepted)):
+            si = set(accepted[i].nodes)
+            for j in range(i + 1, len(accepted)):
+                sj = set(accepted[j].nodes)
+                if len(si & sj) >= 2:
+                    union = tuple(sorted(si | sj))
+                    if len(union) <= 10:
+                        gu = _eval_clique(union)
+                        if gu is not None and gu.confounder_status == "LIKELY_LATENT_FACTOR":
+                            accepted = [accepted[k] for k in range(len(accepted)) if k not in (i, j) and not set(accepted[k].nodes).issubset(set(union))]
+                            accepted.append(gu)
+                            merged_changed = True
+                            break
+            if merged_changed:
+                break
+
+    accepted.sort(key=lambda g: (-len(g.nodes), g.nodes))
+    groups = accepted
+    for g in groups:
+        cl = g.nodes
+        m = len(cl)
+        for a in range(m):
+            for b in range(a + 1, m):
+                bidirected.add((cl[a], cl[b]))
+
+    # 3. Also evaluate global multi-factor BIC only when eigenvalues exceed Marchenko-Pastur edge!
     best_k = 0
-    if d >= 5 and d <= 24:
-        # Run EM FA on correlation matrix of nodes with degree >= 2 to avoid trivial isolated noise.
+    if d >= 5 and d <= 24 and eig_excess > 0.15:
         act = [i for i in range(d) if len(adj[i]) >= 2]
         if len(act) >= 4:
             sub_g = R_raw[np.ix_(act, act)].copy()
@@ -777,7 +802,7 @@ def discover_normal_latent_factors(
             best_bic_g = math.inf
             k_cap = min(max_factors, (len(act) - 1) // 2)
             for k in range(0, k_cap + 1):
-                _, _, bic_k, rm_k = _em_factor_analysis_bic(sub_g, n_obs, k)
+                _, _, bic_k, rm_k = _em_factor_analysis_bic(sub_g, n_obs, k, max_iter=15)
                 if k == 0 or (bic_k < best_bic_g and rm_k <= 0.12):
                     best_bic_g = bic_k
                     best_k = k

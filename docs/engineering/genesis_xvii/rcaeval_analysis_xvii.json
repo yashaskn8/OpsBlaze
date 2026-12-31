@@ -1,0 +1,63 @@
+{
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "misses_taxonomy_52": {
+    "by_fault": {
+      "delay": 12,
+      "disk": 1,
+      "f1": 2,
+      "f2": 1,
+      "f3": 1,
+      "f4": 4,
+      "loss": 31
+    },
+    "by_rank": {
+      "12": 1,
+      "2": 33,
+      "3": 10,
+      "4": 5,
+      "5": 2,
+      "65": 1
+    },
+    "by_split": {
+      "re1ob": 9,
+      "re1ss": 3,
+      "re1tt": 10,
+      "re2ob": 9,
+      "re2ss": 1,
+      "re2tt": 12,
+      "re3ob": 2,
+      "re3ss": 5,
+      "re3tt": 1
+    },
+    "network_loss_delay_share": "43/52 (82.7%)",
+    "top1_rescues": {
+      "g12_metric": 14,
+      "log_err_z": 3,
+      "log_novel": 2,
+      "trace_self_dur": 11
+    }
+  },
+  "protocol": "opsblaze-genesis-xvii-rcaeval-oth735-exposed",
+  "reproduced_et_inv_oth_735": {
+    "by_split": {
+      "re1ob": "116/125",
+      "re1ss": "122/125",
+      "re1tt": "115/125",
+      "re2ob": "81/90",
+      "re2ss": "89/90",
+      "re2tt": "78/90",
+      "re3ob": "28/30",
+      "re3ss": "25/30",
+      "re3tt": "29/30"
+    },
+    "note": "G15 reported 680/735 with different CV/seed ordering; this run uses exact standalone ExtraTreesClassifier(n_estimators=220, random_state=15) across strict OTH-> (excluding both same benchmark & same architecture).",
+    "seed": 15,
+    "total": "683/735 (92.93%, MRR 0.9586)"
+  },
+  "uncertainty_triggered_fusion_ablation_task2264": {
+    "decision": "NOT PROMOTED (marginal +1/-1 sensitivity on exposed 735; retain clean et_inv comparator).",
+    "et_inv_only": "683/735 (92.93%, mrr 0.9586)",
+    "margin_le_0.04_tr0.20_lg0.15": "684/735 (93.06%, mrr 0.9593)",
+    "margin_le_0.08_tr0.08_lg0.08": "682/735 (92.79%, mrr 0.9579)"
+  }
+}
