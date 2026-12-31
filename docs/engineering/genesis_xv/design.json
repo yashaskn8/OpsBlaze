@@ -1,0 +1,40 @@
+{
+  "baseline": "d27be9dd80a4be1998168220335b30a4785ce06e",
+  "executed_note": "All 6 xv1 populations were executed once by scripts/genesis15_eval_suite.py after SHA-256 seed verification and are now marked EXPOSED_REGRESSION_ONLY.",
+  "exposed_regression_only": [
+    "OpenRCA Bank (136) & Telecom (51)",
+    "RCAEval RE1 (375), RE2 (270), RE3 (90) \u2014 all 735 treated as EXPOSED_REGRESSION_ONLY in Genesis XV",
+    "RIPE Atlas W1/W2/W3/W4",
+    "Genesis XIII causal.json (1008) & acquisition.json (448)",
+    "Genesis XIV topology_xiv1 (864), adaptive_xiv1 (384), calibration_xiv1 (5 regimes)",
+    "UCI MetroPT-3 (4 naturally occurring failures)"
+  ],
+  "exposure_status": {
+    "adaptive_xv1": "EXPOSED_REGRESSION_ONLY",
+    "calibration_xv1": "EXPOSED_REGRESSION_ONLY",
+    "forecast_xv1": "EXPOSED_REGRESSION_ONLY",
+    "rcaeval_synth_xv1": "EXPOSED_REGRESSION_ONLY",
+    "topology_misspec_xv1": "EXPOSED_REGRESSION_ONLY",
+    "topology_xv1": "EXPOSED_REGRESSION_ONLY"
+  },
+  "frozen_utc": "2026-12-31T15:22:56.881402+00:00",
+  "isolation_disclosure": "Single primary agent only (zero subagents, zero delegation). Up to 8 local CPU workers permitted for computation. Procedural isolation on a shared Windows host is NOT equivalent to externally controlled independent evaluation.",
+  "protocol": "opsblaze-genesis-xv-v1",
+  "safety_invariants": {
+    "auto_execute": false,
+    "default_scm_mode": "off",
+    "preserve_g3_source_pins": true,
+    "preserve_rcaeval_cache": true,
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false
+  },
+  "seed_commitments_sha256": {
+    "adaptive_xv1": "a89906e2d56f12568021855805a3decbe8342bb18ea39396fbd3ea4f21f07c2f",
+    "calibration_xv1": "9d7d02bc10bf1625c084ab48d1383075e87cc5f5a13d86d15bc9b7fd02839938",
+    "forecast_xv1": "edf98eb4546da4d83e6b155998eb931fe3847f7863848401a0424119918555f1",
+    "rcaeval_synth_xv1": "6db892f7fdd62c185afd3ba6594025776919e36342b2ab3092fe7030a023523d",
+    "topology_misspec_xv1": "ba46932dfa643d36d7af89bd8a12e983aaa6fd041ce47b10d872e62ecfd6eb4e",
+    "topology_xv1": "bf4edcd1088a80f2a82736b8f64b9a362ec912320c7e50817138c8c755924a70"
+  },
+  "ui_freeze": "Zero modifications permitted under frontend/ (verified via git diff d27be9d..HEAD -- frontend/)."
+}

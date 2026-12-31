@@ -105,7 +105,18 @@ def test_scm_solver_g14_flags_and_shared_driver_safety() -> None:
         suppress_confounded_roots=True, partial_identification=True,
         discover_topology=True, extended_bases=True, empirical_restoration_gates=True,
     )
-    assert res.localized_nodes == (0,)
+    # Genesis XV: G14 previously passed by adding a spurious shortcut (0, 2); G15 CPDAG
+    # recovers the exact missing edge (1, 2) and matches the oracle true DAG localization.
+    oracle_res = localize_scm(
+        fit, cal, obs, [(0, 1), (0, 3), (1, 2)],
+        mode="bma_student_t", alpha=0.025,
+        suppress_confounded_roots=True, partial_identification=True,
+        discover_topology=False, extended_bases=True, empirical_restoration_gates=True,
+    )
+    assert res.topology_uncertainty is not None
+    assert res.topology_uncertainty["added_edges"] == [[1, 2]]
+    assert res.localized_nodes == oracle_res.localized_nodes
+    assert 0 in res.localized_nodes
     assert res.graph_hypothesis in {"augmented", "augmented_and_reoriented"}
 
     # Shared noisy latent driver on (0, 2) MUST NEVER certify independent roots!

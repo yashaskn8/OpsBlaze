@@ -2087,6 +2087,34 @@ def _contingent_belief_dp(
     return k_list[best_idx], best_tuple[0]
 
 
+def validate_probe_budget_and_costs(
+    *,
+    max_probes: Any,
+    max_cost_units: Any,
+    probe_costs: Any,
+) -> dict[EvidenceSourceKind, int]:
+    """Validate probe limits and tariffs strictly before reading any evidence.
+
+    Rejects booleans, floats, NaN/Inf, negatives, zero prices, non-mappings, and malformed keys.
+    Returns a frozen positive-integer cost map merged with `PROBE_COSTS` defaults for unspecified
+    kinds (never allowing coercion to turn observations free or replenish budgets).
+    """
+    if any(type(limit) is not int or limit < 0 for limit in (max_probes, max_cost_units)):
+        raise ValueError("probe and cost limits must be nonnegative integers")
+    if probe_costs is None:
+        return dict(PROBE_COSTS)
+    if not isinstance(probe_costs, dict):
+        raise ValueError("probe prices must be a dict mapping probe kinds to positive integers")
+    cost_map: dict[EvidenceSourceKind, int] = dict(PROBE_COSTS)
+    for kind, price in probe_costs.items():
+        if not isinstance(kind, str) or not kind:
+            raise ValueError("probe kinds in probe_costs must be non-empty strings")
+        if type(price) is not int or price <= 0:
+            raise ValueError("probe prices must be positive integers")
+        cost_map[kind] = price  # type: ignore[index]
+    return cost_map
+
+
 def run_bayesian_investigation(
     *,
     available_probes: dict[EvidenceSourceKind, list[OperationalEvidenceRecord]],
@@ -2107,13 +2135,11 @@ def run_bayesian_investigation(
     Strictly read-only and budget-matched. Never peeks at unrequested probe lists' contents.
     Supports custom unfamiliar `probe_costs` and emits an explicit `stopping_certificate`.
     """
-    if any(type(limit) is not int or limit < 0 for limit in (max_probes, max_cost_units)):
-        raise ValueError("probe and cost limits must be nonnegative integers")
-    # Freeze custom prices before reading any evidence. Coercing floats or
-    # booleans here could make observations free or even replenish the budget.
-    cost_map = dict(probe_costs) if probe_costs is not None else PROBE_COSTS
-    if any(type(price) is not int or price <= 0 for price in cost_map.values()):
-        raise ValueError("probe prices must be positive integers")
+    cost_map = validate_probe_budget_and_costs(
+        max_probes=max_probes,
+        max_cost_units=max_cost_units,
+        probe_costs=probe_costs,
+    )
     ref_now = (now or datetime.now(UTC)).astimezone(UTC)
     available_kinds = set(available_probes)
     collected: list[OperationalEvidenceRecord] = []

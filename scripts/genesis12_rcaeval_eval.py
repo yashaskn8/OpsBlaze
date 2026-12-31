@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import time
 import zipfile
 from collections import defaultdict
@@ -21,9 +22,21 @@ import numpy as np
 
 from backend.investigator.scm_solver import student_t_effect_score, student_t_shift_score
 from scripts.genesis11_rcaeval_eval import _service_from_col, _wilson_95
-from scripts.rcaeval_fast_pipeline import resolve_rcaeval_cache
 
-_NON_ONEDRIVE_RE1 = resolve_rcaeval_cache() / "re1"
+
+def _resolve_rcaeval_cache() -> Path:
+    env = os.environ.get("OPSBLAZE_RCAEVAL_CACHE")
+    if env:
+        return Path(env)
+    local_app = os.environ.get("LOCALAPPDATA")
+    if local_app:
+        cand = Path(local_app) / "OpsBlazeCache" / "rcaeval"
+        if "onedrive" not in str(cand).lower():
+            return cand
+    return Path.home() / ".opsblaze-cache" / "rcaeval"
+
+
+_NON_ONEDRIVE_RE1 = _resolve_rcaeval_cache() / "re1"
 CACHE = _NON_ONEDRIVE_RE1 if _NON_ONEDRIVE_RE1.exists() else Path(".venv/g11")
 OUT_CACHE = Path(".venv/g12")
 

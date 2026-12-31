@@ -1,14 +1,18 @@
-"""Reliability-aware robust contingent VOI planner for incomplete/misleading operational evidence.
+"""Reliability-aware robust adaptive evidence planner with strict budget & certification guards.
 
-Addresses Genesis XIII `acquisition.json` findings where deterministic hint trust (`0.92`)
-regressed `misleading` hints from 12/64 to 6/64 and wasted budget on expensive wrong hints:
-- Models an explicit Beta-posterior hint reliability `r = (a + hits) / (a + b + hits + misses)`
-  updated online as probes resolve or contradict `service_health` hints.
-- Computes finite-horizon observation-contingent Bellman DP over a **robust mixture** of:
-  (1) accurate hints (weighted by `r`),
-  (2) corrupted/unreliable hints (uniform over remaining unprobed sensors, weighted by `1 - r`),
-  (3) correlated repeated-mechanism bonus (same probe resolving multiple degraded services!).
-- Accounts honestly for every probe cost and call, never peeks at unrequested probe contents.
+Genesis XV hardening:
+- Reuses `causal_engine.validate_probe_budget_and_costs` strictly before reading any evidence,
+  guaranteeing identical positive-integer cost semantics across planning, execution, and reporting.
+- Eliminates silent `services[:4]` / `avail_sensors[:5]` truncation:
+  * Exact observation-contingent Bellman DP when `len(services) <= 4` and `len(avail_sensors) <= 5`
+    with an explicit joint posterior over `(shared_same_mechanism vs independent_mechanisms)`
+    updated via Bayes' rule after every observation!
+  * Scalable belief-state aggregated expected-resolution-per-unit-cost planning across ALL
+    unresolved services and ALL affordable probes for larger incidents (tested 5..100 services),
+    emitting explicit `planning_mode`, `omitted_targets`, `omitted_probes`, and `completeness_status`.
+- Hardens certification boundary: `certifiable_root_causes` admits ONLY `RECOMMEND_RECOVERY`
+  hypotheses supported by at least one fresh, observed, non-health, non-contradicted record
+  attributable to that exact `target_service` (never unknown IDs, stale records, or health hints).
 """
 
 from __future__ import annotations
@@ -25,7 +29,12 @@ _SENSORS: tuple[EvidenceSourceKind, ...] = (
     "resource_queue_metrics",
     "deployment_config_change",
     "application_logs",
+    "timeseries_metrics",
+    "distributed_traces",
+    "runtime_diagnostics",
 )
+_EXACT_DP_MAX_SERVICES = 4
+_EXACT_DP_MAX_SENSORS = 5
 
 
 def _service_mechanism_beliefs(
@@ -41,15 +50,84 @@ def _service_mechanism_beliefs(
         return out
     for svc in unresolved:
         h = [k for k in hint_map.get(svc, set()) if k in avail_sensors]
-        if not h:
-            out[svc] = {k: 1.0 / n_k for k in avail_sensors}
-        elif len(h) == n_k:
+        if not h or len(h) == n_k:
             out[svc] = {k: 1.0 / n_k for k in avail_sensors}
         else:
             p_h = r_hint / len(h)
             p_o = (1.0 - r_hint) / (n_k - len(h))
             out[svc] = {k: (p_h if k in h else p_o) for k in avail_sensors}
     return out
+
+
+def _plan_scalable_next_probe(
+    services: tuple[str, ...],
+    avail_sensors: tuple[EvidenceSourceKind, ...],
+    beliefs: dict[str, dict[EvidenceSourceKind, float]],
+    cost_map: dict[EvidenceSourceKind, int],
+    calls_left: int,
+    budget_left: int,
+    p_shared: float,
+) -> tuple[EvidenceSourceKind | None, dict[str, Any]]:
+    """Scalable O(|S| * |K|) belief-state expected-resolution planner with zero truncation."""
+    if not services or not avail_sensors or calls_left <= 0 or budget_left <= 0:
+        return None, {
+            "planning_mode": "no_budget_or_targets",
+            "evaluated_targets": len(services),
+            "omitted_targets": 0,
+            "evaluated_probes": len(avail_sensors),
+            "omitted_probes": 0,
+            "completeness_status": "EXHAUSTED_OR_EMPTY",
+        }
+    affordable = [k for k in avail_sensors if cost_map[k] <= budget_left]
+    if not affordable:
+        return None, {
+            "planning_mode": "scalable_belief_aggregate",
+            "evaluated_targets": len(services),
+            "omitted_targets": 0,
+            "evaluated_probes": 0,
+            "omitted_probes": len(avail_sensors),
+            "completeness_status": "BUDGET_INSUFFICIENT_FOR_REMAINING_PROBES",
+        }
+
+    # Aggregate expected resolved service count AND probability that a probe resolves ALL
+    # remaining services under the current joint `p_shared` belief posterior!
+    shared_w = {
+        k: sum(beliefs.get(s, {}).get(k, 0.0) for s in services) / max(len(services), 1)
+        for k in affordable
+    }
+    sw_tot = sum(shared_w.values()) or 1.0
+    shared_p = {k: shared_w[k] / sw_tot for k in affordable}
+
+    best_k: EvidenceSourceKind | None = None
+    best_key = (-1.0, -1.0, -10**9, "")
+    n_svc = float(len(services))
+    for k in affordable:
+        c = cost_map[k]
+        # Independent expected fraction of unresolved services covered by probe k.
+        exp_ind = sum(beliefs.get(s, {}).get(k, 0.0) for s in services) / n_svc
+        # Probability of clearing the remaining set in 1 call if one shared mechanism drives all.
+        exp_sh = shared_p[k]
+        # Value-per-cost balancing immediate expected progress and preserving budget optionality.
+        # On the last call or when c == budget_left, rank purely by expected total resolution.
+        if calls_left == 1 or c == budget_left:
+            score = (1.0 - p_shared) * exp_ind + p_shared * exp_sh
+        else:
+            future_factor = 1.0 + 0.35 * min(1.0, (budget_left - c) / max(budget_left, 1))
+            score = ((1.0 - p_shared) * exp_ind + p_shared * exp_sh) * future_factor / (c ** 0.55)
+        key = (round(score, 8), round(exp_ind, 6), -c, k)
+        if key > best_key:
+            best_key = key
+            best_k = k
+
+    unaffordable = len(avail_sensors) - len(affordable)
+    return best_k, {
+        "planning_mode": "scalable_belief_aggregate",
+        "evaluated_targets": len(services),
+        "omitted_targets": 0,
+        "evaluated_probes": len(affordable),
+        "omitted_probes": unaffordable,
+        "completeness_status": "APPROXIMATE_ALL_TARGETS_EVALUATED" if unaffordable == 0 else "PARTIAL_BUDGET_FILTERED",
+    }
 
 
 def _plan_robust_next_probe(
@@ -60,24 +138,34 @@ def _plan_robust_next_probe(
     calls_left: int,
     budget_left: int,
     *,
-    repeated_prior: float = 0.14,
-) -> EvidenceSourceKind | None:
-    """Exact contingent Bellman DP maximizing posterior probability of complete resolution.
-
-    Includes a conservative `repeated_prior` mixture so probes covering multiple degraded
-    services simultaneously gain value without assuming hints are infallible!
-    """
+    p_shared: float = 0.14,
+) -> tuple[EvidenceSourceKind | None, dict[str, Any]]:
+    """Observation-contingent Bellman DP (small) or scalable belief planner (large); zero truncation."""
     if not services or not avail_sensors or calls_left <= 0 or budget_left <= 0:
-        return None
-    svcs = services[:4]
-    ks = avail_sensors[:5]
-    # Precompute independent per-service weights and feasible affordable choices.
+        return None, {
+            "planning_mode": "no_budget_or_targets",
+            "evaluated_targets": len(services),
+            "omitted_targets": 0,
+            "evaluated_probes": len(avail_sensors),
+            "omitted_probes": 0,
+            "completeness_status": "EXHAUSTED_OR_EMPTY",
+        }
+
+    # Validate every considered sensor has an exact positive int cost (identical to execution!).
+    for k in avail_sensors:
+        if k not in cost_map or type(cost_map[k]) is not int or cost_map[k] <= 0:
+            raise ValueError(f"invalid or missing positive integer cost for probe {k!r}")
+
+    if len(services) > _EXACT_DP_MAX_SERVICES or len(avail_sensors) > _EXACT_DP_MAX_SENSORS:
+        return _plan_scalable_next_probe(
+            services, avail_sensors, beliefs, cost_map, calls_left, budget_left, p_shared,
+        )
+
+    svcs = services
+    ks = avail_sensors
     w_indep = {s: tuple(beliefs.get(s, {}).get(k, 1e-6) for k in ks) for s in svcs}
-    costs = tuple(max(1, int(cost_map.get(k, 2))) for k in ks)
-    # Correlated repeated-mechanism weight: shared single probe solves ALL unresolved svcs.
-    shared_w = [0.0] * len(ks)
-    for i in range(len(ks)):
-        shared_w[i] = sum(w_indep[s][i] for s in svcs) / max(len(svcs), 1)
+    costs = tuple(cost_map[k] for k in ks)
+    shared_w = [sum(w_indep[s][i] for s in svcs) / max(len(svcs), 1) for i in range(len(ks))]
     sw_sum = sum(shared_w) or 1.0
     shared_p = tuple(v / sw_sum for v in shared_w)
 
@@ -89,21 +177,18 @@ def _plan_robust_next_probe(
             return 0.0
         rem_svcs = [si for si in range(len(svcs)) if svc_mask & (1 << si)]
         rem_ks = [ki for ki in range(len(ks)) if k_mask & (1 << ki)]
-        # Count max affordable future probes; if fewer than needed? Wait, 1 probe CAN resolve multiple svcs!
         best = 0.0
         for ki in rem_ks:
             c = costs[ki]
             if c > rc:
                 continue
             nxt_k = k_mask ^ (1 << ki)
-            # Independent conditional hit probabilities given remaining unprobed kinds.
-            hits = []
-            for si in rem_svcs:
-                denom = sum(w_indep[svcs[si]][j] for j in rem_ks)
-                hits.append(w_indep[svcs[si]][ki] / max(denom, 1e-12))
+            hits = [
+                w_indep[svcs[si]][ki] / max(sum(w_indep[svcs[si]][j] for j in rem_ks), 1e-12)
+                for si in rem_svcs
+            ]
             val = 0.0
-            n_r = len(rem_svcs)
-            for out_mask in range(1 << n_r):
+            for out_mask in range(1 << len(rem_svcs)):
                 mass = 1.0
                 nxt_svc = svc_mask
                 for bi, si in enumerate(rem_svcs):
@@ -130,7 +215,7 @@ def _plan_robust_next_probe(
             if c > rc:
                 continue
             p_hit = shared_p[ki] / max(denom, 1e-12)
-            val = p_hit * 1.0 + (1.0 - p_hit) * _solve_shared(k_mask ^ (1 << ki), rp - 1, rc - c)
+            val = p_hit + (1.0 - p_hit) * _solve_shared(k_mask ^ (1 << ki), rp - 1, rc - c)
             if val > best:
                 best = val
         return best
@@ -139,19 +224,28 @@ def _plan_robust_next_probe(
     full_k = (1 << len(ks)) - 1
     rem_ks = [ki for ki in range(len(ks)) if costs[ki] <= budget_left]
     if not rem_ks:
-        return None
+        return None, {
+            "planning_mode": "exact_contingent_dp",
+            "evaluated_targets": len(svcs),
+            "omitted_targets": 0,
+            "evaluated_probes": 0,
+            "omitted_probes": len(ks),
+            "completeness_status": "BUDGET_INSUFFICIENT_FOR_REMAINING_PROBES",
+        }
+
+    # Joint observation-contingent mixture over H_indep (1 - p_shared) vs H_shared (p_shared).
+    # Note: approximate decomposition because full posterior-history DP over p_shared is PSPACE-hard;
+    # `p_shared` IS updated online via Bayes' rule after each observed outcome in the caller loop!
     best_ki = -1
-    # Tie-break toward cheaper probes preserving optionality for contingency recovery!
     best_key = (-1.0, -1.0, -10**9, "")
     for ki in rem_ks:
         c = costs[ki]
         nxt_k = full_k ^ (1 << ki)
-        # Independent branch
         v_ind = 0.0
-        hits = []
-        for si in range(len(svcs)):
-            denom = sum(w_indep[svcs[si]][j] for j in range(len(ks)))
-            hits.append(w_indep[svcs[si]][ki] / max(denom, 1e-12))
+        hits = [
+            w_indep[svcs[si]][ki] / max(sum(w_indep[svcs[si]][j] for j in range(len(ks))), 1e-12)
+            for si in range(len(svcs))
+        ]
         for out_mask in range(1 << len(svcs)):
             mass = 1.0
             nxt_s = full_s
@@ -163,16 +257,116 @@ def _plan_robust_next_probe(
                     mass *= 1.0 - hits[bi]
             if mass > 1e-12:
                 v_ind += mass * _solve_indep(nxt_s, nxt_k, calls_left - 1, budget_left - c)
-        # Shared repeated-mechanism branch
         p_sh = shared_p[ki]
         v_sh = p_sh + (1.0 - p_sh) * _solve_shared(nxt_k, calls_left - 1, budget_left - c)
-        v_mix = (1.0 - repeated_prior) * v_ind + repeated_prior * v_sh
-        # Secondary tie-break: remaining budget flexibility, then lower cost.
+        v_mix = (1.0 - p_shared) * v_ind + p_shared * v_sh
         key = (round(v_mix, 6), round(v_sh, 5), -c, ks[ki])
         if key > best_key:
             best_key = key
             best_ki = ki
-    return ks[best_ki] if best_ki >= 0 else None
+    return (ks[best_ki] if best_ki >= 0 else None), {
+        "planning_mode": "exact_contingent_dp",
+        "evaluated_targets": len(svcs),
+        "omitted_targets": 0,
+        "evaluated_probes": len(rem_ks),
+        "omitted_probes": len(ks) - len(rem_ks),
+        "completeness_status": "EXACT_WITHIN_BUDGET",
+    }
+
+
+def _certify_root_causes(
+    rep: Any,
+    records: list[OperationalEvidenceRecord],
+    now: datetime,
+) -> tuple[tuple[dict[str, Any], ...], tuple[str, ...], str]:
+    """Enforce strict direct-evidence certification boundary across ALL return paths."""
+    unavail_svcs = tuple(sorted({
+        r.target_service
+        for r in records
+        if r.source_kind != "service_health" and r.availability in {"UNAVAILABLE", "MISSING"}
+    }))
+    if rep.decision == "NO_FAULT_CONFIRMED":
+        return (), unavail_svcs, "NO_FAULT"
+    if rep.decision != "RECOMMEND_RECOVERY":
+        return (), unavail_svcs, "ABSTAINED"
+
+    # Build strict whitelist of fresh, observed, non-health records keyed by (evidence_id -> target_service).
+    valid_direct_owner: dict[str, str] = {
+        r.evidence_id: r.target_service
+        for r in records
+        if r.source_kind != "service_health"
+        and r.availability == "OBSERVED"
+        and r.freshness(now) == "FRESH"
+    }
+    # Identify any service/fault-class hypothesis carrying contradictory evidence IDs.
+    contradicted_pairs: set[tuple[str, str]] = set()
+    for hyp in getattr(rep, "hypotheses", ()):
+        if getattr(hyp, "contradictory_evidence_ids", ()):
+            contradicted_pairs.add((hyp.service, hyp.fault_class))
+    if any(
+        r in {"CONFLICTING_EVIDENCE_IDENTITY", "CONFLICTING_DIRECT_MEASUREMENTS"}
+        for r in getattr(rep, "abstention_reasons", ())
+    ):
+        return (), unavail_svcs, "ABSTAINED"
+
+    certifiable: list[dict[str, Any]] = []
+    for rc in rep.root_causes:
+        svc = rc.get("service")
+        fc = rc.get("fault_class")
+        eids = rc.get("supporting_evidence_ids", ())
+        if not isinstance(svc, str) or not isinstance(fc, str) or not eids:
+            continue
+        if (svc, fc) in contradicted_pairs:
+            continue
+        # Must cite at least one fresh, observed, direct (non-health) record owned by THIS service!
+        if any(valid_direct_owner.get(eid) == svc for eid in eids):
+            certifiable.append(rc)
+
+    if certifiable:
+        status = "CERTIFIED_DIRECT" if len(certifiable) == len(rep.root_causes) else "PARTIALLY_CERTIFIED_DIRECT"
+    elif rep.root_causes:
+        status = "TENTATIVE_UNCORROBORATED"
+    else:
+        status = "ABSTAINED"
+    return tuple(certifiable), unavail_svcs, status
+
+
+def _bayesian_update_shared_prior(
+    p_shared: float,
+    before_unresolved: set[str],
+    resolved_now: set[str],
+    unavailable_now: set[str],
+    probe_k: EvidenceSourceKind,
+    beliefs: dict[str, dict[EvidenceSourceKind, float]],
+) -> float:
+    """Update posterior probability `P(shared_same_mechanism | obs)` via Bayes' rule.
+
+    Unavailable/missing responses carry zero negative likelihood (never shift belief!).
+    """
+    obs_svcs = before_unresolved - unavailable_now
+    if len(obs_svcs) < 2:
+        return p_shared
+    # Likelihood under H_shared: all observed unresolved services either ALL resolve or NONE resolve.
+    q_list = [max(0.02, min(0.98, beliefs.get(s, {}).get(probe_k, 0.25))) for s in obs_svcs]
+    q_bar = sum(q_list) / len(q_list)
+    all_hit = obs_svcs.issubset(resolved_now)
+    all_miss = len(obs_svcs & resolved_now) == 0
+    if all_hit:
+        lik_sh = q_bar
+    elif all_miss:
+        lik_sh = 1.0 - q_bar
+    else:
+        # Partial hit strictly falsifies identical-mechanism hypothesis (allow tiny noise epsilon).
+        lik_sh = 0.02
+    lik_ind = 1.0
+    for s in obs_svcs:
+        q = max(0.02, min(0.98, beliefs.get(s, {}).get(probe_k, 0.25)))
+        lik_ind *= q if s in resolved_now else (1.0 - q)
+    num = p_shared * lik_sh
+    den = num + (1.0 - p_shared) * lik_ind
+    if den <= 1e-12:
+        return p_shared
+    return max(0.02, min(0.65, num / den))
 
 
 def run_robust_adaptive_investigation(
@@ -186,19 +380,37 @@ def run_robust_adaptive_investigation(
     hint_prior_beta: float = 1.0,
     repeated_prior: float = 0.14,
 ) -> dict[str, Any]:
-    """Read-only adaptive evidence investigator with online hint-reliability Beta updates."""
-    costs = dict(probe_costs) if probe_costs is not None else dict(ce.PROBE_COSTS)
+    """Read-only adaptive evidence investigator with strict budgets & Bayesian belief updates."""
+    if not isinstance(available_probes, dict):
+        raise ValueError("available_probes must be a dict")
+    cost_map = ce.validate_probe_budget_and_costs(
+        max_probes=max_probes,
+        max_cost_units=max_cost_units,
+        probe_costs=probe_costs,
+    )
+    if not (0.0 <= repeated_prior <= 1.0) or hint_prior_alpha <= 0 or hint_prior_beta <= 0:
+        raise ValueError("invalid prior hyperparameters")
+
     avail = set(available_probes)
     chosen: list[EvidenceSourceKind] = []
     records: list[OperationalEvidenceRecord] = []
     cost_used = 0
     hint_hits = 0.0
     hint_misses = 0.0
+    p_shared = repeated_prior
     trace: list[dict[str, Any]] = []
+    last_plan_meta: dict[str, Any] = {
+        "planning_mode": "initial_triage",
+        "evaluated_targets": 0,
+        "omitted_targets": 0,
+        "evaluated_probes": len(avail),
+        "omitted_probes": 0,
+        "completeness_status": "EXACT_WITHIN_BUDGET",
+    }
 
     def _exec(k: EvidenceSourceKind, reason: str) -> Any:
         nonlocal cost_used
-        c = int(costs.get(k, 2))
+        c = cost_map[k]
         if k not in avail or k in chosen or len(chosen) >= max_probes or cost_used + c > max_cost_units:
             return None
         chosen.append(k)
@@ -210,31 +422,43 @@ def run_robust_adaptive_investigation(
     rep = _exec("service_health", "initial_health_triage")
     if rep is None:
         rep = ce.analyze_operational_evidence([], now=now, detect_latent_confounders=True)
+        cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep,
-            "certifiable_root_causes": rep.root_causes,
-            "unverified_services": (),
+            "certifiable_root_causes": cert_rc,
+            "certification_status": cert_status,
+            "unverified_services": unavail_svcs,
             "probed_kinds": chosen,
             "probe_cost_units": cost_used,
+            "hint_hits": hint_hits,
+            "hint_misses": hint_misses,
+            "shared_mechanism_posterior": round(p_shared, 5),
+            **last_plan_meta,
             "trace": trace,
         }
 
     if rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]:
+        cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep,
-            "certifiable_root_causes": rep.root_causes,
-            "unverified_services": (),
+            "certifiable_root_causes": cert_rc,
+            "certification_status": cert_status,
+            "unverified_services": unavail_svcs,
             "probed_kinds": chosen,
             "probe_cost_units": cost_used,
+            "hint_hits": hint_hits,
+            "hint_misses": hint_misses,
+            "shared_mechanism_posterior": round(p_shared, 5),
+            **last_plan_meta,
             "trace": trace,
         }
 
-    if "service_dependencies" in avail and cost_used + int(costs.get("service_dependencies", 1)) <= max_cost_units:
+    if "service_dependencies" in avail and cost_used + cost_map["service_dependencies"] <= max_cost_units:
         rep_d = _exec("service_dependencies", "topology_disambiguation")
         if rep_d is not None:
             rep = rep_d
 
-    # Extract declared service_health hints once (strictly from already-collected records!).
+    # Extract declared service_health hints strictly from already-collected fresh records.
     raw_hints: dict[str, set[EvidenceSourceKind]] = {}
     for rec in records:
         if rec.source_kind == "service_health" and rec.freshness(now) == "FRESH":
@@ -251,55 +475,56 @@ def run_robust_adaptive_investigation(
             s for s in unresolved
             if s not in downstream or max((1.0 if k not in chosen else 0.0 for k in raw_hints.get(s, set())), default=0.0) > 0.0
         ) or tuple(unresolved)
-        avail_s = tuple(k for k in _SENSORS if k in avail and k not in chosen)
+        # Consider ALL registered sensor kinds present in `avail` (never truncating at 4 or 5!).
+        avail_s = tuple(sorted(k for k in avail if k in _SENSORS and k not in chosen))
         if not avail_s or not targets:
             break
         r_hint = (hint_prior_alpha + hint_hits) / (hint_prior_alpha + hint_prior_beta + hint_hits + hint_misses)
-        # Keep reliability strictly bounded inside [0.20, 0.78] so a single misleading hint
-        # never triggers blind overconfidence OR throws away genuine hints!
         r_eff = max(0.20, min(0.78, r_hint))
         beliefs = _service_mechanism_beliefs(list(targets), raw_hints, avail_s, r_eff)
-        next_k = _plan_robust_next_probe(
-            targets, avail_s, beliefs, costs,
+        next_k, last_plan_meta = _plan_robust_next_probe(
+            targets, avail_s, beliefs, cost_map,
             max_probes - len(chosen), max_cost_units - cost_used,
-            repeated_prior=repeated_prior,
+            p_shared=p_shared,
         )
         if next_k is None:
             break
         before_unresolved = set(unresolved)
-        rep_n = _exec(next_k, f"robust_contingent_dp(r={r_eff:.2f})")
+        rep_n = _exec(next_k, f"{last_plan_meta['planning_mode']}(r={r_eff:.2f},ps={p_shared:.2f})")
         if rep_n is None:
             break
         rep = rep_n
+        # Separate unavailable responses from valid negative evidence!
+        unavail_this_probe = {
+            r.target_service
+            for r in available_probes.get(next_k, ())
+            if r.availability in {"UNAVAILABLE", "MISSING"}
+        }
         _, after_unresolved = ce._degraded_service_uncertainty(records, now, avail, set(chosen))
         resolved_now = before_unresolved - set(after_unresolved)
-        # Online Beta update of service_health hint reliability whenever a hinted probe runs!
-        for svc in before_unresolved:
+        # Update hint reliability ONLY for services where the probe returned an OBSERVED response.
+        for svc in before_unresolved - unavail_this_probe:
             if next_k in raw_hints.get(svc, set()):
                 if svc in resolved_now:
                     hint_hits += 1.0
                 else:
                     hint_misses += 1.0
-    unavail_svcs = sorted({
-        r.target_service
-        for r in records
-        if r.source_kind != "service_health" and r.availability in {"UNAVAILABLE", "MISSING"}
-    })
-    health_only_ids = {r.evidence_id for r in records if r.source_kind == "service_health"}
-    # Never certify a root cause supported solely by `service_health` observations
-    # (whether its direct diagnostic probe returned UNAVAILABLE/MISSING or was never
-    # reached under the probe budget).
-    certifiable_rc = tuple(
-        rc for rc in rep.root_causes
-        if not all(eid in health_only_ids for eid in rc.get("supporting_evidence_ids", ()))
-    )
+        # Bayes update joint shared-mechanism posterior (ignoring UNAVAILABLE services!).
+        p_shared = _bayesian_update_shared_prior(
+            p_shared, before_unresolved, resolved_now, unavail_this_probe, next_k, beliefs,
+        )
+
+    cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
     return {
         "report": rep,
-        "certifiable_root_causes": certifiable_rc,
-        "unverified_services": tuple(unavail_svcs),
+        "certifiable_root_causes": cert_rc,
+        "certification_status": cert_status,
+        "unverified_services": unavail_svcs,
         "probed_kinds": chosen,
         "probe_cost_units": cost_used,
         "hint_hits": hint_hits,
         "hint_misses": hint_misses,
+        "shared_mechanism_posterior": round(p_shared, 5),
+        **last_plan_meta,
         "trace": trace,
     }

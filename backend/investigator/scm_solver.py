@@ -494,6 +494,54 @@ def fit_scm_models(
     )
 
 
+def _refit_changed_nodes(
+    base: FittedSCM,
+    fit: np.ndarray,
+    new_edges: list[tuple[int, int]] | tuple[tuple[int, int], ...],
+    *,
+    extended_bases: bool = False,
+) -> FittedSCM:
+    """Reuse fitted node ensembles whose parent tuples are unchanged (exact equivalence)."""
+    d = base.d
+    new_set = set(new_edges)
+    if new_set == set(base.edges):
+        return base
+    parents_map: dict[int, set[int]] = {i: set() for i in range(d)}
+    for u, v in new_set:
+        if u == v or not (0 <= u < d and 0 <= v < d):
+            raise ValueError("invalid DAG edge")
+        parents_map[v].add(u)
+    try:
+        topo_order = tuple(TopologicalSorter(parents_map).static_order())
+    except CycleError as exc:
+        raise ValueError("cyclic influence graph") from exc
+
+    fit_z = (fit - base.med) / base.scale
+    ensembles = list(base.ensemble_models)
+    bests = list(base.best_models)
+    all_simple = True
+    for j in range(d):
+        pa_new = tuple(sorted(parents_map[j]))
+        if pa_new != base.best_models[j].parents:
+            ens, best, simple = _fit_node_ensemble(fit_z, j, pa_new, extended_bases=extended_bases)
+            ensembles[j] = ens
+            bests[j] = best
+            all_simple = all_simple and simple
+        else:
+            bm = base.best_models[j]
+            all_simple = all_simple and (bm.basis in ("intercept", "linear") and bm.phi == 0.0 and bm.nu >= 15.0)
+    return FittedSCM(
+        d=d,
+        edges=tuple(sorted(new_set)),
+        topo_order=topo_order,
+        med=base.med,
+        scale=base.scale,
+        ensemble_models=tuple(ensembles),
+        best_models=tuple(bests),
+        is_simple=all_simple,
+    )
+
+
 def score_scm_block(
     fitted: FittedSCM,
     block: np.ndarray,
@@ -770,10 +818,12 @@ def localize_scm(
         from backend.investigator.topology_inference import infer_topology_hypotheses
 
         topo = infer_topology_hypotheses(fit, observed, edges)
-        if topo.graph_hypothesis != "declared" or extended_bases:
+        if fitted is not None and fitted.d == d and np.array_equal(fitted.med, np.median(fit, axis=0)):
+            scm_use = _refit_changed_nodes(fitted, fit, topo.selected_edges, extended_bases=extended_bases)
+        elif topo.graph_hypothesis != "declared" or extended_bases:
             scm_use = fit_scm_models(fit, topo.selected_edges, extended_bases=extended_bases)
         else:
-            scm_use = fitted if (fitted is not None and set(fitted.edges) == set(edges)) else fit_scm_models(fit, edges, extended_bases=extended_bases)
+            scm_use = fit_scm_models(fit, edges, extended_bases=extended_bases)
         return _partial_identification(
             scm_use, fit, calibration, observed, alpha, isolation_windows,
             graph_hypothesis=topo.graph_hypothesis,

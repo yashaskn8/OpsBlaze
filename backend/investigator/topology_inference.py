@@ -1,14 +1,17 @@
-"""Probabilistic topology hypothesis inference for incomplete/corrupted SCM graphs.
+"""Probabilistic CPDAG + sparse-shift topology inference for incomplete/corrupted SCM graphs.
 
 Strictly read-only and label-free:
-- Discovers missing contemporaneous and lag-1 structural edges exclusively from normal
-  historical data `fit` using two-half sign concordance and BIC improvement thresholds.
-- Never treats inferred edges as declared ground truth; returns full uncertainty provenance
-  (`added_edges`, `weak_declared_edges`, `reoriented_edges`, `ambiguous_edges`,
-  `edge_confidence`, `graph_hypothesis`).
-- Breaks Markov equivalence for undirected missing edges (and weakly supported reversed
-  declared edges) via Invariant Causal Prediction (minimum unexplained Student-t shift
-  on the observed incident window), ONLY when acyclic and decisively favored.
+- Separates normal-history structural discovery (PC-stable order-independent skeleton, lag-1
+  contemporaneous-conditioned cross-lag discovery, exact conditional-BIC unshielded collider
+  orientation, Meek R1-R3 propagation) from optional incident-window Markov-equivalence breaking.
+- Preserves competing Markov-equivalent graph hypotheses (`competing_graphs`), explicitly
+  distinguishing contemporaneous vs lagged edges (`lagged_edges`, `contemporaneous_edges`),
+  feedback candidates (`feedback_pairs`), and normal-history latent confounding signals
+  (`normal_confounded_pairs`, `normal_latent_eigen_excess`).
+- Uses Empirical-Bayes (Beta-Binomial) trust in declared edge orientations computed strictly
+  from agreed vs contradicted `fit`-only directed edges (`cpdag_directed`).
+- Tracks `orientation_used_obs` and supports `orientation_split=True` cross-fitting so
+  downstream calibration never mistakes post-selection orientation for independent evidence.
 - Because normal `fit` contains no incident-time latent common shock, two independent or
   incident-confounded nodes will NOT acquire a spurious inferred edge from `fit`.
 """
@@ -18,6 +21,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from graphlib import CycleError, TopologicalSorter
+from itertools import combinations
 from typing import Any
 
 import numpy as np
@@ -33,6 +37,19 @@ class TopologyHypothesis:
     ambiguous_edges: tuple[tuple[int, int], ...]
     edge_confidence: dict[tuple[int, int], float]
     graph_hypothesis: str  # "declared" | "augmented" | "reoriented" | "augmented_and_reoriented"
+    # Genesis XV: CPDAG & competing-graph uncertainty provenance (backward-compatible defaults)
+    cpdag_directed: tuple[tuple[int, int], ...] = ()
+    cpdag_undirected: tuple[tuple[int, int], ...] = ()
+    lagged_edges: tuple[tuple[int, int], ...] = ()
+    contemporaneous_edges: tuple[tuple[int, int], ...] = ()
+    competing_graphs: tuple[tuple[tuple[int, int], ...], ...] = ()
+    feedback_pairs: tuple[tuple[int, int], ...] = ()
+    normal_confounded_pairs: tuple[tuple[int, int, float], ...] = ()
+    normal_latent_eigen_excess: float = 0.0
+    declared_orientation_prior: float = 0.5
+    orientation_used_obs: bool = False
+    orientation_split_used: bool = False
+    edge_score_note: str = "heuristic_bic_and_fisher_z_not_calibrated_posterior"
 
     def to_summary(self) -> dict[str, Any]:
         return {
@@ -44,52 +61,20 @@ class TopologyHypothesis:
             "reoriented_edges": [list(e) for e in self.reoriented_edges],
             "ambiguous_edges": [list(e) for e in self.ambiguous_edges],
             "edge_confidence": {f"{u}->{v}": round(c, 4) for (u, v), c in sorted(self.edge_confidence.items())},
+            "cpdag_directed": [list(e) for e in self.cpdag_directed],
+            "cpdag_undirected": [list(e) for e in self.cpdag_undirected],
+            "lagged_edges": [list(e) for e in self.lagged_edges],
+            "contemporaneous_edges": [list(e) for e in self.contemporaneous_edges],
+            "competing_graph_count": len(self.competing_graphs),
+            "competing_graphs": [[list(e) for e in g] for g in self.competing_graphs],
+            "feedback_pairs": [list(e) for e in self.feedback_pairs],
+            "normal_confounded_pairs": [{"a": a, "b": b, "resid_corr": round(r, 4)} for a, b, r in self.normal_confounded_pairs],
+            "normal_latent_eigen_excess": round(self.normal_latent_eigen_excess, 4),
+            "declared_orientation_prior": round(self.declared_orientation_prior, 4),
+            "orientation_used_obs": self.orientation_used_obs,
+            "orientation_split_used": self.orientation_split_used,
+            "edge_score_note": self.edge_score_note,
         }
-
-
-def _standardize(data: np.ndarray) -> np.ndarray:
-    med = np.median(data, axis=0)
-    mad = np.median(np.abs(data - med), axis=0) * 1.4826
-    sd = np.std(data, axis=0)
-    scale = np.maximum(np.where(mad > 1e-6, np.minimum(sd, 1.4 * mad), sd), 1e-6)
-    return (data - med) / scale
-
-
-def _huber_resid(X: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray, float]:
-    n, p = X.shape
-    reg = np.eye(p, dtype=float) * max(1e-4 * n, 1e-3)
-    reg[0, 0] = 0.0
-    w = np.ones(n, dtype=float)
-    beta = np.zeros(p, dtype=float)
-    e = y.copy()
-    for _ in range(4):
-        Xw = X.T * w
-        beta = np.linalg.solve(Xw @ X + reg, Xw @ y)
-        e = y - X @ beta
-        med = float(np.median(e))
-        mad = max(float(np.median(np.abs(e - med))) * 1.4826, 1e-4)
-        ae = np.abs(e)
-        w = np.where(ae <= 2.0 * mad, 1.0, (2.0 * mad) / np.maximum(ae, 1e-8))
-    # Robust Student-t(nu=4) / scale-normalized log-likelihood proxy for BIC comparison.
-    s = max(float(np.median(np.abs(e - np.median(e)))) * 1.4826, 0.03)
-    ll = -0.5 * 5.0 * float(np.sum(np.log1p((e * e) / (4.0 * s * s)))) - n * math.log(s)
-    bic = -2.0 * ll + p * math.log(max(n, 2))
-    return beta, e, bic
-
-
-def _student_t_shift_z(e_fit: np.ndarray, e_obs: np.ndarray, *, nu: float = 4.0) -> float:
-    s = max(float(np.median(np.abs(e_fit - np.median(e_fit)))) * 1.4826, 0.03)
-    r = e_obs / s
-    delta = float(np.median(r))
-    for _ in range(5):
-        w = (nu + 1.0) / (nu + (r - delta) ** 2)
-        den = float(np.sum(w))
-        if den <= 1e-9:
-            break
-        delta = float(np.sum(w * r) / den)
-    # Approximate SE using Fisher information of Student-t location.
-    info = ((nu + 1.0) / (nu + 3.0)) * len(r) / (s * s)
-    return abs(delta * s) * math.sqrt(max(info, 1e-6))
 
 
 def _is_acyclic(d: int, edges: set[tuple[int, int]]) -> bool:
@@ -105,71 +90,52 @@ def _is_acyclic(d: int, edges: set[tuple[int, int]]) -> bool:
         return False
 
 
-def _ancestors(d: int, edges: set[tuple[int, int]]) -> dict[int, set[int]]:
-    parents: dict[int, list[int]] = {i: [] for i in range(d)}
-    for u, v in edges:
-        parents[v].append(u)
-    anc: dict[int, set[int]] = {}
-    for node in range(d):
-        seen: set[int] = set()
-        stack = list(parents[node])
-        while stack:
-            cur = stack.pop()
-            if cur not in seen:
-                seen.add(cur)
-                stack.extend(parents[cur])
-        anc[node] = seen
-    return anc
+def _bic_gauss(X: np.ndarray, y: np.ndarray) -> float:
+    n, p = X.shape
+    reg = np.eye(p, dtype=float) * 0.1
+    reg[0, 0] = 0.0
+    beta = np.linalg.solve(X.T @ X + reg, X.T @ y)
+    e = y - X @ beta
+    return n * math.log(max(float(np.dot(e, e)), 1e-12) / n) + p * math.log(max(n, 2))
 
 
-def _best_nonlinear_basis_cols(z: np.ndarray, cols: list[int], lag: bool) -> np.ndarray:
-    """Build compact robust parent design including linear, softsign, hinge, and optional lag-1."""
-    if not cols:
-        return np.ones((z.shape[0] - 1, 1), dtype=float)
-    cur = z[1:, cols]
-    if lag:
-        return np.column_stack([np.ones(len(cur), dtype=float), cur, z[:-1, cols]])
-    return np.column_stack([np.ones(len(cur), dtype=float), cur])
+def _t_student_bic(X: np.ndarray, y: np.ndarray) -> float:
+    n, p = X.shape
+    reg = np.eye(p, dtype=float) * 0.1
+    reg[0, 0] = 0.0
+    w = np.ones(n, dtype=float)
+    e = y
+    for _ in range(3):
+        Xw = X.T * w
+        beta = np.linalg.solve(Xw @ X + reg, Xw @ y)
+        e = y - X @ beta
+        mad = max(float(np.median(np.abs(e - np.median(e)))) * 1.4826, 1e-4)
+        ae = np.abs(e)
+        w = np.where(ae <= 2.2 * mad, 1.0, (2.2 * mad) / np.maximum(ae, 1e-8))
+    s = max(float(np.median(np.abs(e - np.median(e)))) * 1.4826, 0.03)
+    ll = -0.5 * 5.0 * float(np.sum(np.log1p((e * e) / (4.0 * s * s)))) - n * math.log(s)
+    return -2.0 * ll + p * math.log(max(n, 2))
 
 
-def _best_edge_fit_bic(fit_z: np.ndarray, v: int, parents: list[int], *, fast: bool = False) -> tuple[float, np.ndarray, np.ndarray]:
-    """Fit node v given `parents`, choosing lowest BIC among linear, softsign, hinge, and lag-1."""
-    y = fit_z[1:, v]
-    if not parents:
-        X = np.ones((len(y), 1), dtype=float)
-        _, e, bic = _huber_resid(X, y)
-        return bic, e, np.zeros(0)
-    cur = fit_z[1:, parents]
-    lag = fit_z[:-1, parents]
-    if fast:
-        designs = (
-            np.column_stack([np.ones(len(y)), cur]),
-            np.column_stack([np.ones(len(y)), lag]),
-        )
-    else:
-        designs = (
-            np.column_stack([np.ones(len(y)), cur]),
-            np.column_stack([np.ones(len(y)), 2.0 * cur / (1.0 + np.abs(cur))]),
-            np.column_stack([np.ones(len(y)), cur, np.maximum(cur, 0.0)]),
-            np.column_stack([np.ones(len(y)), lag]),
-            np.column_stack([np.ones(len(y)), cur, lag]),
-        )
-    best = (float("inf"), y, np.zeros(0))
-    for X in designs:
-        beta, e, bic = _huber_resid(X, y)
-        if bic < best[0]:
-            best = (bic, e, beta)
-    return best
+def _pcorr(R: np.ndarray, i: int, j: int, cond: tuple[int, ...]) -> float:
+    if not cond:
+        return float(R[i, j])
+    idx = [i, j, *cond]
+    sub = R[np.ix_(idx, idx)]
+    try:
+        P = np.linalg.inv(sub + np.eye(len(idx), dtype=float) * 1e-6)
+        return float(-P[0, 1] / math.sqrt(max(P[0, 0] * P[1, 1], 1e-12)))
+    except np.linalg.LinAlgError:
+        return 0.0
+
+
+def _fisher_z(r: float, n_eff: int, k: int) -> float:
+    rc = max(-0.99999, min(0.99999, r))
+    return 0.5 * math.log((1.0 + rc) / (1.0 - rc)) * math.sqrt(max(n_eff - k - 3, 4))
 
 
 def _sparse_shift_nll(zs: list[float], *, pi: float = 0.25, slab_scale: float = 2.0) -> float:
-    """Spike-and-slab marginal NLL with a heavy-tailed Cauchy slab for sparse mechanism shifts.
-
-    Unlike rotation-invariant Gaussian sum-of-squares (blind to Markov-equivalent linear
-    Gaussian edges) or narrow Gaussian slabs (which over-penalize extreme single-node shifts),
-    a Cauchy slab remains scale-free at extreme magnitudes (6-9 sigma) while penalizing
-    dense two-node shifts over sparse one-node shifts.
-    """
+    """Spike-and-slab marginal NLL with a heavy-tailed Cauchy slab for sparse mechanism shifts."""
     log_p0 = math.log(1.0 - pi) - 0.5 * math.log(2.0 * math.pi)
     log_p1 = math.log(pi) - math.log(math.pi * slab_scale)
     total = 0.0
@@ -182,60 +148,461 @@ def _sparse_shift_nll(zs: list[float], *, pi: float = 0.25, slab_scale: float = 
     return total
 
 
-def _directed_pair_shift_zs(
-    fit_z: np.ndarray,
-    obs_z: np.ndarray,
-    u: int,
-    v: int,
-    pa_u: list[int],
-    pa_v: list[int],
-) -> tuple[float, float]:
-    """Return Student-t residual shift z-scores `(z_u, z_v)` for orienting `u -> v`."""
-    pu = [p for p in pa_u if p != v]
-    pv = [p for p in pa_v if p != u] + [u]
-    zs: list[float] = []
-    for target, ps in ((u, pu), (v, pv)):
-        yf = fit_z[1:, target]
-        yo = obs_z[1:, target]
+def _node_lag_t_stat(zw: np.ndarray, u: int, v: int) -> tuple[float, float]:
+    """Test u_{t-1} -> v_t conditioned on v_{t-1} and contemporaneous u_t (kills AR(1) bleed)."""
+    n = zw.shape[0]
+    X = np.column_stack([np.ones(n - 1, dtype=float), zw[:-1, v], zw[1:, u], zw[:-1, u]])
+    G = X.T @ X + np.diag([0.0, 0.5, 0.5, 0.5])
+    beta = np.linalg.solve(G, X.T @ zw[1:, v])
+    e = zw[1:, v] - X @ beta
+    se2 = float(np.dot(e, e)) / max(n - 5, 1)
+    inv_33 = float(np.linalg.inv(G)[3, 3])
+    t_stat = abs(float(beta[3])) / math.sqrt(max(se2 * inv_33, 1e-12))
+    return float(beta[3]), t_stat
+
+
+def _analyze_normal_history(
+    fit: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray, set[tuple[int, int]], set[tuple[int, int]], float]:
+    """Extract robust scale, VAR(1) whitened residuals, Spearman/Pearson R, lag-1 & feedback edges."""
+    n, d = fit.shape
+    med = np.median(fit, axis=0)
+    mad = np.median(np.abs(fit - med), axis=0) * 1.4826
+    sd = np.std(fit, axis=0)
+    scale = np.maximum(np.where(mad > 1e-6, np.minimum(sd, 1.4 * mad), sd), 1e-6)
+    z = (fit - med) / scale
+    zw = np.clip(z, -4.5, 4.5)
+
+    A = zw[:-1]
+    B = zw[1:]
+    G = A.T @ A + np.eye(d, dtype=float) * 2.0
+    var1 = np.linalg.solve(G, A.T @ B)
+    auto_max = float(np.max(np.abs(np.diag(var1)))) if d > 0 else 0.0
+    E_var = B - A @ var1
+    data_use = E_var if auto_max >= 0.25 else zw
+
+    R_p = np.nan_to_num(np.corrcoef(data_use, rowvar=False), nan=0.0)
+    np.fill_diagonal(R_p, 1.0)
+    ranks = np.empty_like(data_use)
+    for j in range(d):
+        order = np.argsort(data_use[:, j], kind="mergesort")
+        rk = np.empty(len(data_use), dtype=float)
+        rk[order] = np.arange(len(data_use), dtype=float)
+        ranks[:, j] = rk
+    R_s = np.nan_to_num(np.corrcoef(ranks, rowvar=False), nan=0.0)
+    np.fill_diagonal(R_s, 1.0)
+    # Prefer Spearman over Pearson only when signs agree and rank correlation is stronger (monotonic NL).
+    R = np.where((R_p * R_s >= 0.0) & (np.abs(R_s) > np.abs(R_p)), R_s, R_p)
+    np.fill_diagonal(R, 1.0)
+
+    lag_edges: set[tuple[int, int]] = set()
+    feedback_pairs: set[tuple[int, int]] = set()
+    if auto_max >= 0.25 and n >= 48:
+        half = n // 2
+        for u in range(d):
+            for v in range(u + 1, d):
+                if abs(var1[u, v]) < 0.16 and abs(var1[v, u]) < 0.16:
+                    continue
+                b_uv, t_uv = _node_lag_t_stat(zw, u, v)
+                b_vu, t_vu = _node_lag_t_stat(zw, v, u)
+                if t_uv >= 3.8 and abs(b_uv) >= 0.20 and t_vu >= 3.8 and abs(b_vu) >= 0.20:
+                    feedback_pairs.add((u, v))
+                    continue
+                if t_uv >= 4.0 and abs(b_uv) >= 0.22 and t_uv > t_vu + 1.8:
+                    b1, _ = _node_lag_t_stat(zw[:half], u, v)
+                    b2, _ = _node_lag_t_stat(zw[half:], u, v)
+                    if b1 * b2 > 0.0:
+                        lag_edges.add((u, v))
+                elif t_vu >= 4.0 and abs(b_vu) >= 0.22 and t_vu > t_uv + 1.8:
+                    b1, _ = _node_lag_t_stat(zw[:half], v, u)
+                    b2, _ = _node_lag_t_stat(zw[half:], v, u)
+                    if b1 * b2 > 0.0:
+                        lag_edges.add((v, u))
+
+    return med, scale, z, zw, data_use, R, lag_edges, feedback_pairs, auto_max
+
+
+def _detect_normal_latent_excess(
+    R: np.ndarray,
+    data_use: np.ndarray,
+    adj: list[set[int]],
+    selected: set[tuple[int, int]],
+) -> tuple[tuple[tuple[int, int, float], ...], float]:
+    """Screen normal-history residuals for unexplained shared latent factors via MP eigenvalue excess."""
+    n_obs, d = data_use.shape
+    if d < 3 or n_obs < 32:
+        return (), 0.0
+    # Compute nodewise DAG residual correlation matrix to separate tree/chain correlation from latent shocks.
+    res = np.empty_like(data_use)
+    pa_map: dict[int, list[int]] = {j: [] for j in range(d)}
+    for u, v in selected:
+        pa_map[v].append(u)
+    for j in range(d):
+        ps = pa_map[j]
         if not ps:
-            Xf = np.ones((len(yf), 1))
-            Xo = np.ones((len(yo), 1))
-            beta, ef, _ = _huber_resid(Xf, yf)
-            eo = yo - Xo @ beta
-            zs.append(_student_t_shift_z(ef, eo))
+            res[:, j] = data_use[:, j] - float(np.mean(data_use[:, j]))
             continue
-        best_bic = float("inf")
-        best_eo = yo
-        best_ef = yf
-        cf, co = fit_z[1:, ps], obs_z[1:, ps]
-        lf, lo = fit_z[:-1, ps], obs_z[:-1, ps]
-        for Xf, Xo in (
-            (np.column_stack([np.ones(len(yf)), cf]), np.column_stack([np.ones(len(yo)), co])),
-            (np.column_stack([np.ones(len(yf)), 2.0 * cf / (1.0 + np.abs(cf))]), np.column_stack([np.ones(len(yo)), 2.0 * co / (1.0 + np.abs(co))])),
-            (np.column_stack([np.ones(len(yf)), cf, np.maximum(cf, 0.0)]), np.column_stack([np.ones(len(yo)), co, np.maximum(co, 0.0)])),
-            (np.column_stack([np.ones(len(yf)), lf]), np.column_stack([np.ones(len(yo)), lo])),
-            (np.column_stack([np.ones(len(yf)), cf, lf]), np.column_stack([np.ones(len(yo)), co, lo])),
-        ):
-            beta, ef, bic = _huber_resid(Xf, yf)
-            if bic < best_bic:
-                best_bic = bic
-                best_ef = ef
-                best_eo = yo - Xo @ beta
-        zs.append(_student_t_shift_z(best_ef, best_eo))
-    return zs[0], zs[1]
+        X = np.column_stack([np.ones(n_obs, dtype=float), data_use[:, ps]])
+        reg = np.eye(X.shape[1], dtype=float) * 0.1
+        reg[0, 0] = 0.0
+        b = np.linalg.solve(X.T @ X + reg, X.T @ data_use[:, j])
+        res[:, j] = data_use[:, j] - X @ b
+    R_res = np.nan_to_num(np.corrcoef(res, rowvar=False), nan=0.0)
+    np.fill_diagonal(R_res, 1.0)
+    eigs = np.linalg.eigvalsh(R_res)
+    mp_edge = (1.0 + math.sqrt(d / max(n_obs, 1))) ** 2
+    eig_excess = max(0.0, float(eigs[-1]) - mp_edge)
+    # Non-adjacent pairs with strong unexplained normal-history residual correlation.
+    pairs: list[tuple[int, int, float]] = []
+    n_pairs = max(1, d * (d - 1) // 2)
+    z_thr = max(3.5, math.sqrt(2.0 * math.log(n_pairs / 0.02)))
+    for i in range(d):
+        for j in range(i + 1, d):
+            if j in adj[i]:
+                continue
+            r_ij = float(R_res[i, j])
+            if abs(_fisher_z(r_ij, n_obs, 0)) >= z_thr and abs(r_ij) >= 0.25:
+                pairs.append((i, j, round(r_ij, 4)))
+    return tuple(pairs), float(eig_excess)
 
 
-def _directed_pair_shift_cost(
+def _pc_stable_cpdag(
+    zw: np.ndarray,
+    R: np.ndarray,
+    n_eff: int,
+    lag_edges: set[tuple[int, int]],
+    feedback_pairs: set[tuple[int, int]],
+    decl_set: set[tuple[int, int]],
+    *,
+    alpha_z: float = 3.0,
+    max_k: int = 3,
+) -> tuple[list[set[int]], set[tuple[int, int]], set[tuple[int, int]], float, dict[tuple[int, int], float]]:
+    """Order-independent PC-stable skeleton + exact BIC-collider v-structures + Meek R1-R3."""
+    d = R.shape[0]
+    adj: list[set[int]] = [set(j for j in range(d) if j != i) for i in range(d)]
+    sepset: dict[tuple[int, int], set[int]] = {}
+    pair_strength: dict[tuple[int, int], float] = {}
+
+    # Cap max_k adaptively for larger graphs so runtime stays strictly bounded.
+    eff_max_k = max_k if d <= 20 else 2
+    max_nbrs = 6 if d <= 20 else 5
+
+    for k in range(eff_max_k + 1):
+        snap = [sorted(s) for s in adj]
+        to_remove: list[tuple[int, int, tuple[int, ...]]] = []
+        for i in range(d):
+            for j in snap[i]:
+                if i >= j:
+                    continue
+                if (i, j) in lag_edges or (j, i) in lag_edges or (i, j) in feedback_pairs:
+                    continue
+                is_decl = (i, j) in decl_set or (j, i) in decl_set
+                ni = [u for u in snap[i] if u != j]
+                nj = [u for u in snap[j] if u != i]
+                found: tuple[int, ...] | None = None
+                for nbrs in (ni, nj):
+                    if len(nbrs) < k:
+                        continue
+                    if len(nbrs) > max_nbrs:
+                        nbrs = sorted(nbrs, key=lambda u: -max(abs(R[i, u]), abs(R[j, u])))[:max_nbrs]
+                    for cond in combinations(nbrs, k):
+                        fz = _fisher_z(_pcorr(R, i, j, cond), n_eff, k)
+                        thr = 2.0 if is_decl else alpha_z
+                        if abs(fz) <= thr:
+                            if is_decl:
+                                # Protect declared edges from false pruning: compare 1-df/2-df
+                                # Student-t BIC gains individually (avoids +3*log(n) penalty) and
+                                # require weak support in both halves of normal history.
+                                cl = list(cond)
+                                cols_base = [np.ones(len(zw), dtype=float)] + [zw[:, c] for c in cl]
+                                X_base = np.column_stack(cols_base)
+                                zi, zj = zw[:, i], zw[:, j]
+                                b_j = _t_student_bic(X_base, zj)
+                                b_i = _t_student_bic(X_base, zi)
+                                best_gain = -1e9
+                                for z_src, z_tgt, b_tgt in ((zi, zj, b_j), (zj, zi, b_i)):
+                                    for basis_cols in (
+                                        (z_src,),
+                                        (2.0 * z_src / (1.0 + np.abs(z_src)),),
+                                        (z_src, np.maximum(z_src, 0.0)),
+                                    ):
+                                        g = b_tgt - _t_student_bic(np.column_stack([*cols_base, *basis_cols]), z_tgt)
+                                        if g > best_gain:
+                                            best_gain = g
+                                # Also check lag-1 declared relationship (z_src[t-1] -> z_tgt[t]).
+                                if len(zw) >= 24:
+                                    cb_lag = [np.ones(len(zw) - 1, dtype=float)] + [zw[1:, c] for c in cl]
+                                    Xb_l = np.column_stack(cb_lag)
+                                    for s_id, t_id in ((i, j), (j, i)):
+                                        if (s_id, t_id) in decl_set:
+                                            gl = _t_student_bic(Xb_l, zw[1:, t_id]) - _t_student_bic(
+                                                np.column_stack([*cb_lag, zw[:-1, s_id]]), zw[1:, t_id],
+                                            )
+                                            if gl > best_gain:
+                                                best_gain = gl
+                                if best_gain > -0.5:
+                                    continue
+                            found = cond
+                            break
+                    if found is not None:
+                        break
+                if found is not None:
+                    to_remove.append((i, j, found))
+        for i, j, found in to_remove:
+            adj[i].discard(j)
+            adj[j].discard(i)
+            sepset[(i, j)] = set(found)
+            sepset[(j, i)] = set(found)
+
+    # Record skeleton association strength (heuristic score, NOT calibrated posterior probability).
+    for i in range(d):
+        for j in adj[i]:
+            if i < j:
+                r_ij = abs(float(R[i, j]))
+                fz_ij = abs(_fisher_z(r_ij, n_eff, 0))
+                pair_strength[(i, j)] = 1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, fz_ij - 2.5))))
+
+    def _v_bic_adv(u: int, v: int, w: int) -> float:
+        ones = np.ones(len(zw), dtype=float)
+        bu = _bic_gauss(ones[:, None], zw[:, u])
+        bv = _bic_gauss(ones[:, None], zw[:, v])
+        bw = _bic_gauss(ones[:, None], zw[:, w])
+        bw_u = _bic_gauss(np.column_stack([ones, zw[:, u]]), zw[:, w])
+        bw_v = _bic_gauss(np.column_stack([ones, zw[:, v]]), zw[:, w])
+        bu_w = _bic_gauss(np.column_stack([ones, zw[:, w]]), zw[:, u])
+        bv_w = _bic_gauss(np.column_stack([ones, zw[:, w]]), zw[:, v])
+        bw_uv = _bic_gauss(np.column_stack([ones, zw[:, u], zw[:, v]]), zw[:, w])
+        return min(bu + bw_u + bv_w, bv + bw_v + bu_w, bw + bu_w + bv_w) - (bu + bv + bw_uv)
+
+    directed: set[tuple[int, int]] = set()
+    for u, v in sorted(lag_edges):
+        if _is_acyclic(d, directed | {(u, v)}):
+            directed.add((u, v))
+            adj[u].add(v)
+            adj[v].add(u)
+
+    # Unshielded v-structures with exact BIC + conditional partial-correlation guards.
+    v_cands: list[tuple[float, int, int, int]] = []
+    for w in range(d):
+        nbrs = sorted(adj[w])
+        for ai in range(len(nbrs)):
+            u = nbrs[ai]
+            for bi in range(ai + 1, len(nbrs)):
+                v = nbrs[bi]
+                if v in adj[u]:
+                    continue
+                sep = sepset.get((u, v), set())
+                if w in sep:
+                    continue
+                r0 = abs(_pcorr(R, u, v, tuple(sorted(sep))))
+                r1 = abs(_pcorr(R, u, v, tuple(sorted(sep | {w}))))
+                fz0 = abs(_fisher_z(r0, n_eff, len(sep)))
+                fz1 = abs(_fisher_z(r1, n_eff, len(sep) + 1))
+                adv = _v_bic_adv(u, v, w)
+                decl_agrees = (u, w) in decl_set and (v, w) in decl_set
+                decl_contra = (w, u) in decl_set or (w, v) in decl_set
+                if decl_agrees and (adv > -2.0 or fz1 >= 2.2):
+                    v_cands.append((adv + 10.0, u, v, w))
+                elif (not decl_contra) and adv > 3.0 and (r1 - r0 >= 0.08 or fz1 - fz0 >= 1.8):
+                    v_cands.append((adv, u, v, w))
+                elif decl_contra and adv > 16.0 and fz0 <= 1.2 and fz1 >= 4.5 and (r1 - r0 >= 0.22):
+                    # Verify collider jump replicates in both halves of fit (prevents unfaithful triangle flips).
+                    half_n = len(zw) // 2
+                    r1_h1 = abs(_pcorr(np.nan_to_num(np.corrcoef(zw[:half_n], rowvar=False), nan=0.0), u, v, tuple(sorted(sep | {w}))))
+                    r1_h2 = abs(_pcorr(np.nan_to_num(np.corrcoef(zw[half_n:], rowvar=False), nan=0.0), u, v, tuple(sorted(sep | {w}))))
+                    if r1_h1 >= 0.18 and r1_h2 >= 0.18:
+                        v_cands.append((adv, u, v, w))
+    v_cands.sort(reverse=True)
+    for _adv, u, v, w in v_cands:
+        if (w, u) in directed or (w, v) in directed:
+            continue
+        if _is_acyclic(d, directed | {(u, w), (v, w)}):
+            directed.add((u, w))
+            directed.add((v, w))
+
+    # Meek rules R1-R3 (acyclicity-safe propagation).
+    def _undir(x: int, y: int) -> bool:
+        return y in adj[x] and (x, y) not in directed and (y, x) not in directed
+
+    changed = True
+    while changed:
+        changed = False
+        for u, v in list(directed):
+            for w in list(adj[v]):
+                if w != u and _undir(v, w) and w not in adj[u] and _is_acyclic(d, directed | {(v, w)}):
+                    directed.add((v, w))
+                    changed = True
+        for u, v in list(directed):
+            for w in list(adj[u]):
+                if _undir(u, w) and (v, w) in directed and _is_acyclic(d, directed | {(u, w)}):
+                    directed.add((u, w))
+                    changed = True
+        for u in range(d):
+            for w in list(adj[u]):
+                if not _undir(u, w):
+                    continue
+                cands = [x for x in adj[u] if x != w and _undir(u, x) and (x, w) in directed]
+                if any(cands[i2] not in adj[cands[i1]] for i1 in range(len(cands)) for i2 in range(i1 + 1, len(cands))):
+                    if _is_acyclic(d, directed | {(u, w)}):
+                        directed.add((u, w))
+                        changed = True
+
+    undir = {
+        (i, j)
+        for i in range(d)
+        for j in adj[i]
+        if i < j and (i, j) not in directed and (j, i) not in directed and (i, j) not in feedback_pairs
+    }
+
+    # Empirical-Bayes (Beta-Binomial) trust in declared orientation from agreed vs contradicted edges ONLY.
+    n_contra = sum(1 for u, v in directed if (v, u) in decl_set)
+    n_agree = sum(1 for u, v in directed if (u, v) in decl_set)
+    if n_contra > 0:
+        pi_decl = (n_agree + 0.5) / (n_agree + 2.0 * n_contra + 1.0)
+    elif not decl_set:
+        pi_decl = 0.5
+    else:
+        pi_decl = (n_agree + 3.0) / (n_agree + 3.5)
+
+    return adj, directed, undir, float(pi_decl), pair_strength
+
+
+def _node_shift_z(fit_z: np.ndarray, obs_z: np.ndarray, v: int, pa_list: list[int], use_lag: bool) -> float:
+    if use_lag:
+        yf = fit_z[1:, v]
+        yo = obs_z[1:, v]
+        cf = [np.ones(len(yf), dtype=float), fit_z[:-1, v]]
+        co = [np.ones(len(yo), dtype=float), obs_z[:-1, v]]
+        for p in pa_list:
+            cf.extend((fit_z[1:, p], fit_z[:-1, p]))
+            co.extend((obs_z[1:, p], obs_z[:-1, p]))
+    else:
+        yf = fit_z[:, v]
+        yo = obs_z[:, v]
+        cf = [np.ones(len(yf), dtype=float)] + [fit_z[:, p] for p in pa_list]
+        co = [np.ones(len(yo), dtype=float)] + [obs_z[:, p] for p in pa_list]
+    Xf = np.column_stack(cf)
+    Xo = np.column_stack(co)
+    reg = np.eye(Xf.shape[1], dtype=float) * 0.1
+    reg[0, 0] = 0.0
+    beta = np.linalg.solve(Xf.T @ Xf + reg, Xf.T @ yf)
+    ef = yf - Xf @ beta
+    eo = yo - Xo @ beta
+    sc = max(float(np.median(np.abs(ef - np.median(ef)))) * 1.4826, 0.05)
+    r = eo / sc
+    dl = float(np.median(r))
+    for _ in range(4):
+        w = 5.0 / (4.0 + (r - dl) ** 2)
+        den = float(np.sum(w))
+        if den <= 1e-9:
+            break
+        dl = float(np.sum(w * r) / den)
+    return abs(dl) * math.sqrt((5.0 / 7.0) * len(r))
+
+
+def _initial_acyclic_extension(
+    d: int,
+    directed: set[tuple[int, int]],
+    u_list: list[tuple[int, int]],
+    decl_set: set[tuple[int, int]],
+) -> set[tuple[int, int]]:
+    edges = set(directed)
+    for a, b in u_list:
+        if (b, a) in decl_set and _is_acyclic(d, edges | {(b, a)}):
+            edges.add((b, a))
+        elif (a, b) in decl_set and _is_acyclic(d, edges | {(a, b)}):
+            edges.add((a, b))
+        elif _is_acyclic(d, edges | {(a, b)}):
+            edges.add((a, b))
+        elif _is_acyclic(d, edges | {(b, a)}):
+            edges.add((b, a))
+    return edges
+
+
+def _orient_cpdag_and_enumerate(
+    d: int,
     fit_z: np.ndarray,
-    obs_z: np.ndarray,
-    u: int,
-    v: int,
-    pa_u: list[int],
-    pa_v: list[int],
-) -> float:
-    """Estimate Cauchy sparse mechanism shift NLL of orienting u -> v (given current parents)."""
-    zu, zv = _directed_pair_shift_zs(fit_z, obs_z, u, v, pa_u, pa_v)
-    return _sparse_shift_nll([zu, zv])
+    obs_z: np.ndarray | None,
+    directed: set[tuple[int, int]],
+    undir: set[tuple[int, int]],
+    decl_set: set[tuple[int, int]],
+    *,
+    auto_max: float,
+    pi_decl: float,
+    max_competing_graphs: int = 8,
+) -> tuple[set[tuple[int, int]], list[tuple[tuple[int, int], ...]], list[tuple[int, int]], bool]:
+    u_list = sorted(undir)
+    base_edges = _initial_acyclic_extension(d, directed, u_list, decl_set)
+    competing: list[tuple[tuple[int, int], ...]] = [tuple(sorted(base_edges))]
+    if not u_list:
+        return base_edges, competing, [], False
+    if obs_z is None or obs_z.shape[0] < 4:
+        return base_edges, competing, list(u_list), False
+
+    use_lag = auto_max >= 0.25
+    prior_odds = max(0.0, min(2.4, math.log(max(pi_decl, 1e-4) / max(1.0 - pi_decl, 1e-4))))
+    edges = set(base_edges)
+    pa: dict[int, list[int]] = {j: [u for u, v in edges if v == j] for j in range(d)}
+    zs = [_node_shift_z(fit_z, obs_z, j, pa[j], use_lag) for j in range(d)]
+
+    for _ in range(3):
+        moved = False
+        for a, b in u_list:
+            if (a, b) in edges:
+                cur, rev = (a, b), (b, a)
+            elif (b, a) in edges:
+                cur, rev = (b, a), (a, b)
+            else:
+                continue
+            cand = (edges - {cur}) | {rev}
+            if not _is_acyclic(d, cand):
+                continue
+            u, v = cur
+            pa_u_n = [*pa[u], v]
+            pa_v_n = [p for p in pa[v] if p != u]
+            zu_n = _node_shift_z(fit_z, obs_z, u, pa_u_n, use_lag)
+            zv_n = _node_shift_z(fit_z, obs_z, v, pa_v_n, use_lag)
+            old_c = _sparse_shift_nll([zs[u], zs[v]])
+            new_c = _sparse_shift_nll([zu_n, zv_n])
+            margin = prior_odds if cur in decl_set else (-prior_odds if rev in decl_set else 0.5)
+            if new_c + margin < old_c:
+                edges = cand
+                pa[u], pa[v] = pa_u_n, pa_v_n
+                zs[u], zs[v] = zu_n, zv_n
+                moved = True
+        if not moved:
+            break
+
+    sel_tup = tuple(sorted(edges))
+    if sel_tup not in competing:
+        competing.insert(0, sel_tup)
+
+    # Identify genuinely ambiguous undirected edges & enumerate Markov-equivalent alternatives.
+    ambiguous: list[tuple[int, int]] = []
+    for a, b in u_list:
+        if (a, b) in edges:
+            cur, rev = (a, b), (b, a)
+        elif (b, a) in edges:
+            cur, rev = (b, a), (a, b)
+        else:
+            continue
+        cand = (edges - {cur}) | {rev}
+        if not _is_acyclic(d, cand):
+            continue
+        u, v = cur
+        pa_u_n = [*pa[u], v]
+        pa_v_n = [p for p in pa[v] if p != u]
+        zu_n = _node_shift_z(fit_z, obs_z, u, pa_u_n, use_lag)
+        zv_n = _node_shift_z(fit_z, obs_z, v, pa_v_n, use_lag)
+        delta = abs(_sparse_shift_nll([zu_n, zv_n]) - _sparse_shift_nll([zs[u], zs[v]]))
+        if delta < 1.5:
+            ambiguous.append((a, b))
+            if len(competing) < max_competing_graphs:
+                ct = tuple(sorted(cand))
+                if ct not in competing:
+                    competing.append(ct)
+
+    return edges, competing, ambiguous, True
 
 
 def infer_topology_hypotheses(
@@ -243,204 +610,64 @@ def infer_topology_hypotheses(
     observed: np.ndarray | None,
     declared_edges: list[tuple[int, int]] | tuple[tuple[int, int], ...],
     *,
-    bic_add_margin: float = 2.0,
-    max_added_per_node: int = 3,
+    alpha_z: float = 3.0,
+    max_k: int = 3,
     allow_reorient_weak: bool = True,
+    orientation_split: bool = False,
+    max_competing_graphs: int = 8,
 ) -> TopologyHypothesis:
-    """Infer competing missing/stale/reoriented edges from normal history + optional observed ICP.
+    """Infer CPDAG, competing Markov-equivalent graphs, lag/feedback edges, and selected DAG.
 
-    Zero incident labels are ever accepted. Returns declared_edges unchanged whenever normal
-    history shows no stability-selected missing dependencies.
+    Zero incident labels are ever accepted. When `orientation_split=True` and `len(observed) >= 8`,
+    Markov-equivalence orientation uses strictly the first half of `observed` to avoid reusing
+    the full incident window for both selection and scoring.
     """
     n, d = fit.shape
-    if n < 32 or d < 2:
-        de = tuple(sorted(set(declared_edges)))
-        return TopologyHypothesis(de, de, (), (), (), (), {e: 0.5 for e in de}, "declared")
-
-    med = np.median(fit, axis=0)
-    mad = np.median(np.abs(fit - med), axis=0) * 1.4826
-    sd = np.std(fit, axis=0)
-    scale = np.maximum(np.where(mad > 1e-6, np.minimum(sd, 1.4 * mad), sd), 1e-6)
-    fit_z = (fit - med) / scale
-    obs_z = ((observed - med) / scale) if observed is not None else None
-    half = n // 2
     declared = set(declared_edges)
-    selected = set(declared)
-    conf: dict[tuple[int, int], float] = {}
-    weak_decl: list[tuple[int, int]] = []
+    if n < 32 or d < 2:
+        de = tuple(sorted(declared))
+        return TopologyHypothesis(
+            de, de, (), (), (), (), {e: 0.5 for e in de}, "declared",
+            competing_graphs=(de,), contemporaneous_edges=de,
+        )
 
-    # Step 1: Audit each declared edge's normal-history BIC support (detect stale/wrong edges).
-    # Verify any linear-weak edge with nonlinear bases before flagging or pruning it so true
-    # softsign/hinge/lag-1 edges are never falsely pruned!
-    parents_map: dict[int, list[int]] = {j: [] for j in range(d)}
-    for u, v in sorted(declared):
-        parents_map[v].append(u)
-    add_thr = bic_add_margin * math.log(max(n - 1, 2))
-    prune_thr = -0.25 * math.log(max(n - 1, 2))
-    base_cache: dict[int, tuple[float, np.ndarray]] = {}
-    for v in range(d):
-        fb, fe, _ = _best_edge_fit_bic(fit_z, v, parents_map[v], fast=True)
-        base_cache[v] = (fb, fe)
-    for u, v in sorted(declared):
-        full_bic = base_cache[v][0]
-        drop_bic, _, _ = _best_edge_fit_bic(fit_z, v, [p for p in parents_map[v] if p != u], fast=True)
-        delta_bic = drop_bic - full_bic
-        if delta_bic <= 0.0:
-            full_nl, _, _ = _best_edge_fit_bic(fit_z, v, parents_map[v], fast=False)
-            drop_nl, _, _ = _best_edge_fit_bic(fit_z, v, [p for p in parents_map[v] if p != u], fast=False)
-            delta_bic = max(delta_bic, drop_nl - full_nl)
-        conf[(u, v)] = 1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, 0.5 * delta_bic))))
-        if delta_bic <= 0.0:
-            weak_decl.append((u, v))
-            if delta_bic <= prune_thr and u in parents_map[v]:
-                selected.discard((u, v))
-                parents_map[v].remove(u)
-                base_cache[v] = _best_edge_fit_bic(fit_z, v, parents_map[v], fast=True)[:2]
-
-    # Step 2: Check for reversed declared edges BEFORE adding missing edges so reversed chains
-    # do not induce spurious shortcut edges that create cycles and block flipping!
-    reoriented: list[tuple[int, int]] = []
-    if allow_reorient_weak and obs_z is not None:
-        for _pass in range(2):
-            flipped_any = False
-            for u, v in sorted(e for e in selected if e in declared):
-                flipped = (selected - {(u, v)}) | {(v, u)}
-                if not _is_acyclic(d, flipped):
-                    continue
-                pa_u = [p for p in parents_map[u] if p != v]
-                pa_v = [p for p in parents_map[v] if p != u]
-                zu_d, zv_d = _directed_pair_shift_zs(fit_z, obs_z, u, v, pa_u, pa_v)
-                zv_f, zu_f = _directed_pair_shift_zs(fit_z, obs_z, v, u, pa_v, pa_u)
-                c_decl = _sparse_shift_nll([zu_d, zv_d])
-                c_flip = _sparse_shift_nll([zv_f, zu_f])
-                if (
-                    zv_d >= 3.0
-                    and zu_f < 2.0
-                    and zu_f < 0.40 * zv_d
-                    and c_flip + 2.0 < c_decl
-                ):
-                    selected = flipped
-                    parents_map[v].remove(u)
-                    parents_map[u].append(v)
-                    reoriented.append((v, u))
-                    conf[(v, u)] = 1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, 0.5 * (c_decl - c_flip)))))
-                    flipped_any = True
-            if not flipped_any:
-                break
-        if reoriented:
-            for v in range(d):
-                base_cache[v] = _best_edge_fit_bic(fit_z, v, parents_map[v], fast=True)[:2]
-
-    # Step 3: Check for stability-selected missing edges using partial residual correlation
-    # (residuals conditioned on EACH node's own current parents, eliminating transitive shortcuts!).
-    anc_decl = _ancestors(d, selected)
-    cand_scores: dict[tuple[int, int], tuple[float, bool]] = {}  # (u, v) -> (best_delta_bic, strictly_lagged)
-    for v in range(d):
-        cur_pa = list(parents_map[v])
-        base_bic, base_e = base_cache[v]
-        scored: list[tuple[float, int, bool, float]] = []
-        be_sd = float(np.std(base_e))
-        if be_sd <= 1e-6:
-            continue
-        be_c = base_e - float(np.mean(base_e))
-        for u in range(d):
-            if u == v or u in cur_pa or (v, u) in selected:
-                continue
-            eu = base_cache[u][1]
-            eu_c = eu - float(np.mean(eu))
-            eu_sd = float(np.std(eu))
-            uc = fit_z[1:, u]
-            ul = fit_z[:-1, u]
-            uc_sd = float(np.std(uc))
-            ul_sd = float(np.std(ul))
-            r_part = abs(float(np.dot(eu_c, be_c) / (len(be_c) * eu_sd * be_sd))) if eu_sd > 1e-6 else 0.0
-            r_c = abs(float(np.dot(uc - uc.mean(), be_c) / (len(be_c) * uc_sd * be_sd))) if uc_sd > 1e-6 else 0.0
-            r_l = abs(float(np.dot(ul - ul.mean(), be_c) / (len(be_c) * ul_sd * be_sd))) if ul_sd > 1e-6 else 0.0
-            if (u in anc_decl[v] or v in anc_decl[u]) and max(r_part, r_l) < 0.24:
-                continue
-            if max(r_part, r_l) < 0.20:
-                continue
-            best_r = max(r_part, r_l)
-            is_lag = r_l > max(r_c, r_part) + 0.10
-            if is_lag:
-                s1 = float(np.corrcoef(fit_z[:half - 1, u], base_e[:half - 1])[0, 1]) if half > 16 else r_l
-                s2 = float(np.corrcoef(fit_z[half - 1:-1, u], base_e[half - 1:])[0, 1]) if half > 16 else r_l
-            else:
-                s1 = float(np.corrcoef(eu[:half - 1], base_e[:half - 1])[0, 1]) if half > 16 else r_part
-                s2 = float(np.corrcoef(eu[half - 1:], base_e[half - 1:])[0, 1]) if half > 16 else r_part
-            if not (math.isfinite(s1) and math.isfinite(s2) and s1 * s2 > 0.0 and min(abs(s1), abs(s2)) >= 0.12):
-                continue
-            scored.append((best_r, u, is_lag, best_r))
-        scored.sort(reverse=True)
-        added_here = 0
-        cur_bic = base_bic
-        for _r0, u, is_lag, _br in scored[:max_added_per_node + 1]:
-            if added_here >= max_added_per_node:
-                break
-            new_bic, _, _ = _best_edge_fit_bic(fit_z, v, [*cur_pa, u], fast=True)
-            gain = cur_bic - new_bic
-            if gain >= add_thr:
-                cand_scores[(u, v)] = (gain, is_lag)
-                cur_pa.append(u)
-                cur_bic = new_bic
-                added_here += 1
-
-    # Step 4: Orient missing pairs unambiguously without creating cycles.
-    seen_pairs: set[tuple[int, int]] = set()
-    added: list[tuple[int, int]] = []
-    ambiguous: list[tuple[int, int]] = []
-    pair_items = sorted(
-        ({min(u, v), max(u, v)} for u, v in cand_scores),
-        key=lambda p: -max(cand_scores.get((min(p), max(p)), (0.0, False))[0], cand_scores.get((max(p), min(p)), (0.0, False))[0]),
+    _med, scale, fit_z, zw, data_use, R, lag_edges, feedback_pairs, auto_max = _analyze_normal_history(fit)
+    adj, directed, undir, pi_decl, pair_strength = _pc_stable_cpdag(
+        zw, R, len(data_use), lag_edges, feedback_pairs, declared, alpha_z=alpha_z, max_k=max_k,
     )
-    for pair_set in pair_items:
-        a, b = sorted(pair_set)
-        if (a, b) in seen_pairs:
-            continue
-        seen_pairs.add((a, b))
-        g_ab, lag_ab = cand_scores.get((a, b), (0.0, False))
-        g_ba, lag_ba = cand_scores.get((b, a), (0.0, False))
-        can_ab = b not in anc_decl[a] and _is_acyclic(d, selected | {(a, b)})
-        can_ba = a not in anc_decl[b] and _is_acyclic(d, selected | {(b, a)})
-        if not can_ab and not can_ba:
-            continue
-        chosen_dir: tuple[int, int] | None = None
-        if can_ab and not can_ba:
-            chosen_dir = (a, b)
-        elif can_ba and not can_ab:
-            chosen_dir = (b, a)
-        elif lag_ab and not lag_ba:
-            chosen_dir = (a, b)
-        elif lag_ba and not lag_ab:
-            chosen_dir = (b, a)
-        elif a in anc_decl[b]:
-            chosen_dir = (a, b)
-        elif b in anc_decl[a]:
-            chosen_dir = (b, a)
-        elif obs_z is not None:
-            pa_a = [p for p in parents_map[a]]
-            pa_b = [p for p in parents_map[b]]
-            c_ab = _directed_pair_shift_cost(fit_z, obs_z, a, b, pa_a, pa_b)
-            c_ba = _directed_pair_shift_cost(fit_z, obs_z, b, a, pa_b, pa_a)
-            if c_ab + 1.0 < c_ba:
-                chosen_dir = (a, b)
-            elif c_ba + 1.0 < c_ab:
-                chosen_dir = (b, a)
-            else:
-                ambiguous.append((a, b))
-                continue
-        else:
-            ambiguous.append((a, b))
-            continue
 
-        if chosen_dir is not None:
-            u, v = chosen_dir
-            gain = max(g_ab, g_ba)
-            selected.add((u, v))
-            parents_map[v].append(u)
-            added.append((u, v))
-            conf[(u, v)] = 1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, 0.5 * gain))))
-            anc_decl = _ancestors(d, selected)
+    obs_use: np.ndarray | None = None
+    split_used = False
+    if allow_reorient_weak and observed is not None and observed.shape[1] == d:
+        obs_z_full = (observed - _med) / scale
+        if orientation_split and obs_z_full.shape[0] >= 8:
+            obs_use = obs_z_full[: obs_z_full.shape[0] // 2]
+            split_used = True
+        else:
+            obs_use = obs_z_full
+
+    selected, competing, ambiguous, used_obs = _orient_cpdag_and_enumerate(
+        d, fit_z, obs_use, directed, undir, declared,
+        auto_max=auto_max, pi_decl=pi_decl, max_competing_graphs=max_competing_graphs,
+    )
+
+    norm_pairs, norm_excess = _detect_normal_latent_excess(R, data_use, adj, selected)
+
+    added = tuple(sorted(e for e in selected if e not in declared and (e[1], e[0]) not in declared))
+    reoriented = tuple(sorted(e for e in selected if (e[1], e[0]) in declared))
+    weak_decl = tuple(sorted(e for e in declared if e not in selected and (e[1], e[0]) not in selected))
+    contemp = tuple(sorted(e for e in selected if e not in lag_edges))
+
+    conf: dict[tuple[int, int], float] = {}
+    for u, v in sorted(selected):
+        key = (min(u, v), max(u, v))
+        base = pair_strength.get(key, 0.5)
+        if (u, v) in directed:
+            conf[(u, v)] = max(base, 0.75)
+        elif key in ambiguous:
+            conf[(u, v)] = min(base, 0.55)
+        else:
+            conf[(u, v)] = base
 
     if added and reoriented:
         hyp = "augmented_and_reoriented"
@@ -454,10 +681,21 @@ def infer_topology_hypotheses(
     return TopologyHypothesis(
         declared_edges=tuple(sorted(declared)),
         selected_edges=tuple(sorted(selected)),
-        added_edges=tuple(sorted(added)),
-        weak_declared_edges=tuple(sorted(weak_decl)),
-        reoriented_edges=tuple(sorted(reoriented)),
+        added_edges=added,
+        weak_declared_edges=weak_decl,
+        reoriented_edges=reoriented,
         ambiguous_edges=tuple(sorted(ambiguous)),
         edge_confidence=conf,
         graph_hypothesis=hyp,
+        cpdag_directed=tuple(sorted(directed)),
+        cpdag_undirected=tuple(sorted(undir)),
+        lagged_edges=tuple(sorted(lag_edges & selected)),
+        contemporaneous_edges=contemp,
+        competing_graphs=tuple(competing),
+        feedback_pairs=tuple(sorted(feedback_pairs)),
+        normal_confounded_pairs=norm_pairs,
+        normal_latent_eigen_excess=norm_excess,
+        declared_orientation_prior=pi_decl,
+        orientation_used_obs=used_obs,
+        orientation_split_used=split_used,
     )
