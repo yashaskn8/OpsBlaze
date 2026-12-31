@@ -218,12 +218,9 @@ def _parse_iso(ts: str | None) -> datetime | None:
         return None
 
 
-def _reachable_downstream(edges: list[tuple[str, str]], start: str) -> set[str]:
+def _reachable_downstream(adj: dict[str, set[str]], start: str) -> set[str]:
     visited = {start}
     frontier = [start]
-    adj: dict[str, set[str]] = {}
-    for caller, dep in edges:
-        adj.setdefault(caller, set()).add(dep)
     while frontier:
         cur = frontier.pop()
         for nxt in adj.get(cur, ()):
@@ -634,6 +631,7 @@ def _infer_service_fault_signals(
         "fault_counter": fault_counter,
         "fault_strength": fault_strength,
         "healthy_ids": healthy_ids,
+        "current_healthy": latest_http_health is not None and not ambiguous_health,
         "ambiguous_health_ids": sorted({evidence_id for observed_at, evidence_id in ambiguous_health
                                         if latest_http_health is None or observed_at >= latest_http_health}),
         "superseded_health_ids": superseded_health,
@@ -901,12 +899,15 @@ def analyze_operational_evidence(
 
     # Build validated directed dependency edges from dependency & trace records.
     edge_set: set[tuple[str, str]] = set()
+    edge_sources: dict[tuple[str, str], set[str]] = {}
     trace_error_edges: dict[tuple[str, str], tuple[int, str]] = {}
     for rec in valid_records:
         if rec.source_kind not in {"service_dependencies", "distributed_traces"}:
             continue
         record_edges = named_dependency_edges(rec.payload.get("edges"))
         edge_set.update(record_edges)
+        for edge in record_edges:
+            edge_sources.setdefault(edge, set()).add(rec.evidence_id)
         if rec.source_kind != "distributed_traces":
             continue
         edge_stats = rec.payload.get("edge_stats")
@@ -991,10 +992,17 @@ def analyze_operational_evidence(
 
     # Dependency-aware causal classification: distinguish ROOT_CAUSE vs SYMPTOM vs CONTRIBUTING_FACTOR.
     temporal_relations: list[dict[str, Any]] = []
-    downstream_map = {svc: _reachable_downstream(edges, svc) for svc in services}
+    # Only services with a local candidate enter the comparison. Paths may
+    # still cross an unmeasured intermediate, so keep the full adjacency.
+    adjacency: dict[str, set[str]] = {}
     callers_of: dict[str, set[str]] = {svc: set() for svc in services}
     for caller, dep in edges:
+        adjacency.setdefault(caller, set()).add(dep)
         callers_of.setdefault(dep, set()).add(caller)
+    downstream_map = {
+        svc: _reachable_downstream(adjacency, svc).intersection(primary_local)
+        for svc in primary_local
+    }
 
     service_roles: dict[str, HypothesisRole] = {}
     root_services: set[str] = set()
@@ -1009,7 +1017,7 @@ def analyze_operational_evidence(
         if svc not in primary_local:
             continue
         fault_cls = primary_local[svc][0]
-        failing_deps = [d for d in sorted(downstream_map.get(svc, set())) if d in primary_local]
+        failing_deps = sorted(downstream_map[svc])
         explained_by_dep = False
         ambiguous_cycle = False
         for dep in failing_deps:
@@ -1078,6 +1086,38 @@ def analyze_operational_evidence(
             service_roles[svc] = "ROOT_CAUSE"
             root_services.add(svc)
 
+    # Separate missing shared dependencies from multiple observed local
+    # mechanisms. A fork of generic failures alone cannot distinguish them.
+    for dep, callers in callers_of.items():
+        if len(callers) < 2 or dep in primary_local or signals[dep]["current_healthy"]:
+            continue
+        affected = sorted(s for s in callers if s in root_services and primary_local[s][0] == "application_failure")
+        if len(affected) < 2:
+            continue
+        temporal_relations.append({
+            "relation": "UNRESOLVED_SHARED_DEPENDENCY", "dependency": dep, "affected_callers": affected,
+            "request": "service_health", "supporting_evidence_ids": sorted({
+                ref for s in affected for ref in (*primary_local[s][2], *edge_sources[(s, dep)])
+            }),
+        })
+        if "UNOBSERVED_SHARED_DEPENDENCY" not in abstention_reasons:
+            abstention_reasons.append("UNOBSERVED_SHARED_DEPENDENCY")
+        for svc in affected:
+            service_roles[svc] = "INSUFFICIENT_EVIDENCE"
+
+    # Opposite current measurements of the same mechanism need a fresh
+    # witness. Generic healthy logs or an unrelated probe do not veto it.
+    direct = {"resource_pressure": "resource_queue_metrics", "database_contention": "postgresql_observation",
+              "configuration_mismatch": "deployment_config_change"}
+    for svc in sorted(root_services):
+        fault, _, support, counter = primary_local[svc]
+        if counter and fault in direct:
+            refs = {r.evidence_id for r in by_service[svc] if r.source_kind == direct[fault]}
+            if refs.intersection(support) and refs.intersection(counter):
+                service_roles[svc] = "INSUFFICIENT_EVIDENCE"
+                if "CONFLICTING_DIRECT_MEASUREMENTS" not in abstention_reasons:
+                    abstention_reasons.append("CONFLICTING_DIRECT_MEASUREMENTS")
+
     # Pass 2: Caller corroboration boosts true downstream root causes; check secondary contributing factors.
     hypotheses: list[CompetingHypothesis] = []
     calibration_failed = False
@@ -1135,8 +1175,12 @@ def analyze_operational_evidence(
             elif role == "SYMPTOM":
                 precedence = "explained_by_downstream_dependency"
             elif role == "INSUFFICIENT_EVIDENCE":
-                precedence = ("unresolved_measured_dependency_order" if svc in unresolved_order
-                              else "unresolved_dependency_cycle")
+                if svc in root_services:
+                    precedence = ("unobserved_shared_dependency" if primary_fault == "application_failure"
+                                  else "conflicting_direct_measurements")
+                else:
+                    precedence = ("unresolved_measured_dependency_order" if svc in unresolved_order
+                                  else "unresolved_dependency_cycle")
             else:
                 precedence = "local_primary_observation"
 
@@ -1152,7 +1196,11 @@ def analyze_operational_evidence(
                 missing_evidence_kinds=missing_kinds,
                 temporal_precedence=precedence,
                 rationale=(
-                    (f"Available observations do not resolve dependency order for {svc}."
+                    (f"Check the shared dependency before attributing a local failure to {svc}."
+                     if precedence == "unobserved_shared_dependency" else
+                     f"Resolve opposing primary measurements of {primary_fault} on {svc}."
+                     if precedence == "conflicting_direct_measurements" else
+                     f"Available observations do not resolve dependency order for {svc}."
                      if svc in unresolved_order else
                      f"Failing dependencies form a cycle around {svc} without a clear onset order.")
                     if role == "INSUFFICIENT_EVIDENCE"
@@ -1386,6 +1434,31 @@ def analyze_operational_evidence(
     )
 
 
+def health_witnesses(records: Sequence[OperationalEvidenceRecord], now: datetime) -> set[EvidenceSourceKind]:
+    """Select checks from fresh observed symptoms only. Hints cannot confirm a cause."""
+    wanted: set[EvidenceSourceKind] = set()
+    for rec in records:
+        if (not _valid_citation_scope(rec) or rec.source_kind != "service_health" or not _valid_evidence_envelope(rec)
+                or rec.freshness(now) != "FRESH"):
+            continue
+        state = _health_outcome(rec, now)
+        if state == "UNREACHABLE":
+            wanted.add("service_dependencies")
+        body = rec.payload.get("body_fields")
+        if state != "DEGRADED" or not isinstance(body, dict):
+            continue
+        if str(body.get("dependency", "")).lower() in {"unavailable", "down", "error"}:
+            wanted.add("service_dependencies")
+        if str(body.get("database", "")).lower() in {"unhealthy", "contended", "timeout", "migration_required"}:
+            wanted.add("postgresql_observation")
+        error = str(body.get("error", "")).lower()
+        if "config" in error or "mismatch" in error:
+            wanted.add("deployment_config_change")
+        if any(token in error for token in ("queue", "pool", "overload")):
+            wanted.add("resource_queue_metrics")
+    return wanted
+
+
 def run_evidence_driven_investigation(
     *,
     available_probes: dict[EvidenceSourceKind, list[OperationalEvidenceRecord]],
@@ -1456,27 +1529,11 @@ def run_evidence_driven_investigation(
                         queue.append(pkind)
 
             # Inspect health clues to select high-information next probes dynamically.
-            health_recs = [r for r in collected if r.source_kind == "service_health" and r.freshness(ref_now) == "FRESH"]
-            has_db_hint = any(
-                str((r.payload.get("body_fields") or {}).get("database", "")).lower()
-                in {"unhealthy", "contended", "timeout", "migration_required"}
-                for r in health_recs
-            )
-            has_config_hint = any(
-                any(tok in str((r.payload.get("body_fields") or {}).get("error", "")).lower() for tok in ("config", "mismatch"))
-                for r in health_recs
-            )
-            has_dep_hint = any(
-                r.payload.get("transport_error") is not None
-                or str((r.payload.get("body_fields") or {}).get("dependency", "")).lower() in {"unavailable", "down", "error"}
-                for r in health_recs
-            )
-            if has_config_hint and "deployment_config_change" not in queue:
-                queue.insert(0, "deployment_config_change")
-            if has_db_hint and "postgresql_observation" not in queue:
-                queue.insert(0, "postgresql_observation")
-            if has_dep_hint and "service_dependencies" not in queue:
-                queue.insert(0, "service_dependencies")
+            witnesses = health_witnesses(collected, ref_now).intersection(available_probes)
+            for check in ("resource_queue_metrics", "deployment_config_change",
+                          "postgresql_observation", "service_dependencies"):
+                if check in witnesses and check not in queue:
+                    queue.insert(0, check)
 
             # General fallback priority order: cheap structural clues -> logs/resources -> DB -> traces/metrics.
             for fallback in (
@@ -1513,7 +1570,7 @@ def run_evidence_driven_investigation(
                     and deps_checked_or_absent
                     and all(rc["ordinal_score"] >= 4.5 for rc in interim.root_causes)
                     and probes_used >= 2
-                    and (not has_db_hint or "postgresql_observation" in probed_kinds)
+                    and witnesses.issubset(probed_kinds)
                 ):
                     break
 

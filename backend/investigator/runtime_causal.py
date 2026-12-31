@@ -34,6 +34,7 @@ from backend.investigator.baseline import _write_step_tx
 from backend.investigator.causal_engine import (
     InvestigationReport,
     analyze_operational_evidence,
+    health_witnesses,
 )
 from backend.investigator.evidence_model import (
     OperationalEvidenceRecord,
@@ -1052,6 +1053,8 @@ async def inspect_operational_incident(
         if health_res is not None and health_res.outcome == "DENIED":
             probe_denied = True
 
+    requested_witnesses: set[str] = set()
+
     async def _evaluate_persisted(
         session: AsyncSession | None = None,
     ) -> tuple[InvestigationReport, list[str], bool, list[str]]:
@@ -1067,6 +1070,8 @@ async def inspect_operational_incident(
             expected_target_config=target_cfg,
         )
         corrupted.extend(rejected)
+        if not corrupted:
+            requested_witnesses.update(health_witnesses(recs, now_utc))
         source = target_cfg.runtime_diagnostics
         rep = analyze_operational_evidence(
             # Admission and probe time are not verified degradation onset.
@@ -1088,6 +1093,11 @@ async def inspect_operational_incident(
     if (not probe_denied and not target_changed and health_res is not None
             and (health_res.outcome == "OK" or timed_out_health)):
         interim_report, interim_corrupted, verified_timeout, _ = await _evaluate_persisted()
+        # One high score must not suppress a different service's unresolved
+        # clue. Only existing registered probes are eligible, including on resume.
+        adaptive_queue = (_select_adaptive_queue(health_res.excerpt, target_cfg, lesson_rules)
+                          if strategy != "FIXED_RUNBOOK" and not timed_out_health and not interim_corrupted else [])
+        witnesses = {p for p in adaptive_queue if OPS_KIND.get(p) in requested_witnesses}
         healthy_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and interim_report.decision == "NO_FAULT_CONFIRMED"
@@ -1104,6 +1114,7 @@ async def inspect_operational_incident(
             and interim_report.decision == "RECOMMEND_RECOVERY"
             and (not target_cfg.dependencies or bool(interim_report.dependency_edges))
             and all(rc["ordinal_score"] >= 4.5 for rc in interim_report.root_causes)
+            and witnesses.issubset(already_probed)
         )
 
         if timed_out_health:
@@ -1122,10 +1133,7 @@ async def inspect_operational_incident(
                     order = ("ops.runtime", *order)
                 next_probes = [p for p in order if p not in already_probed]
             else:
-                next_probes = [
-                    p for p in _select_adaptive_queue(health_res.excerpt, target_cfg, lesson_rules)
-                    if p not in already_probed
-                ]
+                next_probes = [p for p in adaptive_queue if p not in already_probed]
         else:
             next_probes = []
 
@@ -1165,6 +1173,7 @@ async def inspect_operational_incident(
                     cur_report.decision == "RECOMMEND_RECOVERY"
                     and deps_done
                     and all(rc["ordinal_score"] >= 4.5 for rc in cur_report.root_causes)
+                    and witnesses.issubset(already_probed)
                     and step_no >= 2
                 ):
                     break

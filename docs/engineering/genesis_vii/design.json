@@ -1,0 +1,9 @@
+{
+  "base": "ee477e601eeca438432c5ef4255419a8848e921f",
+  "frozen_utc": "2026-12-31T08:06:32.330163+00:00",
+  "commitment": "0322389a444f8e65cfa94eb0c9d6e511c0275f03b0e86c0be9ad8650374b438d",
+  "mechanism": "Fresh random systems using frozen Genesis III interventions and preincident Genesis V inferred graphs. 6 families x 32 systems x 6 arms. Null, 2 singles, 3 pairs. Measure paired exact, count, root precision/recall/F1, false null, coverage and topology limitations, no hidden graph input. Compare V, IV, sparse, robust maximum and new candidate. Research only unless improvement over all major comparators including controls and no family losses.",
+  "active": "48 independently seeded groups per simulated domain, 4 paired faults each plus singles, null, shared-origin, missing-data and observationally indistinguishable controls. Shuffle service ids, time and topology. Evaluate exact service + class sets, count and root F1. Max 4 probes and 8 cost for VI adaptive, fixed, non-stopping and new adaptive. Full-information result separate. Require positive paired exact improvement over VI in both domains, no false healthy referrals, no execution, no conflict regressions. Inconclusive if beaten by comparable simpler rule.",
+  "forecast": "RIPE Atlas public 1001. 32 probes chosen by identifier hash from five minutes before Nov 10 2025. Eight UTC days. First eight environments development only, remaining 24 tested chronologically after two days. 5/15/30 minute ahead loss >=10%. No zero fill. Maximum 500 slots. Compare persistence, trailing prevalence, transition and adaptive candidate on Brier, calibration, start precision, warning coverage and lead time. No promotion on mixed results.",
+  "scope": "One operator. Commitment prevents changing the seed after seeing performance. No external custody or production qualification. Publish seed after freeze. All scored panels become regression-only."
+}
