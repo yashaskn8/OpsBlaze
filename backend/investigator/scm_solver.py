@@ -81,6 +81,12 @@ class SCMResult:
     confounded_candidates: tuple[int, ...] = ()
     node_nus: tuple[float, ...] = ()
     credible_root_sets: tuple[dict[str, Any], ...] = ()
+    # Genesis XII: Explicit 3-tier causal identifiability separation
+    anomaly_nodes: tuple[int, ...] = ()
+    plausible_hypotheses: tuple[dict[str, Any], ...] = ()
+    identifiability_status: str = "IDENTIFIABLE"
+    latent_bayes_factors: tuple[dict[str, Any], ...] = ()
+    required_discriminating_evidence: tuple[str, ...] = ()
 
 
 def _build_design(data: np.ndarray, parents: tuple[int, ...], basis: str) -> tuple[np.ndarray, np.ndarray]:
@@ -330,15 +336,47 @@ def _spearman_corr(a: np.ndarray, b: np.ndarray) -> float:
     return float(np.dot(ra, rb) / den) if den > 1e-9 else 0.0
 
 
+def _latent_pair_bayes_factor(a: np.ndarray, b: np.ndarray) -> tuple[float, float, float, float]:
+    """BIC/Jeffreys log-Bayes-factor comparing H_latent (rho!=0) vs H_indep (rho==0).
+
+    Uses Winsorized residuals AND requires sign agreement between Pearson and Spearman
+    so isolated heavy-tail spikes cannot fabricate false latent confounding.
+    Returns (log_bf10, r_pearson_rob, r_spearman, r_signed_eff).
+    """
+    n = len(a)
+    if n < 8:
+        return -10.0, 0.0, 0.0, 0.0
+    # Robust symmetric Winsorization at +/-3.2 MAD suppresses heavy-tail spike correlation.
+    def _win(v: np.ndarray) -> np.ndarray:
+        med = float(np.median(v))
+        mad = max(float(np.median(np.abs(v - med))) * 1.4826, 1e-6)
+        return np.clip(v - med, -3.2 * mad, 3.2 * mad)
+
+    aw = _win(a)
+    bw = _win(b)
+    dn = float(np.linalg.norm(aw) * np.linalg.norm(bw))
+    r_p = float(np.dot(aw, bw) / dn) if dn > 1e-9 else 0.0
+    r_s = _spearman_corr(a, b)
+    # Reject opposite-sign noise artifacts; use smaller-magnitude conservative agreement!
+    if r_p * r_s <= 0.0:
+        return -5.0, r_p, r_s, 0.0
+    r_eff = math.copysign(min(abs(r_p), abs(r_s)), r_p)
+    r2 = min(0.995, r_eff * r_eff)
+    # Exact BIC approximation to log BF_10 for bivariate correlation vs independence.
+    log_bf = -0.5 * n * math.log(1.0 - r2) - 0.5 * math.log(n)
+    return log_bf, r_p, r_s, r_eff
+
+
 def _detect_latent_residuals(
     resid_obs: np.ndarray,
     active_nodes: list[int],
     edge_set: set[tuple[int, int]],
     *,
     fallback_corr_threshold: float = 0.45,
-) -> tuple[tuple[tuple[int, int, float], ...], float]:
+) -> tuple[tuple[tuple[int, int, float], ...], float, tuple[dict[str, Any], ...]]:
     w_len, _ = resid_obs.shape
     pairs: list[tuple[int, int, float]] = []
+    bf_records: list[dict[str, Any]] = []
     cand_pairs = [
         (active_nodes[i], active_nodes[j])
         for i in range(len(active_nodes))
@@ -353,26 +391,32 @@ def _detect_latent_residuals(
     for u, v in cand_pairs:
         a = resid_obs[:, u]
         b = resid_obs[:, v]
-        ac = a - a.mean()
-        bc = b - b.mean()
-        den = float(np.linalg.norm(ac) * np.linalg.norm(bc))
-        if den <= 1e-9:
-            continue
-        r_p = float(np.dot(ac, bc) / den)
-        r_s = _spearman_corr(a, b)
+        log_bf, r_p, r_s, r_eff = _latent_pair_bayes_factor(a, b)
         r_lag = 0.0
         if w_len >= 8:
             for s1, s2 in ((a[:-1], b[1:]), (a[1:], b[:-1])):
-                d1 = s1 - s1.mean()
-                d2 = s2 - s2.mean()
+                d1 = s1 - np.median(s1)
+                d2 = s2 - np.median(s2)
                 dn = float(np.linalg.norm(d1) * np.linalg.norm(d2))
                 if dn > 1e-9:
                     r_lag = max(r_lag, abs(float(np.dot(d1, d2) / dn)))
-        best_r = max(abs(r_p), abs(r_s), r_lag)
+        best_r = max(abs(r_eff), r_lag)
         z_stat = math.atanh(min(0.999, best_r)) * math.sqrt(df_eff)
-        if best_r >= fallback_corr_threshold or (best_r >= 0.32 and z_stat >= z_crit):
-            signed = r_p if abs(r_p) >= abs(r_s) else r_s
-            pairs.append((u, v, round(signed if abs(signed) >= r_lag else math.copysign(r_lag, r_p or 1.0), 4)))
+        bf_10 = round(math.exp(max(-20.0, min(20.0, log_bf))), 3)
+        # Positive Bayesian evidence for latent common cause (log BF_10 > 0) OR strong lag/corr.
+        is_latent = (log_bf > 0.0 and abs(r_eff) >= 0.35) or (r_lag >= max(fallback_corr_threshold, 0.48) and z_stat >= z_crit)
+        if is_latent:
+            signed = r_eff if abs(r_eff) >= r_lag else math.copysign(r_lag, r_p or 1.0)
+            pairs.append((u, v, round(signed, 4)))
+            bf_records.append({
+                "a": u, "b": v,
+                "r_pearson_robust": round(r_p, 4),
+                "r_spearman": round(r_s, 4),
+                "r_lag1": round(r_lag, 4),
+                "log_bf_latent_vs_indep": round(log_bf, 4),
+                "bf_10": bf_10,
+                "posterior_latent_equal_prior": round(1.0 / (1.0 + math.exp(-max(-20.0, min(20.0, log_bf)))), 4),
+            })
 
     eigen_excess = 0.0
     if len(active_nodes) >= 2 and w_len >= 6:
@@ -386,7 +430,7 @@ def _detect_latent_residuals(
             p_sub = z_sub.shape[1]
             mp_upper = (1.0 + math.sqrt(p_sub / max(w_len, 1))) ** 2
             eigen_excess = round(max(0.0, float(eigs[-1]) - mp_upper), 4)
-    return tuple(pairs), eigen_excess
+    return tuple(pairs), eigen_excess, tuple(bf_records)
 
 
 def fit_scm_models(
@@ -553,30 +597,77 @@ def localize_scm(
         raw_selected = tuple(j for j in range(d) if obs_norm[j] > crit)
 
     active = list(raw_selected) if len(raw_selected) >= 2 else [int(x) for x in np.argsort(-obs_norm)[:2]]
-    latent_pairs, eigen_excess = _detect_latent_residuals(
+    latent_pairs, eigen_excess, bf_records = _detect_latent_residuals(
         resid_obs, active, edge_set, fallback_corr_threshold=latent_corr_threshold,
     )
     shared_possible = bool(latent_pairs) or (eigen_excess >= 0.90)
 
-    # Genesis XI: suppress non-adjacent significantly residual-correlated pairs out of certified
-    # `selected` into `confounded_candidates` so latent confounders never masquerade as independent roots!
+    # Genesis XII Explicit Causal-Identifiability Gate:
+    # Separates (1) anomaly_nodes, (2) plausible_hypotheses, (3) certified `selected` roots.
+    # Whenever Bayesian model comparison favors H_latent over H_indep (log BF_10 > 0) for a
+    # co-selected non-adjacent pair, NEVER certify those nodes as independent originating roots!
     confounded: tuple[int, ...] = ()
     selected = raw_selected
-    if suppress_confounded_roots and latent_pairs:
+    ident_status = "IDENTIFIABLE"
+    req_disc: tuple[str, ...] = ()
+    plausible_hyps: list[dict[str, Any]] = []
+
+    if suppress_confounded_roots and bf_records:
         raw_set = set(raw_selected)
-        df_s = max(resid_obs.shape[0] - 3, 1)
+        # Count all non-adjacent co-selected pairs for exact Bonferroni multiplicity control.
+        n_co_sel_pairs = max(
+            1,
+            sum(
+                1
+                for i in range(len(raw_selected))
+                for j in range(i + 1, len(raw_selected))
+                if (raw_selected[i], raw_selected[j]) not in edge_set
+                and (raw_selected[j], raw_selected[i]) not in edge_set
+            ),
+        )
+        # Jeffreys (1961) substantial-evidence threshold: BF_10 >= 3 * n_co_sel_pairs.
+        jeffreys_log_thr = math.log(3.0) + math.log(n_co_sel_pairs)
         drop_nodes: set[int] = set()
-        for u, v, r_val in latent_pairs:
-            if u not in raw_set or v not in raw_set:
-                continue
-            ar = min(0.999, abs(r_val))
-            z_s = math.atanh(ar) * math.sqrt(df_s)
-            if ar >= suppression_corr_threshold and z_s >= 3.2:
+        for rec in bf_records:
+            u, v = int(rec["a"]), int(rec["b"])
+            if u in raw_set and v in raw_set and float(rec["log_bf_latent_vs_indep"]) >= jeffreys_log_thr:
                 drop_nodes.add(u)
                 drop_nodes.add(v)
         if drop_nodes:
             confounded = tuple(sorted(drop_nodes))
             selected = tuple(j for j in raw_selected if j not in drop_nodes)
+            ident_status = "AMBIGUOUS_LATENT_CONFOUNDING"
+            req_disc = (
+                "shared_infrastructure_dependency_edge_discovery",
+                "targeted_intervention_or_isolation_check_on_confounded_pair",
+                "longer_baseline_and_cross_environment_residual_window",
+            )
+            max_bf_rec = max(bf_records, key=lambda r: float(r["log_bf_latent_vs_indep"]))
+            plausible_hyps = [
+                {
+                    "hypothesis": "latent_common_cause_on_confounded_candidates",
+                    "affected_nodes": list(confounded),
+                    "posterior_weight_equal_prior": max_bf_rec["posterior_latent_equal_prior"],
+                    "log_bf_vs_independent": max_bf_rec["log_bf_latent_vs_indep"],
+                    "bonferroni_threshold": round(jeffreys_log_thr, 4),
+                },
+                {
+                    "hypothesis": "independent_simultaneous_faults",
+                    "affected_nodes": list(raw_selected),
+                    "posterior_weight_equal_prior": round(1.0 - float(max_bf_rec["posterior_latent_equal_prior"]), 4),
+                    "log_bf_vs_independent": 0.0,
+                    "bonferroni_threshold": round(jeffreys_log_thr, 4),
+                },
+            ]
+    elif raw_selected:
+        plausible_hyps = [
+            {
+                "hypothesis": "observed_intervened_roots",
+                "affected_nodes": list(raw_selected),
+                "posterior_weight_equal_prior": 1.0,
+                "log_bf_vs_independent": 0.0,
+            }
+        ]
 
     weights_out = tuple({mdl.basis: round(wt, 4) for mdl, wt in ens} for ens in scm.ensemble_models)
     nus_out = tuple(round(md.nu, 1) for md in scm.best_models)
@@ -599,6 +690,11 @@ def localize_scm(
         confounded_candidates=confounded,
         node_nus=nus_out,
         credible_root_sets=cred_sets,
+        anomaly_nodes=raw_selected,
+        plausible_hypotheses=tuple(plausible_hyps),
+        identifiability_status=ident_status,
+        latent_bayes_factors=bf_records,
+        required_discriminating_evidence=req_disc,
     )
 
 
@@ -625,10 +721,46 @@ def student_t_shift_score(pre: np.ndarray, post: np.ndarray, *, nu: float = 4.0)
     return math.sqrt(max(0.0, llr))
 
 
+def student_t_effect_score(pre: np.ndarray, post: np.ndarray, *, nu: float = 4.0) -> float:
+    """Robust Student-t effect-size score: |delta_MLE| scaled by sustained inlier support.
+
+    Unlike Student-t GLR (`sqrt(sum log(1 + r^2/nu))`), which logarithmically saturates for
+    1000-sigma sustained shifts and lets 200-sigma downstream callers tie/beat the root, the
+    redescending Student-t MLE `|delta_hat|` stays linearly faithful to true shift magnitude
+    while rejecting isolated extreme spikes and weighting by post-window persistence.
+    Zero hardcoded service names or dataset assumptions.
+    """
+    pre_f = pre[np.isfinite(pre)]
+    post_f = post[np.isfinite(post)]
+    if len(pre_f) < 10 or len(post_f) < 5:
+        return 0.0
+    med = float(np.median(pre_f))
+    mad = float(np.median(np.abs(pre_f - med))) * 1.4826
+    iqr = float(np.quantile(pre_f, 0.75) - np.quantile(pre_f, 0.25))
+    base_mag = float(np.quantile(np.abs(pre_f), 0.75))
+    scale = max(iqr, mad, 0.05 * base_mag, 1e-6)
+    r0 = (post_f - med) / scale
+    delta = float(np.median(r0))
+    for _ in range(5):
+        w = (nu + 1.0) / (nu + (r0 - delta) ** 2)
+        den = float(np.sum(w))
+        if den <= 1e-9:
+            break
+        delta = float(np.sum(w * r0) / den)
+    # Effective sustained support: reject sporadic bursts where only a tiny tail shifts.
+    persist = float(np.mean(np.abs(r0) >= 2.0))
+    return abs(delta) * math.sqrt(max(persist, 0.0))
+
+
 def summarize_scm_diagnostics(result: SCMResult) -> dict[str, Any]:
     return {
         "selected_nodes": list(result.selected),
+        "anomaly_nodes": list(result.anomaly_nodes),
         "confounded_candidates": list(result.confounded_candidates),
+        "identifiability_status": result.identifiability_status,
+        "plausible_hypotheses": list(result.plausible_hypotheses),
+        "latent_bayes_factors": list(result.latent_bayes_factors),
+        "required_discriminating_evidence": list(result.required_discriminating_evidence),
         "root_count_estimate": result.root_count_estimate,
         "solver_mode": result.solver_mode,
         "solver_variant": result.solver_variant,

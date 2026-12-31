@@ -2016,7 +2016,7 @@ def _should_stop_adaptive(
     return False
 
 
-def _best_knapsack_value(
+def _contingent_belief_dp(
     cands: list[EvidenceSourceKind],
     unresolved: list[str],
     beliefs: dict[str, dict[EvidenceSourceKind, float]],
@@ -2024,35 +2024,67 @@ def _best_knapsack_value(
     cost_map: dict[EvidenceSourceKind, int],
     rem_probes: int,
     rem_cost: int,
-) -> float:
-    """Exact bounded knapsack expected coverage over remaining feasible probe subsets (|K| <= 7)."""
+) -> tuple[EvidenceSourceKind | None, float]:
+    """Exact observation-contingent finite-horizon Bellman DP over remaining feasible probes.
+
+    Models mutually exclusive unresolved mechanisms across degraded services:
+    - Observing probe `k` on an unresolved service hits with probability p_k (resolving it),
+      or misses with probability (1 - p_k) (leaving the service unresolved with reduced budget
+      AND eliminating `k` from future options).
+    - Guarantees zero budget violations under arbitrary heterogeneous probe costs and prevents
+      cheaper low-prior probes from stranding high-prior expensive probes!
+    """
     if rem_probes <= 0 or rem_cost <= 0 or not cands or not unresolved:
-        return 0.0
-    best = 0.0
-    k_list = cands[:7]
-    m = len(k_list)
-    for mask in range(1, 1 << m):
-        if mask.bit_count() > rem_probes:
-            continue
-        cost = 0
-        chosen: list[EvidenceSourceKind] = []
-        for idx in range(m):
-            if mask & (1 << idx):
-                ck = int(cost_map.get(k_list[idx], PROBE_COSTS.get(k_list[idx], 2)))
-                cost += ck
-                chosen.append(k_list[idx])
-        if cost > rem_cost:
-            continue
-        val = 0.0
+        return None, 0.0
+    k_list = cands[:6]
+    costs = [max(1, int(cost_map.get(k, PROBE_COSTS.get(k, 2)))) for k in k_list]
+    # Per-probe probability of hitting >= 1 unresolved service (capped < 1).
+    hit_ps = []
+    for k in k_list:
+        miss = 1.0
         for svc in unresolved:
-            miss = 1.0
-            for k in chosen:
-                p = min(0.95, beliefs.get(svc, {}).get(k, 0.05) + prior_boost.get(k, 0.0))
-                miss *= (1.0 - p)
-            val += 1.0 - miss
-        if val > best:
-            best = val
-    return best
+            p = min(0.95, beliefs.get(svc, {}).get(k, 0.05) + prior_boost.get(k, 0.0))
+            miss *= (1.0 - p)
+        hit_ps.append(1.0 - miss)
+    memo: dict[tuple[int, int, int, int], float] = {}
+
+    def _val(avail_mask: int, u_left: int, rp: int, rc: int) -> float:
+        if u_left <= 0 or rp <= 0 or rc <= 0 or avail_mask == 0:
+            return 0.0
+        key = (avail_mask, u_left, rp, rc)
+        if key in memo:
+            return memo[key]
+        best_v = 0.0
+        for i in range(len(k_list)):
+            bit = 1 << i
+            if not (avail_mask & bit) or costs[i] > rc:
+                continue
+            pk = hit_ps[i]
+            nxt = avail_mask ^ bit
+            # Hit branch resolves ~1 service; miss branch retains u_left services.
+            exp_v = pk * (1.0 + _val(nxt, u_left - 1, rp - 1, rc - costs[i])) + (1.0 - pk) * _val(nxt, u_left, rp - 1, rc - costs[i])
+            if exp_v > best_v:
+                best_v = exp_v
+        memo[key] = best_v
+        return best_v
+
+    full_mask = (1 << len(k_list)) - 1
+    best_idx = -1
+    best_tuple = (-1.0, -1.0, -1, "")
+    for i in range(len(k_list)):
+        if costs[i] > rem_cost:
+            continue
+        pk = hit_ps[i]
+        nxt = full_mask ^ (1 << i)
+        u_n = len(unresolved)
+        ev = pk * (1.0 + _val(nxt, u_n - 1, rem_probes - 1, rem_cost - costs[i])) + (1.0 - pk) * _val(nxt, u_n, rem_probes - 1, rem_cost - costs[i])
+        tup = (round(ev, 5), round(pk, 4), -costs[i], k_list[i])
+        if tup > best_tuple:
+            best_tuple = tup
+            best_idx = i
+    if best_idx < 0:
+        return None, 0.0
+    return k_list[best_idx], best_tuple[0]
 
 
 def run_bayesian_investigation(
@@ -2170,39 +2202,36 @@ def run_bayesian_investigation(
                 best_k = affordable[0]
                 best_key = (-1, -1.0, -1.0, -1.0, 0, "")
                 use_ratio = probe_costs is not None
-                for k in affordable:
-                    no_fire = 1.0
-                    exp_resolved = 0.0
-                    max_p = 0.0
-                    for svc in unresolved:
-                        p = min(0.95, beliefs.get(svc, {}).get(k, 0.05) + prior_boost.get(k, 0.0))
-                        no_fire *= (1.0 - p)
-                        exp_resolved += p
-                        if p > max_p:
-                            max_p = p
-                    q_fire = 1.0 - no_fire
-                    eig = _binary_entropy(q_fire) + 1.25 * exp_resolved
-                    c_k = max(1, int(cost_map.get(k, PROBE_COSTS.get(k, 2))))
-                    if use_ratio:
-                        # Non-myopic Bellman knapsack VOI: evaluates immediate gain PLUS optimal
-                        # expected coverage of all remaining probes that still fit in (R_p-1, R_c-c_k),
-                        # preventing cheaper probes from stranding essential higher-cost witnesses!
-                        rem_cands = [x for x in affordable if x != k]
-                        rem_val = _best_knapsack_value(
-                            rem_cands, unresolved, beliefs, prior_boost, cost_map,
-                            max_probes - probes_used - 1, max_cost_units - cost_used - c_k,
-                        )
-                        hinted_tier = 1 if max_p >= 0.80 else 0
-                        # Primary: preserve hinted/high-value feasible coverage; secondary: lower cost on ties.
-                        key = (
-                            hinted_tier,
-                            round(rem_val + 0.60 * exp_resolved + 0.05 * _binary_entropy(q_fire), 4),
-                            round(max_p, 4),
-                            round(eig / c_k, 4),
-                            -c_k,
-                            k,
-                        )
+                if use_ratio:
+                    # First honor explicit uncorroborated health hints (highest posterior >= 0.80),
+                    # choosing among hinted affordable probes via observation-contingent DP!
+                    hinted_aff = [
+                        k for k in affordable
+                        if max((beliefs.get(svc, {}).get(k, 0.0) for svc in unresolved), default=0.0) >= 0.80
+                    ]
+                    dp_pool = hinted_aff if hinted_aff else affordable
+                    chosen_dp, dp_val = _contingent_belief_dp(
+                        dp_pool, unresolved, beliefs, prior_boost, cost_map,
+                        max_probes - probes_used, max_cost_units - cost_used,
+                    )
+                    if chosen_dp is not None:
+                        _exec(chosen_dp, dp_val, "contingent_belief_dp_voi")
                     else:
+                        break
+                else:
+                    for k in affordable:
+                        no_fire = 1.0
+                        exp_resolved = 0.0
+                        max_p = 0.0
+                        for svc in unresolved:
+                            p = min(0.95, beliefs.get(svc, {}).get(k, 0.05) + prior_boost.get(k, 0.0))
+                            no_fire *= (1.0 - p)
+                            exp_resolved += p
+                            if p > max_p:
+                                max_p = p
+                        q_fire = 1.0 - no_fire
+                        eig = _binary_entropy(q_fire) + 1.25 * exp_resolved
+                        c_k = max(1, int(cost_map.get(k, PROBE_COSTS.get(k, 2))))
                         key = (
                             0,
                             round(max_p, 4),
@@ -2211,10 +2240,10 @@ def run_bayesian_investigation(
                             -c_k,
                             k,
                         )
-                    if key > best_key:
-                        best_key = key
-                        best_k = k
-                _exec(best_k, best_key[3], "nonmyopic_knapsack_voi" if use_ratio else "bayesian_voi")
+                        if key > best_key:
+                            best_key = key
+                            best_k = k
+                    _exec(best_k, best_key[3], "bayesian_voi")
             interim = analyze_operational_evidence(
                 collected, now=ref_now, onset_time=onset_time, calibrator=calibrator,
                 detect_latent_confounders=detect_latent_confounders,

@@ -1,0 +1,2380 @@
+{
+  "domains": {
+    "Bank": {
+      "cases": [
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 5,
+              "top1_pred": "MG01",
+              "truth_present": true
+            }
+          },
+          "reason": "high memory usage",
+          "truth": "Mysql02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 1,
+              "top1_pred": "Redis02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 1,
+              "top1_pred": "Redis02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 1,
+              "top1_pred": "Redis02",
+              "truth_present": true
+            }
+          },
+          "reason": "high memory usage",
+          "truth": "Redis02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 18,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 18,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            }
+          },
+          "reason": "network latency",
+          "truth": "Tomcat02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 8,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 5,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 5,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 8,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "MG02",
+              "truth_present": true
+            }
+          },
+          "reason": "high JVM CPU load",
+          "truth": "MG02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 18,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 18,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 5,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "MG02",
+              "truth_present": true
+            }
+          },
+          "reason": "high JVM CPU load",
+          "truth": "MG02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 13,
+              "top1_pred": "MG02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 14,
+              "top1_pred": "apache02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 14,
+              "top1_pred": "apache02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 13,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 10,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            }
+          },
+          "reason": "high JVM CPU load",
+          "truth": "IG01"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "MG02",
+              "truth_present": true
+            }
+          },
+          "reason": "JVM Out of Memory (OOM) Heap",
+          "truth": "MG02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "MG02",
+              "truth_present": true
+            }
+          },
+          "reason": "JVM Out of Memory (OOM) Heap",
+          "truth": "MG02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 8,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 12,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 12,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 9,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            }
+          },
+          "reason": "JVM Out of Memory (OOM) Heap",
+          "truth": "MG01"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "IG01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "IG01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 8,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "IG01",
+              "truth_present": true
+            }
+          },
+          "reason": "JVM Out of Memory (OOM) Heap",
+          "truth": "IG01"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "MG02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            }
+          },
+          "reason": "high disk I/O read usage",
+          "truth": "Tomcat03"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 11,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 12,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 11,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "Redis02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Redis02",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "Redis02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            }
+          },
+          "reason": "high memory usage",
+          "truth": "MG01"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 23,
+              "rank": 2,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 23,
+              "rank": 8,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 23,
+              "rank": 8,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 23,
+              "rank": 1,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 23,
+              "rank": 4,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            }
+          },
+          "reason": "high memory usage",
+          "truth": "Mysql02"
+        },
+        {
+          "date": "2021_03_04",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 22,
+              "rank": 1,
+              "top1_pred": "Redis02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 22,
+              "rank": 4,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 22,
+              "rank": 2,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 22,
+              "rank": 2,
+              "top1_pred": "MG02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 22,
+              "rank": 2,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            }
+          },
+          "reason": "high memory usage",
+          "truth": "Redis02"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "IG01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            }
+          },
+          "reason": "high memory usage",
+          "truth": "Tomcat01"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 8,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 14,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            }
+          },
+          "reason": "network latency",
+          "truth": "Tomcat04"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 8,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            }
+          },
+          "reason": "network latency",
+          "truth": "Tomcat03"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 10,
+              "top1_pred": "IG01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 10,
+              "top1_pred": "IG01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            }
+          },
+          "reason": "network packet loss",
+          "truth": "apache02"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 5,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 5,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 15,
+              "top1_pred": "MG01",
+              "truth_present": true
+            }
+          },
+          "reason": "network latency",
+          "truth": "Tomcat01"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 5,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 5,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            }
+          },
+          "reason": "network latency",
+          "truth": "MG01"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 21,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 21,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 21,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 21,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 21,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            }
+          },
+          "reason": "high disk I/O read usage",
+          "truth": "MG01"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "IG02",
+              "truth_present": true
+            }
+          },
+          "reason": "high disk space usage",
+          "truth": "IG02"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Redis02",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "Mysql01"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 21,
+              "rank": 2,
+              "top1_pred": "Redis02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 21,
+              "rank": 3,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 21,
+              "rank": 3,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 21,
+              "rank": 1,
+              "top1_pred": "IG01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 21,
+              "rank": 1,
+              "top1_pred": "IG01",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "IG01"
+        },
+        {
+          "date": "2021_03_06",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 1,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 2,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 2,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 2,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 1,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "Tomcat04"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 5,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 2,
+              "top1_pred": "IG01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 2,
+              "top1_pred": "IG01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 4,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 6,
+              "top1_pred": "IG01",
+              "truth_present": true
+            }
+          },
+          "reason": "network packet loss",
+          "truth": "MG02"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 5,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 4,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 6,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 10,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            }
+          },
+          "reason": "network latency",
+          "truth": "Tomcat02"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "ServiceTest7",
+              "truth_present": true
+            }
+          },
+          "reason": "network latency",
+          "truth": "MG01"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 27,
+              "rank": 4,
+              "top1_pred": "MG02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 27,
+              "rank": 1,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 27,
+              "rank": 1,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 27,
+              "rank": 4,
+              "top1_pred": "MG02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 27,
+              "rank": 3,
+              "top1_pred": "IG02",
+              "truth_present": true
+            }
+          },
+          "reason": "network packet loss",
+          "truth": "Tomcat04"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 27,
+              "rank": 12,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 27,
+              "rank": 6,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 27,
+              "rank": 5,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 27,
+              "rank": 13,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 27,
+              "rank": 13,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            }
+          },
+          "reason": "network latency",
+          "truth": "apache02"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 4,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 2,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 2,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 5,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 13,
+              "top1_pred": "IG01",
+              "truth_present": true
+            }
+          },
+          "reason": "network packet loss",
+          "truth": "Tomcat01"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 18,
+              "rank": 1,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 18,
+              "rank": 2,
+              "top1_pred": "apache01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 18,
+              "rank": 2,
+              "top1_pred": "apache01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 18,
+              "rank": 2,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 18,
+              "rank": 1,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            }
+          },
+          "reason": "high disk I/O read usage",
+          "truth": "Tomcat01"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "apache01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat01",
+              "truth_present": true
+            }
+          },
+          "reason": "high disk I/O read usage",
+          "truth": "Tomcat01"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 12,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 5,
+              "top1_pred": "MG02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "MG02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 13,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 11,
+              "top1_pred": "IG02",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "Redis02"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 9,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "Mysql01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 8,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 6,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "IG02"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 6,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 5,
+              "top1_pred": "IG02",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "Tomcat03"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 1,
+              "top1_pred": "IG02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Redis02",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "IG02"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 7,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 2,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 4,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 5,
+              "top1_pred": "Tomcat03",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "IG01"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 25,
+              "rank": 5,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "apache01",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 25,
+              "rank": 3,
+              "top1_pred": "Redis01",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 25,
+              "rank": 7,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 25,
+              "rank": 13,
+              "top1_pred": "apache02",
+              "truth_present": true
+            }
+          },
+          "reason": "high CPU usage",
+          "truth": "Tomcat01"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 26,
+              "rank": 3,
+              "top1_pred": "MG01",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 26,
+              "rank": 1,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 26,
+              "rank": 1,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 26,
+              "rank": 1,
+              "top1_pred": "Tomcat04",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 26,
+              "rank": 5,
+              "top1_pred": "IG01",
+              "truth_present": true
+            }
+          },
+          "reason": "high memory usage",
+          "truth": "Tomcat04"
+        },
+        {
+          "date": "2021_03_07",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 20,
+              "rank": 1,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 20,
+              "rank": 3,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 20,
+              "rank": 3,
+              "top1_pred": "Mysql02",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 20,
+              "rank": 1,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 20,
+              "rank": 1,
+              "top1_pred": "Tomcat02",
+              "truth_present": true
+            }
+          },
+          "reason": "JVM Out of Memory (OOM) Heap",
+          "truth": "Tomcat02"
+        }
+      ],
+      "dates": [
+        "2021_03_04",
+        "2021_03_06",
+        "2021_03_07"
+      ],
+      "evaluated_cases": 43,
+      "methods": {
+        "g10_sustained_shift": {
+          "mrr": 0.4034,
+          "n": 43,
+          "top1": 8,
+          "top3": 22,
+          "top5": 33,
+          "truth_present_in_metrics": 43
+        },
+        "g11_student_t_shift": {
+          "mrr": 0.4665,
+          "n": 43,
+          "top1": 11,
+          "top3": 28,
+          "top5": 32,
+          "truth_present_in_metrics": 43
+        },
+        "g12_temporal_student_t": {
+          "mrr": 0.4769,
+          "n": 43,
+          "top1": 11,
+          "top3": 29,
+          "top5": 33,
+          "truth_present_in_metrics": 43
+        },
+        "robust_peak_excess": {
+          "mrr": 0.4341,
+          "n": 43,
+          "top1": 10,
+          "top3": 22,
+          "top5": 31,
+          "truth_present_in_metrics": 43
+        },
+        "simple_zscore": {
+          "mrr": 0.5116,
+          "n": 43,
+          "top1": 16,
+          "top3": 23,
+          "top5": 31,
+          "truth_present_in_metrics": 43
+        }
+      }
+    },
+    "Telecom": {
+      "cases": [
+        {
+          "date": "2020_04_11",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 16,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 30,
+              "top1_pred": "os_007",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 30,
+              "top1_pred": "os_007",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 34,
+              "top1_pred": "db_008",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 22,
+              "top1_pred": "db_008",
+              "truth_present": true
+            }
+          },
+          "reason": "CPU fault",
+          "truth": "docker_003"
+        },
+        {
+          "date": "2020_04_11",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 19,
+              "top1_pred": "os_005",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 14,
+              "top1_pred": "os_008",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 14,
+              "top1_pred": "os_008",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 39,
+              "top1_pred": "db_008",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 5,
+              "top1_pred": "os_005",
+              "truth_present": true
+            }
+          },
+          "reason": "CPU fault",
+          "truth": "docker_004"
+        },
+        {
+          "date": "2020_04_11",
+          "level": "service",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 9,
+              "top1_pred": "os_019",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 30,
+              "top1_pred": "os_018",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 31,
+              "top1_pred": "os_018",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 7,
+              "top1_pred": "db_008",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 2,
+              "top1_pred": "os_012",
+              "truth_present": true
+            }
+          },
+          "reason": "db connection limit",
+          "truth": "db_007"
+        },
+        {
+          "date": "2020_04_11",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 19,
+              "top1_pred": "os_003",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 15,
+              "top1_pred": "os_017",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 15,
+              "top1_pred": "os_017",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 37,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 21,
+              "top1_pred": "os_013",
+              "truth_present": true
+            }
+          },
+          "reason": "CPU fault",
+          "truth": "docker_002"
+        },
+        {
+          "date": "2020_04_11",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 1,
+              "top1_pred": "docker_008",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 53,
+              "top1_pred": "os_020",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 53,
+              "top1_pred": "os_020",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 6,
+              "top1_pred": "db_006",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 1,
+              "top1_pred": "docker_008",
+              "truth_present": true
+            }
+          },
+          "reason": "CPU fault",
+          "truth": "docker_008"
+        },
+        {
+          "date": "2020_04_11",
+          "level": "service",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 1,
+              "top1_pred": "db_003",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 1,
+              "top1_pred": "db_003",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 1,
+              "top1_pred": "db_003",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 1,
+              "top1_pred": "db_003",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 6,
+              "top1_pred": "os_007",
+              "truth_present": true
+            }
+          },
+          "reason": "db close",
+          "truth": "db_003"
+        },
+        {
+          "date": "2020_05_22",
+          "level": "service",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 47,
+              "rank": 15,
+              "top1_pred": "os_020",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 47,
+              "rank": 15,
+              "top1_pred": "os_006",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 47,
+              "rank": 15,
+              "top1_pred": "os_006",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 47,
+              "rank": 27,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 47,
+              "rank": 17,
+              "top1_pred": "db_009",
+              "truth_present": true
+            }
+          },
+          "reason": "db close",
+          "truth": "db_003"
+        },
+        {
+          "date": "2020_05_22",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 47,
+              "rank": 25,
+              "top1_pred": "os_021",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 47,
+              "rank": 12,
+              "top1_pred": "db_003",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 47,
+              "rank": 12,
+              "top1_pred": "os_013",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 47,
+              "rank": 41,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 47,
+              "rank": 2,
+              "top1_pred": "os_021",
+              "truth_present": true
+            }
+          },
+          "reason": "CPU fault",
+          "truth": "docker_001"
+        },
+        {
+          "date": "2020_05_22",
+          "level": "node",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 39,
+              "rank": 18,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 39,
+              "rank": 11,
+              "top1_pred": "os_022",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 39,
+              "rank": 11,
+              "top1_pred": "os_022",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 39,
+              "rank": 18,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 39,
+              "rank": 2,
+              "top1_pred": "os_008",
+              "truth_present": true
+            }
+          },
+          "reason": "network delay",
+          "truth": "os_018"
+        },
+        {
+          "date": "2020_05_22",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 39,
+              "rank": null,
+              "top1_pred": "db_007",
+              "truth_present": false
+            },
+            "g11_student_t_shift": {
+              "n_cands": 39,
+              "rank": null,
+              "top1_pred": "os_020",
+              "truth_present": false
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 39,
+              "rank": null,
+              "top1_pred": "os_020",
+              "truth_present": false
+            },
+            "robust_peak_excess": {
+              "n_cands": 39,
+              "rank": null,
+              "top1_pred": "db_009",
+              "truth_present": false
+            },
+            "simple_zscore": {
+              "n_cands": 39,
+              "rank": null,
+              "top1_pred": "os_020",
+              "truth_present": false
+            }
+          },
+          "reason": "CPU fault",
+          "truth": "docker_005"
+        },
+        {
+          "date": "2020_05_23",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 52,
+              "top1_pred": "os_020",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 33,
+              "top1_pred": "os_007",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 33,
+              "top1_pred": "os_007",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 55,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 22,
+              "top1_pred": "db_009",
+              "truth_present": true
+            }
+          },
+          "reason": "CPU fault",
+          "truth": "docker_004"
+        },
+        {
+          "date": "2020_05_23",
+          "level": "service",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 15,
+              "top1_pred": "os_003",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 5,
+              "top1_pred": "os_022",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 6,
+              "top1_pred": "os_022",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 27,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 8,
+              "top1_pred": "os_003",
+              "truth_present": true
+            }
+          },
+          "reason": "db connection limit",
+          "truth": "db_003"
+        },
+        {
+          "date": "2020_05_23",
+          "level": "node",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 47,
+              "rank": 2,
+              "top1_pred": "os_002",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 47,
+              "rank": 11,
+              "top1_pred": "os_018",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 47,
+              "rank": 11,
+              "top1_pred": "os_015",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 47,
+              "rank": 1,
+              "top1_pred": "os_021",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 47,
+              "rank": 8,
+              "top1_pred": "os_001",
+              "truth_present": true
+            }
+          },
+          "reason": "network loss",
+          "truth": "os_021"
+        },
+        {
+          "date": "2020_05_23",
+          "level": "node",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 1,
+              "top1_pred": "os_009",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 24,
+              "top1_pred": "os_008",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 17,
+              "top1_pred": "os_008",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 4,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 1,
+              "top1_pred": "os_009",
+              "truth_present": true
+            }
+          },
+          "reason": "network loss",
+          "truth": "os_009"
+        },
+        {
+          "date": "2020_05_23",
+          "level": "node",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 3,
+              "top1_pred": "os_001",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 4,
+              "top1_pred": "db_011",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 4,
+              "top1_pred": "db_011",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 9,
+              "top1_pred": "os_018",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 2,
+              "top1_pred": "os_018",
+              "truth_present": true
+            }
+          },
+          "reason": "network delay",
+          "truth": "os_021"
+        },
+        {
+          "date": "2020_05_23",
+          "level": "pod",
+          "modes": {
+            "g10_sustained_shift": {
+              "n_cands": 55,
+              "rank": 1,
+              "top1_pred": "docker_006",
+              "truth_present": true
+            },
+            "g11_student_t_shift": {
+              "n_cands": 55,
+              "rank": 54,
+              "top1_pred": "db_002",
+              "truth_present": true
+            },
+            "g12_temporal_student_t": {
+              "n_cands": 55,
+              "rank": 54,
+              "top1_pred": "db_002",
+              "truth_present": true
+            },
+            "robust_peak_excess": {
+              "n_cands": 55,
+              "rank": 11,
+              "top1_pred": "db_009",
+              "truth_present": true
+            },
+            "simple_zscore": {
+              "n_cands": 55,
+              "rank": 3,
+              "top1_pred": "os_018",
+              "truth_present": true
+            }
+          },
+          "reason": "CPU fault",
+          "truth": "docker_006"
+        }
+      ],
+      "dates": [
+        "2020_04_11",
+        "2020_05_22",
+        "2020_05_23"
+      ],
+      "evaluated_cases": 16,
+      "methods": {
+        "g10_sustained_shift": {
+          "mrr": 0.335,
+          "n": 16,
+          "top1": 4,
+          "top3": 6,
+          "top5": 6,
+          "truth_present_in_metrics": 15
+        },
+        "g11_student_t_shift": {
+          "mrr": 0.131,
+          "n": 16,
+          "top1": 1,
+          "top3": 1,
+          "top5": 3,
+          "truth_present_in_metrics": 15
+        },
+        "g12_temporal_student_t": {
+          "mrr": 0.1299,
+          "n": 16,
+          "top1": 1,
+          "top3": 1,
+          "top5": 2,
+          "truth_present_in_metrics": 15
+        },
+        "robust_peak_excess": {
+          "mrr": 0.1885,
+          "n": 16,
+          "top1": 2,
+          "top3": 2,
+          "top5": 3,
+          "truth_present_in_metrics": 15
+        },
+        "simple_zscore": {
+          "mrr": 0.3217,
+          "n": 16,
+          "top1": 2,
+          "top3": 7,
+          "top5": 8,
+          "truth_present_in_metrics": 15
+        }
+      }
+    }
+  },
+  "protocol": "opsblaze-genesis-xii-openrca-authentic-v1",
+  "provenance": {
+    "files": {
+      "Bank/record.csv": "eea788a8c6d07d5d9567067d1e740fe71f3221d8357f0e12e1c643c42cbd15f7",
+      "Bank/telemetry/2021_03_04/metric/metric_app.csv": "80932766feb1a7611a17ed27a8070b044f429b69138c1ab3cb2e501fa45300c1",
+      "Bank/telemetry/2021_03_04/metric/metric_container.csv": "5029de2cf5290101434059bbe06a31cd39c2b407d0125a46846000f3f72e791d",
+      "Bank/telemetry/2021_03_06/metric/metric_app.csv": "883ec49b01c12a464064dc055e6ab7e0dfd2943d55f7f8b1d1fe512961969776",
+      "Bank/telemetry/2021_03_06/metric/metric_container.csv": "02990d27fa4680e9116ff3086e180beff919254031b7214c6c37d965eba55e41",
+      "Bank/telemetry/2021_03_07/metric/metric_app.csv": "fa12343359c84d96c51ccc4f896ec3cd1afa159e6ecd2a145f27ddbe4cfdb578",
+      "Bank/telemetry/2021_03_07/metric/metric_container.csv": "56e7b482592cec731f3a5b7c1ccbe2cef5876d5cab1a2950d8acda4a8a7adffc",
+      "Telecom/record.csv": "a98aa504db6604d6008dc815d3a30babb96caedc199bffcaf70b6677da2f65e2",
+      "Telecom/telemetry/2020_04_11/metric/metric_app.csv": "1a533b149e44cd13e1a0bca579ded7fb1ae9d4a5fbdd4137ee3845ccf6b256f5",
+      "Telecom/telemetry/2020_04_11/metric/metric_container.csv": "b7764731a86364cdd2d16f63fb14bc0e48571f0079b6df424171cb13de371249",
+      "Telecom/telemetry/2020_04_11/metric/metric_middleware.csv": "cc30f8a6a20b984dbb190e64ddeb6a8fc8559ff13f6ff1b06eab01ac221d48a8",
+      "Telecom/telemetry/2020_04_11/metric/metric_node.csv": "cccab03a25d59345e16d27d66d63debf8d227194f3ff46dcd82a2188eaa40893",
+      "Telecom/telemetry/2020_04_11/metric/metric_service.csv": "a8af8349c6419e98333f586d4584e20a330544ed11136670eecdf6167f4a8d2b",
+      "Telecom/telemetry/2020_05_22/metric/metric_app.csv": "fa8b6757ec257c2b251360abe5798187dabb0488212bffb7b7a9b9dcd7c77eb8",
+      "Telecom/telemetry/2020_05_22/metric/metric_container.csv": "bf67700166da651a89ada2d33b8cea5191c36d494e34e81d9c6a36fffae383f8",
+      "Telecom/telemetry/2020_05_22/metric/metric_middleware.csv": "2b6e9d17896d863320134a0da2e0779ec12f285465598184493bb6b5287b3b16",
+      "Telecom/telemetry/2020_05_22/metric/metric_node.csv": "0d5ddced052c1414f6d20b34f5639aed84d94dcc816ece19c9d4014e8416399b",
+      "Telecom/telemetry/2020_05_22/metric/metric_service.csv": "c494d91320de75c5a6a526aa3cd4c878a285279f133721f102762f5b0969cf3b",
+      "Telecom/telemetry/2020_05_23/metric/metric_app.csv": "805b299864a5769a00c3af01f8bd7efc10832db90511f6656b9acc78193c2809",
+      "Telecom/telemetry/2020_05_23/metric/metric_container.csv": "2b6aa2f29bc545820640945f8843dbd53d89c01f0691db0427580d24aa89f74e",
+      "Telecom/telemetry/2020_05_23/metric/metric_middleware.csv": "bf0ebbeca499922067b3da3fc222dc3ebcb3cf31bd189c8e93cfcc5bf3f92b2e",
+      "Telecom/telemetry/2020_05_23/metric/metric_node.csv": "9fd796c099f19eb1948c9b99456afd2209a98ede80feeba6685d7517f3954e15",
+      "Telecom/telemetry/2020_05_23/metric/metric_service.csv": "7775ed2c5b3dcec49e050f17820eb1d944a77e4ceec741e4bcb2a7c07725fc0a"
+    },
+    "source": "cdreetz/OpenRCA (mirror of MIT-licensed microsoft/OpenRCA)"
+  },
+  "selection_rule": "First 3 chronological active telemetry dates per domain (metrics-only streaming; zero favorable-case selection)."
+}

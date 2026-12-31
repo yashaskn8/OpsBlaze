@@ -159,7 +159,16 @@ def discover_latent_pag(
             rs = float(spear[i, j]) if spear is not None else 0.0
             best_r = max(abs(rp), abs(rs))
             z_stat = math.atanh(min(0.999, best_r)) * math.sqrt(df_r)
-            if best_r >= latent_resid_threshold or (best_r >= 0.30 and z_stat >= z_crit):
+            # Genesis XII: two-half cross-window sign concordance boosts genuine mild stationary
+            # confounders (e.g. r~0.35) without increasing false positives on clean nulls!
+            half = rn // 2
+            concordant_mild = False
+            if half >= 20 and best_r >= 0.25 and rp * rs > 0.0:
+                s1 = float(np.corrcoef(known_residuals[:half, i], known_residuals[:half, j])[0, 1])
+                s2 = float(np.corrcoef(known_residuals[half:, i], known_residuals[half:, j])[0, 1])
+                if s1 * s2 > 0.0 and min(abs(s1), abs(s2)) >= 0.16 and z_stat >= 3.0:
+                    concordant_mild = True
+            if best_r >= latent_resid_threshold or (best_r >= 0.30 and z_stat >= z_crit) or concordant_mild:
                 bidirected.add((i, j))
             # Check time-delayed latent confounder across lags 1..max_lag.
             best_lag = (0, 0.0)

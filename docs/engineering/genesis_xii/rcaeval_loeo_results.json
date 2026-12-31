@@ -1,0 +1,277 @@
+{
+  "datasets": {
+    "RE1-OB": {
+      "dataset": "RE1-OB",
+      "methods": {
+        "g10_sustained_shift": {
+          "by_fault_top1": {
+            "cpu": "24/25",
+            "delay": "24/25",
+            "disk": "23/25",
+            "loss": "15/25",
+            "mem": "25/25"
+          },
+          "mrr": 0.9253,
+          "n": 125,
+          "top1": 111,
+          "top1_ci95": [
+            0.8208,
+            0.9321
+          ],
+          "top1_rate": 0.888,
+          "top3": 118,
+          "top3_rate": 0.944,
+          "top5": 125,
+          "top5_rate": 1.0
+        },
+        "g11_student_t_shift": {
+          "by_fault_top1": {
+            "cpu": "25/25",
+            "delay": "20/25",
+            "disk": "24/25",
+            "loss": "12/25",
+            "mem": "25/25"
+          },
+          "mrr": 0.9036,
+          "n": 125,
+          "top1": 106,
+          "top1_ci95": [
+            0.7748,
+            0.9005
+          ],
+          "top1_rate": 0.848,
+          "top3": 121,
+          "top3_rate": 0.968,
+          "top5": 125,
+          "top5_rate": 1.0
+        },
+        "g12_student_t_effect": {
+          "by_fault_top1": {
+            "cpu": "25/25",
+            "delay": "23/25",
+            "disk": "23/25",
+            "loss": "15/25",
+            "mem": "25/25"
+          },
+          "mrr": 0.9232,
+          "n": 125,
+          "top1": 111,
+          "top1_ci95": [
+            0.8208,
+            0.9321
+          ],
+          "top1_rate": 0.888,
+          "top3": 117,
+          "top3_rate": 0.936,
+          "top5": 124,
+          "top5_rate": 0.992
+        },
+        "simple_zscore": {
+          "by_fault_top1": {
+            "cpu": "13/25",
+            "delay": "13/25",
+            "disk": "16/25",
+            "loss": "5/25",
+            "mem": "12/25"
+          },
+          "mrr": 0.6805,
+          "n": 125,
+          "top1": 59,
+          "top1_ci95": [
+            0.3866,
+            0.559
+          ],
+          "top1_rate": 0.472,
+          "top3": 109,
+          "top3_rate": 0.872,
+          "top5": 118,
+          "top5_rate": 0.944
+        }
+      },
+      "wall_seconds": 9.91
+    },
+    "RE1-SS": {
+      "dataset": "RE1-SS",
+      "methods": {
+        "g10_sustained_shift": {
+          "by_fault_top1": {
+            "cpu": "23/25",
+            "delay": "11/25",
+            "disk": "21/25",
+            "loss": "17/25",
+            "mem": "23/25"
+          },
+          "mrr": 0.8693,
+          "n": 125,
+          "top1": 95,
+          "top1_ci95": [
+            0.6781,
+            0.8264
+          ],
+          "top1_rate": 0.76,
+          "top3": 123,
+          "top3_rate": 0.984,
+          "top5": 125,
+          "top5_rate": 1.0
+        },
+        "g11_student_t_shift": {
+          "by_fault_top1": {
+            "cpu": "25/25",
+            "delay": "25/25",
+            "disk": "25/25",
+            "loss": "20/25",
+            "mem": "25/25"
+          },
+          "mrr": 0.9753,
+          "n": 125,
+          "top1": 120,
+          "top1_ci95": [
+            0.9098,
+            0.9828
+          ],
+          "top1_rate": 0.96,
+          "top3": 124,
+          "top3_rate": 0.992,
+          "top5": 125,
+          "top5_rate": 1.0
+        },
+        "g12_student_t_effect": {
+          "by_fault_top1": {
+            "cpu": "24/25",
+            "delay": "20/25",
+            "disk": "23/25",
+            "loss": "18/25",
+            "mem": "23/25"
+          },
+          "mrr": 0.9243,
+          "n": 125,
+          "top1": 108,
+          "top1_ci95": [
+            0.793,
+            0.9133
+          ],
+          "top1_rate": 0.864,
+          "top3": 122,
+          "top3_rate": 0.976,
+          "top5": 125,
+          "top5_rate": 1.0
+        },
+        "simple_zscore": {
+          "by_fault_top1": {
+            "cpu": "13/25",
+            "delay": "9/25",
+            "disk": "25/25",
+            "loss": "6/25",
+            "mem": "17/25"
+          },
+          "mrr": 0.7344,
+          "n": 125,
+          "top1": 70,
+          "top1_ci95": [
+            0.4725,
+            0.6439
+          ],
+          "top1_rate": 0.56,
+          "top3": 112,
+          "top3_rate": 0.896,
+          "top5": 124,
+          "top5_rate": 0.992
+        }
+      },
+      "wall_seconds": 36.15
+    },
+    "RE1-TT": {
+      "dataset": "RE1-TT",
+      "methods": {
+        "g10_sustained_shift": {
+          "by_fault_top1": {
+            "cpu": "20/25",
+            "delay": "0/25",
+            "disk": "5/25",
+            "loss": "1/25",
+            "mem": "23/25"
+          },
+          "mrr": 0.5521,
+          "n": 125,
+          "top1": 49,
+          "top1_ci95": [
+            0.3109,
+            0.4796
+          ],
+          "top1_rate": 0.392,
+          "top3": 79,
+          "top3_rate": 0.632,
+          "top5": 96,
+          "top5_rate": 0.768
+        },
+        "g11_student_t_shift": {
+          "by_fault_top1": {
+            "cpu": "25/25",
+            "delay": "17/25",
+            "disk": "25/25",
+            "loss": "11/25",
+            "mem": "25/25"
+          },
+          "mrr": 0.8861,
+          "n": 125,
+          "top1": 103,
+          "top1_ci95": [
+            0.7479,
+            0.8808
+          ],
+          "top1_rate": 0.824,
+          "top3": 118,
+          "top3_rate": 0.944,
+          "top5": 121,
+          "top5_rate": 0.968
+        },
+        "g12_student_t_effect": {
+          "by_fault_top1": {
+            "cpu": "22/25",
+            "delay": "15/25",
+            "disk": "16/25",
+            "loss": "12/25",
+            "mem": "24/25"
+          },
+          "mrr": 0.8392,
+          "n": 125,
+          "top1": 89,
+          "top1_ci95": [
+            0.6272,
+            0.7841
+          ],
+          "top1_rate": 0.712,
+          "top3": 121,
+          "top3_rate": 0.968,
+          "top5": 123,
+          "top5_rate": 0.984
+        },
+        "simple_zscore": {
+          "by_fault_top1": {
+            "cpu": "7/25",
+            "delay": "5/25",
+            "disk": "23/25",
+            "loss": "1/25",
+            "mem": "21/25"
+          },
+          "mrr": 0.5515,
+          "n": 125,
+          "top1": 57,
+          "top1_ci95": [
+            0.3713,
+            0.5433
+          ],
+          "top1_rate": 0.456,
+          "top3": 75,
+          "top3_rate": 0.6,
+          "top5": 80,
+          "top5_rate": 0.64
+        }
+      },
+      "wall_seconds": 122.46
+    }
+  },
+  "exposure_note": "RE1-OB and RE1-SS are exposed diagnostic populations; RE1-TT is evaluated freshly leave-one-environment-out (zero hardcoded service names).",
+  "helper_parity_note": "Matches backend.investigator.scm_solver.{student_t_shift_score,student_t_effect_score}.",
+  "protocol": "opsblaze-genesis-xii-rcaeval-loeo-v2"
+}

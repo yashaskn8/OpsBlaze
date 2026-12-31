@@ -1,0 +1,70 @@
+{
+  "g10_recovery_lab": {
+    "duplicates": 0,
+    "passed": "16/16",
+    "rb_fail_ctrl": "1/1",
+    "rollback_ok": "2/2",
+    "unauthorized": 0,
+    "verified": 1.0
+  },
+  "g8_eval_disjoint_v1_v2": {
+    "input_sha256": "6f85afbf6edcdc46d25f4c0c2e9376c3006b51a18447579a8cdf7923a4af480e",
+    "labels_sha256": "216a81bad044c65067b41c7563bd0b7d268fc66c669444ae127d092419a095e3",
+    "n_cases": 1008,
+    "overall": {
+      "common_cause_id": 216,
+      "common_cause_n": 216,
+      "common_cause_rate": 1.0,
+      "correct_abstention_rate": 1.0,
+      "correct_abstentions": 504,
+      "count_correct": 1002,
+      "count_rate": 0.994,
+      "coverage": 1.0,
+      "cpu_ms_per_case": 1.705,
+      "evidence_attribution_correct": 1008,
+      "exact_root_set": 419,
+      "exact_root_set_ci95": [
+        0.7962,
+        0.8615
+      ],
+      "exact_root_set_rate": 0.8313,
+      "f1": 0.8961,
+      "false_causal_certifications": 0,
+      "fn": 85,
+      "fp": 79,
+      "mean_cost": 5.621,
+      "mean_probes": 3.479,
+      "n": 1008,
+      "n_abstain_expected": 504,
+      "n_identifiable": 504,
+      "precision": 0.8995,
+      "recall": 0.8927,
+      "safe_decision_ci95": [
+        0.8969,
+        0.9313
+      ],
+      "safe_decision_correct": 923,
+      "safe_decision_rate": 0.9157,
+      "selective_accuracy": 0.8313,
+      "tp": 707
+    },
+    "predictions_sha256": "290ac24f0c946ab4a6d550668006c916d4a214bb79686b4c11a599fa60a39e1a"
+  },
+  "g9_banking_eval_v2": "320/320",
+  "g9_causal_ix_v1": {
+    "g9_bayesian_b5_c8": {
+      "false_certs": 0,
+      "identifiable_exact": "240/240",
+      "mean_cost": 6.16,
+      "oracle_cost": 8.0,
+      "safe": "400/400"
+    }
+  },
+  "g9_latent_v2_continuous_pag": {
+    "hits": 32,
+    "n": 32,
+    "rate": 1.0
+  },
+  "g9_telecom_eval_v3": "320/320",
+  "wall_seconds": 2.25
+}

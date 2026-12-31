@@ -1,0 +1,61 @@
+{
+  "base_commit": "6bc169d8629fc6cb42abce4d62c583b1feb85701",
+  "exposed_historical_windows": [
+    "RIPE Atlas 1001 2025-11-10..2025-11-17 (EXPOSED_REGRESSION_ONLY)",
+    "Zenodo RCAEval RE1-OB (125 cases) & RE1-SS (125 cases) (EXPOSED_REGRESSION_ONLY)"
+  ],
+  "exposure_status": {
+    "adaptive_het_xii1": "FROZEN_UNEXPOSED",
+    "cal_concept_shift_xii1": "FROZEN_UNEXPOSED",
+    "cal_cov_shift_xii1": "FROZEN_UNEXPOSED",
+    "cal_fit_xii1": "FROZEN_UNEXPOSED",
+    "cal_label_shift_xii1": "FROZEN_UNEXPOSED",
+    "disjoint_scm_xii1": "FROZEN_UNEXPOSED",
+    "latent_xii1": "FROZEN_UNEXPOSED",
+    "mech_xii1": "FROZEN_UNEXPOSED",
+    "stress_xii1": "FROZEN_UNEXPOSED"
+  },
+  "exposure_status_xii1": "EXPOSED_REGRESSION_ONLY",
+  "exposure_status_xii2": "EXPOSED_REGRESSION_ONLY",
+  "fresh_authentic_windows_planned": [
+    "RIPE Atlas 1001 + DNS(10001) + Traceroute(5051) + RIPE RIS BGP updates aligned to probe asn_v4 on UNTOUCHED 2025-11-18..2025-11-25",
+    "Zenodo RCAEval RE1-TT.zip (Train Ticket, 125 cases) \u2014 leave-one-environment-out transfer"
+  ],
+  "frozen_utc": "2026-12-31T11:52:51.738051+00:00",
+  "isolation_disclosure": "Single primary agent only (no subagents). Evaluation protocols, generators, budgets, and SHA-256 seed commitments frozen BEFORE editing any Genesis XII production algorithm. Procedural isolation is NOT equivalent to externally controlled independent evaluation.",
+  "p0_objectives": {
+    "adaptive_contingent_dp": "True observation-contingent belief-state DP under real heterogeneous costs",
+    "calibration_4_regimes": "Unlabeled label shift (true P(X|Y) fixed), covariate shift, small labeled recalibration, and unidentifiable concept shift fail-closed",
+    "multimodal_ris_bgp_onset_w2": "Strict point-in-time W2 holdout (FA <= 0.1, 1.0, 5.0/day)",
+    "openrca_windows_ingest_pipeline": "Complete streaming SHA-256 ingestion pipeline; check lawful mirrors",
+    "rcaeval_recover_ob_and_loeo": "Recover RE1-OB regression without hardcoding + leave-one-environment-out RE1-TT",
+    "weak_latent_power": "Cross-window/rank/Spearman/covariance shrinkage targeting >34/40 mild_035 with 0 null false latents",
+    "zero_false_independent_certifications": "Causal identifiability gate separating anomaly_nodes, plausible_hypotheses, and certified_roots"
+  },
+  "protocol": "opsblaze-genesis-xii-v1",
+  "runtime_safety_invariants": {
+    "auto_execute": false,
+    "default_scm_mode": "off",
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false
+  },
+  "seed_commitments_sha256": {
+    "adaptive_het_xii1": "44a92721752690720bd44f561a6ce0f13198dac12be69318ee52a02a802a8823",
+    "cal_concept_shift_xii1": "0584a3e0a09f414ce884474d741db88af28d97132e813f1bb7c30cb42257506e",
+    "cal_cov_shift_xii1": "dcca9014c3ca6a27fe6b9b0872684f87819babeccb646fedafa7e86452eddc2a",
+    "cal_fit_xii1": "80b3fe289acddad7873da1c6a27cb01d4eb7f3054445a206d028d0adb304ea93",
+    "cal_label_shift_xii1": "9aeba81761170bb47211389ba1feae4d6c1768429ae3bb4a396e5452d29faed6",
+    "disjoint_scm_xii1": "fa0b7ce89cb8aeca761b88614eb3963040b80d26ae2ac97bad915783a907be63",
+    "latent_xii1": "20e0280850c687ae01470a85c6cf17577c6fadfb7a8760d653a3a0d30259e984",
+    "mech_xii1": "96bf6c8a59afcafc0059d36117c2ba2b21879c01eed06b3fe4eff0012d15a283",
+    "stress_xii1": "cf02de5e8998089e34ca8ff4afd407797462f84f68e2d1d4da8d4d1c40f9d3d8"
+  },
+  "seed_commitments_xii2_sha256": {
+    "adaptive_het_xii2": "dd4acbf02af8245ad44715c86289a631eaa8bbb79e1e0fba42919dc8c66f00ff",
+    "disjoint_scm_xii2": "d6a3b370b3bbd3f317fcfe34919d8bdc5edc8aeabe51d0710dd618e3a8d1badb",
+    "mech_xii2": "1e2f7107c8814def33dbd0974ab864eebe0b723cb4eb8348270537f12fd5787c",
+    "stress_xii2": "48c3cd6ff9e2015f897f8de67c23361c315a10090e9951f6b5e8bb858b4ee512"
+  },
+  "ui_freeze": "Zero modifications permitted under frontend/ (verified via git diff 6bc169d..HEAD -- frontend/).",
+  "xii2_note": "Fresh construction-disjoint seeds frozen AFTER inspecting xii1 over-suppression and switching SCM gating to textbook Jeffreys BF_10 >= 3 * n_co_selected_pairs (no correlation magic number)."
+}
