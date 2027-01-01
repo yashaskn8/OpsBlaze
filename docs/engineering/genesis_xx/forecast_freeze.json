@@ -1,0 +1,16 @@
+{
+  "december": "2025-12-18..31",
+  "growth_share": "one in four slots; one-day log-growth + 0.5 three-day log-growth; backfill with hazard",
+  "horizon": 3,
+  "model": "b8c81667bec39e5052dbaeeaf60ebd38bfc131c80574629cba358fae78eb0a22",
+  "quota_per_1000": 0.5,
+  "research_only": true,
+  "source": {
+    "genesis18_backblaze_alerts.py": "f916b0812f3befbd802c1ad4e55b977ed709139f306a200dc91797df2edf7055",
+    "genesis18_backblaze_fit.py": "1b438de28b1a7dac5ed3f5ef6ef19e16e2840ed73adf8234d71296a09903bd74",
+    "genesis19_backblaze_trial.py": "6d555e120405e921263ca23261b82c9e912cbc7bf757b14fa4c48245eb77cee3",
+    "genesis20_forecast.py": "d5c760e87c66b357cc5cf93ce20ca29f1ca6de39a0833b5bde8a244867bcc030",
+    "genesis20_warning_queue.py": "6215cde21d54d09d9ccc2a88853d29396260df580dd4689c72e6ad3a1d810ca8"
+  },
+  "threshold": 0.01363986637443304
+}

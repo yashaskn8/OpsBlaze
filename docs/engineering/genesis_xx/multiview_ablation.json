@@ -1,0 +1,2820 @@
+{
+  "panels": {
+    "common": {
+      "ordinary_unfiltered": {
+        "exact": 24,
+        "tp": 96,
+        "fp": 0,
+        "fn": 0,
+        "pair": 0
+      },
+      "corrected_unfiltered": {
+        "exact": 24,
+        "tp": 96,
+        "fp": 0,
+        "fn": 0,
+        "pair": 0
+      }
+    },
+    "cancel": {
+      "ordinary_unfiltered": {
+        "exact": 24,
+        "tp": 120,
+        "fp": 0,
+        "fn": 0,
+        "pair": 24
+      },
+      "corrected_unfiltered": {
+        "exact": 24,
+        "tp": 120,
+        "fp": 0,
+        "fn": 0,
+        "pair": 24
+      }
+    },
+    "reinforce": {
+      "ordinary_unfiltered": {
+        "exact": 24,
+        "tp": 120,
+        "fp": 0,
+        "fn": 0,
+        "pair": 24
+      },
+      "corrected_unfiltered": {
+        "exact": 24,
+        "tp": 120,
+        "fp": 0,
+        "fn": 0,
+        "pair": 24
+      }
+    },
+    "overlapping": {
+      "ordinary_unfiltered": {
+        "exact": 24,
+        "tp": 120,
+        "fp": 0,
+        "fn": 0,
+        "pair": 24
+      },
+      "corrected_unfiltered": {
+        "exact": 24,
+        "tp": 120,
+        "fp": 0,
+        "fn": 0,
+        "pair": 24
+      }
+    },
+    "correlated_sensor": {
+      "ordinary_unfiltered": {
+        "exact": 22,
+        "tp": 119,
+        "fp": 1,
+        "fn": 1,
+        "pair": 23
+      },
+      "corrected_unfiltered": {
+        "exact": 23,
+        "tp": 119,
+        "fp": 0,
+        "fn": 1,
+        "pair": 23
+      }
+    },
+    "feedback": {
+      "ordinary_unfiltered": {
+        "exact": 24,
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "pair": 24
+      },
+      "corrected_unfiltered": {
+        "exact": 24,
+        "tp": 144,
+        "fp": 0,
+        "fn": 0,
+        "pair": 24
+      }
+    },
+    "gaps": {
+      "ordinary_unfiltered": {
+        "exact": 22,
+        "tp": 119,
+        "fp": 1,
+        "fn": 1,
+        "pair": 23
+      },
+      "corrected_unfiltered": {
+        "exact": 23,
+        "tp": 120,
+        "fp": 1,
+        "fn": 0,
+        "pair": 24
+      }
+    }
+  },
+  "rows": {
+    "common": [
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 4,
+          "fp": 0,
+          "fn": 0,
+          "pair": false
+        }
+      }
+    ],
+    "cancel": [
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      }
+    ],
+    "reinforce": [
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      }
+    ],
+    "overlapping": [
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      }
+    ],
+    "correlated_sensor": [
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": false,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": false,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "pair": false
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      }
+    ],
+    "feedback": [
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      }
+    ],
+    "gaps": [
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": false,
+          "tp": 4,
+          "fp": 0,
+          "fn": 1,
+          "pair": false
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      },
+      {
+        "ordinary_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        },
+        "corrected_unfiltered": {
+          "exact": true,
+          "tp": 5,
+          "fp": 0,
+          "fn": 0,
+          "pair": true
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,422 @@
+{
+  "bounded_nuisance": {
+    "candidate_sha": "a757f791dd0979b58a49bc021099e4c859e47e8a5f29496ca5610b1ed1adc126",
+    "causal": {
+      "N": 80,
+      "all_match": true,
+      "exact": 68,
+      "guards": 320,
+      "hull": 65
+    },
+    "route": {
+      "N": 60,
+      "point": {
+        "bounded": 9,
+        "calibrated": 46,
+        "plain": 1
+      },
+      "support_oracle_checks": 180
+    },
+    "scope": "Exact bounded integer model, all inputs simulated; conditional only."
+  },
+  "hospitality_workload_matched_specificity": {
+    "active_settle_scrape_spacing_identical": true,
+    "groups": 10,
+    "groups_with_positive_mean_difference": 10,
+    "matched_windows": 100,
+    "max_seconds": [
+      62,
+      45,
+      107,
+      45
+    ],
+    "median_matched_control_change": -0.04453800280539769,
+    "median_target_change": 0.617996198679002,
+    "median_target_minus_control_change": 0.6280557334495316,
+    "min_seconds": [
+      41,
+      45,
+      86,
+      45
+    ],
+    "nonobserved_matches": 0,
+    "target_change_exceeds_control": 87,
+    "target_control_tied": 0,
+    "time_columns": [
+      "first_settle_after_last_active",
+      "discarded_settle_prefix_seconds",
+      "first_selected_settle_after_last_active",
+      "selected_four_scrape_span"
+    ]
+  },
+  "hotel_active_settle": {
+    "active_stress": {
+      "exact": 41,
+      "nonempty": 65,
+      "top1": 78
+    },
+    "declared": "retrospective timed 4-scrape exposed-layout test; post-stress residuals may persist",
+    "groups": 10,
+    "median_stress_minus_settle_target_score": 0.7088622980349442,
+    "paired_stress_settle": 100,
+    "post_stress_settle": {
+      "nonempty": 13,
+      "prior_target_exact": 0,
+      "prior_target_top1": 7
+    },
+    "target_score_equal": 0,
+    "target_score_higher_during_stress": 89
+  },
+  "multiview": {
+    "by_family": {
+      "0": {
+        "base": {
+          "N": 10,
+          "exact": 4,
+          "fn": 1,
+          "fp": 6,
+          "tp": 19
+        },
+        "equally_informed": {
+          "N": 10,
+          "exact": 9,
+          "fn": 1,
+          "fp": 0,
+          "tp": 19
+        },
+        "new": {
+          "N": 10,
+          "exact": 10,
+          "fn": 0,
+          "fp": 0,
+          "tp": 20
+        }
+      },
+      "1": {
+        "base": {
+          "N": 10,
+          "exact": 0,
+          "fn": 0,
+          "fp": 17,
+          "tp": 10
+        },
+        "equally_informed": {
+          "N": 10,
+          "exact": 5,
+          "fn": 0,
+          "fp": 6,
+          "tp": 10
+        },
+        "new": {
+          "N": 10,
+          "exact": 9,
+          "fn": 0,
+          "fp": 1,
+          "tp": 10
+        }
+      },
+      "2": {
+        "base": {
+          "N": 10,
+          "exact": 2,
+          "fn": 2,
+          "fp": 6,
+          "tp": 18
+        },
+        "equally_informed": {
+          "N": 10,
+          "exact": 9,
+          "fn": 1,
+          "fp": 0,
+          "tp": 19
+        },
+        "new": {
+          "N": 10,
+          "exact": 9,
+          "fn": 0,
+          "fp": 1,
+          "tp": 20
+        }
+      },
+      "3": {
+        "base": {
+          "N": 10,
+          "exact": 4,
+          "fn": 0,
+          "fp": 6,
+          "tp": 30
+        },
+        "equally_informed": {
+          "N": 10,
+          "exact": 10,
+          "fn": 0,
+          "fp": 0,
+          "tp": 30
+        },
+        "new": {
+          "N": 10,
+          "exact": 10,
+          "fn": 0,
+          "fp": 0,
+          "tp": 30
+        }
+      },
+      "4": {
+        "base": {
+          "N": 10,
+          "exact": 0,
+          "fn": 0,
+          "fp": 10,
+          "tp": 10
+        },
+        "equally_informed": {
+          "N": 10,
+          "exact": 0,
+          "fn": 10,
+          "fp": 0,
+          "tp": 0
+        },
+        "new": {
+          "N": 10,
+          "exact": 0,
+          "fn": 10,
+          "fp": 0,
+          "tp": 0
+        }
+      },
+      "5": {
+        "base": {
+          "N": 10,
+          "exact": 4,
+          "fn": 0,
+          "fp": 6,
+          "tp": 20
+        },
+        "equally_informed": {
+          "N": 10,
+          "exact": 4,
+          "fn": 0,
+          "fp": 6,
+          "tp": 20
+        },
+        "new": {
+          "N": 10,
+          "exact": 0,
+          "fn": 20,
+          "fp": 0,
+          "tp": 0
+        }
+      }
+    },
+    "candidate_sha256": "b5d432b2a282c82252b13c865844b4ba2567284503658e3f624c045583774bbd",
+    "certificates": 0,
+    "eligible_N": 40,
+    "invalid_proxy_N": 20,
+    "methods": {
+      "base": {
+        "N": 40,
+        "exact": 10,
+        "fn": 3,
+        "fp": 35,
+        "tp": 77
+      },
+      "equally_informed": {
+        "N": 40,
+        "exact": 33,
+        "fn": 2,
+        "fp": 6,
+        "tp": 78
+      },
+      "new": {
+        "N": 40,
+        "exact": 38,
+        "fn": 0,
+        "fp": 2,
+        "tp": 80
+      }
+    },
+    "scope_controls": {
+      "certifications": 0,
+      "scope_declared_panels": 40,
+      "scope_guard_passes": 300,
+      "source": "1da579ed654aa712f94a03f425768dd7b7d40dbfda50cf8875ca8079ece7b00f"
+    },
+    "withheld_nonqualifying": 20
+  },
+  "paired_calibration": {
+    "accepted_eligible": 40,
+    "by_family": {
+      "0": {
+        "N": 10,
+        "admitted": 10,
+        "new": {
+          "N": 10,
+          "exact": 10,
+          "fn": 0,
+          "fp": 0,
+          "tp": 30
+        },
+        "old": {
+          "N": 10,
+          "exact": 6,
+          "fn": 0,
+          "fp": 4,
+          "tp": 30
+        }
+      },
+      "1": {
+        "N": 10,
+        "admitted": 10,
+        "new": {
+          "N": 10,
+          "exact": 10,
+          "fn": 0,
+          "fp": 0,
+          "tp": 30
+        },
+        "old": {
+          "N": 10,
+          "exact": 6,
+          "fn": 0,
+          "fp": 5,
+          "tp": 30
+        }
+      },
+      "2": {
+        "N": 10,
+        "admitted": 10,
+        "new": {
+          "N": 10,
+          "exact": 10,
+          "fn": 0,
+          "fp": 0,
+          "tp": 30
+        },
+        "old": {
+          "N": 10,
+          "exact": 10,
+          "fn": 0,
+          "fp": 0,
+          "tp": 30
+        }
+      },
+      "3": {
+        "N": 10,
+        "admitted": 0,
+        "new": {
+          "N": 10,
+          "exact": 6,
+          "fn": 0,
+          "fp": 5,
+          "tp": 30
+        },
+        "old": {
+          "N": 10,
+          "exact": 6,
+          "fn": 0,
+          "fp": 5,
+          "tp": 30
+        }
+      },
+      "4": {
+        "N": 10,
+        "admitted": 0,
+        "new": {
+          "N": 10,
+          "exact": 6,
+          "fn": 0,
+          "fp": 5,
+          "tp": 30
+        },
+        "old": {
+          "N": 10,
+          "exact": 6,
+          "fn": 0,
+          "fp": 5,
+          "tp": 30
+        }
+      },
+      "5": {
+        "N": 10,
+        "admitted": 0,
+        "new": {
+          "N": 10,
+          "exact": 9,
+          "fn": 0,
+          "fp": 1,
+          "tp": 30
+        },
+        "old": {
+          "N": 10,
+          "exact": 9,
+          "fn": 0,
+          "fp": 1,
+          "tp": 30
+        }
+      },
+      "6": {
+        "N": 10,
+        "admitted": 0,
+        "new": {
+          "N": 10,
+          "exact": 7,
+          "fn": 0,
+          "fp": 3,
+          "tp": 30
+        },
+        "old": {
+          "N": 10,
+          "exact": 7,
+          "fn": 0,
+          "fp": 3,
+          "tp": 30
+        }
+      },
+      "7": {
+        "N": 10,
+        "admitted": 10,
+        "new": {
+          "N": 10,
+          "exact": 10,
+          "fn": 0,
+          "fp": 0,
+          "tp": 30
+        },
+        "old": {
+          "N": 10,
+          "exact": 7,
+          "fn": 0,
+          "fp": 3,
+          "tp": 30
+        }
+      }
+    },
+    "candidate_sha256": "dc62639529c19d60da994a704eeb136406d339e93dc72c06799fbcad3cc00a5e",
+    "correct_poles": 40,
+    "eligible_N": 40,
+    "graph_new": {
+      "N": 80,
+      "exact": 68,
+      "fn": 0,
+      "fp": 14,
+      "tp": 240
+    },
+    "graph_old": {
+      "N": 80,
+      "exact": 57,
+      "fn": 0,
+      "fp": 26,
+      "tp": 240
+    },
+    "ineligible_N": 40,
+    "invalid_admissions": 0
+  },
+  "scope": "Within-team procedural evaluation. All added sensing or calibration is independently supplied; scope flags do not authenticate observations. No fresh real field benchmark beyond previously reported chronology. No automatic promotion.",
+  "sealed_multiview_and_calibration_sha256": "b4d46bb6618acc9cc2bf6a4a6de66a7713a31cd58c8427d17b9a4f942432ef43",
+  "sealed_nuisance_sha256": "487a0454c4ca2483883268cfa1fd3baff397cafc468741e881a2830ee41d3f1e",
+  "warning_dispatch": {
+    "adversarial_rejections": 191,
+    "source": "ce0f970f17cd6a8df0efdd6a4b72b1df4ec25dc533c2fdf852d1995c4bde5266",
+    "valid_panels": 48
+  }
+}

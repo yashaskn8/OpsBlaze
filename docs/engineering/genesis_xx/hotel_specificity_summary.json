@@ -1,0 +1,30 @@
+{
+  "matched_windows": 100,
+  "nonobserved_matches": 0,
+  "target_change_exceeds_control": 87,
+  "target_control_tied": 0,
+  "median_target_minus_control_change": 0.6280557334495316,
+  "median_target_change": 0.617996198679002,
+  "median_matched_control_change": -0.04453800280539769,
+  "groups_with_positive_mean_difference": 10,
+  "groups": 10,
+  "time_columns": [
+    "first_settle_after_last_active",
+    "discarded_settle_prefix_seconds",
+    "first_selected_settle_after_last_active",
+    "selected_four_scrape_span"
+  ],
+  "min_seconds": [
+    41,
+    45,
+    86,
+    45
+  ],
+  "max_seconds": [
+    62,
+    45,
+    107,
+    45
+  ],
+  "active_settle_scrape_spacing_identical": true
+}

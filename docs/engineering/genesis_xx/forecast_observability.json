@@ -1,0 +1,22 @@
+{
+  "november": {
+    "first_failures": 134,
+    "eligible": 108,
+    "eligible_positive_origins": 254,
+    "positive_conventional_counter": 71,
+    "no_positive_with_missing": 19,
+    "no_positive_with_all_four_recorded": 18,
+    "any_missing_counter": 65,
+    "last_three_days_no_eligible": 1
+  },
+  "december": {
+    "first_failures": 37,
+    "eligible": 24,
+    "eligible_positive_origins": 54,
+    "positive_conventional_counter": 19,
+    "no_positive_with_missing": 1,
+    "no_positive_with_all_four_recorded": 4,
+    "any_missing_counter": 11,
+    "last_three_days_no_eligible": 0
+  }
+}

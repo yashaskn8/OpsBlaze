@@ -1,0 +1,22 @@
+{
+  "scope": "Matched regression only. No new generalization claim.",
+  "maintained_a_sha256": "37a83b1d61a7e604ceb334c37dc22e28954fdcf8644d341637afa261728a0903",
+  "maintained_b_sha256": "9f7d970682366abeae69a7e0194448d2ed0aea4f36f8047ff04e8e5a593bcb27",
+  "panels": {
+    "xix_A": {
+      "n": 112,
+      "identical_full_receipts": 112,
+      "different_full_receipts": 0
+    },
+    "xix_B": {
+      "n": 16,
+      "identical_full_receipts": 16,
+      "different_full_receipts": 0
+    },
+    "xviii_A": {
+      "n": 80,
+      "identical_full_receipts": 80,
+      "different_full_receipts": 0
+    }
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "cohorts": {
+    "60": {
+      "errors": 0,
+      "n": 60,
+      "new_cpu_s": 11.593919853000001,
+      "same": 60
+    },
+    "72": {
+      "errors": 0,
+      "n": 72,
+      "new_cpu_s": 12.339272416999997,
+      "same": 72
+    },
+    "96": {
+      "errors": 0,
+      "n": 96,
+      "new_cpu_s": 11.469280228999994,
+      "same": 96
+    }
+  },
+  "method": "all predicted directed lag triples (source, destination, positive lag), row order, eval truth, scope/status, exact and confusion counts compared (exclude machine-dependent timings only)",
+  "new_source": "5c3d33c6ace54ec78b926e730b3a90c193aba4e1608662aed2813a132dac3b34",
+  "old_source": "a5565e7bc99d4d71bada69ece9c81a3a1b9e379d7f45747da02ea241ed85182b",
+  "total": 228
+}

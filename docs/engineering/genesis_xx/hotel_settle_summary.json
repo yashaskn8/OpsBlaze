@@ -1,0 +1,18 @@
+{
+  "groups": 10,
+  "paired_stress_settle": 100,
+  "declared": "retrospective timed 4-scrape exposed-layout test; post-stress residuals may persist",
+  "active_stress": {
+    "top1": 78,
+    "exact": 41,
+    "nonempty": 65
+  },
+  "post_stress_settle": {
+    "prior_target_top1": 7,
+    "prior_target_exact": 0,
+    "nonempty": 13
+  },
+  "target_score_higher_during_stress": 89,
+  "target_score_equal": 0,
+  "median_stress_minus_settle_target_score": 0.7088622980349442
+}
