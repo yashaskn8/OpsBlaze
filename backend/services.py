@@ -141,7 +141,7 @@ async def admit_incident(
             raise
         if existing.request_sha256 != fingerprint:
             record_incident_admitted("conflict")
-            raise IdempotencyConflict("idempotency key reused for different payload")
+            raise IdempotencyConflict("idempotency key reused for different payload") from None
         record_incident_admitted("idempotent_replay")
         return existing
 

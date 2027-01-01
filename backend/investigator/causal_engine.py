@@ -2491,9 +2491,16 @@ def run_unified_investigation(
 
     ref_now = (now or datetime.now(UTC)).astimezone(UTC)
     if batched_snapshot_kinds:
+        cost_map = validate_probe_budget_and_costs(
+            max_probes=max_probes,
+            max_cost_units=max_cost_units,
+            probe_costs=None,
+        )
         # Cost-honest batched snapshot: charges exact sum of every included probe cost (zero free probes!).
         batch = [k for k in dict.fromkeys(batched_snapshot_kinds) if k in available_probes]
-        batch_cost = sum(PROBE_COSTS[k] for k in batch)
+        if any(k not in cost_map for k in batch):
+            raise ValueError("unknown probe kind in batched_snapshot_kinds")
+        batch_cost = sum(cost_map[k] for k in batch)
         if len(batch) > max_probes or batch_cost > max_cost_units:
             raise ValueError("batched_snapshot_kinds exceeds declared probe/cost budget")
         collected = [r for k in batch for r in available_probes[k]]
@@ -2529,26 +2536,34 @@ def run_unified_investigation(
         for rc in report.root_causes
         if rc["fault_class"] != "application_failure"
     }
-    degraded_svcs = sorted({
-        r.target_service for r in collected
+    # Hidden common-cause structure classification using only non-conflicting
+    # scoped records and current health heads (matching analyze_operational_evidence),
+    # so recovered or contradictory samples never appear as both degraded and healthy.
+    scoped_classified = [
+        (r, r.freshness(ref_now))
+        for r in collected
         if _valid_citation_scope(r) and _valid_evidence_envelope(r)
-        and r.freshness(ref_now) == "FRESH"
-        and r.source_kind == "service_health"
-        and _health_outcome(r, ref_now) in {"DEGRADED", "UNREACHABLE"}
-    })
-    healthy_svcs = {
-        r.target_service for r in collected
-        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
-        and r.freshness(ref_now) == "FRESH"
-        and r.source_kind == "service_health"
-        and _health_outcome(r, ref_now) == "HEALTHY"
-    }
-    unavail_svcs = {
-        r.target_service for r in collected
-        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
-        and r.source_kind == "service_health"
-        and r.availability in {"UNAVAILABLE", "MISSING"}
-    }
+    ]
+    conflicting_ids = _conflicting_citations(scoped_classified)
+    health_by_service: dict[str, list[OperationalEvidenceRecord]] = {}
+    unavail_svcs: set[str] = set()
+    for r, state in scoped_classified:
+        if r.evidence_id in conflicting_ids or r.source_kind != "service_health":
+            continue
+        if state == "FRESH":
+            health_by_service.setdefault(r.target_service, []).append(r)
+        elif state in {"UNAVAILABLE", "MISSING"}:
+            unavail_svcs.add(r.target_service)
+    degraded_svcs_set: set[str] = set()
+    healthy_svcs: set[str] = set()
+    for svc, rows in sorted(health_by_service.items()):
+        heads, _, _ = _current_health_observations(rows, ref_now)
+        states = {_health_outcome(h, ref_now) for h in heads}
+        if states & {"DEGRADED", "UNREACHABLE"}:
+            degraded_svcs_set.add(svc)
+        elif states == {"HEALTHY"}:
+            healthy_svcs.add(svc)
+    degraded_svcs = sorted(degraded_svcs_set)
     common_cause = classify_common_cause_structure(
         degraded_services=degraded_svcs,
         typed_local_faults=typed_roots,

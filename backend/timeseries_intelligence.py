@@ -412,6 +412,16 @@ def _buffered_labels(y_true: np.ndarray, buf: int) -> np.ndarray:
 
 def compute_vus_pr(y_true: np.ndarray, scores: np.ndarray, buffers: tuple[int, ...] = (0, 2, 5, 10, 20)) -> float:
     """Compute Volume Under Surface — Precision-Recall (VUS-PR) over multiple tolerance buffer widths."""
+    # Same contract as the range-based sibling: a NaN or infinite score must never
+    # masquerade as a valid (often 0.0 or inflated) quality number, and unaligned
+    # arrays must not broadcast silently.
+    y_true = np.asarray(y_true)
+    scores = np.asarray(scores, dtype=float)
+    if (
+        y_true.ndim != 1 or scores.shape != y_true.shape or not len(y_true)
+        or not np.isfinite(scores).all() or not np.isin(y_true, (0, 1)).all()
+    ):
+        raise ValueError("aligned finite binary truth and score arrays required")
     if int(np.sum(y_true)) == 0:
         return 0.0
     ths = np.unique(np.quantile(scores, np.linspace(0.0, 1.0, 40)))

@@ -145,6 +145,8 @@ class HierarchicalEntityGraph:
             self.metric_to_entities[source].add(eid)
 
     def register_dependency(self, edge: DependencyEdge) -> None:
+        if not (0.0 <= edge.confidence <= 1.0):
+            raise ValueError("dependency confidence must lie in [0, 1]")
         if edge.caller_id != edge.callee_id:
             self.dep_fwd[edge.caller_id].add(edge.callee_id)
             self.dep_rev[edge.callee_id].add(edge.caller_id)

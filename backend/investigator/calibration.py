@@ -46,10 +46,25 @@ def compute_calibration_metrics(
     n = len(probs)
     if n == 0 or n != len(labels):
         raise ValueError("probs and labels must be non-empty and equal length")
-    ps = [float(max(0.0, min(1.0, p))) for p in probs]
-    ys = [int(y) for y in labels]
-    if any(y not in (0, 1) for y in ys):
-        raise ValueError("binary labels 0/1 required")
+    ps: list[float] = []
+    for p in probs:
+        if isinstance(p, bool):
+            raise ValueError("probabilities must be finite numeric values in [0, 1]")
+        try:
+            pf = float(p)
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("probabilities must be finite numeric values in [0, 1]") from exc
+        if not math.isfinite(pf) or not 0.0 <= pf <= 1.0:
+            raise ValueError("probabilities must be finite numeric values in [0, 1]")
+        ps.append(pf)
+    ys: list[int] = []
+    for y in labels:
+        if isinstance(y, (bool, np.bool_)):
+            ys.append(int(y))
+        elif isinstance(y, (int, np.integer)) and y in (0, 1):
+            ys.append(int(y))
+        else:
+            raise ValueError("binary labels 0/1 required")
 
     brier = sum((p - y) ** 2 for p, y in zip(ps, ys, strict=True)) / n
     nll = -sum(y * math.log(_clip01(p)) + (1 - y) * math.log(1.0 - _clip01(p)) for p, y in zip(ps, ys, strict=True)) / n

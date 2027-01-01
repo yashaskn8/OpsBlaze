@@ -378,11 +378,13 @@ def select_threshold_on_val(
     max_fpr: float = 0.015,
 ) -> float:
     """Select operating threshold STRICTLY on validation split targeting precision/F1 subject to recall floor."""
-    prec, rec, ths = precision_recall_curve(y_val, scores_val)
+    y_arr, _ = binary_vectors(y_val, y_val)
+    s_arr = finite_scores(scores_val, len(y_arr)).astype(float, copy=False)
+    if y_arr.size == 0:
+        return 0.5
+    prec, rec, ths = precision_recall_curve(y_arr, s_arr)
     if len(ths) == 0:
         return 0.5
-    y_arr = np.asarray(y_val, dtype=int)
-    s_arr = np.asarray(scores_val, dtype=float)
     # For each ascending unique threshold, all negatives at or above it are
     # false positives. Binary search preserves inclusive score ties without
     # constructing one whole validation-sized mask per candidate threshold.

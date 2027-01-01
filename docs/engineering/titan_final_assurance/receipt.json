@@ -1,0 +1,78 @@
+{
+  "schema": "opsblaze-titan-final-assurance/v1",
+  "baseline_commit": "29aa8f5e62a6cd0004ae6ed41daa7eb2781ef32f",
+  "execution_mode": "single_primary_agent_no_subagents_windows_native",
+  "isolation_note": "Procedural isolation on shared Windows host only; NOT externally controlled independent evaluation.",
+  "safety_defaults_preserved": {
+    "auto_execute": false,
+    "promotion_eligible": false,
+    "default_scm_mode": "off",
+    "real_world_effect_authorized": false
+  },
+  "frontend_diff_lines": 0,
+  "ui_redesign_merged": false,
+  "backend_fixes_count": 7,
+  "temporal_fast_parity": {
+    "disclosed_12_controls": {
+      "J_exact": 7, "J_cpu_s": 34.12,
+      "T_exact": 11, "T_cpu_s": 51.86,
+      "F_exact": 11, "F_cpu_s": 24.81,
+      "mismatches": 0, "max_score_diff": 2.728e-11,
+      "speedup_F_vs_T": 2.09, "ratio_F_vs_J": 0.73
+    },
+    "seed_20270101_18_cases": {
+      "J_exact": 14, "J_cpu_s": 7.328,
+      "T_exact": 17, "T_cpu_s": 13.828,
+      "F_exact": 17, "F_cpu_s": 6.625,
+      "mismatches": 0, "max_score_diff": 2.728e-12,
+      "speedup_F_vs_T": 2.09, "ratio_F_vs_J": 0.90
+    },
+    "seed_20270102_72_cases": {
+      "J_exact": 54, "J_cpu_s": 29.062,
+      "T_exact": 64, "T_cpu_s": 56.141,
+      "F_exact": 64, "F_cpu_s": 42.344,
+      "mismatches": 0,
+      "speedup_F_vs_T": 1.33, "ratio_F_vs_J": 1.46
+    }
+  },
+  "sham_excitation_guard": {
+    "sham_coarse_28": {"raw_wrong_singletons": 17, "guarded_wrong_singletons": 0, "sham_unfalsified": 28},
+    "valid_coarse_28": {"raw_exact_singletons": 28, "guarded_exact_singletons": 20, "guarded_wrong_singletons": 0, "sham_unfalsified": 8},
+    "valid_precise_28": {"raw_exact_singletons": 28, "guarded_exact_singletons": 22, "guarded_wrong_singletons": 0, "sham_unfalsified": 6}
+  },
+  "resource_pareto_seed_20270109_48": {
+    "eff_prune": {"reads": 13, "effect": 48, "origin": 13, "exposure": 26, "wrong": 0, "incomplete": 0},
+    "obj_eff": {"reads": 9, "effect": 48, "origin": 7, "exposure": 22, "wrong": 0, "incomplete": 0},
+    "obj_eff_exp": {"reads": 41, "effect": 48, "origin": 25, "exposure": 43, "wrong": 0, "incomplete": 0},
+    "obj_eff_ori": {"reads": 61, "effect": 48, "origin": 48, "exposure": 41, "wrong": 0, "incomplete": 0},
+    "obj_all_g29": {"reads": 64, "effect": 48, "origin": 48, "exposure": 43, "wrong": 0, "incomplete": 0}
+  },
+  "backblaze_ablation_exposed_diagnostic": {
+    "status": "REJECTED_NOT_PROMOTED",
+    "reason": "Below +5pp target and non-significant on exposed caches; enriched 4-panel checkpoints unavailable locally.",
+    "quota_per_day": 184,
+    "charged_per_slice": 736,
+    "pooled_targets": 284,
+    "base_hgb_hits": 83,
+    "rich_hgb_hits": 77,
+    "rich_lr_hits": 82,
+    "blend_70_30_hits": 86,
+    "blend_base_rich_hits": 89
+  },
+  "verification": {
+    "default_pytest": {"passed": 5411, "failed": 2, "skipped": 2, "deselected": 82, "subtests_passed": 785, "failures_reason": "sklearn 1.9.1 vs intentional 1.8.0 pin in scripts/genesis34_forward_trajectory.py"},
+    "pg_temporal_native": {"passed": 82, "failed": 0, "elapsed_s": 191.10},
+    "targeted_auth_openapi_ledger_titan": {"passed": 48, "failed": 0, "elapsed_s": 103.29},
+    "importlinter_kept": 6,
+    "importlinter_broken": 0,
+    "python_import_cycles": 0,
+    "migrations_count": 64,
+    "migration_head": "0064_durable_agentic_defense",
+    "ruff_errors": 0,
+    "bandit_medium_high": 0,
+    "tracked_secrets_clean": true,
+    "frontend_build": "ok",
+    "frontend_node_tests_passed": 72,
+    "frontend_depcruise_violations": 0
+  }
+}

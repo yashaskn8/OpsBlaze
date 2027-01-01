@@ -629,6 +629,7 @@ def _refit_changed_nodes(
         is_simple=all_simple,
         extended_bases=extended_bases,
         experimental_structure=base.experimental_structure,
+        history_digest=base.history_digest,
     )
 
 
