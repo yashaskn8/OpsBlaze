@@ -111,3 +111,62 @@ Baseline had 20/120 delay-dependent trees; candidate 8/120. On this matched
 0.1918281/0.0838932 seconds. The full-population elapsed time is separately
 measured. These timings are one laboratory pass, not an independent
 operational latency SLA.
+
+The test-only version guard was qualified without changing the frozen
+experiment: actual sklearn 1.8.0 ran all five tests successfully (0.328s),
+including bitwise native parity for both model styles; actual repository
+environment sklearn 1.10.0 ran all five successfully (1.147s), explicitly
+asserting rejection of unsupported fast internals, disabled optimization and
+native cumulative-risk fallback equality. The independent evaluator also
+checked eight separately fitted plain/categorical sklearn 1.8 models,
+584 inputs × three offsets = 1,752 bit-exact native hazards, with 48 of 96
+tested trees using delay splits. This is a mechanism correctness result,
+not forecast accuracy.
+
+## Actual August chronological qualification — reject candidate
+
+The independently verified frozen gate was opened only after all 62 older
+training member identities, the exact model/source receipt and all 17
+August compact source digests matched. Both full hazard models scored
+5,043,138 eligible forecast origins. Actual full evaluation (source load,
+features, both models, dispatch, matched accounting) took **344.595 seconds**
+on the one-thread request, with real scored-row progress logs. This is not
+a matched wall-time comparison with April's different source volume or
+different model architecture.
+
+August 4–20 source: 6,128,328 drive-days; 188 first observed failure epochs
+in the entire panel, 112 August 11–20 target events, 101 with at least one
+eligible origin. Forecast-origin outcomes: 405 positive, 5,026,997 verified
+negative, 15,736 unresolved. Exact daily issued cap: 2,514 warnings in
+each arm; 1,254 pre-roll warnings charged in each. Every actual issued
+notification is counted.
+
+| Metric | Exact earlier survival | Model-aware survival |
+|---|---:|---:|
+| Actual issues | 2,514 | 2,514 |
+| First target failures warned | 17/112 | 14/112 |
+| Unconditional target recall | 15.18% | 12.50% |
+| Known false warnings | 2,322 | 2,314 |
+| Unresolved warnings | 156 | 168 |
+| Positive warnings for prior-window failures | 19 | 18 |
+| Target hits from pre-boundary issues | 6 | 7 |
+| Lead of 1 / 2 / 3 days | 9 / 2 / 6 | 4 / 4 / 6 |
+| Lower target precision | 0.676% | 0.557% |
+
+Candidate-minus-baseline: **−2.68 percentage points**, 3 recovered and 6 lost,
+paired 95% event bootstrap interval **[−8.04,+2.68] points**. No demonstrated
+gain; fewer known-false warnings coexist with more unresolved warnings and
+fewer warned target failures. Independent raw calendar adjudication and both
+actual warning ledgers (source identities, strict labels, target census,
+issue counts per day, chronology/cooldown, pre-roll accounting, exact lead
+and censoring outcomes and paired bootstrap) all agreed. The previous
+qualified survival model remains the research reference. This later
+calendar's lower absolute recall also demonstrates why a threshold result
+from April cannot be advertised as a uniform future-fleet capability.
+Do not tune to August or use it again as a fresh held-out cohort.
+
+[Complete aggregate August result](forecast_august.json) SHA-256
+22432aa6541e1e39ae8b0989e1cbb7d6a142e7d70cd4fdde95832192b2b44db9.
+No natural-failure accuracy improvement or production deployment is claimed.
+The exact optional inference optimization has a separate, qualified
+mechanism/runtime result and does not change model outcomes.

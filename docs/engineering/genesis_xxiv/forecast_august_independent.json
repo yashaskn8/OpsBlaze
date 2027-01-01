@@ -1,0 +1,82 @@
+{
+  "source_receipt_sha256": "22432aa6541e1e39ae8b0989e1cbb7d6a142e7d70cd4fdde95832192b2b44db9",
+  "rows": 6128328,
+  "all_panel_events": 188,
+  "target_events": 112,
+  "target_eligible": 101,
+  "origin_labels": [
+    15736,
+    5026997,
+    405
+  ],
+  "slots": [
+    179,
+    179,
+    179,
+    179,
+    179,
+    179,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    180,
+    0,
+    0,
+    0
+  ],
+  "methods": {
+    "survival_baseline": {
+      "issued": 2514,
+      "preboundary_issues": 1254,
+      "known_false": 2322,
+      "unresolved": 156,
+      "prior_window_positive_notifications": 19,
+      "duplicate_target_notifications": 0,
+      "target_first_failures": 112,
+      "target_hits": 17,
+      "target_hits_from_preboundary_issue": 6,
+      "unconditional_recall": 0.15178571428571427,
+      "target_precision_lower": 0.006762132060461416,
+      "lead_days": [
+        9,
+        2,
+        6
+      ],
+      "private_issue_ledger_sha256": "bd74abe2f6f7b8332f31cd531fcd9a10b82a744d5154decc001f606a77662b5d"
+    },
+    "model_aware": {
+      "issued": 2514,
+      "preboundary_issues": 1254,
+      "known_false": 2314,
+      "unresolved": 168,
+      "prior_window_positive_notifications": 18,
+      "duplicate_target_notifications": 0,
+      "target_first_failures": 112,
+      "target_hits": 14,
+      "target_hits_from_preboundary_issue": 7,
+      "unconditional_recall": 0.125,
+      "target_precision_lower": 0.005568814638027049,
+      "lead_days": [
+        4,
+        4,
+        6
+      ],
+      "private_issue_ledger_sha256": "0c7e2c2de72defffd2684af5576fc4d334f85053621b561f9d42a39afe915440"
+    }
+  },
+  "paired": {
+    "gained": 3,
+    "lost": 6,
+    "paired95": [
+      -0.08035714285714286,
+      0.026785714285714284
+    ]
+  },
+  "all_checks_passed": true,
+  "cpu": 7.378620682999999,
+  "scope": "Untouched August 2026 chronological test, 7-day pre-roll charged, raw source calendar bitmap and independently scored frozen issue ledgers; not causal or field deployment."
+}
