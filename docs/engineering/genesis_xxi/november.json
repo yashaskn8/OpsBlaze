@@ -1,0 +1,304 @@
+{
+  "eligible_failures": 108,
+  "first_failures": 134,
+  "freeze_sha256": "26410de12517237aa0f1df35cf5c9d2473ac7f5e275ed349e027b0d0c151918a",
+  "historical_exposed": true,
+  "methods": {
+    "fixed_blend": {
+      "all_events": 134,
+      "duplicate_positive": 0,
+      "issued": 1848,
+      "known_false": 1765,
+      "lead_days": [
+        7,
+        7,
+        7
+      ],
+      "precision_lower": 0.011363636363636364,
+      "unconditional_recall": 0.15671641791044777,
+      "unique_hits": 21,
+      "unresolved": 62
+    },
+    "fixed_oldhybrid": {
+      "all_events": 134,
+      "duplicate_positive": 0,
+      "issued": 1848,
+      "known_false": 1775,
+      "lead_days": [
+        11,
+        2,
+        5
+      ],
+      "precision_lower": 0.00974025974025974,
+      "unconditional_recall": 0.13432835820895522,
+      "unique_hits": 18,
+      "unresolved": 55
+    },
+    "fixed_pooled": {
+      "all_events": 134,
+      "duplicate_positive": 0,
+      "issued": 1848,
+      "known_false": 1759,
+      "lead_days": [
+        7,
+        4,
+        4
+      ],
+      "precision_lower": 0.008116883116883116,
+      "unconditional_recall": 0.11194029850746269,
+      "unique_hits": 15,
+      "unresolved": 74
+    },
+    "fixed_risk": {
+      "all_events": 134,
+      "duplicate_positive": 0,
+      "issued": 1848,
+      "known_false": 1773,
+      "lead_days": [
+        10,
+        3,
+        8
+      ],
+      "precision_lower": 0.011363636363636364,
+      "unconditional_recall": 0.15671641791044777,
+      "unique_hits": 21,
+      "unresolved": 54
+    },
+    "legacy": {
+      "all_events": 134,
+      "duplicate_positive": 0,
+      "issued": 2268,
+      "known_false": 2207,
+      "lead_days": [
+        5,
+        8,
+        6
+      ],
+      "precision_lower": 0.00837742504409171,
+      "unconditional_recall": 0.1417910447761194,
+      "unique_hits": 19,
+      "unresolved": 42
+    },
+    "matched_blend": {
+      "all_events": 134,
+      "duplicate_positive": 0,
+      "issued": 2268,
+      "known_false": 2179,
+      "lead_days": [
+        6,
+        8,
+        7
+      ],
+      "precision_lower": 0.009259259259259259,
+      "unconditional_recall": 0.15671641791044777,
+      "unique_hits": 21,
+      "unresolved": 68
+    },
+    "matched_oldhybrid": {
+      "all_events": 134,
+      "duplicate_positive": 0,
+      "issued": 2268,
+      "known_false": 2190,
+      "lead_days": [
+        6,
+        7,
+        9
+      ],
+      "precision_lower": 0.009700176366843033,
+      "unconditional_recall": 0.16417910447761194,
+      "unique_hits": 22,
+      "unresolved": 56
+    },
+    "matched_pooled": {
+      "all_events": 134,
+      "duplicate_positive": 0,
+      "issued": 2268,
+      "known_false": 2190,
+      "lead_days": [
+        5,
+        3,
+        7
+      ],
+      "precision_lower": 0.006613756613756613,
+      "unconditional_recall": 0.11194029850746269,
+      "unique_hits": 15,
+      "unresolved": 63
+    },
+    "matched_risk": {
+      "all_events": 134,
+      "duplicate_positive": 0,
+      "issued": 2268,
+      "known_false": 2195,
+      "lead_days": [
+        5,
+        7,
+        9
+      ],
+      "precision_lower": 0.009259259259259259,
+      "unconditional_recall": 0.15671641791044777,
+      "unique_hits": 21,
+      "unresolved": 52
+    }
+  },
+  "origins_by_label": [
+    4796,
+    3703479,
+    254
+  ],
+  "paired": {
+    "fixed_blend_minus_fixed_risk": {
+      "gained": 4,
+      "lost": 4,
+      "paired95": [
+        -0.04477611940298507,
+        0.03731343283582089
+      ]
+    },
+    "matched_blend_minus_matched_oldhybrid": {
+      "gained": 4,
+      "lost": 5,
+      "paired95": [
+        -0.05223880597014925,
+        0.03731343283582089
+      ]
+    },
+    "matched_blend_minus_matched_risk": {
+      "gained": 6,
+      "lost": 6,
+      "paired95": [
+        -0.05223880597014925,
+        0.05223880597014925
+      ]
+    },
+    "matched_pooled_minus_matched_oldhybrid": {
+      "gained": 7,
+      "lost": 14,
+      "paired95": [
+        -0.11940298507462686,
+        0.014925373134328358
+      ]
+    }
+  },
+  "phase": "november",
+  "rows": 4719894,
+  "slots": {
+    "fixed": [
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      168,
+      0,
+      0,
+      0
+    ],
+    "matched": [
+      1056,
+      120,
+      70,
+      146,
+      129,
+      117,
+      131,
+      116,
+      92,
+      137,
+      154,
+      0,
+      0,
+      0
+    ]
+  },
+  "source_members": [
+    {
+      "compressed_sha256": "b05bfc9b34a4f73c043373491a482812d6fb5e77d21244c8879efd26bafc208b",
+      "member": "data_Q4_2025/2025-11-17.csv",
+      "rows": 336249,
+      "zip_crc32": 2159878893
+    },
+    {
+      "compressed_sha256": "1a8eda468192e888fc8933e335d7f143d6e48d2a0c0302bc706d7684b3e05185",
+      "member": "data_Q4_2025/2025-11-18.csv",
+      "rows": 336220,
+      "zip_crc32": 187448392
+    },
+    {
+      "compressed_sha256": "ee8aa4259d1c1cc8b016dfc63d2c595145a91c18c660f31c798022f9e202a520",
+      "member": "data_Q4_2025/2025-11-19.csv",
+      "rows": 336859,
+      "zip_crc32": 3517222077
+    },
+    {
+      "compressed_sha256": "30d2807b5513cfdd2a59d29c3f384246fcc5dc3acc54d05cf139a3c1c692faa4",
+      "member": "data_Q4_2025/2025-11-20.csv",
+      "rows": 337399,
+      "zip_crc32": 3293214668
+    },
+    {
+      "compressed_sha256": "e3439492905fac6d032aaed803f85a1995937052207c9111f72fa16e4e1e9bec",
+      "member": "data_Q4_2025/2025-11-21.csv",
+      "rows": 337501,
+      "zip_crc32": 702293467
+    },
+    {
+      "compressed_sha256": "262c6e2b4338de79a726152c0a7b95896125cbb3ac13ba9d96f98045fdca2311",
+      "member": "data_Q4_2025/2025-11-22.csv",
+      "rows": 337534,
+      "zip_crc32": 441552206
+    },
+    {
+      "compressed_sha256": "9e525de545ab39d00b2d23a36cc07cb2ee6d7d9c272a2552310beacdc8f1ff24",
+      "member": "data_Q4_2025/2025-11-23.csv",
+      "rows": 337343,
+      "zip_crc32": 4252190100
+    },
+    {
+      "compressed_sha256": "4aba741945a7b3f6ff0e915bbc38f40410b75cfaec0710a6a9ebd333b02ee9df",
+      "member": "data_Q4_2025/2025-11-24.csv",
+      "rows": 337347,
+      "zip_crc32": 2269362753
+    },
+    {
+      "compressed_sha256": "f94cd3deb454cbb40c20e334ff37d951e82456fc18d19fd3b40a67ed97147d8c",
+      "member": "data_Q4_2025/2025-11-25.csv",
+      "rows": 337479,
+      "zip_crc32": 2944637920
+    },
+    {
+      "compressed_sha256": "d88f3d3712365752849ebecc6e84b4f909f96b495876d8fb52afeb717bea8947",
+      "member": "data_Q4_2025/2025-11-26.csv",
+      "rows": 337385,
+      "zip_crc32": 1813846670
+    },
+    {
+      "compressed_sha256": "88e3c9f7f17b240a6e0b1e226734f0432ba356545d210a81c6f45f22fb10d876",
+      "member": "data_Q4_2025/2025-11-27.csv",
+      "rows": 337324,
+      "zip_crc32": 3950283612
+    },
+    {
+      "compressed_sha256": "8fe6e159dc84bc6d207e1ddb69b98063674c6f06afd62b2e655c274067e55f50",
+      "member": "data_Q4_2025/2025-11-28.csv",
+      "rows": 337318,
+      "zip_crc32": 483184584
+    },
+    {
+      "compressed_sha256": "b79ec42e6cd75497c6e0d9796a2407c115d056debbc27c3a9ff00cb493e7abdd",
+      "member": "data_Q4_2025/2025-11-29.csv",
+      "rows": 336950,
+      "zip_crc32": 726754804
+    },
+    {
+      "compressed_sha256": "7157fac68fdf87cdf9ea08e41ba42b3210642ed3b460bec686ff3cf031054dcd",
+      "member": "data_Q4_2025/2025-11-30.csv",
+      "rows": 336986,
+      "zip_crc32": 3068382736
+    }
+  ]
+}

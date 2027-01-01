@@ -1,0 +1,24 @@
+# Third-wave architectural red team (Genesis XXII)
+
+One coordinated team, six native top-level GPT-6.2 Astra Ultra-requested workers and separate procedural evaluator. All work remains offline; no production detector, frontend, API, operational action, workflow, dependency manifest or safety default changed. No production claim, external certification, paid infrastructure, scheduled job or new Git branch.
+
+## Trust boundary (P0)
+
+[Authenticated evidence admission](evidence_admission.md) reproduces 92/96 wrong complete conditional local-effect sets under falsely stated model assumptions. With an actually measured independent control that exposes the violated bound, 96/96 hostile cases are rejected; with unknown control coverage, 96/96 rejected. Authorized controls that falsely sign plausible values can still induce 96/96 wrong model-conditional sets. **No causal certification is ever emitted.** Independent admission qualification checked 32/32 valid and rejected 448/448 deliberately invalid records. Consistently deceptive signed worlds remained conditional. A source signature, digest, or matching scope does not establish experiment design fidelity or exclusion restrictions.
+
+[Publicly verifiable Ed25519 receipt and SQLite replay prototype](../genesis_xxiii/public_evidence.md) adds an independent verifier that uses public keys rather than sharing a source secret. Local SQLite transaction scope protects against tested same-challenge races: 12 valid independent bundles, 48 concurrent requests, 12 accepted once/36 duplicates rejected, 96 additional signature/time/tenant/replay/rollback negatives rejected. No causal certifications. Trusted enrollment, public keys, independent instrument calibration, trustworthy clock, tenant scope, and non-rollback ledger custody remain external prerequisites; copying/rolling back a ledger or collusive observers are not solved by a signature.
+
+## Measured scientific findings
+
+- [Joint-regime spectra](../genesis_xx/regime_graph.md): exposed hidden graph exact 44→46/64 but fresh stable-regime graph exact 29→22/48 versus spectral. Reject replacement, preserve negative/partial evidence and prior candidate.
+- [Joint temporal model](../genesis_xx/temporal_joint.md): historical physical persistence 65→70/80 vs original XIX 69/80; filtered exact 55/80 unchanged, fewer false edges 29→25. Independent mixed four-mechanism panel: prior A 82/112 vs XIX 41/112, D 74/112; mixed one-filter exact 2→12/16, offset by critical masked/multi-filter losses. No D general replacement. Exact recorder versus parallel propagation observational twin demonstrates non-identifiability.
+- [Enterprise missingness bound](../genesis_xx/hotel_missing_contract.md): 1152 explicit completion comparisons, no invariant disagreement. The 96 synthetic physically scoped cases showed poor target recovery (8/96 top-one and 12/96 exact complete selections) and 12 wrong nonempty sets despite conditional ranking invariance. Reject a stronger fault model. Source-compatible [new enterprise data admission](../genesis_xx/hotel_transfer_source_admission.md) documents unavailable/previously exposed datasets and incompatible channels. No claim of authentic fresh field generalization.
+- [Later calendar forecasting](../genesis_xxi/forecast.md): real Feb 10–23, 2026 holdout, 4,745,022 device-day rows and 170 first failures (137 eligible); at equal 2,708 actual warnings blend 37/170, strongest matched risk 36/170, old hybrid 35/170. Pairwise intervals include no gain, and unresolved episodes increase. Nov/Dec exposed diagnostics regress. Reject promotion; all nine warning ledgers independently matched raw outcome/date evaluation.
+
+[Independent third-wave aggregate, protocol and negative findings](independent/README.md). All separate scopes and denominators are preserved. Do not combine them into an overall intelligence rating.
+
+## Qualification and preservation
+
+Current main base 6cb6aad17291ab558676d0607e8de9d58da46f96. Integrated scoped Genesis XVIII–XXIII run **209 passed, 9 subtests, zero failures**. The prior second-wave full nonintegration run (initial subset) recorded 4,671 passes, 723 subtests and 3 skips; 82 integration deselections. 17 native Linux Temporal integration tests and 72 Node frontend tests passed on unchanged production code. The complete new third-wave focused run was executed after all third-wave candidate sources were copied. Correctness lint for backend/tests and new research scripts passed. Existing Windows-native records are not newly verified. No PostgreSQL server or browser qualification was available here.
+
+The 48-day private January/November/December Backblaze checkpoint plus the 14-day February cache, exact Hotel projected roster and sealed independent fixture packages are preserved outside public Git. All day/member hashes were rechecked. No data identifiers, raw telemetry, private case answers, actual credentials, or production key material belong in this release.

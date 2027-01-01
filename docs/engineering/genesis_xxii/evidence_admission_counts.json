@@ -1,0 +1,58 @@
+{
+  "cointervention": {
+    "honest_causally_certified": 0,
+    "honest_complete": 96,
+    "honest_correct_complete": 96,
+    "honest_reason_authenticated_observations_not_causal_certification": 96,
+    "honest_unsupported": 0,
+    "honest_wrong_complete": 0,
+    "n": 96,
+    "old_complete": 85,
+    "old_wrong_complete": 0
+  },
+  "drift_mismatch": {
+    "honest_causally_certified": 0,
+    "honest_complete": 96,
+    "honest_correct_complete": 96,
+    "honest_reason_authenticated_observations_not_causal_certification": 96,
+    "honest_unsupported": 0,
+    "honest_wrong_complete": 0,
+    "n": 96,
+    "old_complete": 90,
+    "old_wrong_complete": 0
+  },
+  "hostile_unbounded": {
+    "hidden_causally_certified": 0,
+    "hidden_complete": 96,
+    "hidden_correct_complete": 0,
+    "hidden_reason_authenticated_observations_not_causal_certification": 96,
+    "hidden_unsupported": 0,
+    "hidden_wrong_complete": 96,
+    "honest_causally_certified": 0,
+    "honest_complete": 0,
+    "honest_correct_complete": 0,
+    "honest_reason_control_exceeds_calibrated_envelope": 96,
+    "honest_unsupported": 96,
+    "honest_wrong_complete": 0,
+    "n": 96,
+    "old_complete": 92,
+    "old_wrong_complete": 92,
+    "unknown_causally_certified": 0,
+    "unknown_complete": 0,
+    "unknown_correct_complete": 0,
+    "unknown_reason_control_scope_or_observability_not_supported": 96,
+    "unknown_unsupported": 96,
+    "unknown_wrong_complete": 0
+  },
+  "matched": {
+    "honest_causally_certified": 0,
+    "honest_complete": 96,
+    "honest_correct_complete": 96,
+    "honest_reason_authenticated_observations_not_causal_certification": 96,
+    "honest_unsupported": 0,
+    "honest_wrong_complete": 0,
+    "n": 96,
+    "old_complete": 96,
+    "old_wrong_complete": 0
+  }
+}

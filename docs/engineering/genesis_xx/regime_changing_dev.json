@@ -1,0 +1,417 @@
+{
+  "counts": {
+    "regime_common": 16,
+    "regime_mixed": 16,
+    "regime_change": 15
+  },
+  "sums": {
+    "regime_common": {
+      "changed": 0,
+      "baseline_segment_correct": 0,
+      "spectral_segment_correct": 20,
+      "joint_segment_correct": 24,
+      "segment_views_correct": 14,
+      "views_disagree": 15
+    },
+    "regime_mixed": {
+      "changed": 0,
+      "baseline_segment_correct": 2,
+      "spectral_segment_correct": 2,
+      "joint_segment_correct": 8,
+      "segment_views_correct": 23,
+      "views_disagree": 9
+    },
+    "regime_change": {
+      "changed": 15,
+      "baseline_segment_correct": 5,
+      "spectral_segment_correct": 6,
+      "joint_segment_correct": 9,
+      "segment_views_correct": 20,
+      "views_disagree": 14
+    }
+  },
+  "rows": {
+    "regime_common": [
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 0,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 0,
+        "views_disagree": false
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      }
+    ],
+    "regime_mixed": [
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 2,
+        "views_disagree": false
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 2,
+        "views_disagree": false
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 2,
+        "spectral_segment_correct": 2,
+        "joint_segment_correct": 2,
+        "segment_views_correct": 2,
+        "views_disagree": false
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 2,
+        "views_disagree": false
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 2,
+        "views_disagree": false
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 2,
+        "views_disagree": false
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 2,
+        "views_disagree": false
+      },
+      {
+        "changed": false,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      }
+    ],
+    "regime_change": [
+      {
+        "changed": true,
+        "baseline_segment_correct": 1,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 1,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 1,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 1,
+        "joint_segment_correct": 1,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 1,
+        "segment_views_correct": 1,
+        "views_disagree": false
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 1,
+        "spectral_segment_correct": 1,
+        "joint_segment_correct": 1,
+        "segment_views_correct": 2,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 1,
+        "spectral_segment_correct": 1,
+        "joint_segment_correct": 1,
+        "segment_views_correct": 2,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 1,
+        "joint_segment_correct": 1,
+        "segment_views_correct": 2,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 1,
+        "spectral_segment_correct": 1,
+        "joint_segment_correct": 1,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 1,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 1,
+        "spectral_segment_correct": 1,
+        "joint_segment_correct": 1,
+        "segment_views_correct": 2,
+        "views_disagree": true
+      },
+      {
+        "changed": true,
+        "baseline_segment_correct": 0,
+        "spectral_segment_correct": 0,
+        "joint_segment_correct": 0,
+        "segment_views_correct": 2,
+        "views_disagree": true
+      }
+    ]
+  }
+}

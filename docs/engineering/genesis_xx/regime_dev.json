@@ -1,0 +1,1457 @@
+{
+  "totals": {
+    "historical_hidden": {
+      "xviii": {
+        "exact": 8,
+        "tp": 384,
+        "fp": 85,
+        "fn": 0
+      },
+      "spectral": {
+        "exact": 44,
+        "tp": 374,
+        "fp": 13,
+        "fn": 10
+      },
+      "joint": {
+        "exact": 46,
+        "tp": 377,
+        "fp": 16,
+        "fn": 7
+      }
+    },
+    "historical_mixed": {
+      "xviii": {
+        "exact": 0,
+        "tp": 15,
+        "fp": 4,
+        "fn": 0
+      },
+      "spectral": {
+        "exact": 0,
+        "tp": 14,
+        "fp": 3,
+        "fn": 1
+      },
+      "joint": {
+        "exact": 0,
+        "tp": 14,
+        "fp": 3,
+        "fn": 1
+      }
+    }
+  },
+  "rows": {
+    "historical_hidden": [
+      {
+        "input": "7abbda2e35abe43b84978e7c56fd1aab3924101462c14440754d5cf77c2a9c74",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "2293095234927dbf3e67c924178e3166cf079d3bcdf7d2056d52e348276326a0",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "75fdf8bead6e9d4cbbdc44a383b463db8557ebb0f66f87c961d3d9c35dd9424c",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "42e91c29d054fdda4411b491955d5548524591504ed709ee7223a8d43ad2b014",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "c858b8345f900367de6c016d6eeb679b626e0a603198a01d44cdc0356278b797",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "e40239d58534eb3925c91d0093a72a6ae41f79a4f1926d830533705ee7910449",
+        "xviii": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "62d83774eb33d162d02028933dcc9489dae509d6b61a451a377a471326661df3",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "e7fd9b51921df0e8446a3fb3f3631684bbb940a94dc812ccfe15250e931a255b",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 1
+        },
+        "joint": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      {
+        "input": "d25b8c00f55043d1edd705cf45e21f3dcb1d62167c53208d8f849b4b7e2671fc",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "b052d5e6d6d64b874b37b79acaed8ed3e3898dee2ed03ab0b680740417d306a1",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      {
+        "input": "fe8734c1fca252a92c007ed12628f7fa162d030595bf30d69e822bd058866c9d",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "edd2e7b7309822e83e9ef7235687d30c466869a8e47c5947a35ee9cbb827fd64",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "b8eea651ee368732ea6fdb7ea13e51741a1a1e41956164c7fe7c0508a91a50b7",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "6d2c10c6094149f888d00a5f45c366ab8b959c80d6fbd4af5bfaa892253542e4",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "joint": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      {
+        "input": "374aa9cdbd4f3c90dc1359e646f037f97a847dc54fe6699bc121045ad85c51c7",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "f22f07dc51d1ba01d634d4acce1479079a2485f3b26c69848762917c65dc73db",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 4,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "9d62daf73a4977cf49a4b626b12128ddf4c402274cd9ac1043d01fc8e30711ee",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "38fa5101538e695018a41546c0b42b985f50451782f4d213d8520e58aa91d432",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "joint": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      {
+        "input": "9cca42e3ca46ac5e09f52a00426e3504340f13d502ec04a76b5f0ec33ae63a0d",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "89bb0e762057ad002400636effa6697913623eb263efd4848b00a90eaece992b",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "11b8d4a7e01787603ecc662994169bd2e034ac128f0f0bdf6a2020794b77dd26",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "a87553ceea00eeb1e919309d0e84cacab7ef9ffd2fc372142da7d5ec287ed820",
+        "xviii": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "c6d3f3402973e0ce1b6e16c090b5659f811a10a8545379768f2a615782b0bc43",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "b2f1fa6bc23aa4f9abd84411d459474113927b4bc6426890c0dfde62a5c144aa",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "c18e593562c70d3ad8cf7c6412ac79d5d500ea0d40003943e236d77936ac2285",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "b3f6d57f5660fa49822ef6e9bc1c98876e0358db5290bf3bf4b4a49e7c017319",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "3354c0c495e887fe1cd750266d8a03a881317a2d8f5b852987128b59624bdc6b",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "68c65318cefad380b4832ae4550ed38a8578f87eedefc08701cffc95db3499bf",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "joint": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      {
+        "input": "77de58a81c6172ee1daf8946d13abac497e7eec68830523c75d1e4caf13fdc34",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "3f880d3b61ec88d2f4c813156d56dd4539dd056816f6628b261119af8e709478",
+        "xviii": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "9c25341c1095b0c35ada328a19e3a48a0d8d2bb4cbd1d3e673a38c4ec43544de",
+        "xviii": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "9f1d98efe9ec86b325f5193b78e14de19edc81c087e6f42e2af8b8951c5ae806",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "131ab5cdc8cb5a6214aa4245599427fed171aff43bc6e27d9b112a4866c7eb87",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "8d47ee3fdc2c37ac382546c87f002d4f0ffd712dd72d833287ecb0dd4e44ca6b",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "8e942775956bb9a8c04b1f168a3864c5c149d49b98fd76df1ac45491f203bd2f",
+        "xviii": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "9122248182c20010112568b313ece2a214158e7c6a7c0771fe6dc7e75e2179f8",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "dd7da452ab4de9c684f43f29728bd8666f76c1542e0281f33883904104d837aa",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "9ebefd491887c6d85c09c009180cd0b88dcd831804e364692e7b0bd7346709da",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "98df2e98db63619d4c808138efac6860006ce48b4328091b4900dc16f134bd67",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "e8901ceb1109d97f5761630049b26c0f118812a46f197778f6b89358855f7006",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "4d28bc65dc43a2128249dbf07d98e29155a897a07bc3436e4ac4af1e430fdf2e",
+        "xviii": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "72238c8d560a1f2194d0fcfda9451c1bdafb212295ab91d19384c76875c16c61",
+        "xviii": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "54900aec688aae5e8fd1ba4ee951da597486d4eaab10454dbc710480f018b56d",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "8bcf28151c2d0440b0ef89978c1841853acd84842eb4b333dd221bf86f062c98",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "0567914fb49d92e82537c39d128f07818185aaea44b53fdbe26505fbd922a7c2",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "d36a8e6c33d3a9e79390624ece8e5482f1388090d7c23e8ac3d9e2437bc690f1",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        }
+      },
+      {
+        "input": "5059b043e92191bca04ce60b3223ccefc2287e5baaa12eaf70ce6dc47bbcce54",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "3f6024e016b577c548a2a5af92e01a2dd9261fea5823c7e745423c7632f00c54",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        }
+      },
+      {
+        "input": "387970e80988b02c5b2e4d57300162d13f12037b62483df0dd1f7ebedaf3d21c",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "da4cf8f5c2efce9a3c1cd081b716fa3894d30cef62510fed0436fef0a7f1716f",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "710cf2be13f6e5597cf7f29697254a965284669f8e1bcf177864fe66e2661d60",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "99563acabf6e3004219a66764bd3a31b884b548faad135aebdbda62fef3ffd98",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "55a7d738f4787a24b7fe08fa6955a8d0e34e44b81e0273e7dd2235341db00854",
+        "xviii": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "joint": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        }
+      },
+      {
+        "input": "e7d4a9a5a1a4a833b72fd0ce35700b40349dfaa44054730e54d18ca207988edf",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "b728424ffeca559bd8f52a2a4d9f3094dcca6eae6facbcb795e08acc1dedb3d1",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "d984ad72e47f9a3518ee775a3f4e3ec11891b702a849cab6b2188b56dbb2c252",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "302f328818777d22bd05e256689a7fcc47f91c584f225ee118400cfa9cfc5c23",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "61c5ca5a276f939f604f690d9c4243a8a3d1790cd3ec95d20cce3340759a42e3",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "02036b66fa90674a34751c214855b482c0b43c97e4591888fc3c77015bbc4d9b",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "c6b6a803a3dd05f6337a378d8532633e909252bc540d345d357e164131462e9c",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "7dd1e4031693366add40e0285d1742a4ff8c5e5198a9a16bc1a96087c604f2ec",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "8e599201b898a1a809ba04570940ca67705afbaceb96905aad9137b3b27e5963",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        },
+        "joint": {
+          "exact": true,
+          "tp": 6,
+          "fp": 0,
+          "fn": 0
+        }
+      },
+      {
+        "input": "e43b5d571f7312590c47a6befa9e523e900830a13b4612926dbf45a7c13b3f59",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 0,
+          "fn": 1
+        },
+        "joint": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "5871a4b0939ba168167e220d62728e2aab6b4923777506b6134c18ce980eefb7",
+        "xviii": {
+          "exact": false,
+          "tp": 6,
+          "fp": 3,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 6,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 1
+        }
+      }
+    ],
+    "historical_mixed": [
+      {
+        "input": "833bfec0090dc10ce3c6ad53591aae7693153a9008ab8dbe66a42075adec557e",
+        "xviii": {
+          "exact": false,
+          "tp": 5,
+          "fp": 2,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 4,
+          "fp": 1,
+          "fn": 1
+        },
+        "joint": {
+          "exact": false,
+          "tp": 4,
+          "fp": 1,
+          "fn": 1
+        }
+      },
+      {
+        "input": "6aecf601c6151bb0cfaa1f5ee407649a6fa9a3321a9f40ec25a1f7ef65718b0b",
+        "xviii": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 0
+        }
+      },
+      {
+        "input": "bca7e255994b34c0c01eab35df935ddd43dac89128b174cb104e9bca6af975aa",
+        "xviii": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 0
+        },
+        "spectral": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 0
+        },
+        "joint": {
+          "exact": false,
+          "tp": 5,
+          "fp": 1,
+          "fn": 0
+        }
+      }
+    ]
+  }
+}

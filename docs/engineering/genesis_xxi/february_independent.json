@@ -1,0 +1,182 @@
+{
+  "candidate_source_sha256": "9cb604867acdb5a00e06bc23527c56bd866704f70beb3cea484af89ae15e230d",
+  "censored": 8544,
+  "complete_followup_negative": 3717697,
+  "cpu_s": 3.95004614,
+  "devices": 340594,
+  "eligible_failures": 137,
+  "freeze": "26410de12517237aa0f1df35cf5c9d2473ac7f5e275ed349e027b0d0c151918a",
+  "model_episodes": 340594,
+  "model_source_sha256": "cbeaad3acaeeb1cedcdd72eb1f00164fcdec2ae1c33c0ce6ba796ea3bc79078a",
+  "observations": 4745022,
+  "origin_labels": [
+    8544,
+    3717697,
+    343
+  ],
+  "origin_rows": 3726584,
+  "paired": {
+    "fixed_blend_minus_fixed_risk": {
+      "gained": 8,
+      "lost": 3,
+      "paired95": [
+        -0.0058823529411764705,
+        0.07058823529411765
+      ]
+    },
+    "matched_blend_minus_matched_oldhybrid": {
+      "gained": 9,
+      "lost": 7,
+      "paired95": [
+        -0.03529411764705882,
+        0.058823529411764705
+      ]
+    },
+    "matched_blend_minus_matched_risk": {
+      "gained": 8,
+      "lost": 7,
+      "paired95": [
+        -0.041176470588235294,
+        0.052941176470588235
+      ]
+    },
+    "matched_pooled_minus_matched_oldhybrid": {
+      "gained": 5,
+      "lost": 15,
+      "paired95": [
+        -0.11176470588235295,
+        -0.0058823529411764705
+      ]
+    }
+  },
+  "peak_rss_kib": 751224,
+  "refit_score_resources": {
+    "cpu_s": 141.3843,
+    "peak_rss_kib": 3537408,
+    "wall_s": 141.1887
+  },
+  "scope": "2026-02-10 to 23 later-historical holdout, after January-only fit and frozen prior May threshold; nine actual warning ledgers verified independently. Best matched original-queue baseline 36/170; original growth hybrid 35/170; blend 37/170. No significant gain; no production promotion.",
+  "source_members": 14,
+  "source_members_verified": 14,
+  "unique_failures": 170,
+  "verified_methods": {
+    "fixed_blend": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 1857,
+      "known_false": 1736,
+      "lead_days": [
+        9,
+        16,
+        14
+      ],
+      "unique_hits": 39,
+      "unresolved": 82
+    },
+    "fixed_oldhybrid": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 1857,
+      "known_false": 1743,
+      "lead_days": [
+        7,
+        17,
+        13
+      ],
+      "unique_hits": 37,
+      "unresolved": 77
+    },
+    "fixed_pooled": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 1857,
+      "known_false": 1752,
+      "lead_days": [
+        6,
+        13,
+        8
+      ],
+      "unique_hits": 27,
+      "unresolved": 78
+    },
+    "fixed_risk": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 1857,
+      "known_false": 1750,
+      "lead_days": [
+        8,
+        16,
+        10
+      ],
+      "unique_hits": 34,
+      "unresolved": 73
+    },
+    "legacy": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2622,
+      "lead_days": [
+        6,
+        10,
+        8
+      ],
+      "unique_hits": 24,
+      "unresolved": 62
+    },
+    "matched_blend": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2579,
+      "lead_days": [
+        8,
+        14,
+        15
+      ],
+      "unique_hits": 37,
+      "unresolved": 92
+    },
+    "matched_oldhybrid": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2594,
+      "lead_days": [
+        8,
+        13,
+        14
+      ],
+      "unique_hits": 35,
+      "unresolved": 79
+    },
+    "matched_pooled": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2590,
+      "lead_days": [
+        6,
+        8,
+        11
+      ],
+      "unique_hits": 25,
+      "unresolved": 93
+    },
+    "matched_risk": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2598,
+      "lead_days": [
+        10,
+        12,
+        14
+      ],
+      "unique_hits": 36,
+      "unresolved": 74
+    }
+  },
+  "wall_s": 2.5963302299999214
+}

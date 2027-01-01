@@ -1,0 +1,10 @@
+{
+  "additional_guards": 96,
+  "admitted_once": 12,
+  "causal_certificates": 0,
+  "paired_concurrency_attempts": 48,
+  "rejected_duplicate_concurrent": 36,
+  "scope": "Caller-owned trustworthy clock/filesystem/public keys; no guarantee under ledger rollback/cloning, revoked trust root substitution, compromised signer or fake physical observations.",
+  "source": "8bf79d9b173b8fe2adf2c063aea57ef7586c6bf5aa9933bfcbdbf1e351e9d8f5",
+  "valid_direct": 12
+}

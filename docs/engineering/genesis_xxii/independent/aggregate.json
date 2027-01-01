@@ -1,0 +1,513 @@
+{
+  "asymmetric_replay_admission": {
+    "additional_guards": 96,
+    "admitted_once": 12,
+    "causal_certificates": 0,
+    "paired_concurrency_attempts": 48,
+    "rejected_duplicate_concurrent": 36,
+    "scope": "Caller-owned trustworthy clock/filesystem/public keys; no guarantee under ledger rollback/cloning, revoked trust root substitution, compromised signer or fake physical observations.",
+    "source": "8bf79d9b173b8fe2adf2c063aea57ef7586c6bf5aa9933bfcbdbf1e351e9d8f5",
+    "valid_direct": 12
+  },
+  "authenticated_admission": {
+    "causal_certifications": 0,
+    "guard_rejections": {
+      "clock_stale": 32,
+      "correctly_signed_wrong_binding": 32,
+      "experiment_pin_swap": 32,
+      "forged_mac": 32,
+      "ledger_replay": 32,
+      "missing_control": 32,
+      "overlapping_blocks": 32,
+      "payload_tampered": 32,
+      "receipt_reuse": 32,
+      "review_rebound": 32,
+      "root_swap": 32,
+      "shared_principal": 32,
+      "tenant_swap": 32,
+      "wrong_role": 32
+    },
+    "positive_controls": 32,
+    "scope": "Only deterministic test keys. Signatures bind presented rows but do not establish physical isolation or truthful sensors; all jointly deceptive worlds remain conditional.",
+    "source": "86095e94c2dce3126f92c99567dd49b8dce90b1e1fce41191e095397de6e384a",
+    "validly_signed_hidden_inconsistent_world_admitted_conditionally": 32
+  },
+  "fixtures": {
+    "manifest.json": "dd8aab7a5a24dd6811769249fe94c2f63e51ad2d65400b7ebc023e071953fa54",
+    "pressure_manifest.json": "748653e9fecd9b99be1cfec92f075fe76597e43028747002757dee3ed7b889a7",
+    "regime_manifest.json": "bee77109b5e6de57564ba3072f62bd4184aa102696bbda58d313e0b3c6002189"
+  },
+  "forecast_february": {
+    "candidate_source_sha256": "9cb604867acdb5a00e06bc23527c56bd866704f70beb3cea484af89ae15e230d",
+    "censored": 8544,
+    "complete_followup_negative": 3717697,
+    "cpu_s": 3.95004614,
+    "devices": 340594,
+    "eligible_failures": 137,
+    "freeze": "26410de12517237aa0f1df35cf5c9d2473ac7f5e275ed349e027b0d0c151918a",
+    "model_episodes": 340594,
+    "model_source_sha256": "cbeaad3acaeeb1cedcdd72eb1f00164fcdec2ae1c33c0ce6ba796ea3bc79078a",
+    "observations": 4745022,
+    "origin_labels": [
+      8544,
+      3717697,
+      343
+    ],
+    "origin_rows": 3726584,
+    "paired": {
+      "fixed_blend_minus_fixed_risk": {
+        "gained": 8,
+        "lost": 3,
+        "paired95": [
+          -0.0058823529411764705,
+          0.07058823529411765
+        ]
+      },
+      "matched_blend_minus_matched_oldhybrid": {
+        "gained": 9,
+        "lost": 7,
+        "paired95": [
+          -0.03529411764705882,
+          0.058823529411764705
+        ]
+      },
+      "matched_blend_minus_matched_risk": {
+        "gained": 8,
+        "lost": 7,
+        "paired95": [
+          -0.041176470588235294,
+          0.052941176470588235
+        ]
+      },
+      "matched_pooled_minus_matched_oldhybrid": {
+        "gained": 5,
+        "lost": 15,
+        "paired95": [
+          -0.11176470588235295,
+          -0.0058823529411764705
+        ]
+      }
+    },
+    "peak_rss_kib": 751224,
+    "refit_score_resources": {
+      "cpu_s": 141.3843,
+      "peak_rss_kib": 3537408,
+      "wall_s": 141.1887
+    },
+    "scope": "2026-02-10 to 23 later-historical holdout, after January-only fit and frozen prior May threshold; nine actual warning ledgers verified independently. Best matched original-queue baseline 36/170; original growth hybrid 35/170; blend 37/170. No significant gain; no production promotion.",
+    "source_members": 14,
+    "source_members_verified": 14,
+    "unique_failures": 170,
+    "verified_methods": {
+      "fixed_blend": {
+        "all_events": 170,
+        "duplicate_positive": 0,
+        "issued": 1857,
+        "known_false": 1736,
+        "lead_days": [
+          9,
+          16,
+          14
+        ],
+        "unique_hits": 39,
+        "unresolved": 82
+      },
+      "fixed_oldhybrid": {
+        "all_events": 170,
+        "duplicate_positive": 0,
+        "issued": 1857,
+        "known_false": 1743,
+        "lead_days": [
+          7,
+          17,
+          13
+        ],
+        "unique_hits": 37,
+        "unresolved": 77
+      },
+      "fixed_pooled": {
+        "all_events": 170,
+        "duplicate_positive": 0,
+        "issued": 1857,
+        "known_false": 1752,
+        "lead_days": [
+          6,
+          13,
+          8
+        ],
+        "unique_hits": 27,
+        "unresolved": 78
+      },
+      "fixed_risk": {
+        "all_events": 170,
+        "duplicate_positive": 0,
+        "issued": 1857,
+        "known_false": 1750,
+        "lead_days": [
+          8,
+          16,
+          10
+        ],
+        "unique_hits": 34,
+        "unresolved": 73
+      },
+      "legacy": {
+        "all_events": 170,
+        "duplicate_positive": 0,
+        "issued": 2708,
+        "known_false": 2622,
+        "lead_days": [
+          6,
+          10,
+          8
+        ],
+        "unique_hits": 24,
+        "unresolved": 62
+      },
+      "matched_blend": {
+        "all_events": 170,
+        "duplicate_positive": 0,
+        "issued": 2708,
+        "known_false": 2579,
+        "lead_days": [
+          8,
+          14,
+          15
+        ],
+        "unique_hits": 37,
+        "unresolved": 92
+      },
+      "matched_oldhybrid": {
+        "all_events": 170,
+        "duplicate_positive": 0,
+        "issued": 2708,
+        "known_false": 2594,
+        "lead_days": [
+          8,
+          13,
+          14
+        ],
+        "unique_hits": 35,
+        "unresolved": 79
+      },
+      "matched_pooled": {
+        "all_events": 170,
+        "duplicate_positive": 0,
+        "issued": 2708,
+        "known_false": 2590,
+        "lead_days": [
+          6,
+          8,
+          11
+        ],
+        "unique_hits": 25,
+        "unresolved": 93
+      },
+      "matched_risk": {
+        "all_events": 170,
+        "duplicate_positive": 0,
+        "issued": 2708,
+        "known_false": 2598,
+        "lead_days": [
+          10,
+          12,
+          14
+        ],
+        "unique_hits": 36,
+        "unresolved": 74
+      }
+    },
+    "wall_s": 2.5963302299999214
+  },
+  "mixed_temporal": {
+    "A": {
+      "all": {
+        "N": 112,
+        "cpu": 20.771596392,
+        "exact": 82,
+        "fn": 0,
+        "fp": 56,
+        "tp": 602
+      },
+      "families": {
+        "0": {
+          "N": 16,
+          "cpu": 1.2607449520000018,
+          "exact": 14,
+          "fn": 0,
+          "fp": 2,
+          "tp": 86
+        },
+        "1": {
+          "N": 16,
+          "cpu": 1.260748953,
+          "exact": 16,
+          "fn": 0,
+          "fp": 0,
+          "tp": 86
+        },
+        "2": {
+          "N": 16,
+          "cpu": 3.6596924019999975,
+          "exact": 14,
+          "fn": 0,
+          "fp": 2,
+          "tp": 86
+        },
+        "3": {
+          "N": 16,
+          "cpu": 4.414350618000002,
+          "exact": 2,
+          "fn": 0,
+          "fp": 39,
+          "tp": 86
+        },
+        "4": {
+          "N": 16,
+          "cpu": 3.3818836079999945,
+          "exact": 12,
+          "fn": 0,
+          "fp": 5,
+          "tp": 86
+        },
+        "5": {
+          "N": 16,
+          "cpu": 3.7610807709999996,
+          "exact": 12,
+          "fn": 0,
+          "fp": 4,
+          "tp": 86
+        },
+        "6": {
+          "N": 16,
+          "cpu": 3.0330950880000023,
+          "exact": 12,
+          "fn": 0,
+          "fp": 4,
+          "tp": 86
+        }
+      },
+      "peak_rss_kib": 86476,
+      "source": "37a83b1d61a7e604ceb334c37dc22e28954fdcf8644d341637afa261728a0903"
+    },
+    "D": {
+      "all": {
+        "N": 112,
+        "cpu": 53.63454456600002,
+        "exact": 74,
+        "fn": 0,
+        "fp": 61,
+        "tp": 602
+      },
+      "families": {
+        "0": {
+          "N": 16,
+          "cpu": 1.6749538359999907,
+          "exact": 14,
+          "fn": 0,
+          "fp": 2,
+          "tp": 86
+        },
+        "1": {
+          "N": 16,
+          "cpu": 2.027396429999999,
+          "exact": 16,
+          "fn": 0,
+          "fp": 0,
+          "tp": 86
+        },
+        "2": {
+          "N": 16,
+          "cpu": 9.510833617000003,
+          "exact": 13,
+          "fn": 0,
+          "fp": 3,
+          "tp": 86
+        },
+        "3": {
+          "N": 16,
+          "cpu": 11.001074547,
+          "exact": 12,
+          "fn": 0,
+          "fp": 7,
+          "tp": 86
+        },
+        "4": {
+          "N": 16,
+          "cpu": 10.421381628999997,
+          "exact": 8,
+          "fn": 0,
+          "fp": 12,
+          "tp": 86
+        },
+        "5": {
+          "N": 16,
+          "cpu": 10.507891492000011,
+          "exact": 6,
+          "fn": 0,
+          "fp": 18,
+          "tp": 86
+        },
+        "6": {
+          "N": 16,
+          "cpu": 8.491013015000018,
+          "exact": 5,
+          "fn": 0,
+          "fp": 19,
+          "tp": 86
+        }
+      },
+      "peak_rss_kib": 86508,
+      "source": "53874c1b7ddd330d44fbae7c5bd600f0339d800696ca96f08813b8cfda9d1b4a"
+    },
+    "XIX": {
+      "all": {
+        "N": 112,
+        "cpu": 8.220359232000002,
+        "exact": 41,
+        "fn": 1,
+        "fp": 176,
+        "tp": 601
+      },
+      "families": {
+        "0": {
+          "N": 16,
+          "cpu": 0.4459462579999997,
+          "exact": 14,
+          "fn": 0,
+          "fp": 2,
+          "tp": 86
+        },
+        "1": {
+          "N": 16,
+          "cpu": 0.6371852620000007,
+          "exact": 16,
+          "fn": 0,
+          "fp": 0,
+          "tp": 86
+        },
+        "2": {
+          "N": 16,
+          "cpu": 1.2969637419999995,
+          "exact": 2,
+          "fn": 0,
+          "fp": 32,
+          "tp": 86
+        },
+        "3": {
+          "N": 16,
+          "cpu": 1.4328205250000003,
+          "exact": 0,
+          "fn": 0,
+          "fp": 43,
+          "tp": 86
+        },
+        "4": {
+          "N": 16,
+          "cpu": 1.554001341000002,
+          "exact": 2,
+          "fn": 0,
+          "fp": 34,
+          "tp": 86
+        },
+        "5": {
+          "N": 16,
+          "cpu": 1.525957141000001,
+          "exact": 4,
+          "fn": 0,
+          "fp": 39,
+          "tp": 86
+        },
+        "6": {
+          "N": 16,
+          "cpu": 1.327484962999998,
+          "exact": 3,
+          "fn": 1,
+          "fp": 26,
+          "tp": 85
+        }
+      },
+      "peak_rss_kib": 39660,
+      "source": "b43f89b83cad48814e69baa693e2043ddd78c5402a111f7e6f217120218201ff"
+    },
+    "paired_exact": {
+      "A_vs_XIX": {
+        "broken": 0,
+        "cluster_interval_pp": [
+          28.57,
+          43.75
+        ],
+        "fixed": 41
+      },
+      "D_vs_A": {
+        "broken": 20,
+        "cluster_interval_pp": [
+          -16.07,
+          1.79
+        ],
+        "fixed": 12
+      },
+      "D_vs_XIX": {
+        "broken": 0,
+        "cluster_interval_pp": [
+          22.32,
+          37.52
+        ],
+        "fixed": 33
+      }
+    }
+  },
+  "pressure_completion": {
+    "N": 96,
+    "completion_checks": 1152,
+    "completion_violations": 0,
+    "counts": {
+      "guard_set_correct": 12,
+      "guard_top_correct": 8,
+      "guard_wrong_nonempty": 12,
+      "inc_exact": 60,
+      "inc_top": 57,
+      "mid_exact": 28,
+      "mid_top": 16,
+      "point_exact": 29,
+      "point_top": 18,
+      "qualified_set": 49,
+      "qualified_top": 48
+    },
+    "scope": "Synthetic robustness/partial-score guard; completions are independent stress tests and not exhaustive. Completion invariance is not causal truth.",
+    "source": "f8fe1917b085a1dc354010efa91e4e8bd6a928c81a14895fc030c53300191bdf"
+  },
+  "regime_graph": {
+    "changing_N": 12,
+    "detected_alternative_disagreement": 5,
+    "peak_rss_kib": 85148,
+    "source": "9001445cbe76c99832cb47549678ae7283c100f9201423d06cfb46cda71fd1de",
+    "stable": {
+      "old": {
+        "N": 48,
+        "cpu": 0.6716864730000198,
+        "exact": 24,
+        "fn": 4,
+        "fp": 56,
+        "tp": 128
+      },
+      "regime": {
+        "N": 48,
+        "cpu": 57.275052308000014,
+        "exact": 22,
+        "fn": 15,
+        "fp": 39,
+        "tp": 117
+      },
+      "spectral": {
+        "N": 48,
+        "cpu": 10.01484830599998,
+        "exact": 29,
+        "fn": 13,
+        "fp": 23,
+        "tp": 119
+      }
+    }
+  },
+  "scope": "Controlled synthetic work only for graphs, completion and trust-boundary; neither ranking nor verified receipt is a causal certificate. Later historical forecasting is chronological generalization, not independent prospective operational deployment."
+}

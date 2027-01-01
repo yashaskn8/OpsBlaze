@@ -1,0 +1,304 @@
+{
+  "eligible_failures": 137,
+  "first_failures": 170,
+  "freeze_sha256": "26410de12517237aa0f1df35cf5c9d2473ac7f5e275ed349e027b0d0c151918a",
+  "historical_exposed": false,
+  "methods": {
+    "fixed_blend": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 1857,
+      "known_false": 1736,
+      "lead_days": [
+        9,
+        16,
+        14
+      ],
+      "precision_lower": 0.0210016155088853,
+      "unconditional_recall": 0.22941176470588234,
+      "unique_hits": 39,
+      "unresolved": 82
+    },
+    "fixed_oldhybrid": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 1857,
+      "known_false": 1743,
+      "lead_days": [
+        7,
+        17,
+        13
+      ],
+      "precision_lower": 0.01992460958535272,
+      "unconditional_recall": 0.21764705882352942,
+      "unique_hits": 37,
+      "unresolved": 77
+    },
+    "fixed_pooled": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 1857,
+      "known_false": 1752,
+      "lead_days": [
+        6,
+        13,
+        8
+      ],
+      "precision_lower": 0.014539579967689823,
+      "unconditional_recall": 0.1588235294117647,
+      "unique_hits": 27,
+      "unresolved": 78
+    },
+    "fixed_risk": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 1857,
+      "known_false": 1750,
+      "lead_days": [
+        8,
+        16,
+        10
+      ],
+      "precision_lower": 0.01830910070005385,
+      "unconditional_recall": 0.2,
+      "unique_hits": 34,
+      "unresolved": 73
+    },
+    "legacy": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2622,
+      "lead_days": [
+        6,
+        10,
+        8
+      ],
+      "precision_lower": 0.008862629246676515,
+      "unconditional_recall": 0.1411764705882353,
+      "unique_hits": 24,
+      "unresolved": 62
+    },
+    "matched_blend": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2579,
+      "lead_days": [
+        8,
+        14,
+        15
+      ],
+      "precision_lower": 0.013663220088626292,
+      "unconditional_recall": 0.21764705882352942,
+      "unique_hits": 37,
+      "unresolved": 92
+    },
+    "matched_oldhybrid": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2594,
+      "lead_days": [
+        8,
+        13,
+        14
+      ],
+      "precision_lower": 0.01292466765140325,
+      "unconditional_recall": 0.20588235294117646,
+      "unique_hits": 35,
+      "unresolved": 79
+    },
+    "matched_pooled": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2590,
+      "lead_days": [
+        6,
+        8,
+        11
+      ],
+      "precision_lower": 0.009231905465288036,
+      "unconditional_recall": 0.14705882352941177,
+      "unique_hits": 25,
+      "unresolved": 93
+    },
+    "matched_risk": {
+      "all_events": 170,
+      "duplicate_positive": 0,
+      "issued": 2708,
+      "known_false": 2598,
+      "lead_days": [
+        10,
+        12,
+        14
+      ],
+      "precision_lower": 0.013293943870014771,
+      "unconditional_recall": 0.21176470588235294,
+      "unique_hits": 36,
+      "unresolved": 74
+    }
+  },
+  "origins_by_label": [
+    8544,
+    3717697,
+    343
+  ],
+  "paired": {
+    "fixed_blend_minus_fixed_risk": {
+      "gained": 8,
+      "lost": 3,
+      "paired95": [
+        -0.0058823529411764705,
+        0.07058823529411765
+      ]
+    },
+    "matched_blend_minus_matched_oldhybrid": {
+      "gained": 9,
+      "lost": 7,
+      "paired95": [
+        -0.03529411764705882,
+        0.058823529411764705
+      ]
+    },
+    "matched_blend_minus_matched_risk": {
+      "gained": 8,
+      "lost": 7,
+      "paired95": [
+        -0.041176470588235294,
+        0.052941176470588235
+      ]
+    },
+    "matched_pooled_minus_matched_oldhybrid": {
+      "gained": 5,
+      "lost": 15,
+      "paired95": [
+        -0.11176470588235295,
+        -0.0058823529411764705
+      ]
+    }
+  },
+  "phase": "february",
+  "rows": 4745022,
+  "slots": {
+    "fixed": [
+      168,
+      168,
+      169,
+      169,
+      169,
+      169,
+      169,
+      169,
+      169,
+      169,
+      169,
+      0,
+      0,
+      0
+    ],
+    "matched": [
+      1251,
+      141,
+      93,
+      152,
+      183,
+      158,
+      195,
+      127,
+      122,
+      119,
+      167,
+      0,
+      0,
+      0
+    ]
+  },
+  "source_members": [
+    {
+      "compressed_sha256": "f230841fd144461b0192b9bcb54aa255e67afa63acbcb745098ed88fbce9a766",
+      "member": "data_Q1_2026/2026-02-10.csv",
+      "rows": 337508,
+      "zip_crc32": 1424097469
+    },
+    {
+      "compressed_sha256": "1e76f448e77806e0b87404ee4fddda2c01e1ffee22b89fff2cc951af7c4e7a65",
+      "member": "data_Q1_2026/2026-02-11.csv",
+      "rows": 337692,
+      "zip_crc32": 1184598998
+    },
+    {
+      "compressed_sha256": "3b07d11c9cbb23f40c936feb63325f9a6be3a6d85dbc419461b00c39a006ca98",
+      "member": "data_Q1_2026/2026-02-12.csv",
+      "rows": 338721,
+      "zip_crc32": 2505289956
+    },
+    {
+      "compressed_sha256": "42e9e939e5fd7dbd2324539163c3e82fdb815fff201d9ad07371f27d9429f01f",
+      "member": "data_Q1_2026/2026-02-13.csv",
+      "rows": 338723,
+      "zip_crc32": 3383013201
+    },
+    {
+      "compressed_sha256": "bbcbe99d895321f0a41d49785de82c39fcfab29509f6eb1cddc26a281be1de1a",
+      "member": "data_Q1_2026/2026-02-14.csv",
+      "rows": 339093,
+      "zip_crc32": 4235535295
+    },
+    {
+      "compressed_sha256": "a796ae15986223dca758fe7bfebd1a2f1b940795ba7bddd90d7dc8f6ccd4d180",
+      "member": "data_Q1_2026/2026-02-15.csv",
+      "rows": 339021,
+      "zip_crc32": 2910552566
+    },
+    {
+      "compressed_sha256": "92024f59f8e319bd56060ba7ba31f50a5e7bf21f1a51bbef0e1ad537531b4605",
+      "member": "data_Q1_2026/2026-02-16.csv",
+      "rows": 339436,
+      "zip_crc32": 3145229604
+    },
+    {
+      "compressed_sha256": "3ac2d297a3e582d66e2730aaa1c356c2aaaa00b0c268608ea23aeeeae522458c",
+      "member": "data_Q1_2026/2026-02-17.csv",
+      "rows": 339140,
+      "zip_crc32": 4056478557
+    },
+    {
+      "compressed_sha256": "046035152719f9372fe7acbca78c17775ed9e2ddfe9b2542e4055bbf1cb7d2e7",
+      "member": "data_Q1_2026/2026-02-18.csv",
+      "rows": 339245,
+      "zip_crc32": 1350025572
+    },
+    {
+      "compressed_sha256": "e55bd1a4b9dbda6180a83b91cc362014bf1389b15898490c82ef9c0031b5eec0",
+      "member": "data_Q1_2026/2026-02-19.csv",
+      "rows": 339165,
+      "zip_crc32": 4108064238
+    },
+    {
+      "compressed_sha256": "d630f7b202f637f11ad75e8092148d630baf20a0a2b70faf552aef2199435dea",
+      "member": "data_Q1_2026/2026-02-20.csv",
+      "rows": 338987,
+      "zip_crc32": 1936509473
+    },
+    {
+      "compressed_sha256": "11734460697907da5fb4a157b93d24a2d58ff47a98f47a761aaf79e91505bb47",
+      "member": "data_Q1_2026/2026-02-21.csv",
+      "rows": 339194,
+      "zip_crc32": 1538780623
+    },
+    {
+      "compressed_sha256": "576a3fad9a8378459c7e5f3827561462975e851d6a2eb173dd7f60fda292c6a9",
+      "member": "data_Q1_2026/2026-02-22.csv",
+      "rows": 339491,
+      "zip_crc32": 1574047363
+    },
+    {
+      "compressed_sha256": "99687753de10da047e8ae438d6c2dc955d20fabab7cbb1390707ca9bae0fa1f8",
+      "member": "data_Q1_2026/2026-02-23.csv",
+      "rows": 339606,
+      "zip_crc32": 2639976026
+    }
+  ]
+}

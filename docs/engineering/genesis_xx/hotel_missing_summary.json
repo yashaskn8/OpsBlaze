@@ -1,0 +1,22 @@
+{
+  "N": 96,
+  "completion_checks": 1152,
+  "completion_violations": 0,
+  "counts": {
+    "guard_set_correct": 12,
+    "guard_top_correct": 8,
+    "guard_wrong_nonempty": 12,
+    "inc_exact": 60,
+    "inc_top": 57,
+    "mid_exact": 28,
+    "mid_top": 16,
+    "point_exact": 29,
+    "point_top": 18,
+    "qualified_set": 49,
+    "qualified_top": 48
+  },
+  "independent_receipt_sha256": "48983914c884bbc15311bc9cb74deccf0f8b444ebd3fe2a316f6a3dede97e25b",
+  "predeclared_manifest_sha256": "748653e9fecd9b99be1cfec92f075fe76597e43028747002757dee3ed7b889a7",
+  "scope": "Synthetic robustness/partial-score guard; completions are independent stress tests and not exhaustive. Completion invariance is not causal truth.",
+  "source": "f8fe1917b085a1dc354010efa91e4e8bd6a928c81a14895fc030c53300191bdf"
+}

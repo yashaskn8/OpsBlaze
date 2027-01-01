@@ -1,0 +1,92 @@
+{
+  "scope": "EXPOSED_PAIRED_SIMULATION_REGRESSION_ONLY",
+  "candidate_sha256": "53874c1b7ddd330d44fbae7c5bd600f0339d800696ca96f08813b8cfda9d1b4a",
+  "groups": {
+    "downstream_memory": {
+      "XIX": {
+        "n": 80,
+        "exact": 43,
+        "tp": 398,
+        "fp": 43,
+        "fn": 2,
+        "f1": 0.9464922711058263,
+        "cpu_s": 9.92641030400012
+      },
+      "A": {
+        "n": 80,
+        "exact": 55,
+        "tp": 400,
+        "fp": 29,
+        "fn": 0,
+        "f1": 0.9650180940892642,
+        "cpu_s": 20.46778609599997
+      },
+      "D": {
+        "n": 80,
+        "exact": 55,
+        "tp": 400,
+        "fp": 25,
+        "fn": 0,
+        "f1": 0.9696969696969697,
+        "cpu_s": 51.42503691499997
+      },
+      "delta_vs_A": {
+        "fixed": 1,
+        "broken": 1,
+        "paired_interval_pp": [
+          -3.75,
+          3.75
+        ]
+      }
+    },
+    "state": {
+      "XIX": {
+        "n": 80,
+        "exact": 69,
+        "tp": 398,
+        "fp": 15,
+        "fn": 2,
+        "f1": 0.9790897908979089,
+        "cpu_s": 9.274034302000032
+      },
+      "A": {
+        "n": 80,
+        "exact": 65,
+        "tp": 398,
+        "fp": 25,
+        "fn": 2,
+        "f1": 0.9671931956257594,
+        "cpu_s": 19.180494278000012
+      },
+      "D": {
+        "n": 80,
+        "exact": 70,
+        "tp": 399,
+        "fp": 11,
+        "fn": 1,
+        "f1": 0.9851851851851852,
+        "cpu_s": 40.89611824500007
+      },
+      "delta_vs_A": {
+        "fixed": 5,
+        "broken": 0,
+        "paired_interval_pp": [
+          1.25,
+          12.5
+        ]
+      }
+    }
+  },
+  "inputs_sha256_partial": "cbf90fbc417aa27ba4e1d7da6fe01b2800056da681baa8215cf5edd778b603f4",
+  "outputs_sha256_partial": {
+    "XIX": "a22a67a0dfbb32aa8506ccb5c750cbdc55de10a2c828341b32bd6c8f125ee5a9",
+    "A": "2960cfd35d15d0aecb7a890476da41ba9a28192dcb55948e69545319b2cdced0",
+    "D": "3126ca40e7de09376369f100210411e2f35257825e98574a044e9f1681c1dd25"
+  },
+  "equivalence_check": {
+    "identical_within_1e-12": true,
+    "max_observation_diff": 4.440892098500626e-16,
+    "different_lag_sets": true
+  },
+  "complete": true
+}
