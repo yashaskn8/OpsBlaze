@@ -63,9 +63,27 @@ class TopologyHypothesis:
     latent_factor_groups: tuple[dict[str, Any], ...] = ()
     bidirected_edges: tuple[tuple[int, int], ...] = ()
     global_n_factors_bic: int = 0
+    graph_generation_truncated: bool = False
+    primary_admissible: bool = True
+    experimental_structure: bool = False
 
     def to_summary(self) -> dict[str, Any]:
+        # Every fixed arrow must be compelled in the observational class.
+        # A covered reversal of a fixed arrow witnesses an excluded equivalent
+        # DAG. Closure under all covered reversals suffices for a fixed DAG
+        # skeleton and its unshielded colliders, never for hidden structures.
+        full_class = self.primary_admissible and not self.graph_generation_truncated and bool(self.competing_graphs)
+        for graph in self.competing_graphs:
+            parents: dict[int, set[int]] = {}
+            for u, v in graph:
+                parents.setdefault(v, set()).add(u)
+            if any(parents.get(u, set()) == parents[v] - {u} for u, v in self.cpdag_directed):
+                full_class = False
+                break
         return {
+            "full_equivalence_class_coverage": full_class,
+            "primary_admissible": self.primary_admissible,
+            "experimental_structure": self.experimental_structure,
             "graph_hypothesis": self.graph_hypothesis,
             "declared_edge_count": len(self.declared_edges),
             "selected_edge_count": len(self.selected_edges),
@@ -79,6 +97,13 @@ class TopologyHypothesis:
             "lagged_edges": [list(e) for e in self.lagged_edges],
             "contemporaneous_edges": [list(e) for e in self.contemporaneous_edges],
             "competing_graph_count": len(self.competing_graphs),
+            "graph_generation_truncated": self.graph_generation_truncated,
+            "admissible_graph_count_lower": max(0, len(self.competing_graphs) - int(not self.primary_admissible)),
+            "admissible_graph_count_upper": (
+                len(self.competing_graphs) if not self.graph_generation_truncated else
+                1 << len(self.cpdag_undirected) if len(self.cpdag_undirected) <= 62 else None
+            ),
+            "admissibility_scope": "fixed_skeleton_arrows_and_unshielded_colliders",
             "competing_graphs": [[list(e) for e in g] for g in self.competing_graphs],
             "feedback_pairs": [list(e) for e in self.feedback_pairs],
             "normal_confounded_pairs": [{"a": a, "b": b, "resid_corr": round(r, 4)} for a, b, r in self.normal_confounded_pairs],
@@ -141,10 +166,10 @@ def _fast_med_mad_t(x: np.ndarray) -> tuple[float, float]:
     if n == 0:
         return 0.0, 0.0
     h = n >> 1
-    p = np.partition(x, h)
+    p = np.partition(x, h if n & 1 else (h - 1, h))
     med = float(p[h]) if (n & 1) else 0.5 * (float(p[h - 1]) + float(p[h]))
     ad = np.abs(x - med)
-    p2 = np.partition(ad, h)
+    p2 = np.partition(ad, h if n & 1 else (h - 1, h))
     mad = float(p2[h]) if (n & 1) else 0.5 * (float(p2[h - 1]) + float(p2[h]))
     return med, mad * 1.4826
 
@@ -305,6 +330,7 @@ def _pc_stable_cpdag(
     *,
     alpha_z: float = 3.0,
     max_k: int = 3,
+    experimental_structure: bool = False,
 ) -> tuple[list[set[int]], set[tuple[int, int]], set[tuple[int, int]], float, dict[tuple[int, int], float]]:
     """Order-independent PC-stable skeleton + exact BIC-collider v-structures + Meek R1-R3."""
     d = R.shape[0]
@@ -338,14 +364,18 @@ def _pc_stable_cpdag(
                 ni = [u for u in snap[i] if u != j]
                 nj = [u for u in snap[j] if u != i]
                 found: tuple[int, ...] | None = None
+                seen: set[tuple[int, ...]] = set()
                 for nbrs in (ni, nj):
                     if len(nbrs) < k:
                         continue
                     if len(nbrs) > max_nbrs:
                         nbrs = sorted(nbrs, key=lambda u: -max(abs(R[i, u]), abs(R[j, u])))[:max_nbrs]
                     for cond in combinations(nbrs, k):
+                        if cond in seen:
+                            continue
+                        seen.add(cond)
                         fz = _fisher_z(_pcorr(R, i, j, cond), n_eff, k)
-                        thr = 2.0 if is_decl else alpha_z
+                        thr = (1.65 if experimental_structure else 2.0) if is_decl else alpha_z
                         if abs(fz) <= thr:
                             # Genesis XVII collider-parent faithfulness guard: a declared common child w
                             # ((i, w) and (j, w) both declared) cannot prune a strongly marginally correlated
@@ -356,8 +386,7 @@ def _pc_stable_cpdag(
                                 continue
                             if is_decl:
                                 # Protect declared edges from false pruning: compare 1-df/2-df
-                                # Student-t BIC gains individually (avoids +3*log(n) penalty) and
-                                # require weak support in both halves of normal history.
+                                # Student-t BIC gains individually (avoids +3*log(n) penalty).
                                 cl = list(cond)
                                 cols_base = [np.ones(len(zw), dtype=float)] + [zw[:, c] for c in cl]
                                 X_base = np.column_stack(cols_base)
@@ -385,7 +414,7 @@ def _pc_stable_cpdag(
                                             )
                                             if gl > best_gain:
                                                 best_gain = gl
-                                if best_gain > -0.5:
+                                if best_gain > (-2.5 if experimental_structure else -0.5):
                                     continue
                             found = cond
                             break
@@ -567,6 +596,50 @@ def _initial_acyclic_extension(
     return edges
 
 
+def _dag_extensions(
+    d: int, fixed: set[tuple[int, int]], undirected: set[tuple[int, int]],
+    preferred: set[tuple[int, int]], limit: int,
+) -> tuple[list[tuple[tuple[int, int], ...]], bool]:
+    """Complete a fixed skeleton without cycles or new unshielded colliders.
+
+    The preferred orientation changes search order only. Inspect one more
+    completion to distinguish an exact fit at the cap from a truncated search.
+    """
+    neighbors = [set() for _ in range(d)]
+    parents = [set() for _ in range(d)]
+    for u, v in fixed | undirected:
+        neighbors[u].add(v)
+        neighbors[v].add(u)
+    for u, v in fixed:
+        parents[v].add(u)
+    order = sorted(undirected)
+    stack = [(0, fixed, parents)]
+    generated = []
+    visits = 0
+    while stack:
+        k, edges, pa = stack.pop()
+        visits += 1
+        if visits > 512:
+            return generated, True
+        if k == len(order):
+            if len(generated) == limit:
+                return generated, True
+            generated.append(tuple(sorted(edges)))
+            continue
+        a, b = order[k]
+        if (b, a) in preferred:
+            a, b = b, a
+        for u, v in ((b, a), (a, b)):
+            if not pa[v].issubset(neighbors[u]):
+                continue
+            candidate = edges | {(u, v)}
+            if _is_acyclic(d, candidate):
+                next_pa = pa.copy()
+                next_pa[v] = pa[v] | {u}
+                stack.append((k + 1, candidate, next_pa))
+    return generated, False
+
+
 def _orient_cpdag_and_enumerate(
     d: int,
     fit_z: np.ndarray,
@@ -575,92 +648,81 @@ def _orient_cpdag_and_enumerate(
     undir: set[tuple[int, int]],
     decl_set: set[tuple[int, int]],
     *,
+    scale: np.ndarray,
     auto_max: float,
     pi_decl: float,
     max_competing_graphs: int = 8,
-) -> tuple[set[tuple[int, int]], list[tuple[tuple[int, int], ...]], list[tuple[int, int]], bool]:
-    u_list = sorted(undir)
-    base_edges = _initial_acyclic_extension(d, directed, u_list, decl_set)
-    competing: list[tuple[tuple[int, int], ...]] = [tuple(sorted(base_edges))]
-    if not u_list:
-        return base_edges, competing, [], False
-    if obs_z is None or obs_z.shape[0] < 4:
-        return base_edges, competing, list(u_list), False
+    experimental_structure: bool = False,
+) -> tuple[set[tuple[int, int]], list[tuple[tuple[int, int], ...]], list[tuple[int, int]], bool, bool, bool]:
+    """Keep XVII's local orientation unless the experimental ranker is requested."""
+    use_obs = bool(undir) and obs_z is not None and len(obs_z) >= 4
+    if not undir:
+        return directed, [tuple(sorted(directed))], [], False, False, True
+    # Gaussian conditional variance gives a small-sample tie breaker when
+    # sensor scales are comparable. Inflate the prior for heterogeneous units.
+    if experimental_structure:
+        cov = np.cov(fit_z * scale, rowvar=False)
+        regular = cov + np.diag(np.maximum(np.diag(cov), 1e-8) * 1e-6)
+        target = float(np.linalg.slogdet(regular)[1]) / d
+        spread = float(np.std(np.log(np.diag(regular))))
+        width = max(0.25, spread * 0.6)
+    prior = max(0.0, min(2.4, math.log(pi_decl / (1 - pi_decl))))
+    costs: dict[tuple[int, tuple[int, ...]], float] = {}
 
-    use_lag = auto_max >= 0.25
-    prior_odds = max(0.0, min(2.4, math.log(max(pi_decl, 1e-4) / max(1.0 - pi_decl, 1e-4))))
-    edges = set(base_edges)
-    pa: dict[int, list[int]] = {j: [u for u, v in edges if v == j] for j in range(d)}
-    _z_cache: dict[tuple[int, tuple[int, ...]], float] = {}
+    def cost(v: int, parents: set[int]) -> float:
+        key = v, tuple(sorted(parents))
+        if key not in costs:
+            ps = list(key[1])
+            value = 0.0
+            if experimental_structure:
+                conditional = regular[v, v]
+                if ps:
+                    cross = regular[ps, v]
+                    conditional -= cross @ np.linalg.solve(regular[np.ix_(ps, ps)], cross)
+                deviation = (math.log(max(float(conditional), 1e-12)) - target) / width
+                value = min(6.0, 0.5 * deviation**2)
+            if use_obs and obs_z is not None:
+                z = _node_shift_z(fit_z, obs_z, v, ps, auto_max >= 0.25)
+                value += _sparse_shift_nll([z])
+            costs[key] = value + prior * sum((v, u) in decl_set for u in parents)
+        return costs[key]
 
-    def _zs_cached(node: int, pa_l: list[int]) -> float:
-        key = (node, tuple(sorted(pa_l)))
-        val = _z_cache.get(key)
-        if val is None:
-            val = _node_shift_z(fit_z, obs_z, node, pa_l, use_lag)
-            _z_cache[key] = val
-        return val
-
-    zs = [_zs_cached(j, pa[j]) for j in range(d)]
-
-    for _ in range(3):
+    # Local improvements provide a preferred search order when the bound binds.
+    preferred = _initial_acyclic_extension(d, directed, sorted(undir), decl_set)
+    pa = [{u for u, v in preferred if v == j} for j in range(d)]
+    for _ in range(3 if use_obs or experimental_structure else 0):
         moved = False
-        for a, b in u_list:
-            if (a, b) in edges:
-                cur, rev = (a, b), (b, a)
-            elif (b, a) in edges:
-                cur, rev = (b, a), (a, b)
-            else:
+        for a, b in sorted(undir):
+            u, v = (a, b) if (a, b) in preferred else (b, a)
+            alt_u, alt_v = pa[u] | {v}, pa[v] - {u}
+            # XVII penalizes reversing an undeclared edge by half a log unit.
+            margin = 0.5 if not experimental_structure and (u, v) not in decl_set and (v, u) not in decl_set else 0.0
+            if cost(u, alt_u) + cost(v, alt_v) + margin >= cost(u, pa[u]) + cost(v, pa[v]):
                 continue
-            cand = (edges - {cur}) | {rev}
-            if not _is_acyclic(d, cand):
-                continue
-            u, v = cur
-            pa_u_n = [*pa[u], v]
-            pa_v_n = [p for p in pa[v] if p != u]
-            zu_n = _zs_cached(u, pa_u_n)
-            zv_n = _zs_cached(v, pa_v_n)
-            old_c = _sparse_shift_nll([zs[u], zs[v]])
-            new_c = _sparse_shift_nll([zu_n, zv_n])
-            margin = prior_odds if cur in decl_set else (-prior_odds if rev in decl_set else 0.5)
-            if new_c + margin < old_c:
-                edges = cand
-                pa[u], pa[v] = pa_u_n, pa_v_n
-                zs[u], zs[v] = zu_n, zv_n
+            proposal = (preferred - {(u, v)}) | {(v, u)}
+            if _is_acyclic(d, proposal):
+                preferred, pa[u], pa[v] = proposal, alt_u, alt_v
                 moved = True
         if not moved:
             break
 
-    sel_tup = tuple(sorted(edges))
-    if sel_tup not in competing:
-        competing.insert(0, sel_tup)
+    graphs, truncated = _dag_extensions(d, directed, undir, preferred, max_competing_graphs)
+    point = tuple(sorted(preferred))
+    if not graphs or (not experimental_structure and point not in graphs):
+        # An incumbent point estimate can create an unshielded collider.
+        # Preserve localization without certifying that incompatible graph.
+        return preferred, [point, *graphs[:max_competing_graphs - 1]], sorted(undir), use_obs, True, False
 
-    # Identify genuinely ambiguous undirected edges & enumerate Markov-equivalent alternatives.
-    ambiguous: list[tuple[int, int]] = []
-    for a, b in u_list:
-        if (a, b) in edges:
-            cur, rev = (a, b), (b, a)
-        elif (b, a) in edges:
-            cur, rev = (b, a), (a, b)
-        else:
-            continue
-        cand = (edges - {cur}) | {rev}
-        if not _is_acyclic(d, cand):
-            continue
-        u, v = cur
-        pa_u_n = [*pa[u], v]
-        pa_v_n = [p for p in pa[v] if p != u]
-        zu_n = _node_shift_z(fit_z, obs_z, u, pa_u_n, use_lag)
-        zv_n = _node_shift_z(fit_z, obs_z, v, pa_v_n, use_lag)
-        delta = abs(_sparse_shift_nll([zu_n, zv_n]) - _sparse_shift_nll([zs[u], zs[v]]))
-        if delta < 1.5:
-            ambiguous.append((a, b))
-            if len(competing) < max_competing_graphs:
-                ct = tuple(sorted(cand))
-                if ct not in competing:
-                    competing.append(ct)
+    def graph_cost(graph: tuple[tuple[int, int], ...]) -> float:
+        return sum(cost(j, {u for u, v in graph if v == j}) for j in range(d))
 
-    return edges, competing, ambiguous, True
+    if experimental_structure:
+        graphs.sort(key=graph_cost)
+    ambiguous = [
+        (u, v) for u, v in sorted(undir)
+        if truncated or any(((u, v) in graph) != ((u, v) in graphs[0]) for graph in graphs[1:])
+    ]
+    return set(graphs[0]), graphs, ambiguous, use_obs, truncated, True
 
 
 def infer_topology_hypotheses(
@@ -675,6 +737,7 @@ def infer_topology_hypotheses(
     allow_reorient_weak: bool = True,
     orientation_split: bool = False,
     max_competing_graphs: int = 8,
+    experimental_structure: bool = False,
 ) -> TopologyHypothesis:
     """Infer CPDAG, adaptive multi-lag edges, latent factors, competing DAGs, and selected DAG.
 
@@ -685,12 +748,19 @@ def infer_topology_hypotheses(
     - Optional incident-window Cauchy-slab Markov-equivalence breaking (`orientation_split`).
     """
     n, d = fit.shape
+    if type(experimental_structure) is not bool:
+        raise ValueError("experimental_structure must be boolean")
+    if type(max_competing_graphs) is not int or not 1 <= max_competing_graphs <= 8:
+        raise ValueError("max_competing_graphs must be an integer in [1, 8]")
     declared = set(declared_edges)
+    if any(u == v or not 0 <= u < d or not 0 <= v < d for u, v in declared):
+        raise ValueError("invalid declared topology edge")
     if n < 32 or d < 2:
         de = tuple(sorted(declared))
         return TopologyHypothesis(
             de, de, (), (), (), (), {e: 0.5 for e in de}, "declared",
-            competing_graphs=(de,), contemporaneous_edges=de,
+            competing_graphs=(de,), contemporaneous_edges=de, graph_generation_truncated=True,
+            primary_admissible=False, experimental_structure=experimental_structure,
         )
 
     _med, scale, fit_z, zw, data_use_v1, R_v1, _lag_v1, _fb_v1, auto_max = _analyze_normal_history(fit)
@@ -720,6 +790,7 @@ def infer_topology_hypotheses(
 
     adj, directed, undir, pi_decl, pair_strength = _pc_stable_cpdag(
         zw, R, len(data_use), lag_edges, feedback_pairs, declared, alpha_z=alpha_z, max_k=max_k,
+        experimental_structure=experimental_structure,
     )
 
     obs_use: np.ndarray | None = None
@@ -732,13 +803,25 @@ def infer_topology_hypotheses(
         else:
             obs_use = obs_z_full
 
-    selected, competing, ambiguous, used_obs = _orient_cpdag_and_enumerate(
+    selected, competing, ambiguous, used_obs, truncated, admissible = _orient_cpdag_and_enumerate(
         d, fit_z, obs_use, directed, undir, declared,
-        auto_max=auto_eff, pi_decl=pi_decl, max_competing_graphs=max_competing_graphs,
+        scale=scale, auto_max=auto_eff, pi_decl=pi_decl, max_competing_graphs=max_competing_graphs,
+        experimental_structure=experimental_structure,
     )
 
-    # Genesis XVI: Joint clique EM factor + vanishing tetrad + MP residual latent discovery!
+    # Preserve ambiguous group hypotheses when a complete declared triangle
+    # also explains the clique. Such a triangle alone does not justify emitting
+    # bidirected links in addition to its supported directed dependencies.
     lat_res = discover_normal_latent_factors(data_use, adj, selected)
+    bidirected: set[tuple[int, int]] = set()
+    for group in lat_res.latent_factor_groups:
+        links = list(combinations(sorted(group.nodes), 2))
+        if experimental_structure and group.confounder_status == "EQUIV_CLIQUE_OR_LATENT" and all(
+            edge in declared and edge in selected or edge[::-1] in declared and edge[::-1] in selected
+            for edge in links
+        ):
+            continue
+        bidirected.update(links)
     norm_pairs = lat_res.normal_confounded_pairs
     norm_excess = lat_res.normal_latent_eigen_excess
 
@@ -766,6 +849,8 @@ def infer_topology_hypotheses(
         hyp = "augmented"
     elif reoriented:
         hyp = "reoriented"
+    elif weak_decl:
+        hyp = "pruned"
     else:
         hyp = "declared"
 
@@ -783,6 +868,9 @@ def infer_topology_hypotheses(
         lagged_edges=tuple(sorted(lag_edges & selected)),
         contemporaneous_edges=contemp,
         competing_graphs=tuple(competing),
+        graph_generation_truncated=truncated,
+        primary_admissible=admissible,
+        experimental_structure=experimental_structure,
         feedback_pairs=tuple(sorted(feedback_pairs)),
         normal_confounded_pairs=norm_pairs,
         normal_latent_eigen_excess=norm_excess,
@@ -793,6 +881,6 @@ def infer_topology_hypotheses(
         edge_lags={e: ml.edge_lags[e] for e in sorted(lag_edges & selected) if e in ml.edge_lags},
         nonlinear_lagged_edges=ml.nonlinear_lagged_edges,
         latent_factor_groups=tuple(g.to_dict() for g in lat_res.latent_factor_groups),
-        bidirected_edges=lat_res.bidirected_edges,
+        bidirected_edges=tuple(sorted(bidirected)),
         global_n_factors_bic=lat_res.global_n_factors_bic,
     )

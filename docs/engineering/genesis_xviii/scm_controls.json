@@ -1,0 +1,850 @@
+{
+  "baseline_revisions": {
+    "g15": "1c595a8f821e9a01c33c80bcc34dc643588b95e3",
+    "g16": "bbee514ab7866b70ac61e859856ac43215545a7a",
+    "g17": "5888555fa391dfef2f633d3b2a5f58902e594376"
+  },
+  "classification": "EXPOSED_REGRESSION_ONLY",
+  "historical": {
+    "g17": {
+      "collective": {
+        "dual_k2": {
+          "exact_set": 26,
+          "f1": 0.9739,
+          "n": 28,
+          "precision": 0.9492,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "null_k0": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 0.0,
+          "recall": 0.0,
+          "shared_false_cert": 0
+        },
+        "quintuple_k5": {
+          "exact_set": 27,
+          "f1": 0.9964,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 0.9929,
+          "shared_false_cert": 0
+        },
+        "shared_const_k2": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "shared_noisy_k3": {
+          "exact_set": 27,
+          "f1": 0.9941,
+          "n": 28,
+          "precision": 0.9882,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "single_k1": {
+          "exact_set": 26,
+          "f1": 0.9655,
+          "n": 28,
+          "precision": 0.9333,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "triple_k3": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        }
+      },
+      "latent": {
+        "3node_confounder": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "4node_latent_factor": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        },
+        "5node_latent_factor": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        },
+        "null_clean_chain": {
+          "any_factor_group": 0,
+          "bidirected_emitted": 0,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 0,
+          "flagged": 0,
+          "is_null": true,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "null_dag_triangle": {
+          "any_factor_group": 1,
+          "bidirected_emitted": 1,
+          "exact_ci95": [
+            0.728,
+            0.9629
+          ],
+          "exact_group_match": 0,
+          "flagged": 3,
+          "is_null": true,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "two_simult_4node": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        }
+      }
+    },
+    "g18": {
+      "collective": {
+        "dual_k2": {
+          "exact_set": 26,
+          "f1": 0.9739,
+          "n": 28,
+          "precision": 0.9492,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "null_k0": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 0.0,
+          "recall": 0.0,
+          "shared_false_cert": 0
+        },
+        "quintuple_k5": {
+          "exact_set": 27,
+          "f1": 0.9964,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 0.9929,
+          "shared_false_cert": 0
+        },
+        "shared_const_k2": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "shared_noisy_k3": {
+          "exact_set": 27,
+          "f1": 0.9941,
+          "n": 28,
+          "precision": 0.9882,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "single_k1": {
+          "exact_set": 26,
+          "f1": 0.9655,
+          "n": 28,
+          "precision": 0.9333,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "triple_k3": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        }
+      },
+      "latent": {
+        "3node_confounder": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "4node_latent_factor": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        },
+        "5node_latent_factor": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        },
+        "null_clean_chain": {
+          "any_factor_group": 0,
+          "bidirected_emitted": 0,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 0,
+          "flagged": 0,
+          "is_null": true,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "null_dag_triangle": {
+          "any_factor_group": 1,
+          "bidirected_emitted": 0,
+          "exact_ci95": [
+            0.7735,
+            0.9802
+          ],
+          "exact_group_match": 0,
+          "flagged": 2,
+          "is_null": true,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "two_simult_4node": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        }
+      }
+    },
+    "unchanged_temporal": {
+      "feedback": {
+        "fb_ok": 24,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag1": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag2": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag2_irregular_ts": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag2_missing_10pct": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag2_nonlinear_sq": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag3": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag5": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "mixed_1_2_4": {
+        "fb_ok": 0,
+        "fp": 2,
+        "hit": 24,
+        "n": 24
+      },
+      "null_iid": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      }
+    }
+  },
+  "latent_new": {
+    "cancellation": {
+      "g17": {
+        "any_group": 0,
+        "bidirected_cases": 0,
+        "exact_groups": 28,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 8
+      },
+      "g18": {
+        "any_group": 0,
+        "bidirected_cases": 0,
+        "exact_groups": 28,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 8
+      }
+    },
+    "changing": {
+      "g17": {
+        "any_group": 0,
+        "bidirected_cases": 0,
+        "exact_groups": 0,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 0
+      },
+      "g18": {
+        "any_group": 0,
+        "bidirected_cases": 0,
+        "exact_groups": 0,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 0
+      }
+    },
+    "correlated": {
+      "g17": {
+        "any_group": 28,
+        "bidirected_cases": 28,
+        "exact_groups": 28,
+        "likely": 28,
+        "n": 28,
+        "nonadjacent_flags": 28
+      },
+      "g18": {
+        "any_group": 28,
+        "bidirected_cases": 28,
+        "exact_groups": 28,
+        "likely": 28,
+        "n": 28,
+        "nonadjacent_flags": 28
+      }
+    },
+    "nonlinear": {
+      "g17": {
+        "any_group": 28,
+        "bidirected_cases": 28,
+        "exact_groups": 27,
+        "likely": 28,
+        "n": 28,
+        "nonadjacent_flags": 4
+      },
+      "g18": {
+        "any_group": 28,
+        "bidirected_cases": 28,
+        "exact_groups": 27,
+        "likely": 28,
+        "n": 28,
+        "nonadjacent_flags": 1
+      }
+    },
+    "overlap": {
+      "g17": {
+        "any_group": 28,
+        "bidirected_cases": 28,
+        "exact_groups": 0,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 15
+      },
+      "g18": {
+        "any_group": 28,
+        "bidirected_cases": 28,
+        "exact_groups": 0,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 21
+      }
+    },
+    "triangle": {
+      "g17": {
+        "any_group": 11,
+        "bidirected_cases": 11,
+        "exact_groups": 17,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 0
+      },
+      "g18": {
+        "any_group": 11,
+        "bidirected_cases": 0,
+        "exact_groups": 17,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 0
+      }
+    },
+    "weak": {
+      "g17": {
+        "any_group": 0,
+        "bidirected_cases": 0,
+        "exact_groups": 0,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 4
+      },
+      "g18": {
+        "any_group": 0,
+        "bidirected_cases": 0,
+        "exact_groups": 0,
+        "likely": 0,
+        "n": 28,
+        "nonadjacent_flags": 0
+      }
+    }
+  },
+  "population": "controls",
+  "replication": {
+    "g17": {
+      "collective": {
+        "dual_k2": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "null_k0": {
+          "exact_set": 26,
+          "f1": 0.0,
+          "n": 28,
+          "precision": 0.0,
+          "recall": 0.0,
+          "shared_false_cert": 0
+        },
+        "quintuple_k5": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "shared_const_k2": {
+          "exact_set": 27,
+          "f1": 0.9912,
+          "n": 28,
+          "precision": 0.9825,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "shared_noisy_k3": {
+          "exact_set": 26,
+          "f1": 0.9881,
+          "n": 28,
+          "precision": 0.9881,
+          "recall": 0.9881,
+          "shared_false_cert": 0
+        },
+        "single_k1": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "triple_k3": {
+          "exact_set": 27,
+          "f1": 0.9941,
+          "n": 28,
+          "precision": 0.9882,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        }
+      },
+      "latent": {
+        "3node_confounder": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "4node_latent_factor": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        },
+        "5node_latent_factor": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        },
+        "null_clean_chain": {
+          "any_factor_group": 0,
+          "bidirected_emitted": 0,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 0,
+          "flagged": 0,
+          "is_null": true,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "null_dag_triangle": {
+          "any_factor_group": 1,
+          "bidirected_emitted": 1,
+          "exact_ci95": [
+            0.728,
+            0.9629
+          ],
+          "exact_group_match": 0,
+          "flagged": 3,
+          "is_null": true,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "two_simult_4node": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        }
+      }
+    },
+    "g18": {
+      "collective": {
+        "dual_k2": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "null_k0": {
+          "exact_set": 26,
+          "f1": 0.0,
+          "n": 28,
+          "precision": 0.0,
+          "recall": 0.0,
+          "shared_false_cert": 0
+        },
+        "quintuple_k5": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "shared_const_k2": {
+          "exact_set": 27,
+          "f1": 0.9912,
+          "n": 28,
+          "precision": 0.9825,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "shared_noisy_k3": {
+          "exact_set": 26,
+          "f1": 0.9881,
+          "n": 28,
+          "precision": 0.9881,
+          "recall": 0.9881,
+          "shared_false_cert": 0
+        },
+        "single_k1": {
+          "exact_set": 28,
+          "f1": 1.0,
+          "n": 28,
+          "precision": 1.0,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        },
+        "triple_k3": {
+          "exact_set": 27,
+          "f1": 0.9941,
+          "n": 28,
+          "precision": 0.9882,
+          "recall": 1.0,
+          "shared_false_cert": 0
+        }
+      },
+      "latent": {
+        "3node_confounder": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "4node_latent_factor": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        },
+        "5node_latent_factor": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        },
+        "null_clean_chain": {
+          "any_factor_group": 0,
+          "bidirected_emitted": 0,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 0,
+          "flagged": 0,
+          "is_null": true,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "null_dag_triangle": {
+          "any_factor_group": 1,
+          "bidirected_emitted": 0,
+          "exact_ci95": [
+            0.7735,
+            0.9802
+          ],
+          "exact_group_match": 0,
+          "flagged": 2,
+          "is_null": true,
+          "likely_latent_factor": 0,
+          "n": 28
+        },
+        "two_simult_4node": {
+          "any_factor_group": 28,
+          "bidirected_emitted": 28,
+          "exact_ci95": [
+            0.8794,
+            1.0
+          ],
+          "exact_group_match": 28,
+          "flagged": 28,
+          "is_null": false,
+          "likely_latent_factor": 28,
+          "n": 28
+        }
+      }
+    },
+    "unchanged_temporal": {
+      "feedback": {
+        "fb_ok": 24,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag1": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag2": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag2_irregular_ts": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag2_missing_10pct": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag2_nonlinear_sq": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag3": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "lag5": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "mixed_1_2_4": {
+        "fb_ok": 0,
+        "fp": 0,
+        "hit": 24,
+        "n": 24
+      },
+      "null_iid": {
+        "fb_ok": 0,
+        "fp": 1,
+        "hit": 24,
+        "n": 24
+      }
+    }
+  },
+  "sources": {
+    "scm_protocol.md": "3b3ff351746628db097d721efc48fb09ac0d9fa669c131aea881f9e82c023291",
+    "scm_solver.py": "ef03cb1dd3dfbad4303908bc25a6687ee90b9acdb766602888ba18086d59bc7f",
+    "topology_inference.py": "cb2fdf47532d349ce8d5d1c6be50e767bcea693ba6576c3d87d0e1d60907428d"
+  },
+  "temporal_new": {
+    "fork_2_5": {
+      "exact_edges_and_lags": 0,
+      "extra_edges_and_lags": 29,
+      "missed_edges_and_lags": 0,
+      "n": 28
+    },
+    "merge_1_4": {
+      "exact_edges_and_lags": 28,
+      "extra_edges_and_lags": 0,
+      "missed_edges_and_lags": 0,
+      "n": 28
+    },
+    "serial_near_null": {
+      "exact_edges_and_lags": 28,
+      "extra_edges_and_lags": 0,
+      "missed_edges_and_lags": 0,
+      "n": 28
+    }
+  }
+}

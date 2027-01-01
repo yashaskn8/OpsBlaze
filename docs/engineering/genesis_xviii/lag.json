@@ -1,0 +1,226 @@
+{
+  "columns": [
+    "exact",
+    "extra",
+    "missed"
+  ],
+  "results": {
+    "fork": {
+      "n": 80,
+      "counts": {
+        "g17": [
+          0,
+          80,
+          0
+        ],
+        "full_var": [
+          80,
+          0,
+          0
+        ],
+        "conditioned": [
+          78,
+          2,
+          0
+        ]
+      },
+      "gain_ci95_vs_g17_and_var": [
+        [
+          0.9375,
+          -0.0625
+        ],
+        [
+          1.0,
+          0.0
+        ]
+      ]
+    },
+    "all": {
+      "n": 480,
+      "counts": {
+        "g17": [
+          257,
+          191,
+          32
+        ],
+        "full_var": [
+          416,
+          3,
+          89
+        ],
+        "conditioned": [
+          411,
+          37,
+          32
+        ]
+      },
+      "gain_ci95_vs_g17_and_var": [
+        [
+          0.28125,
+          -0.05625
+        ],
+        [
+          0.3625,
+          0.03542
+        ]
+      ]
+    },
+    "direct_and_common": {
+      "n": 80,
+      "counts": {
+        "g17": [
+          48,
+          0,
+          32
+        ],
+        "full_var": [
+          78,
+          2,
+          0
+        ],
+        "conditioned": [
+          48,
+          0,
+          32
+        ]
+      },
+      "gain_ci95_vs_g17_and_var": [
+        [
+          0.0,
+          -0.4875
+        ],
+        [
+          0.0,
+          -0.275
+        ]
+      ]
+    },
+    "missing": {
+      "n": 80,
+      "counts": {
+        "g17": [
+          4,
+          76,
+          0
+        ],
+        "full_var": [
+          18,
+          1,
+          89
+        ],
+        "conditioned": [
+          80,
+          0,
+          0
+        ]
+      },
+      "gain_ci95_vs_g17_and_var": [
+        [
+          0.9,
+          0.675
+        ],
+        [
+          0.9875,
+          0.8625
+        ]
+      ]
+    },
+    "chain": {
+      "n": 80,
+      "counts": {
+        "g17": [
+          46,
+          34,
+          0
+        ],
+        "full_var": [
+          80,
+          0,
+          0
+        ],
+        "conditioned": [
+          46,
+          34,
+          0
+        ]
+      },
+      "gain_ci95_vs_g17_and_var": [
+        [
+          0.0,
+          -0.5375
+        ],
+        [
+          0.0,
+          -0.325
+        ]
+      ]
+    },
+    "parents": {
+      "n": 80,
+      "counts": {
+        "g17": [
+          79,
+          1,
+          0
+        ],
+        "full_var": [
+          80,
+          0,
+          0
+        ],
+        "conditioned": [
+          79,
+          1,
+          0
+        ]
+      },
+      "gain_ci95_vs_g17_and_var": [
+        [
+          0.0,
+          -0.0375
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    },
+    "serial_null": {
+      "n": 80,
+      "counts": {
+        "g17": [
+          80,
+          0,
+          0
+        ],
+        "full_var": [
+          80,
+          0,
+          0
+        ],
+        "conditioned": [
+          80,
+          0,
+          0
+        ]
+      },
+      "gain_ci95_vs_g17_and_var": [
+        [
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0
+        ]
+      ]
+    }
+  },
+  "cpu_s": {
+    "discovery": 3.921875,
+    "additional_conditioning": 0.046875,
+    "full_var": 0.421875
+  },
+  "inputs_sha256": "9ef4f3be4af6face396b7a05f249f2c0c64ba81cf6f539d3427889d6af5fc5fa",
+  "predictions_sha256": "af88737ddcbf65d7b15cf0457b126f28c7f81c3c8bf4ef3365f7426a57f60424"
+}

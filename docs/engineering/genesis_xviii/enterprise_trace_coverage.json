@@ -1,0 +1,24 @@
+{
+  "coverage": {
+    "node": {
+      "any": 4,
+      "n": 20,
+      "phase_support": 1
+    },
+    "pod": {
+      "any": 19,
+      "n": 19,
+      "phase_support": 6
+    },
+    "service": {
+      "any": 0,
+      "n": 12,
+      "phase_support": 0
+    }
+  },
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "partitions": 11,
+  "records": 6369334,
+  "seconds": 34.37,
+  "unit": "incident. Exact CMDB identity at sampled one-second bins. 5 records each phase for phase support."
+}

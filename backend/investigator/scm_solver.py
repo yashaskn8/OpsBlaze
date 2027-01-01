@@ -23,8 +23,9 @@ Mathematical basis:
 
 from __future__ import annotations
 
+import hashlib
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from graphlib import CycleError, TopologicalSorter
 from statistics import NormalDist
 from typing import Any, Literal
@@ -61,6 +62,10 @@ class FittedSCM:
     ensemble_models: tuple[tuple[tuple[SCMNodeModel, float], ...], ...]
     best_models: tuple[SCMNodeModel, ...]
     is_simple: bool
+    extended_bases: bool = False
+    experimental_structure: bool = False
+    history_digest: bytes = field(default=b"", repr=False)
+    normal_parent_models: dict = field(default_factory=dict, repr=False, compare=False)
 
 
 @dataclass(frozen=True)
@@ -137,10 +142,10 @@ def _fast_med_mad(x: np.ndarray) -> tuple[float, float]:
     if n == 0:
         return 0.0, 0.0
     h = n >> 1
-    part = np.partition(x, h)
+    part = np.partition(x, h if n & 1 else (h - 1, h))
     med = float(part[h]) if (n & 1) else 0.5 * (float(part[h - 1]) + float(part[h]))
     ad = np.abs(x - med)
-    part2 = np.partition(ad, h)
+    part2 = np.partition(ad, h if n & 1 else (h - 1, h))
     mad = float(part2[h]) if (n & 1) else 0.5 * (float(part2[h - 1]) + float(part2[h]))
     return med, mad * 1.4826
 
@@ -148,18 +153,20 @@ def _fast_med_mad(x: np.ndarray) -> tuple[float, float]:
 def _fast_median_axis1(a: np.ndarray) -> np.ndarray:
     n = a.shape[1]
     h = n >> 1
-    p = np.partition(a, h, axis=1)
+    p = np.partition(a, h if n & 1 else (h - 1, h), axis=1)
     return p[:, h] if (n & 1) else 0.5 * (p[:, h - 1] + p[:, h])
 
 
-def _huber_irls(D: np.ndarray, y: np.ndarray, ridge: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+def _huber_irls(
+    D: np.ndarray, y: np.ndarray, ridge: float, *, early_stop: bool = False,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     p = D.shape[1]
     reg = np.eye(p, dtype=float) * ridge
     reg[0, 0] = 0.0
     w = np.ones(len(y), dtype=float)
     beta = np.zeros(p, dtype=float)
     resid = y.copy()
-    for _ in range(4):
+    for it_i in range(4):
         Dw = D.T * w
         gram = Dw @ D + reg
         beta = np.linalg.solve(gram, Dw @ y)
@@ -167,7 +174,14 @@ def _huber_irls(D: np.ndarray, y: np.ndarray, ridge: float) -> tuple[np.ndarray,
         _, mad = _fast_med_mad(resid)
         scale = max(mad, 1e-4)
         ae = np.abs(resid)
-        w = np.where(ae <= 2.0 * scale, 1.0, (2.0 * scale) / np.maximum(ae, 1e-8))
+        w_new = np.where(ae <= 2.0 * scale, 1.0, (2.0 * scale) / np.maximum(ae, 1e-8))
+        if early_stop and it_i == 0 and float(np.min(w_new)) >= 0.999:
+            w = w_new
+            break
+        if early_stop and it_i >= 1 and float(np.max(np.abs(w_new - w))) < 1e-3:
+            w = w_new
+            break
+        w = w_new
     return beta, resid, w
 
 
@@ -203,17 +217,23 @@ def _fit_student_t_nu(resid: np.ndarray) -> tuple[float, float]:
     return best_nu, max(best_s, 0.03)
 
 
-def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...], *, extended_bases: bool = False) -> tuple[tuple[tuple[SCMNodeModel, float], ...], SCMNodeModel, bool]:
+def _fit_node_ensemble(
+    fit_z: np.ndarray, node: int, parents: tuple[int, ...], *,
+    extended_bases: bool = False, experimental_structure: bool = False,
+) -> tuple[tuple[tuple[SCMNodeModel, float], ...], SCMNodeModel, bool]:
     bases = ("linear", "tanh", "softsign", "hinge", "lag") if (parents and extended_bases) else (("linear", "tanh", "lag") if parents else ("intercept",))
     y_raw_full = fit_z[:, node]
     fitted_list: list[tuple[SCMNodeModel, float, float]] = []
+    skip_extra_nl = False
 
     for basis in bases:
+        if skip_extra_nl and basis in ("softsign", "hinge"):
+            continue
         _, D = _build_design(fit_z, parents, basis)
         y = y_raw_full[1:]
         n, p = D.shape
         ridge = max(1e-4 * n, 1e-3)
-        beta0, e0, w0 = _huber_irls(D, y, ridge)
+        beta0, e0, w0 = _huber_irls(D, y, ridge, early_stop=experimental_structure)
         lo, hi = np.quantile(e0, [0.02, 0.98])
         ec = np.clip(e0, lo, hi)
         denom = float(np.dot(ec[:-1], ec[:-1]))
@@ -222,7 +242,7 @@ def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...], *
             phi = 0.0
         if phi != 0.0:
             yw, Dw = _whiten_ar1(y, D, phi)
-            beta, ew, ww = _huber_irls(Dw, yw, ridge)
+            beta, ew, ww = _huber_irls(Dw, yw, ridge, early_stop=experimental_structure)
         else:
             yw, Dw, beta, ew, ww = y, D, beta0, e0, w0
 
@@ -260,6 +280,22 @@ def _fit_node_ensemble(fit_z: np.ndarray, node: int, parents: tuple[int, ...], *
             t_scale=t_scale,
         )
         fitted_list.append((model, bic, kur))
+        # Adaptive basis pruning: if linear residuals are near-Gaussian with weak nonlinear
+        # parent correlation, skip softsign/hinge refits. This is an approximation.
+        if experimental_structure and extended_bases and basis == "linear" and parents and nu >= 15.0 and kur < 4.5:
+            e_n = ew / max(sigma, 1e-6)
+            e_norm = float(np.linalg.norm(e_n)) + 1e-9
+            max_nl_r = 0.0
+            for pi in parents:
+                xp = fit_z[1:, pi]
+                for nl_v in (np.tanh(xp), np.abs(xp)):
+                    nc = nl_v - float(np.mean(nl_v))
+                    dn = float(np.linalg.norm(nc)) * e_norm
+                    if dn > 1e-9:
+                        rv = abs(float(np.dot(nc, e_n)) / dn)
+                        max_nl_r = max(max_nl_r, rv)
+            if max_nl_r < 0.12:
+                skip_extra_nl = True
 
     min_bic = min(item[1] for item in fitted_list)
     raw_ws = [math.exp(max(-40.0, -0.5 * (bic - min_bic))) for _, bic, _ in fitted_list]
@@ -471,12 +507,21 @@ def _detect_latent_residuals(
     return tuple(pairs), eigen_excess, tuple(bf_records)
 
 
+def _history_digest(fit: np.ndarray) -> bytes:
+    digest = hashlib.sha256(str((fit.shape, fit.dtype.str)).encode())
+    digest.update(np.ascontiguousarray(fit))
+    return digest.digest()
+
+
 def fit_scm_models(
     fit: np.ndarray,
     edges: list[tuple[int, int]] | tuple[tuple[int, int], ...],
     *,
     extended_bases: bool = False,
+    experimental_structure: bool = False,
 ) -> FittedSCM:
+    if type(experimental_structure) is not bool:
+        raise ValueError("experimental_structure must be boolean")
     if fit.ndim != 2 or not np.isfinite(fit).all():
         raise ValueError("fit must be a finite 2D array (n, d)")
     n, d = fit.shape
@@ -504,7 +549,10 @@ def fit_scm_models(
     bests = []
     all_simple = True
     for j in range(d):
-        ens, best, simple = _fit_node_ensemble(fit_z, j, tuple(sorted(parents_map[j])), extended_bases=extended_bases)
+        ens, best, simple = _fit_node_ensemble(
+            fit_z, j, tuple(sorted(parents_map[j])),
+            extended_bases=extended_bases, experimental_structure=experimental_structure,
+        )
         ensembles.append(ens)
         bests.append(best)
         all_simple = all_simple and simple
@@ -517,6 +565,8 @@ def fit_scm_models(
         ensemble_models=tuple(ensembles),
         best_models=tuple(bests),
         is_simple=all_simple,
+        extended_bases=extended_bases, history_digest=_history_digest(fit),
+        experimental_structure=experimental_structure,
     )
 
 
@@ -526,6 +576,7 @@ def _refit_changed_nodes(
     new_edges: list[tuple[int, int]] | tuple[tuple[int, int], ...],
     *,
     extended_bases: bool = False,
+    ensemble_cache: dict[tuple[int, tuple[int, ...]], tuple] | None = None,
 ) -> FittedSCM:
     """Reuse fitted node ensembles whose parent tuples are unchanged (exact equivalence)."""
     d = base.d
@@ -549,7 +600,16 @@ def _refit_changed_nodes(
     for j in range(d):
         pa_new = tuple(sorted(parents_map[j]))
         if pa_new != base.best_models[j].parents:
-            ens, best, simple = _fit_node_ensemble(fit_z, j, pa_new, extended_bases=extended_bases)
+            key = j, pa_new
+            entry = ensemble_cache.get(key) if ensemble_cache is not None else None
+            if entry is None:
+                entry = _fit_node_ensemble(
+                    fit_z, j, pa_new, extended_bases=extended_bases,
+                    experimental_structure=base.experimental_structure,
+                )
+                if ensemble_cache is not None and len(ensemble_cache) < 64:
+                    ensemble_cache[key] = entry
+            ens, best, simple = entry
             ensembles[j] = ens
             bests[j] = best
             all_simple = all_simple and simple
@@ -565,6 +625,8 @@ def _refit_changed_nodes(
         ensemble_models=tuple(ensembles),
         best_models=tuple(bests),
         is_simple=all_simple,
+        extended_bases=extended_bases,
+        experimental_structure=base.experimental_structure,
     )
 
 
@@ -684,6 +746,9 @@ def _shared_factor(
     }
 
 
+_NodeEvidence = tuple[np.ndarray, np.ndarray, np.ndarray, SCMNodeModel, dict[str, float]]
+
+
 def _partial_identification(
     scm: FittedSCM, fit: np.ndarray, calibration: np.ndarray, observed: np.ndarray,
     alpha: float, windows: dict[int, np.ndarray] | None,
@@ -691,7 +756,8 @@ def _partial_identification(
     graph_hypothesis: str = "declared",
     topology_uncertainty: dict[str, Any] | None = None,
     empirical_restoration_gates: bool = False,
-    evidence_cache: dict[tuple[int, tuple[int, ...], str], tuple[float, np.ndarray, np.ndarray, np.ndarray]] | None = None,
+    node_cache: dict[tuple[int, tuple[int, ...]], _NodeEvidence] | None = None,
+    competitor: bool = False,
 ) -> SCMResult:
     """Separate local changes from independent origin under unknown common inputs."""
     if windows is None:
@@ -713,33 +779,26 @@ def _partial_identification(
     residuals = np.empty((len(blocks), w - 1, d))
     weights_out = []
     best = []
-    n_base = m + 1
     for j, ensemble in enumerate(scm.ensemble_models):
-        members = [model for model, _ in ensemble]
-        if evidence_cache is not None:
-            evidence = []
-            for model in members:
-                ek = (model.node, model.parents, model.basis)
-                cached = evidence_cache.get(ek)
-                if cached is not None and cached[1].shape[0] >= len(blocks):
-                    lw_c, mn_c, vr_c, in_c = cached
-                    evidence.append((lw_c, mn_c[: len(blocks)], vr_c[: len(blocks)], in_c[: len(blocks)]))
-                else:
-                    ev_j = _shift_evidence(model, history, blocks)
-                    if len(blocks) >= n_base:
-                        evidence_cache[ek] = ev_j
-                    evidence.append(ev_j)
-        else:
-            evidence = [_shift_evidence(model, history, blocks) for model in members]
-        log_w, means, variances, innovations = (np.stack(items) for items in zip(*evidence, strict=True))
-        weights = np.exp(log_w - log_w.max())
-        weights /= weights.sum()
-        effects[:, j] = weights @ means
-        # Propagate uncertainty both within and between structural hypotheses.
-        variance[:, j] = weights @ (variances + (means - effects[:, j])**2)
-        residuals[:, :, j] = np.tensordot(weights, innovations, axes=1)
-        best.append(members[int(weights.argmax())])
-        weights_out.append({md.basis: round(float(p), 5) for md, p in zip(members, weights, strict=True)})
+        key = (j, ensemble[0][0].parents)
+        cached = node_cache.get(key) if node_cache is not None else None
+        if cached is None:
+            rows = [_shift_evidence(model, history, blocks) for model, _ in ensemble]
+            log_w, means, variances, innovations = (np.stack(items) for items in zip(*rows, strict=True))
+            weights = np.exp(log_w - log_w.max())
+            weights /= weights.sum()
+            effect = weights @ means
+            # Include both within- and between-structure prediction uncertainty.
+            var = weights @ (variances + (means - effect)**2)
+            residual = np.tensordot(weights, innovations, axes=1)
+            chosen = ensemble[int(weights.argmax())][0]
+            output = {md.basis: round(float(p), 5) for (md, _), p in zip(ensemble, weights, strict=True)}
+            cached = effect, var, residual, chosen, output
+            if node_cache is not None:
+                node_cache[key] = cached
+        effects[:, j], variance[:, j], residuals[:, :, j], chosen, output = cached
+        best.append(chosen)
+        weights_out.append(output)
     scores = np.abs(effects) / np.sqrt(variance)
     if not np.isfinite(scores).all() or not np.isfinite(residuals).all():
         raise ValueError("non-finite shift estimates")
@@ -751,8 +810,10 @@ def _partial_identification(
     p_values = (1 + (maxima[:, None] >= scores[m]).sum(axis=0)) / (m + 1)
     critical = NormalDist().inv_cdf(1 - alpha / (2 * d))
     localized = tuple(j for j in range(d) if p_values[j] <= alpha and scores[m, j] >= critical)
-    pairs, eigen, factors = _detect_latent_residuals(residuals[m], list(localized), set())
-    factor = _shared_factor(residuals, m, localized, effects[m])
+    # Pair diagnostics affect reporting only. Factor vetoes must still be
+    # evaluated whenever a competing graph could support a restoration.
+    pairs, eigen, factors = ((), 0.0, ()) if competitor else _detect_latent_residuals(residuals[m], list(localized), set())
+    factor = _shared_factor(residuals, m, localized, effects[m]) if windows or not competitor else None
     # An arbitrary constant common driver with loadings equal to the fitted
     # shifts has exactly the same observational law as separate location shifts.
     # Even infinite data of that kind cannot distinguish these explanations.
@@ -834,6 +895,7 @@ def localize_scm(
     discover_topology: bool = False,
     extended_bases: bool = False,
     empirical_restoration_gates: bool = False,
+    experimental_structure: bool = False,
 ) -> SCMResult:
     """Locate shifts with BMA and separate tentative shifts from causal conclusions.
 
@@ -842,6 +904,8 @@ def localize_scm(
     inputs and any common causes must still operate. A sensor clamp, coincident
     infrastructure repair or observation from a different regime is inadmissible.
     The trusted caller must establish this design. Nothing here acts on a system.
+    The experimental graph ranker and abbreviated robust fitting require explicit
+    opt-in. All discovery modes withhold unsupported structural conclusions.
     """
     if fit.ndim != 2 or calibration.ndim != 3 or observed.ndim != 2:
         raise ValueError("expected fit (n, d), calibration (m, w, d), observed (w, d)")
@@ -853,105 +917,94 @@ def localize_scm(
         raise ValueError("incompatible SCM array dimensions")
     if not 0.001 <= alpha <= 0.25:
         raise ValueError("alpha must be in [0.001, 0.25]")
+    if type(experimental_structure) is not bool:
+        raise ValueError("experimental_structure must be boolean")
+    if fitted is not None and fitted.experimental_structure != experimental_structure:
+        raise ValueError("fitted model and experimental_structure option disagree")
 
     if discover_topology:
         if mode != "bma_student_t" or not suppress_confounded_roots or not partial_identification:
             raise ValueError("discover_topology requires gated partial_identification Student-t mode")
         from backend.investigator.topology_inference import infer_topology_hypotheses
 
-        topo = infer_topology_hypotheses(fit, observed, edges)
-        fit_med = np.median(fit, axis=0)
+        topo = infer_topology_hypotheses(fit, observed, edges, experimental_structure=experimental_structure)
         fitted_matches_ext = (
             fitted is not None
             and fitted.d == d
-            and np.array_equal(fitted.med, fit_med)
-            and (not extended_bases or all(len(ens) >= 5 or not ens[0][0].parents for ens in fitted.ensemble_models))
+            and fitted.history_digest == _history_digest(fit)
+            and fitted.extended_bases == extended_bases
         )
+        # Share bounded normal-history models only within the caller's fitted
+        # object. Calibration, observation and restoration data never persist.
+        ensemble_cache = {}
         if fitted_matches_ext and fitted is not None:
-            scm_use = _refit_changed_nodes(fitted, fit, topo.selected_edges, extended_bases=extended_bases)
-        elif topo.graph_hypothesis != "declared" or extended_bases:
-            scm_use = fit_scm_models(fit, topo.selected_edges, extended_bases=extended_bases)
+            ensemble_cache = fitted.normal_parent_models
+            scm_use = _refit_changed_nodes(
+                fitted, fit, topo.selected_edges, extended_bases=extended_bases, ensemble_cache=ensemble_cache,
+            )
         else:
-            scm_use = fit_scm_models(fit, edges, extended_bases=extended_bases)
-        # Genesis XVII: Bounded full equivalence-class exploration (up to all 8 competing graphs)
-        # using shared per-call node-ensemble & shift-evidence caches so unchanged nodes cost ~0ms!
-        alt_all = [g for g in topo.competing_graphs if set(g) != set(topo.selected_edges)]
-        alt_graphs = alt_all[:8]
-        ev_cache: dict[tuple[int, tuple[int, ...], str], tuple[float, np.ndarray, np.ndarray, np.ndarray]] = {}
-        ens_cache: dict[tuple[int, tuple[int, ...]], tuple[tuple[tuple[SCMNodeModel, float], ...], SCMNodeModel, bool]] = {
-            (j, scm_use.best_models[j].parents): (scm_use.ensemble_models[j], scm_use.best_models[j], scm_use.is_simple)
-            for j in range(d)
-        }
+            scm_use = fit_scm_models(
+                fit, topo.selected_edges, extended_bases=extended_bases, experimental_structure=experimental_structure,
+            )
+        # Incident information belongs only to this call.
         topo_summary = topo.to_summary()
-        res_primary = _partial_identification(
-            scm_use, fit, calibration, observed, alpha, isolation_windows,
-            graph_hypothesis=topo.graph_hypothesis,
-            topology_uncertainty=topo_summary,
-            empirical_restoration_gates=empirical_restoration_gates,
-            evidence_cache=ev_cache,
-        )
-        if alt_graphs and res_primary.localized_nodes:
-            invariant = True
-            alt_sets: list[list[int]] = []
-            explored = 0
-            fit_z_cached = (fit - scm_use.med) / scm_use.scale
-            for alt_e in alt_graphs:
-                try:
-                    pa_alt: list[list[int]] = [[] for _ in range(d)]
-                    for u_e, v_e in alt_e:
-                        pa_alt[v_e].append(u_e)
-                    ens_l, mod_l = [], []
-                    all_sim = True
-                    for j in range(d):
-                        pt = tuple(sorted(pa_alt[j]))
-                        key_np = (j, pt)
-                        if key_np not in ens_cache:
-                            ens_cache[key_np] = _fit_node_ensemble(fit_z_cached, j, pt, extended_bases=extended_bases)
-                        e_j, m_j, s_j = ens_cache[key_np]
-                        ens_l.append(e_j); mod_l.append(m_j); all_sim = all_sim and s_j
-                    order_alt = tuple(range(d))
-                    scm_alt = FittedSCM(
-                        d=d, edges=tuple(sorted(alt_e)), topo_order=order_alt, med=scm_use.med, scale=scm_use.scale,
-                        ensemble_models=tuple(ens_l), best_models=tuple(mod_l), is_simple=all_sim,
-                    )
-                    res_alt = _partial_identification(
-                        scm_alt, fit, calibration, observed, alpha, None,
-                        graph_hypothesis="competing_alternative",
-                        empirical_restoration_gates=empirical_restoration_gates,
-                        evidence_cache=ev_cache,
-                    )
-                    explored += 1
-                    alt_sets.append(list(res_alt.localized_nodes))
-                    if set(res_alt.localized_nodes) != set(res_primary.localized_nodes):
-                        invariant = False
-                except ValueError:
-                    continue
-            topo_summary["graph_invariant_localized"] = invariant
-            topo_summary["competing_localized_sets"] = alt_sets
-            topo_summary["explored_competing_graphs"] = explored
-            topo_summary["total_competing_graphs"] = len(alt_all)
-            topo_summary["invariance_complete"] = (explored == len(alt_all))
-            if not invariant and len(res_primary.localized_nodes) == 1 and res_primary.selected:
-                return SCMResult(
-                    **{
-                        **res_primary.__dict__,
-                        "identifiability_status": "AMBIGUOUS_MARKOV_EQUIVALENCE",
-                        "required_discriminating_evidence": (
-                            *res_primary.required_discriminating_evidence,
-                            "orientation_discriminating_intervention_across_competing_graphs",
-                        ),
-                        "topology_uncertainty": topo_summary,
-                    }
-                )
-        else:
-            topo_summary["graph_invariant_localized"] = True
-            topo_summary["competing_localized_sets"] = []
-            topo_summary["explored_competing_graphs"] = 0
-            topo_summary["total_competing_graphs"] = len(alt_all)
-            topo_summary["invariance_complete"] = (len(alt_all) == 0 or not res_primary.localized_nodes)
-        return res_primary
+        node_cache: dict[tuple[int, tuple[int, ...]], _NodeEvidence] = {}
 
-    scm = fitted if fitted is not None else fit_scm_models(fit, edges, extended_bases=extended_bases)
+        def evaluate(model: FittedSCM) -> SCMResult:
+            return _partial_identification(
+                model, fit, calibration, observed, alpha, isolation_windows,
+                graph_hypothesis=topo.graph_hypothesis, topology_uncertainty=topo_summary,
+                empirical_restoration_gates=empirical_restoration_gates, node_cache=node_cache,
+                competitor=model is not scm_use,
+            )
+
+        primary = evaluate(scm_use)
+        alternatives = [g for g in topo.competing_graphs if g != topo.selected_edges]
+        alt_sets = []
+        consistent = True
+        for graph in alternatives:
+            try:
+                candidate = _refit_changed_nodes(
+                    scm_use, fit, graph, extended_bases=extended_bases, ensemble_cache=ensemble_cache,
+                )
+                result = evaluate(candidate)
+            except (ValueError, np.linalg.LinAlgError, FloatingPointError):
+                # A failed fit is a gap in coverage, never affirmative evidence.
+                continue
+            alt_sets.append(list(result.localized_nodes))
+            consistent &= result.selected == primary.selected
+        explored = len(alt_sets)
+        generated_complete = explored == len(alternatives)
+        complete = generated_complete and not topo.graph_generation_truncated
+        agreement = generated_complete and all(nodes == list(primary.localized_nodes) for nodes in alt_sets)
+        # The proof is conditional on this fitted skeleton and constraints.
+        # Feedback and latent alternatives are outside the DAG family.
+        supported = (
+            complete and agreement and consistent and topo_summary["full_equivalence_class_coverage"]
+            and not topo.feedback_pairs
+            and not topo.normal_confounded_pairs and not topo.latent_factor_groups
+        )
+        topo_summary.update(
+            graph_invariant_localized=agreement,
+            competing_localized_sets=alt_sets,
+            explored_competing_graphs=explored, total_competing_graphs=len(alternatives),
+            generated_graphs_explored=explored, generated_graphs_total=len(alternatives),
+            generated_complete=generated_complete, invariance_complete=complete,
+            root_set_invariance_proven=bool(supported and primary.identifiability_status == "IDENTIFIABLE"),
+            invariance_scope="FITTED_DAG_EXTENSIONS" if complete else "BOUNDED_SAMPLE_ONLY",
+            unique_node_parent_scores=len(node_cache),
+        )
+        if supported or primary.identifiability_status != "IDENTIFIABLE":
+            return primary
+        return replace(
+            primary, selected=(), independent_certified=False, root_count_estimate=0,
+            identifiability_status="AMBIGUOUS_MARKOV_EQUIVALENCE",
+            required_discriminating_evidence=("orientation_discriminating_intervention_across_competing_graphs",),
+        )
+
+    scm = fitted if fitted is not None else fit_scm_models(
+        fit, edges, extended_bases=extended_bases, experimental_structure=experimental_structure,
+    )
     if partial_identification:
         if mode != "bma_student_t" or not suppress_confounded_roots:
             raise ValueError("partial identification requires gated Student-t inference")

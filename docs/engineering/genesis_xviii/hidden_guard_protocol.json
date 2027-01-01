@@ -1,0 +1,5 @@
+{
+  "seed": "b7847705b34a068665a798f4f39bf385",
+  "utc": "2027-01-01T04:40:28.520600+00:00",
+  "purpose": "Falsify single-delay direct-effect explanations using residual dependence on neighboring lags and upstream innovations. Compare raw direct, observed-fork separator and diagnostic withholding using identical observations, then separate proxy comparison. No true parents supplied. No tuning on 64 or 96. New 80 each of direct-only, delayed common-only, direct plus common cause, matched persistence and downstream-memory systems with random lags, permutations, coefficients, heavy tails. Include equal-observable Gaussian twins. Count every withheld true edge as a miss and score exact lag sets on all cases. No default promotion."
+}

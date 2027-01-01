@@ -1,0 +1,4768 @@
+{
+  "cache_sha256": "4d05a657772207055f1f78c9763c840b70cf8f771ca794699f589ebb4c283cb1",
+  "domains": {
+    "Bank": {
+      "budgets": {
+        "0": {
+          "charged": 0,
+          "chronological": {
+            "operational": {
+              "lost": 0,
+              "mrr": 0.38462,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 26,
+              "top1_wilson95": [
+                0.1339,
+                0.2654
+              ],
+              "top3": 66,
+              "top5": 89
+            },
+            "pooled_anon": {
+              "lost": 10,
+              "mrr": 0.54572,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.1724,
+                0.3037
+              ],
+              "recovered": 43,
+              "top1": 59,
+              "top1_wilson95": [
+                0.3535,
+                0.5178
+              ],
+              "top3": 82,
+              "top5": 89
+            },
+            "pooled_inv": {
+              "lost": 11,
+              "mrr": 0.59015,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.1582,
+                0.3263
+              ],
+              "recovered": 45,
+              "top1": 60,
+              "top1_wilson95": [
+                0.3605,
+                0.5251
+              ],
+              "top3": 97,
+              "top5": 104
+            },
+            "target_only_anon": {
+              "lost": 0,
+              "mrr": 0.38462,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 26,
+              "top1_wilson95": [
+                0.1339,
+                0.2654
+              ],
+              "top3": 66,
+              "top5": 89
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.38462,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 26,
+              "top1_wilson95": [
+                0.1339,
+                0.2654
+              ],
+              "top3": 66,
+              "top5": 89
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 0,
+              "mrr": 0.38462,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 26,
+              "top1_wilson95": [
+                0.1339,
+                0.2654
+              ],
+              "top3": 66,
+              "top5": 89
+            },
+            "pooled_anon": {
+              "lost": 10,
+              "mrr": 0.54572,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.1724,
+                0.3037
+              ],
+              "recovered": 43,
+              "top1": 59,
+              "top1_wilson95": [
+                0.3535,
+                0.5178
+              ],
+              "top3": 82,
+              "top5": 89
+            },
+            "pooled_inv": {
+              "lost": 11,
+              "mrr": 0.59015,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.1582,
+                0.3263
+              ],
+              "recovered": 45,
+              "top1": 60,
+              "top1_wilson95": [
+                0.3605,
+                0.5251
+              ],
+              "top3": 97,
+              "top5": 104
+            },
+            "target_only_anon": {
+              "lost": 0,
+              "mrr": 0.38462,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 26,
+              "top1_wilson95": [
+                0.1339,
+                0.2654
+              ],
+              "top3": 66,
+              "top5": 89
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.38462,
+              "n": 136,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 26,
+              "top1_wilson95": [
+                0.1339,
+                0.2654
+              ],
+              "top3": 66,
+              "top5": 89
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 51,
+            "eligible_target": 0,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 10,
+                "mrr": 0.54572,
+                "n": 136,
+                "paired_delta_fraction_date_ci": [
+                  0.1724,
+                  0.3037
+                ],
+                "recovered": 43,
+                "top1": 59,
+                "top1_wilson95": [
+                  0.3535,
+                  0.5178
+                ],
+                "top3": 82,
+                "top5": 89
+              },
+              "pooled_inv": {
+                "lost": 11,
+                "mrr": 0.59015,
+                "n": 136,
+                "paired_delta_fraction_date_ci": [
+                  0.1582,
+                  0.3263
+                ],
+                "recovered": 45,
+                "top1": 60,
+                "top1_wilson95": [
+                  0.3605,
+                  0.5251
+                ],
+                "top3": 97,
+                "top5": 104
+              },
+              "target_only_anon": {
+                "lost": 0,
+                "mrr": 0.38462,
+                "n": 136,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 26,
+                "top1_wilson95": [
+                  0.1339,
+                  0.2654
+                ],
+                "top3": 66,
+                "top5": 89
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.38462,
+                "n": 136,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 26,
+                "top1_wilson95": [
+                  0.1339,
+                  0.2654
+                ],
+                "top3": 66,
+                "top5": 89
+              }
+            },
+            "source_after_cutoff": 0,
+            "target_overlap": 0
+          },
+          "test_missing": 1,
+          "usable": 0
+        },
+        "1": {
+          "charged": 1,
+          "chronological": {
+            "operational": {
+              "lost": 55,
+              "mrr": 0.38006,
+              "n": 135,
+              "paired_delta_fraction_date_ci": [
+                -0.4353,
+                -0.2634
+              ],
+              "recovered": 7,
+              "top1": 25,
+              "top1_wilson95": [
+                0.1287,
+                0.2591
+              ],
+              "top3": 65,
+              "top5": 88
+            },
+            "pooled_anon": {
+              "lost": 24,
+              "mrr": 0.61195,
+              "n": 135,
+              "paired_delta_fraction_date_ci": [
+                -0.1382,
+                0.0402
+              ],
+              "recovered": 18,
+              "top1": 67,
+              "top1_wilson95": [
+                0.4132,
+                0.5796
+              ],
+              "top3": 90,
+              "top5": 100
+            },
+            "pooled_inv": {
+              "lost": 18,
+              "mrr": 0.62345,
+              "n": 135,
+              "paired_delta_fraction_date_ci": [
+                -0.0827,
+                0.0331
+              ],
+              "recovered": 14,
+              "top1": 69,
+              "top1_wilson95": [
+                0.4277,
+                0.594
+              ],
+              "top3": 91,
+              "top5": 101
+            },
+            "target_only_anon": {
+              "lost": 32,
+              "mrr": 0.55033,
+              "n": 135,
+              "paired_delta_fraction_date_ci": [
+                -0.2437,
+                -0.0072
+              ],
+              "recovered": 16,
+              "top1": 57,
+              "top1_wilson95": [
+                0.3422,
+                0.5066
+              ],
+              "top3": 86,
+              "top5": 97
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.68262,
+              "n": 135,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 73,
+              "top1_wilson95": [
+                0.4567,
+                0.6225
+              ],
+              "top3": 104,
+              "top5": 116
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 46,
+              "mrr": 0.38498,
+              "n": 119,
+              "paired_delta_fraction_date_ci": [
+                -0.4225,
+                -0.2132
+              ],
+              "recovered": 7,
+              "top1": 22,
+              "top1_wilson95": [
+                0.1254,
+                0.2641
+              ],
+              "top3": 60,
+              "top5": 79
+            },
+            "pooled_anon": {
+              "lost": 19,
+              "mrr": 0.60466,
+              "n": 119,
+              "paired_delta_fraction_date_ci": [
+                -0.1,
+                0.0675
+              ],
+              "recovered": 17,
+              "top1": 59,
+              "top1_wilson95": [
+                0.4075,
+                0.5843
+              ],
+              "top3": 78,
+              "top5": 85
+            },
+            "pooled_inv": {
+              "lost": 12,
+              "mrr": 0.6296,
+              "n": 119,
+              "paired_delta_fraction_date_ci": [
+                -0.0415,
+                0.0841
+              ],
+              "recovered": 14,
+              "top1": 63,
+              "top1_wilson95": [
+                0.4402,
+                0.6168
+              ],
+              "top3": 79,
+              "top5": 88
+            },
+            "target_only_anon": {
+              "lost": 23,
+              "mrr": 0.55933,
+              "n": 119,
+              "paired_delta_fraction_date_ci": [
+                -0.164,
+                0.0329
+              ],
+              "recovered": 15,
+              "top1": 53,
+              "top1_wilson95": [
+                0.3592,
+                0.535
+              ],
+              "top3": 75,
+              "top5": 84
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.66481,
+              "n": 119,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 61,
+              "top1_wilson95": [
+                0.4238,
+                0.6006
+              ],
+              "top3": 91,
+              "top5": 102
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 51,
+            "eligible_target": 1,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 24,
+                "mrr": 0.61195,
+                "n": 135,
+                "paired_delta_fraction_date_ci": [
+                  -0.1382,
+                  0.0402
+                ],
+                "recovered": 18,
+                "top1": 67,
+                "top1_wilson95": [
+                  0.4132,
+                  0.5796
+                ],
+                "top3": 90,
+                "top5": 100
+              },
+              "pooled_inv": {
+                "lost": 18,
+                "mrr": 0.62345,
+                "n": 135,
+                "paired_delta_fraction_date_ci": [
+                  -0.0827,
+                  0.0331
+                ],
+                "recovered": 14,
+                "top1": 69,
+                "top1_wilson95": [
+                  0.4277,
+                  0.594
+                ],
+                "top3": 91,
+                "top5": 101
+              },
+              "target_only_anon": {
+                "lost": 32,
+                "mrr": 0.55033,
+                "n": 135,
+                "paired_delta_fraction_date_ci": [
+                  -0.2437,
+                  -0.0072
+                ],
+                "recovered": 16,
+                "top1": 57,
+                "top1_wilson95": [
+                  0.3422,
+                  0.5066
+                ],
+                "top3": 86,
+                "top5": 97
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.68262,
+                "n": 135,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 73,
+                "top1_wilson95": [
+                  0.4567,
+                  0.6225
+                ],
+                "top3": 104,
+                "top5": 116
+              }
+            },
+            "source_after_cutoff": 0,
+            "target_overlap": 0
+          },
+          "test_missing": 1,
+          "usable": 1
+        },
+        "5": {
+          "charged": 5,
+          "chronological": {
+            "operational": {
+              "lost": 53,
+              "mrr": 0.37774,
+              "n": 131,
+              "paired_delta_fraction_date_ci": [
+                -0.4334,
+                -0.2437
+              ],
+              "recovered": 8,
+              "top1": 24,
+              "top1_wilson95": [
+                0.1263,
+                0.2581
+              ],
+              "top3": 63,
+              "top5": 85
+            },
+            "pooled_anon": {
+              "lost": 13,
+              "mrr": 0.67083,
+              "n": 131,
+              "paired_delta_fraction_date_ci": [
+                -0.0752,
+                0.1558
+              ],
+              "recovered": 19,
+              "top1": 75,
+              "top1_wilson95": [
+                0.4869,
+                0.654
+              ],
+              "top3": 90,
+              "top5": 105
+            },
+            "pooled_inv": {
+              "lost": 8,
+              "mrr": 0.70499,
+              "n": 131,
+              "paired_delta_fraction_date_ci": [
+                0.0147,
+                0.0964
+              ],
+              "recovered": 15,
+              "top1": 76,
+              "top1_wilson95": [
+                0.4945,
+                0.6612
+              ],
+              "top3": 102,
+              "top5": 116
+            },
+            "target_only_anon": {
+              "lost": 22,
+              "mrr": 0.64092,
+              "n": 131,
+              "paired_delta_fraction_date_ci": [
+                -0.1529,
+                0.0574
+              ],
+              "recovered": 16,
+              "top1": 63,
+              "top1_wilson95": [
+                0.3971,
+                0.5658
+              ],
+              "top3": 105,
+              "top5": 111
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.69132,
+              "n": 131,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 69,
+              "top1_wilson95": [
+                0.4417,
+                0.6102
+              ],
+              "top3": 105,
+              "top5": 122
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 31,
+              "mrr": 0.41167,
+              "n": 90,
+              "paired_delta_fraction_date_ci": [
+                -0.3775,
+                -0.142
+              ],
+              "recovered": 8,
+              "top1": 19,
+              "top1_wilson95": [
+                0.1395,
+                0.3063
+              ],
+              "top3": 49,
+              "top5": 63
+            },
+            "pooled_anon": {
+              "lost": 7,
+              "mrr": 0.65125,
+              "n": 90,
+              "paired_delta_fraction_date_ci": [
+                -0.0247,
+                0.1742
+              ],
+              "recovered": 15,
+              "top1": 50,
+              "top1_wilson95": [
+                0.4527,
+                0.6538
+              ],
+              "top3": 60,
+              "top5": 68
+            },
+            "pooled_inv": {
+              "lost": 5,
+              "mrr": 0.6731,
+              "n": 90,
+              "paired_delta_fraction_date_ci": [
+                0.0107,
+                0.1472
+              ],
+              "recovered": 12,
+              "top1": 49,
+              "top1_wilson95": [
+                0.4418,
+                0.6434
+              ],
+              "top3": 65,
+              "top5": 78
+            },
+            "target_only_anon": {
+              "lost": 11,
+              "mrr": 0.6386,
+              "n": 90,
+              "paired_delta_fraction_date_ci": [
+                -0.1097,
+                0.1085
+              ],
+              "recovered": 12,
+              "top1": 43,
+              "top1_wilson95": [
+                0.3776,
+                0.5798
+              ],
+              "top3": 72,
+              "top5": 75
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.64662,
+              "n": 90,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 42,
+              "top1_wilson95": [
+                0.3671,
+                0.569
+              ],
+              "top3": 69,
+              "top5": 81
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 51,
+            "eligible_target": 5,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 13,
+                "mrr": 0.67083,
+                "n": 131,
+                "paired_delta_fraction_date_ci": [
+                  -0.0752,
+                  0.1558
+                ],
+                "recovered": 19,
+                "top1": 75,
+                "top1_wilson95": [
+                  0.4869,
+                  0.654
+                ],
+                "top3": 90,
+                "top5": 105
+              },
+              "pooled_inv": {
+                "lost": 8,
+                "mrr": 0.70499,
+                "n": 131,
+                "paired_delta_fraction_date_ci": [
+                  0.0147,
+                  0.0964
+                ],
+                "recovered": 15,
+                "top1": 76,
+                "top1_wilson95": [
+                  0.4945,
+                  0.6612
+                ],
+                "top3": 102,
+                "top5": 116
+              },
+              "target_only_anon": {
+                "lost": 22,
+                "mrr": 0.64092,
+                "n": 131,
+                "paired_delta_fraction_date_ci": [
+                  -0.1529,
+                  0.0574
+                ],
+                "recovered": 16,
+                "top1": 63,
+                "top1_wilson95": [
+                  0.3971,
+                  0.5658
+                ],
+                "top3": 105,
+                "top5": 111
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.69132,
+                "n": 131,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 69,
+                "top1_wilson95": [
+                  0.4417,
+                  0.6102
+                ],
+                "top3": 105,
+                "top5": 122
+              }
+            },
+            "source_after_cutoff": 0,
+            "target_overlap": 0
+          },
+          "test_missing": 1,
+          "usable": 5
+        },
+        "10": {
+          "charged": 10,
+          "chronological": {
+            "operational": {
+              "lost": 40,
+              "mrr": 0.38353,
+              "n": 126,
+              "paired_delta_fraction_date_ci": [
+                -0.3192,
+                -0.125
+              ],
+              "recovered": 13,
+              "top1": 24,
+              "top1_wilson95": [
+                0.1315,
+                0.2678
+              ],
+              "top3": 61,
+              "top5": 82
+            },
+            "pooled_anon": {
+              "lost": 12,
+              "mrr": 0.64796,
+              "n": 126,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.2091
+              ],
+              "recovered": 27,
+              "top1": 66,
+              "top1_wilson95": [
+                0.4372,
+                0.609
+              ],
+              "top3": 88,
+              "top5": 103
+            },
+            "pooled_inv": {
+              "lost": 4,
+              "mrr": 0.73337,
+              "n": 126,
+              "paired_delta_fraction_date_ci": [
+                0.1694,
+                0.3065
+              ],
+              "recovered": 34,
+              "top1": 81,
+              "top1_wilson95": [
+                0.5561,
+                0.7212
+              ],
+              "top3": 97,
+              "top5": 106
+            },
+            "target_only_anon": {
+              "lost": 10,
+              "mrr": 0.70373,
+              "n": 126,
+              "paired_delta_fraction_date_ci": [
+                0.048,
+                0.2632
+              ],
+              "recovered": 31,
+              "top1": 72,
+              "top1_wilson95": [
+                0.4842,
+                0.6545
+              ],
+              "top3": 100,
+              "top5": 111
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.57979,
+              "n": 126,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 51,
+              "top1_wilson95": [
+                0.3231,
+                0.4921
+              ],
+              "top3": 88,
+              "top5": 107
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 14,
+              "mrr": 0.42272,
+              "n": 81,
+              "paired_delta_fraction_date_ci": [
+                -0.1225,
+                0.0625
+              ],
+              "recovered": 12,
+              "top1": 19,
+              "top1_wilson95": [
+                0.1556,
+                0.3375
+              ],
+              "top3": 44,
+              "top5": 56
+            },
+            "pooled_anon": {
+              "lost": 4,
+              "mrr": 0.63256,
+              "n": 81,
+              "paired_delta_fraction_date_ci": [
+                0.1575,
+                0.3297
+              ],
+              "recovered": 25,
+              "top1": 42,
+              "top1_wilson95": [
+                0.4114,
+                0.624
+              ],
+              "top3": 55,
+              "top5": 66
+            },
+            "pooled_inv": {
+              "lost": 2,
+              "mrr": 0.68251,
+              "n": 81,
+              "paired_delta_fraction_date_ci": [
+                0.2308,
+                0.3827
+              ],
+              "recovered": 27,
+              "top1": 46,
+              "top1_wilson95": [
+                0.4594,
+                0.6703
+              ],
+              "top3": 60,
+              "top5": 68
+            },
+            "target_only_anon": {
+              "lost": 3,
+              "mrr": 0.68204,
+              "n": 81,
+              "paired_delta_fraction_date_ci": [
+                0.1538,
+                0.3913
+              ],
+              "recovered": 26,
+              "top1": 44,
+              "top1_wilson95": [
+                0.4352,
+                0.6473
+              ],
+              "top3": 63,
+              "top5": 68
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.48749,
+              "n": 81,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 21,
+              "top1_wilson95": [
+                0.1763,
+                0.364
+              ],
+              "top3": 53,
+              "top5": 68
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 51,
+            "eligible_target": 9,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 15,
+                "mrr": 0.65623,
+                "n": 126,
+                "paired_delta_fraction_date_ci": [
+                  -0.0536,
+                  0.0772
+                ],
+                "recovered": 17,
+                "top1": 68,
+                "top1_wilson95": [
+                  0.4528,
+                  0.6242
+                ],
+                "top3": 87,
+                "top5": 101
+              },
+              "pooled_inv": {
+                "lost": 9,
+                "mrr": 0.71632,
+                "n": 126,
+                "paired_delta_fraction_date_ci": [
+                  0.0173,
+                  0.1295
+                ],
+                "recovered": 19,
+                "top1": 76,
+                "top1_wilson95": [
+                  0.5159,
+                  0.6843
+                ],
+                "top3": 101,
+                "top5": 109
+              },
+              "target_only_anon": {
+                "lost": 15,
+                "mrr": 0.71938,
+                "n": 126,
+                "paired_delta_fraction_date_ci": [
+                  -0.0141,
+                  0.1261
+                ],
+                "recovered": 23,
+                "top1": 74,
+                "top1_wilson95": [
+                  0.5,
+                  0.6694
+                ],
+                "top3": 103,
+                "top5": 111
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.66667,
+                "n": 126,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 66,
+                "top1_wilson95": [
+                  0.4372,
+                  0.609
+                ],
+                "top3": 94,
+                "top5": 110
+              }
+            },
+            "source_after_cutoff": 0,
+            "target_overlap": 1
+          },
+          "test_missing": 1,
+          "usable": 10
+        },
+        "20": {
+          "charged": 20,
+          "chronological": {
+            "operational": {
+              "lost": 54,
+              "mrr": 0.38477,
+              "n": 116,
+              "paired_delta_fraction_date_ci": [
+                -0.4879,
+                -0.3155
+              ],
+              "recovered": 6,
+              "top1": 23,
+              "top1_wilson95": [
+                0.1359,
+                0.28
+              ],
+              "top3": 54,
+              "top5": 73
+            },
+            "pooled_anon": {
+              "lost": 21,
+              "mrr": 0.66667,
+              "n": 116,
+              "paired_delta_fraction_date_ci": [
+                -0.1838,
+                0.0256
+              ],
+              "recovered": 13,
+              "top1": 63,
+              "top1_wilson95": [
+                0.4525,
+                0.6309
+              ],
+              "top3": 87,
+              "top5": 98
+            },
+            "pooled_inv": {
+              "lost": 3,
+              "mrr": 0.72433,
+              "n": 116,
+              "paired_delta_fraction_date_ci": [
+                -0.0387,
+                0.0646
+              ],
+              "recovered": 5,
+              "top1": 73,
+              "top1_wilson95": [
+                0.5386,
+                0.7117
+              ],
+              "top3": 88,
+              "top5": 101
+            },
+            "target_only_anon": {
+              "lost": 24,
+              "mrr": 0.65626,
+              "n": 116,
+              "paired_delta_fraction_date_ci": [
+                -0.2664,
+                0.0197
+              ],
+              "recovered": 11,
+              "top1": 58,
+              "top1_wilson95": [
+                0.4105,
+                0.5895
+              ],
+              "top3": 88,
+              "top5": 105
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.72325,
+              "n": 116,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 71,
+              "top1_wilson95": [
+                0.5212,
+                0.6958
+              ],
+              "top3": 92,
+              "top5": 105
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 19,
+              "mrr": 0.39064,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                -0.5128,
+                -0.2734
+              ],
+              "recovered": 1,
+              "top1": 10,
+              "top1_wilson95": [
+                0.1124,
+                0.3304
+              ],
+              "top3": 25,
+              "top5": 34
+            },
+            "pooled_anon": {
+              "lost": 5,
+              "mrr": 0.68351,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                -0.0787,
+                0.1062
+              ],
+              "recovered": 6,
+              "top1": 29,
+              "top1_wilson95": [
+                0.4423,
+                0.7062
+              ],
+              "top3": 37,
+              "top5": 43
+            },
+            "pooled_inv": {
+              "lost": 1,
+              "mrr": 0.71007,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                -0.0588,
+                0.0909
+              ],
+              "recovered": 3,
+              "top1": 30,
+              "top1_wilson95": [
+                0.4618,
+                0.7239
+              ],
+              "top3": 38,
+              "top5": 44
+            },
+            "target_only_anon": {
+              "lost": 6,
+              "mrr": 0.69002,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                -0.1667,
+                0.0962
+              ],
+              "recovered": 5,
+              "top1": 27,
+              "top1_wilson95": [
+                0.404,
+                0.6703
+              ],
+              "top3": 39,
+              "top5": 45
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.69841,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 28,
+              "top1_wilson95": [
+                0.4231,
+                0.6884
+              ],
+              "top3": 38,
+              "top5": 47
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 51,
+            "eligible_target": 20,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 21,
+                "mrr": 0.66667,
+                "n": 116,
+                "paired_delta_fraction_date_ci": [
+                  -0.1838,
+                  0.0256
+                ],
+                "recovered": 13,
+                "top1": 63,
+                "top1_wilson95": [
+                  0.4525,
+                  0.6309
+                ],
+                "top3": 87,
+                "top5": 98
+              },
+              "pooled_inv": {
+                "lost": 3,
+                "mrr": 0.72433,
+                "n": 116,
+                "paired_delta_fraction_date_ci": [
+                  -0.0387,
+                  0.0646
+                ],
+                "recovered": 5,
+                "top1": 73,
+                "top1_wilson95": [
+                  0.5386,
+                  0.7117
+                ],
+                "top3": 88,
+                "top5": 101
+              },
+              "target_only_anon": {
+                "lost": 24,
+                "mrr": 0.65626,
+                "n": 116,
+                "paired_delta_fraction_date_ci": [
+                  -0.2664,
+                  0.0197
+                ],
+                "recovered": 11,
+                "top1": 58,
+                "top1_wilson95": [
+                  0.4105,
+                  0.5895
+                ],
+                "top3": 88,
+                "top5": 105
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.72325,
+                "n": 116,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 71,
+                "top1_wilson95": [
+                  0.5212,
+                  0.6958
+                ],
+                "top3": 92,
+                "top5": 105
+              }
+            },
+            "source_after_cutoff": 0,
+            "target_overlap": 0
+          },
+          "test_missing": 1,
+          "usable": 20
+        },
+        "50": {
+          "charged": 50,
+          "chronological": {
+            "operational": {
+              "lost": 46,
+              "mrr": 0.37961,
+              "n": 86,
+              "paired_delta_fraction_date_ci": [
+                -0.6211,
+                -0.3671
+              ],
+              "recovered": 3,
+              "top1": 16,
+              "top1_wilson95": [
+                0.1179,
+                0.2811
+              ],
+              "top3": 41,
+              "top5": 56
+            },
+            "pooled_anon": {
+              "lost": 14,
+              "mrr": 0.7457,
+              "n": 86,
+              "paired_delta_fraction_date_ci": [
+                -0.1522,
+                0.0811
+              ],
+              "recovered": 10,
+              "top1": 55,
+              "top1_wilson95": [
+                0.5341,
+                0.733
+              ],
+              "top3": 70,
+              "top5": 78
+            },
+            "pooled_inv": {
+              "lost": 6,
+              "mrr": 0.75894,
+              "n": 86,
+              "paired_delta_fraction_date_ci": [
+                -0.0909,
+                -0.0115
+              ],
+              "recovered": 2,
+              "top1": 55,
+              "top1_wilson95": [
+                0.5341,
+                0.733
+              ],
+              "top3": 74,
+              "top5": 80
+            },
+            "target_only_anon": {
+              "lost": 20,
+              "mrr": 0.68915,
+              "n": 86,
+              "paired_delta_fraction_date_ci": [
+                -0.3158,
+                0.0349
+              ],
+              "recovered": 8,
+              "top1": 47,
+              "top1_wilson95": [
+                0.4416,
+                0.6475
+              ],
+              "top3": 69,
+              "top5": 76
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.79451,
+              "n": 86,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 59,
+              "top1_wilson95": [
+                0.5818,
+                0.7744
+              ],
+              "top3": 76,
+              "top5": 83
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 0,
+              "mrr": 0.2,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": [
+                0.0,
+                0.7935
+              ],
+              "top3": 0,
+              "top5": 1
+            },
+            "pooled_anon": {
+              "lost": 0,
+              "mrr": 0.5,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": [
+                0.0,
+                0.7935
+              ],
+              "top3": 1,
+              "top5": 1
+            },
+            "pooled_inv": {
+              "lost": 0,
+              "mrr": 1.0,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 1,
+              "top1": 1,
+              "top1_wilson95": [
+                0.2065,
+                1.0
+              ],
+              "top3": 1,
+              "top5": 1
+            },
+            "target_only_anon": {
+              "lost": 0,
+              "mrr": 0.5,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": [
+                0.0,
+                0.7935
+              ],
+              "top3": 1,
+              "top5": 1
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.5,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": [
+                0.0,
+                0.7935
+              ],
+              "top3": 1,
+              "top5": 1
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 51,
+            "eligible_target": 50,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 14,
+                "mrr": 0.7457,
+                "n": 86,
+                "paired_delta_fraction_date_ci": [
+                  -0.1522,
+                  0.0811
+                ],
+                "recovered": 10,
+                "top1": 55,
+                "top1_wilson95": [
+                  0.5341,
+                  0.733
+                ],
+                "top3": 70,
+                "top5": 78
+              },
+              "pooled_inv": {
+                "lost": 6,
+                "mrr": 0.75894,
+                "n": 86,
+                "paired_delta_fraction_date_ci": [
+                  -0.0909,
+                  -0.0115
+                ],
+                "recovered": 2,
+                "top1": 55,
+                "top1_wilson95": [
+                  0.5341,
+                  0.733
+                ],
+                "top3": 74,
+                "top5": 80
+              },
+              "target_only_anon": {
+                "lost": 20,
+                "mrr": 0.68915,
+                "n": 86,
+                "paired_delta_fraction_date_ci": [
+                  -0.3158,
+                  0.0349
+                ],
+                "recovered": 8,
+                "top1": 47,
+                "top1_wilson95": [
+                  0.4416,
+                  0.6475
+                ],
+                "top3": 69,
+                "top5": 76
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.79451,
+                "n": 86,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 59,
+                "top1_wilson95": [
+                  0.5818,
+                  0.7744
+                ],
+                "top3": 76,
+                "top5": 83
+              }
+            },
+            "source_after_cutoff": 0,
+            "target_overlap": 0
+          },
+          "test_missing": 1,
+          "usable": 50
+        }
+      },
+      "empty_candidate_sets": 1,
+      "family_excluded_from_source": {
+        "compute": {
+          "anon": {
+            "lost": 7,
+            "mrr": 0.76045,
+            "n": 36,
+            "paired_delta_fraction_date_ci": [
+              -0.25,
+              0.1667
+            ],
+            "recovered": 5,
+            "top1": 24,
+            "top1_wilson95": [
+              0.5033,
+              0.7979
+            ],
+            "top3": 30,
+            "top5": 32
+          },
+          "inv": {
+            "lost": 0,
+            "mrr": 0.83102,
+            "n": 36,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 26,
+            "top1_wilson95": [
+              0.5601,
+              0.8415
+            ],
+            "top3": 34,
+            "top5": 35
+          },
+          "operational": {
+            "lost": 17,
+            "mrr": 0.49468,
+            "n": 36,
+            "paired_delta_fraction_date_ci": [
+              -0.6061,
+              -0.309
+            ],
+            "recovered": 0,
+            "top1": 9,
+            "top1_wilson95": [
+              0.1375,
+              0.4107
+            ],
+            "top3": 27,
+            "top5": 33
+          }
+        },
+        "memory": {
+          "anon": {
+            "lost": 2,
+            "mrr": 0.64958,
+            "n": 17,
+            "paired_delta_fraction_date_ci": [
+              -0.1111,
+              0.4
+            ],
+            "recovered": 5,
+            "top1": 9,
+            "top1_wilson95": [
+              0.3096,
+              0.7383
+            ],
+            "top3": 12,
+            "top5": 14
+          },
+          "inv": {
+            "lost": 0,
+            "mrr": 0.51855,
+            "n": 17,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 6,
+            "top1_wilson95": [
+              0.1731,
+              0.587
+            ],
+            "top3": 10,
+            "top5": 14
+          },
+          "operational": {
+            "lost": 4,
+            "mrr": 0.41225,
+            "n": 17,
+            "paired_delta_fraction_date_ci": [
+              -0.625,
+              0.0606
+            ],
+            "recovered": 2,
+            "top1": 4,
+            "top1_wilson95": [
+              0.0956,
+              0.4726
+            ],
+            "top3": 8,
+            "top5": 12
+          }
+        },
+        "network": {
+          "anon": {
+            "lost": 2,
+            "mrr": 0.17711,
+            "n": 59,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0741
+            ],
+            "recovered": 4,
+            "top1": 4,
+            "top1_wilson95": [
+              0.0267,
+              0.1618
+            ],
+            "top3": 9,
+            "top5": 14
+          },
+          "inv": {
+            "lost": 0,
+            "mrr": 0.19303,
+            "n": 59,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 2,
+            "top1_wilson95": [
+              0.0093,
+              0.1154
+            ],
+            "top3": 10,
+            "top5": 21
+          },
+          "operational": {
+            "lost": 2,
+            "mrr": 0.28678,
+            "n": 59,
+            "paired_delta_fraction_date_ci": [
+              0.0255,
+              0.1554
+            ],
+            "recovered": 7,
+            "top1": 7,
+            "top1_wilson95": [
+              0.0587,
+              0.2252
+            ],
+            "top3": 18,
+            "top5": 28
+          }
+        },
+        "storage": {
+          "anon": {
+            "lost": 3,
+            "mrr": 0.84549,
+            "n": 24,
+            "paired_delta_fraction_date_ci": [
+              -0.1739,
+              0.3333
+            ],
+            "recovered": 5,
+            "top1": 18,
+            "top1_wilson95": [
+              0.551,
+              0.88
+            ],
+            "top3": 23,
+            "top5": 23
+          },
+          "inv": {
+            "lost": 0,
+            "mrr": 0.80556,
+            "n": 24,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 16,
+            "top1_wilson95": [
+              0.4671,
+              0.8203
+            ],
+            "top3": 24,
+            "top5": 24
+          },
+          "operational": {
+            "lost": 11,
+            "mrr": 0.44049,
+            "n": 24,
+            "paired_delta_fraction_date_ci": [
+              -0.7143,
+              -0.2208
+            ],
+            "recovered": 1,
+            "top1": 6,
+            "top1_wilson95": [
+              0.12,
+              0.449
+            ],
+            "top3": 13,
+            "top5": 16
+          }
+        }
+      },
+      "observed_by_level": {
+        "pod": {
+          "anonymous": {
+            "lost": 25,
+            "mrr": 0.54976,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.048,
+              0.1707
+            ],
+            "recovered": 33,
+            "top1": 59,
+            "top1_wilson95": [
+              0.3563,
+              0.5213
+            ],
+            "top3": 82,
+            "top5": 89
+          },
+          "exploratory_joint_tree": {
+            "lost": 27,
+            "mrr": 0.52997,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.1051,
+              0.1148
+            ],
+            "recovered": 28,
+            "top1": 52,
+            "top1_wilson95": [
+              0.3074,
+              0.4694
+            ],
+            "top3": 78,
+            "top5": 105
+          },
+          "exploratory_union": {
+            "lost": 37,
+            "mrr": 0.41228,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.2621,
+              -0.0824
+            ],
+            "recovered": 14,
+            "top1": 28,
+            "top1_wilson95": [
+              0.1476,
+              0.2834
+            ],
+            "top3": 71,
+            "top5": 97
+          },
+          "g10": {
+            "lost": 25,
+            "mrr": 0.46097,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.1721,
+              -0.0376
+            ],
+            "recovered": 11,
+            "top1": 37,
+            "top1_wilson95": [
+              0.2059,
+              0.3548
+            ],
+            "top3": 73,
+            "top5": 98
+          },
+          "invariant": {
+            "lost": 21,
+            "mrr": 0.59452,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.0447,
+              0.176
+            ],
+            "recovered": 30,
+            "top1": 60,
+            "top1_wilson95": [
+              0.3633,
+              0.5286
+            ],
+            "top3": 97,
+            "top5": 104
+          },
+          "operational": {
+            "lost": 39,
+            "mrr": 0.38747,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.28,
+              -0.0934
+            ],
+            "recovered": 14,
+            "top1": 26,
+            "top1_wilson95": [
+              0.135,
+              0.2672
+            ],
+            "top3": 66,
+            "top5": 89
+          },
+          "peer": {
+            "lost": 0,
+            "mrr": 0.54224,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 51,
+            "top1_wilson95": [
+              0.3004,
+              0.4619
+            ],
+            "top3": 82,
+            "top5": 98
+          },
+          "physics": {
+            "lost": 45,
+            "mrr": 0.3225,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.376,
+              -0.1692
+            ],
+            "recovered": 8,
+            "top1": 14,
+            "top1_wilson95": [
+              0.0628,
+              0.1666
+            ],
+            "top3": 56,
+            "top5": 83
+          },
+          "pool": {
+            "lost": 37,
+            "mrr": 0.33254,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.2761,
+              -0.1877
+            ],
+            "recovered": 6,
+            "top1": 20,
+            "top1_wilson95": [
+              0.098,
+              0.2178
+            ],
+            "top3": 43,
+            "top5": 88
+          },
+          "unlabelled": {
+            "lost": 28,
+            "mrr": 0.51961,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.1297,
+              0.1491
+            ],
+            "recovered": 31,
+            "top1": 54,
+            "top1_wilson95": [
+              0.3212,
+              0.4843
+            ],
+            "top3": 77,
+            "top5": 87
+          },
+          "z": {
+            "lost": 18,
+            "mrr": 0.49397,
+            "n": 135,
+            "paired_delta_fraction_date_ci": [
+              -0.1447,
+              0.0507
+            ],
+            "recovered": 11,
+            "top1": 44,
+            "top1_wilson95": [
+              0.2526,
+              0.4089
+            ],
+            "top3": 78,
+            "top5": 96
+          }
+        }
+      },
+      "omitted_truth": 1,
+      "operational_audit": {
+        "all": {
+          "n": 136,
+          "tied_or_zero": 1,
+          "unique_correct": 26,
+          "zero": 1
+        },
+        "pod": {
+          "n": 135,
+          "tied_or_zero": 0,
+          "unique_correct": 26,
+          "zero": 0
+        }
+      },
+      "paired_source": {
+        "exploratory_joint_tree": {
+          "lost": 24,
+          "mrr": 0.52608,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.1266,
+            0.0
+          ],
+          "recovered": 16,
+          "top1": 52,
+          "top1_wilson95": [
+            0.305,
+            0.4662
+          ],
+          "top3": 78,
+          "top5": 105
+        },
+        "exploratory_union": {
+          "lost": 43,
+          "mrr": 0.40925,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.3,
+            -0.1538
+          ],
+          "recovered": 11,
+          "top1": 28,
+          "top1_wilson95": [
+            0.1465,
+            0.2815
+          ],
+          "top3": 71,
+          "top5": 97
+        },
+        "invariant": {
+          "lost": 0,
+          "mrr": 0.59015,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            0.0,
+            0.0
+          ],
+          "recovered": 0,
+          "top1": 60,
+          "top1_wilson95": [
+            0.3605,
+            0.5251
+          ],
+          "top3": 97,
+          "top5": 104
+        },
+        "operational": {
+          "lost": 45,
+          "mrr": 0.38462,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.3263,
+            -0.1582
+          ],
+          "recovered": 11,
+          "top1": 26,
+          "top1_wilson95": [
+            0.1339,
+            0.2654
+          ],
+          "top3": 66,
+          "top5": 89
+        }
+      },
+      "raw_candidates_without_window": 0,
+      "tree_audits": {
+        "anonymous": {
+          "n": 136,
+          "tied_or_zero": 13,
+          "unique_correct": 56,
+          "zero": 1
+        },
+        "exploratory_joint_tree": {
+          "n": 136,
+          "tied_or_zero": 10,
+          "unique_correct": 50,
+          "zero": 1
+        },
+        "exploratory_union": {
+          "n": 136,
+          "tied_or_zero": 1,
+          "unique_correct": 28,
+          "zero": 1
+        },
+        "invariant": {
+          "n": 136,
+          "tied_or_zero": 13,
+          "unique_correct": 60,
+          "zero": 1
+        },
+        "unlabelled": {
+          "n": 136,
+          "tied_or_zero": 17,
+          "unique_correct": 50,
+          "zero": 1
+        }
+      },
+      "zero_shot": {
+        "anonymous": {
+          "lost": 25,
+          "mrr": 0.54572,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.0473,
+            0.1707
+          ],
+          "recovered": 33,
+          "top1": 59,
+          "top1_wilson95": [
+            0.3535,
+            0.5178
+          ],
+          "top3": 82,
+          "top5": 89
+        },
+        "exploratory_joint_tree": {
+          "lost": 27,
+          "mrr": 0.52608,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.1032,
+            0.1146
+          ],
+          "recovered": 28,
+          "top1": 52,
+          "top1_wilson95": [
+            0.305,
+            0.4662
+          ],
+          "top3": 78,
+          "top5": 105
+        },
+        "exploratory_union": {
+          "lost": 37,
+          "mrr": 0.40925,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.2591,
+            -0.0824
+          ],
+          "recovered": 14,
+          "top1": 28,
+          "top1_wilson95": [
+            0.1465,
+            0.2815
+          ],
+          "top3": 71,
+          "top5": 97
+        },
+        "g10": {
+          "lost": 25,
+          "mrr": 0.45758,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.1714,
+            -0.0366
+          ],
+          "recovered": 11,
+          "top1": 37,
+          "top1_wilson95": [
+            0.2043,
+            0.3523
+          ],
+          "top3": 73,
+          "top5": 98
+        },
+        "invariant": {
+          "lost": 21,
+          "mrr": 0.59015,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.0443,
+            0.1753
+          ],
+          "recovered": 30,
+          "top1": 60,
+          "top1_wilson95": [
+            0.3605,
+            0.5251
+          ],
+          "top3": 97,
+          "top5": 104
+        },
+        "operational": {
+          "lost": 39,
+          "mrr": 0.38462,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.2769,
+            -0.0933
+          ],
+          "recovered": 14,
+          "top1": 26,
+          "top1_wilson95": [
+            0.1339,
+            0.2654
+          ],
+          "top3": 66,
+          "top5": 89
+        },
+        "peer": {
+          "lost": 0,
+          "mrr": 0.53825,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            0.0,
+            0.0
+          ],
+          "recovered": 0,
+          "top1": 51,
+          "top1_wilson95": [
+            0.2981,
+            0.4587
+          ],
+          "top3": 82,
+          "top5": 98
+        },
+        "physics": {
+          "lost": 45,
+          "mrr": 0.32013,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.3708,
+            -0.1679
+          ],
+          "recovered": 8,
+          "top1": 14,
+          "top1_wilson95": [
+            0.0623,
+            0.1654
+          ],
+          "top3": 56,
+          "top5": 83
+        },
+        "pool": {
+          "lost": 37,
+          "mrr": 0.33009,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.2717,
+            -0.1871
+          ],
+          "recovered": 6,
+          "top1": 20,
+          "top1_wilson95": [
+            0.0973,
+            0.2162
+          ],
+          "top3": 43,
+          "top5": 88
+        },
+        "unlabelled": {
+          "lost": 28,
+          "mrr": 0.51579,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.1274,
+            0.1485
+          ],
+          "recovered": 31,
+          "top1": 54,
+          "top1_wilson95": [
+            0.3187,
+            0.481
+          ],
+          "top3": 77,
+          "top5": 87
+        },
+        "z": {
+          "lost": 18,
+          "mrr": 0.49034,
+          "n": 136,
+          "paired_delta_fraction_date_ci": [
+            -0.1441,
+            0.0506
+          ],
+          "recovered": 11,
+          "top1": 44,
+          "top1_wilson95": [
+            0.2507,
+            0.4061
+          ],
+          "top3": 78,
+          "top5": 96
+        }
+      }
+    },
+    "Telecom": {
+      "budgets": {
+        "0": {
+          "charged": 0,
+          "chronological": {
+            "operational": {
+              "lost": 0,
+              "mrr": 0.63515,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 25,
+              "top1_wilson95": [
+                0.3586,
+                0.6232
+              ],
+              "top3": 38,
+              "top5": 43
+            },
+            "pooled_anon": {
+              "lost": 18,
+              "mrr": 0.46182,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                -0.34,
+                0.0567
+              ],
+              "recovered": 11,
+              "top1": 18,
+              "top1_wilson95": [
+                0.2363,
+                0.4901
+              ],
+              "top3": 27,
+              "top5": 31
+            },
+            "pooled_inv": {
+              "lost": 18,
+              "mrr": 0.4562,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                -0.3701,
+                0.0935
+              ],
+              "recovered": 11,
+              "top1": 18,
+              "top1_wilson95": [
+                0.2363,
+                0.4901
+              ],
+              "top3": 28,
+              "top5": 29
+            },
+            "target_only_anon": {
+              "lost": 0,
+              "mrr": 0.63515,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 25,
+              "top1_wilson95": [
+                0.3586,
+                0.6232
+              ],
+              "top3": 38,
+              "top5": 43
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.63515,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 25,
+              "top1_wilson95": [
+                0.3586,
+                0.6232
+              ],
+              "top3": 38,
+              "top5": 43
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 0,
+              "mrr": 0.63515,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 25,
+              "top1_wilson95": [
+                0.3586,
+                0.6232
+              ],
+              "top3": 38,
+              "top5": 43
+            },
+            "pooled_anon": {
+              "lost": 18,
+              "mrr": 0.46182,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                -0.34,
+                0.0567
+              ],
+              "recovered": 11,
+              "top1": 18,
+              "top1_wilson95": [
+                0.2363,
+                0.4901
+              ],
+              "top3": 27,
+              "top5": 31
+            },
+            "pooled_inv": {
+              "lost": 18,
+              "mrr": 0.4562,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                -0.3701,
+                0.0935
+              ],
+              "recovered": 11,
+              "top1": 18,
+              "top1_wilson95": [
+                0.2363,
+                0.4901
+              ],
+              "top3": 28,
+              "top5": 29
+            },
+            "target_only_anon": {
+              "lost": 0,
+              "mrr": 0.63515,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 25,
+              "top1_wilson95": [
+                0.3586,
+                0.6232
+              ],
+              "top3": 38,
+              "top5": 43
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.63515,
+              "n": 51,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 25,
+              "top1_wilson95": [
+                0.3586,
+                0.6232
+              ],
+              "top3": 38,
+              "top5": 43
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 0,
+            "eligible_target": 0,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 0,
+                "mrr": 0.63515,
+                "n": 51,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 25,
+                "top1_wilson95": [
+                  0.3586,
+                  0.6232
+                ],
+                "top3": 38,
+                "top5": 43
+              },
+              "pooled_inv": {
+                "lost": 0,
+                "mrr": 0.63515,
+                "n": 51,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 25,
+                "top1_wilson95": [
+                  0.3586,
+                  0.6232
+                ],
+                "top3": 38,
+                "top5": 43
+              },
+              "target_only_anon": {
+                "lost": 0,
+                "mrr": 0.63515,
+                "n": 51,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 25,
+                "top1_wilson95": [
+                  0.3586,
+                  0.6232
+                ],
+                "top3": 38,
+                "top5": 43
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.63515,
+                "n": 51,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 25,
+                "top1_wilson95": [
+                  0.3586,
+                  0.6232
+                ],
+                "top3": 38,
+                "top5": 43
+              }
+            },
+            "source_after_cutoff": 136,
+            "target_overlap": 0
+          },
+          "test_missing": 1,
+          "usable": 0
+        },
+        "1": {
+          "charged": 1,
+          "chronological": {
+            "operational": {
+              "lost": 1,
+              "mrr": 0.62785,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                0.2773,
+                0.4606
+              ],
+              "recovered": 19,
+              "top1": 24,
+              "top1_wilson95": [
+                0.348,
+                0.6149
+              ],
+              "top3": 37,
+              "top5": 42
+            },
+            "pooled_anon": {
+              "lost": 6,
+              "mrr": 0.45444,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                0.1149,
+                0.3265
+              ],
+              "recovered": 17,
+              "top1": 17,
+              "top1_wilson95": [
+                0.2244,
+                0.4785
+              ],
+              "top3": 24,
+              "top5": 30
+            },
+            "pooled_inv": {
+              "lost": 6,
+              "mrr": 0.51775,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                0.0755,
+                0.3896
+              ],
+              "recovered": 17,
+              "top1": 17,
+              "top1_wilson95": [
+                0.2244,
+                0.4785
+              ],
+              "top3": 31,
+              "top5": 36
+            },
+            "target_only_anon": {
+              "lost": 5,
+              "mrr": 0.21746,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                -0.1087,
+                0.0367
+              ],
+              "recovered": 3,
+              "top1": 4,
+              "top1_wilson95": [
+                0.0315,
+                0.1884
+              ],
+              "top3": 13,
+              "top5": 19
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.21186,
+              "n": 50,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 6,
+              "top1_wilson95": [
+                0.0562,
+                0.238
+              ],
+              "top3": 12,
+              "top5": 14
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 1,
+              "mrr": 0.62026,
+              "n": 49,
+              "paired_delta_fraction_date_ci": [
+                0.2826,
+                0.472
+              ],
+              "recovered": 19,
+              "top1": 23,
+              "top1_wilson95": [
+                0.337,
+                0.6062
+              ],
+              "top3": 36,
+              "top5": 41
+            },
+            "pooled_anon": {
+              "lost": 5,
+              "mrr": 0.46258,
+              "n": 49,
+              "paired_delta_fraction_date_ci": [
+                0.1429,
+                0.3502
+              ],
+              "recovered": 17,
+              "top1": 17,
+              "top1_wilson95": [
+                0.2292,
+                0.4869
+              ],
+              "top3": 24,
+              "top5": 30
+            },
+            "pooled_inv": {
+              "lost": 5,
+              "mrr": 0.52151,
+              "n": 49,
+              "paired_delta_fraction_date_ci": [
+                0.0948,
+                0.4193
+              ],
+              "recovered": 17,
+              "top1": 17,
+              "top1_wilson95": [
+                0.2292,
+                0.4869
+              ],
+              "top3": 30,
+              "top5": 35
+            },
+            "target_only_anon": {
+              "lost": 4,
+              "mrr": 0.2117,
+              "n": 49,
+              "paired_delta_fraction_date_ci": [
+                -0.1,
+                0.0732
+              ],
+              "recovered": 3,
+              "top1": 4,
+              "top1_wilson95": [
+                0.0322,
+                0.1919
+              ],
+              "top3": 12,
+              "top5": 18
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.19577,
+              "n": 49,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 5,
+              "top1_wilson95": [
+                0.0444,
+                0.2176
+              ],
+              "top3": 11,
+              "top5": 13
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 0,
+            "eligible_target": 1,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 5,
+                "mrr": 0.21746,
+                "n": 50,
+                "paired_delta_fraction_date_ci": [
+                  -0.1087,
+                  0.0367
+                ],
+                "recovered": 3,
+                "top1": 4,
+                "top1_wilson95": [
+                  0.0315,
+                  0.1884
+                ],
+                "top3": 13,
+                "top5": 19
+              },
+              "pooled_inv": {
+                "lost": 0,
+                "mrr": 0.21186,
+                "n": 50,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 6,
+                "top1_wilson95": [
+                  0.0562,
+                  0.238
+                ],
+                "top3": 12,
+                "top5": 14
+              },
+              "target_only_anon": {
+                "lost": 5,
+                "mrr": 0.21746,
+                "n": 50,
+                "paired_delta_fraction_date_ci": [
+                  -0.1087,
+                  0.0367
+                ],
+                "recovered": 3,
+                "top1": 4,
+                "top1_wilson95": [
+                  0.0315,
+                  0.1884
+                ],
+                "top3": 13,
+                "top5": 19
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.21186,
+                "n": 50,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 6,
+                "top1_wilson95": [
+                  0.0562,
+                  0.238
+                ],
+                "top3": 12,
+                "top5": 14
+              }
+            },
+            "source_after_cutoff": 136,
+            "target_overlap": 0
+          },
+          "test_missing": 1,
+          "usable": 1
+        },
+        "5": {
+          "charged": 5,
+          "chronological": {
+            "operational": {
+              "lost": 4,
+              "mrr": 0.59549,
+              "n": 46,
+              "paired_delta_fraction_date_ci": [
+                -0.0526,
+                0.1818
+              ],
+              "recovered": 7,
+              "top1": 20,
+              "top1_wilson95": [
+                0.3021,
+                0.5775
+              ],
+              "top3": 33,
+              "top5": 38
+            },
+            "pooled_anon": {
+              "lost": 13,
+              "mrr": 0.51387,
+              "n": 46,
+              "paired_delta_fraction_date_ci": [
+                -0.2,
+                0.1778
+              ],
+              "recovered": 13,
+              "top1": 17,
+              "top1_wilson95": [
+                0.2452,
+                0.514
+              ],
+              "top3": 29,
+              "top5": 34
+            },
+            "pooled_inv": {
+              "lost": 4,
+              "mrr": 0.66178,
+              "n": 46,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.3
+              ],
+              "recovered": 11,
+              "top1": 24,
+              "top1_wilson95": [
+                0.3814,
+                0.6588
+              ],
+              "top3": 33,
+              "top5": 39
+            },
+            "target_only_anon": {
+              "lost": 10,
+              "mrr": 0.47819,
+              "n": 46,
+              "paired_delta_fraction_date_ci": [
+                -0.2222,
+                0.1333
+              ],
+              "recovered": 8,
+              "top1": 15,
+              "top1_wilson95": [
+                0.2087,
+                0.4703
+              ],
+              "top3": 26,
+              "top5": 27
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.5097,
+              "n": 46,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 17,
+              "top1_wilson95": [
+                0.2452,
+                0.514
+              ],
+              "top3": 26,
+              "top5": 29
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 4,
+              "mrr": 0.50884,
+              "n": 35,
+              "paired_delta_fraction_date_ci": [
+                -0.1923,
+                0.0833
+              ],
+              "recovered": 2,
+              "top1": 11,
+              "top1_wilson95": [
+                0.1855,
+                0.4798
+              ],
+              "top3": 23,
+              "top5": 27
+            },
+            "pooled_anon": {
+              "lost": 9,
+              "mrr": 0.57354,
+              "n": 35,
+              "paired_delta_fraction_date_ci": [
+                -0.1915,
+                0.2769
+              ],
+              "recovered": 11,
+              "top1": 15,
+              "top1_wilson95": [
+                0.2798,
+                0.5914
+              ],
+              "top3": 25,
+              "top5": 28
+            },
+            "pooled_inv": {
+              "lost": 3,
+              "mrr": 0.69083,
+              "n": 35,
+              "paired_delta_fraction_date_ci": [
+                -0.0263,
+                0.3333
+              ],
+              "recovered": 9,
+              "top1": 19,
+              "top1_wilson95": [
+                0.3819,
+                0.6953
+              ],
+              "top3": 27,
+              "top5": 31
+            },
+            "target_only_anon": {
+              "lost": 9,
+              "mrr": 0.47867,
+              "n": 35,
+              "paired_delta_fraction_date_ci": [
+                -0.2857,
+                0.1685
+              ],
+              "recovered": 7,
+              "top1": 11,
+              "top1_wilson95": [
+                0.1855,
+                0.4798
+              ],
+              "top3": 20,
+              "top5": 21
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.49785,
+              "n": 35,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 13,
+              "top1_wilson95": [
+                0.2317,
+                0.5366
+              ],
+              "top3": 19,
+              "top5": 20
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 0,
+            "eligible_target": 5,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 10,
+                "mrr": 0.47819,
+                "n": 46,
+                "paired_delta_fraction_date_ci": [
+                  -0.2222,
+                  0.1333
+                ],
+                "recovered": 8,
+                "top1": 15,
+                "top1_wilson95": [
+                  0.2087,
+                  0.4703
+                ],
+                "top3": 26,
+                "top5": 27
+              },
+              "pooled_inv": {
+                "lost": 0,
+                "mrr": 0.5097,
+                "n": 46,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 17,
+                "top1_wilson95": [
+                  0.2452,
+                  0.514
+                ],
+                "top3": 26,
+                "top5": 29
+              },
+              "target_only_anon": {
+                "lost": 10,
+                "mrr": 0.47819,
+                "n": 46,
+                "paired_delta_fraction_date_ci": [
+                  -0.2222,
+                  0.1333
+                ],
+                "recovered": 8,
+                "top1": 15,
+                "top1_wilson95": [
+                  0.2087,
+                  0.4703
+                ],
+                "top3": 26,
+                "top5": 27
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.5097,
+                "n": 46,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 17,
+                "top1_wilson95": [
+                  0.2452,
+                  0.514
+                ],
+                "top3": 26,
+                "top5": 29
+              }
+            },
+            "source_after_cutoff": 136,
+            "target_overlap": 0
+          },
+          "test_missing": 1,
+          "usable": 5
+        },
+        "10": {
+          "charged": 10,
+          "chronological": {
+            "operational": {
+              "lost": 6,
+              "mrr": 0.59429,
+              "n": 41,
+              "paired_delta_fraction_date_ci": [
+                -0.2162,
+                0.0571
+              ],
+              "recovered": 3,
+              "top1": 17,
+              "top1_wilson95": [
+                0.2776,
+                0.5663
+              ],
+              "top3": 30,
+              "top5": 35
+            },
+            "pooled_anon": {
+              "lost": 12,
+              "mrr": 0.53987,
+              "n": 41,
+              "paired_delta_fraction_date_ci": [
+                -0.2973,
+                0.0952
+              ],
+              "recovered": 8,
+              "top1": 16,
+              "top1_wilson95": [
+                0.2566,
+                0.5427
+              ],
+              "top3": 26,
+              "top5": 30
+            },
+            "pooled_inv": {
+              "lost": 2,
+              "mrr": 0.71202,
+              "n": 41,
+              "paired_delta_fraction_date_ci": [
+                -0.0286,
+                0.2254
+              ],
+              "recovered": 6,
+              "top1": 24,
+              "top1_wilson95": [
+                0.4337,
+                0.7224
+              ],
+              "top3": 32,
+              "top5": 39
+            },
+            "target_only_anon": {
+              "lost": 4,
+              "mrr": 0.62362,
+              "n": 41,
+              "paired_delta_fraction_date_ci": [
+                -0.1429,
+                0.1818
+              ],
+              "recovered": 5,
+              "top1": 21,
+              "top1_wilson95": [
+                0.3648,
+                0.6575
+              ],
+              "top3": 29,
+              "top5": 32
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.62043,
+              "n": 41,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 20,
+              "top1_wilson95": [
+                0.3425,
+                0.6352
+              ],
+              "top3": 28,
+              "top5": 34
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 6,
+              "mrr": 0.39655,
+              "n": 18,
+              "paired_delta_fraction_date_ci": [
+                -0.5,
+                -0.1667
+              ],
+              "recovered": 0,
+              "top1": 2,
+              "top1_wilson95": [
+                0.031,
+                0.328
+              ],
+              "top3": 11,
+              "top5": 14
+            },
+            "pooled_anon": {
+              "lost": 5,
+              "mrr": 0.64672,
+              "n": 18,
+              "paired_delta_fraction_date_ci": [
+                -0.2941,
+                0.4118
+              ],
+              "recovered": 6,
+              "top1": 9,
+              "top1_wilson95": [
+                0.2903,
+                0.7097
+              ],
+              "top3": 14,
+              "top5": 16
+            },
+            "pooled_inv": {
+              "lost": 1,
+              "mrr": 0.83519,
+              "n": 18,
+              "paired_delta_fraction_date_ci": [
+                0.0888,
+                0.5333
+              ],
+              "recovered": 6,
+              "top1": 13,
+              "top1_wilson95": [
+                0.4913,
+                0.875
+              ],
+              "top3": 17,
+              "top5": 18
+            },
+            "target_only_anon": {
+              "lost": 3,
+              "mrr": 0.69128,
+              "n": 18,
+              "paired_delta_fraction_date_ci": [
+                -0.2141,
+                0.4706
+              ],
+              "recovered": 5,
+              "top1": 10,
+              "top1_wilson95": [
+                0.3372,
+                0.7544
+              ],
+              "top3": 15,
+              "top5": 16
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.58852,
+              "n": 18,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 8,
+              "top1_wilson95": [
+                0.2456,
+                0.6628
+              ],
+              "top3": 11,
+              "top5": 14
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 0,
+            "eligible_target": 10,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 4,
+                "mrr": 0.62362,
+                "n": 41,
+                "paired_delta_fraction_date_ci": [
+                  -0.1429,
+                  0.1818
+                ],
+                "recovered": 5,
+                "top1": 21,
+                "top1_wilson95": [
+                  0.3648,
+                  0.6575
+                ],
+                "top3": 29,
+                "top5": 32
+              },
+              "pooled_inv": {
+                "lost": 0,
+                "mrr": 0.62043,
+                "n": 41,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 20,
+                "top1_wilson95": [
+                  0.3425,
+                  0.6352
+                ],
+                "top3": 28,
+                "top5": 34
+              },
+              "target_only_anon": {
+                "lost": 4,
+                "mrr": 0.62362,
+                "n": 41,
+                "paired_delta_fraction_date_ci": [
+                  -0.1429,
+                  0.1818
+                ],
+                "recovered": 5,
+                "top1": 21,
+                "top1_wilson95": [
+                  0.3648,
+                  0.6575
+                ],
+                "top3": 29,
+                "top5": 32
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.62043,
+                "n": 41,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 20,
+                "top1_wilson95": [
+                  0.3425,
+                  0.6352
+                ],
+                "top3": 28,
+                "top5": 34
+              }
+            },
+            "source_after_cutoff": 136,
+            "target_overlap": 0
+          },
+          "test_missing": 0,
+          "usable": 9
+        },
+        "20": {
+          "charged": 20,
+          "chronological": {
+            "operational": {
+              "lost": 7,
+              "mrr": 0.59029,
+              "n": 31,
+              "paired_delta_fraction_date_ci": [
+                -0.3462,
+                0.0692
+              ],
+              "recovered": 3,
+              "top1": 13,
+              "top1_wilson95": [
+                0.2642,
+                0.5923
+              ],
+              "top3": 22,
+              "top5": 25
+            },
+            "pooled_anon": {
+              "lost": 5,
+              "mrr": 0.60013,
+              "n": 31,
+              "paired_delta_fraction_date_ci": [
+                -0.3158,
+                0.044
+              ],
+              "recovered": 2,
+              "top1": 14,
+              "top1_wilson95": [
+                0.2916,
+                0.6223
+              ],
+              "top3": 20,
+              "top5": 25
+            },
+            "pooled_inv": {
+              "lost": 1,
+              "mrr": 0.67517,
+              "n": 31,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 1,
+              "top1": 17,
+              "top1_wilson95": [
+                0.3777,
+                0.7084
+              ],
+              "top3": 24,
+              "top5": 27
+            },
+            "target_only_anon": {
+              "lost": 3,
+              "mrr": 0.59996,
+              "n": 31,
+              "paired_delta_fraction_date_ci": [
+                -0.2414,
+                0.0625
+              ],
+              "recovered": 1,
+              "top1": 15,
+              "top1_wilson95": [
+                0.3197,
+                0.6516
+              ],
+              "top3": 21,
+              "top5": 22
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.65418,
+              "n": 31,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 17,
+              "top1_wilson95": [
+                0.3777,
+                0.7084
+              ],
+              "top3": 23,
+              "top5": 25
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 2,
+              "mrr": 0.33333,
+              "n": 4,
+              "paired_delta_fraction_date_ci": [
+                -1.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": [
+                0.0,
+                0.4899
+              ],
+              "top3": 2,
+              "top5": 2
+            },
+            "pooled_anon": {
+              "lost": 0,
+              "mrr": 0.8125,
+              "n": 4,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.75
+              ],
+              "recovered": 1,
+              "top1": 3,
+              "top1_wilson95": [
+                0.3006,
+                0.9544
+              ],
+              "top3": 3,
+              "top5": 4
+            },
+            "pooled_inv": {
+              "lost": 0,
+              "mrr": 0.6875,
+              "n": 4,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 2,
+              "top1_wilson95": [
+                0.15,
+                0.85
+              ],
+              "top3": 3,
+              "top5": 4
+            },
+            "target_only_anon": {
+              "lost": 0,
+              "mrr": 0.625,
+              "n": 4,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 2,
+              "top1_wilson95": [
+                0.15,
+                0.85
+              ],
+              "top3": 3,
+              "top5": 3
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.56071,
+              "n": 4,
+              "paired_delta_fraction_date_ci": [
+                0.0,
+                0.0
+              ],
+              "recovered": 0,
+              "top1": 2,
+              "top1_wilson95": [
+                0.15,
+                0.85
+              ],
+              "top3": 2,
+              "top5": 2
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 0,
+            "eligible_target": 20,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 3,
+                "mrr": 0.59996,
+                "n": 31,
+                "paired_delta_fraction_date_ci": [
+                  -0.2414,
+                  0.0625
+                ],
+                "recovered": 1,
+                "top1": 15,
+                "top1_wilson95": [
+                  0.3197,
+                  0.6516
+                ],
+                "top3": 21,
+                "top5": 22
+              },
+              "pooled_inv": {
+                "lost": 0,
+                "mrr": 0.65418,
+                "n": 31,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 17,
+                "top1_wilson95": [
+                  0.3777,
+                  0.7084
+                ],
+                "top3": 23,
+                "top5": 25
+              },
+              "target_only_anon": {
+                "lost": 3,
+                "mrr": 0.59996,
+                "n": 31,
+                "paired_delta_fraction_date_ci": [
+                  -0.2414,
+                  0.0625
+                ],
+                "recovered": 1,
+                "top1": 15,
+                "top1_wilson95": [
+                  0.3197,
+                  0.6516
+                ],
+                "top3": 21,
+                "top5": 22
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 0.65418,
+                "n": 31,
+                "paired_delta_fraction_date_ci": [
+                  0.0,
+                  0.0
+                ],
+                "recovered": 0,
+                "top1": 17,
+                "top1_wilson95": [
+                  0.3777,
+                  0.7084
+                ],
+                "top3": 23,
+                "top5": 25
+              }
+            },
+            "source_after_cutoff": 136,
+            "target_overlap": 0
+          },
+          "test_missing": 0,
+          "usable": 19
+        },
+        "50": {
+          "charged": 50,
+          "chronological": {
+            "operational": {
+              "lost": 0,
+              "mrr": 1.0,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 1,
+              "top1_wilson95": [
+                0.2065,
+                1.0
+              ],
+              "top3": 1,
+              "top5": 1
+            },
+            "pooled_anon": {
+              "lost": 1,
+              "mrr": 0.2,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": [
+                0.0,
+                0.7935
+              ],
+              "top3": 0,
+              "top5": 1
+            },
+            "pooled_inv": {
+              "lost": 0,
+              "mrr": 1.0,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 1,
+              "top1_wilson95": [
+                0.2065,
+                1.0
+              ],
+              "top3": 1,
+              "top5": 1
+            },
+            "target_only_anon": {
+              "lost": 1,
+              "mrr": 0.25,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": [
+                0.0,
+                0.7935
+              ],
+              "top3": 0,
+              "top5": 1
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 1.0,
+              "n": 1,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 1,
+              "top1_wilson95": [
+                0.2065,
+                1.0
+              ],
+              "top3": 1,
+              "top5": 1
+            }
+          },
+          "novel_target_root": {
+            "operational": {
+              "lost": 0,
+              "mrr": 0.0,
+              "n": 0,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": null,
+              "top3": 0,
+              "top5": 0
+            },
+            "pooled_anon": {
+              "lost": 0,
+              "mrr": 0.0,
+              "n": 0,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": null,
+              "top3": 0,
+              "top5": 0
+            },
+            "pooled_inv": {
+              "lost": 0,
+              "mrr": 0.0,
+              "n": 0,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": null,
+              "top3": 0,
+              "top5": 0
+            },
+            "target_only_anon": {
+              "lost": 0,
+              "mrr": 0.0,
+              "n": 0,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": null,
+              "top3": 0,
+              "top5": 0
+            },
+            "target_only_inv": {
+              "lost": 0,
+              "mrr": 0.0,
+              "n": 0,
+              "paired_delta_fraction_date_ci": null,
+              "recovered": 0,
+              "top1": 0,
+              "top1_wilson95": null,
+              "top3": 0,
+              "top5": 0
+            }
+          },
+          "strict_calendar": {
+            "eligible_source": 0,
+            "eligible_target": 49,
+            "metrics": {
+              "pooled_anon": {
+                "lost": 1,
+                "mrr": 0.33333,
+                "n": 1,
+                "paired_delta_fraction_date_ci": null,
+                "recovered": 0,
+                "top1": 0,
+                "top1_wilson95": [
+                  0.0,
+                  0.7935
+                ],
+                "top3": 1,
+                "top5": 1
+              },
+              "pooled_inv": {
+                "lost": 0,
+                "mrr": 1.0,
+                "n": 1,
+                "paired_delta_fraction_date_ci": null,
+                "recovered": 0,
+                "top1": 1,
+                "top1_wilson95": [
+                  0.2065,
+                  1.0
+                ],
+                "top3": 1,
+                "top5": 1
+              },
+              "target_only_anon": {
+                "lost": 1,
+                "mrr": 0.33333,
+                "n": 1,
+                "paired_delta_fraction_date_ci": null,
+                "recovered": 0,
+                "top1": 0,
+                "top1_wilson95": [
+                  0.0,
+                  0.7935
+                ],
+                "top3": 1,
+                "top5": 1
+              },
+              "target_only_inv": {
+                "lost": 0,
+                "mrr": 1.0,
+                "n": 1,
+                "paired_delta_fraction_date_ci": null,
+                "recovered": 0,
+                "top1": 1,
+                "top1_wilson95": [
+                  0.2065,
+                  1.0
+                ],
+                "top3": 1,
+                "top5": 1
+              }
+            },
+            "source_after_cutoff": 136,
+            "target_overlap": 1
+          },
+          "test_missing": 0,
+          "usable": 49
+        }
+      },
+      "empty_candidate_sets": 0,
+      "family_excluded_from_source": {
+        "compute": {
+          "anon": {
+            "lost": 0,
+            "mrr": 0.04785,
+            "n": 19,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.1682
+            ],
+            "top3": 0,
+            "top5": 1
+          },
+          "inv": {
+            "lost": 0,
+            "mrr": 0.03286,
+            "n": 19,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.1682
+            ],
+            "top3": 0,
+            "top5": 0
+          },
+          "operational": {
+            "lost": 0,
+            "mrr": 0.88596,
+            "n": 19,
+            "paired_delta_fraction_date_ci": [
+              0.6667,
+              1.0
+            ],
+            "recovered": 16,
+            "top1": 16,
+            "top1_wilson95": [
+              0.6243,
+              0.9448
+            ],
+            "top3": 18,
+            "top5": 18
+          }
+        },
+        "database": {
+          "anon": {
+            "lost": 1,
+            "mrr": 0.6794,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              -0.2727,
+              0.2308
+            ],
+            "recovered": 1,
+            "top1": 7,
+            "top1_wilson95": [
+              0.3195,
+              0.8067
+            ],
+            "top3": 9,
+            "top5": 10
+          },
+          "inv": {
+            "lost": 0,
+            "mrr": 0.69246,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 7,
+            "top1_wilson95": [
+              0.3195,
+              0.8067
+            ],
+            "top3": 10,
+            "top5": 10
+          },
+          "operational": {
+            "lost": 0,
+            "mrr": 0.79676,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.4444
+            ],
+            "recovered": 2,
+            "top1": 9,
+            "top1_wilson95": [
+              0.4677,
+              0.9111
+            ],
+            "top3": 9,
+            "top5": 11
+          }
+        },
+        "network": {
+          "anon": {
+            "lost": 4,
+            "mrr": 0.71962,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.4,
+              0.2557
+            ],
+            "recovered": 3,
+            "top1": 12,
+            "top1_wilson95": [
+              0.3866,
+              0.7812
+            ],
+            "top3": 18,
+            "top5": 19
+          },
+          "inv": {
+            "lost": 0,
+            "mrr": 0.77917,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 13,
+            "top1_wilson95": [
+              0.4329,
+              0.8188
+            ],
+            "top3": 19,
+            "top5": 20
+          },
+          "operational": {
+            "lost": 13,
+            "mrr": 0.29991,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.8571,
+              -0.5082
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.1611
+            ],
+            "top3": 11,
+            "top5": 14
+          }
+        }
+      },
+      "observed_by_level": {
+        "node": {
+          "anonymous": {
+            "lost": 2,
+            "mrr": 0.725,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.1349,
+              0.5
+            ],
+            "recovered": 6,
+            "top1": 11,
+            "top1_wilson95": [
+              0.3421,
+              0.7418
+            ],
+            "top3": 18,
+            "top5": 20
+          },
+          "exploratory_joint_tree": {
+            "lost": 2,
+            "mrr": 0.72,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.1349,
+              0.5
+            ],
+            "recovered": 6,
+            "top1": 11,
+            "top1_wilson95": [
+              0.3421,
+              0.7418
+            ],
+            "top3": 17,
+            "top5": 19
+          },
+          "exploratory_union": {
+            "lost": 4,
+            "mrr": 0.70306,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.1941,
+              0.5263
+            ],
+            "recovered": 8,
+            "top1": 11,
+            "top1_wilson95": [
+              0.3421,
+              0.7418
+            ],
+            "top3": 17,
+            "top5": 19
+          },
+          "g10": {
+            "lost": 4,
+            "mrr": 0.3141,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.38,
+              0.05
+            ],
+            "recovered": 1,
+            "top1": 4,
+            "top1_wilson95": [
+              0.0807,
+              0.416
+            ],
+            "top3": 6,
+            "top5": 8
+          },
+          "invariant": {
+            "lost": 4,
+            "mrr": 0.71131,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.1941,
+              0.5263
+            ],
+            "recovered": 8,
+            "top1": 11,
+            "top1_wilson95": [
+              0.3421,
+              0.7418
+            ],
+            "top3": 18,
+            "top5": 19
+          },
+          "operational": {
+            "lost": 7,
+            "mrr": 0.29991,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.5714,
+              -0.1751
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.1611
+            ],
+            "top3": 11,
+            "top5": 14
+          },
+          "peer": {
+            "lost": 0,
+            "mrr": 0.52778,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 7,
+            "top1_wilson95": [
+              0.1812,
+              0.5671
+            ],
+            "top3": 12,
+            "top5": 14
+          },
+          "physics": {
+            "lost": 5,
+            "mrr": 0.38045,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.4615,
+              -0.0455
+            ],
+            "recovered": 1,
+            "top1": 3,
+            "top1_wilson95": [
+              0.0524,
+              0.3604
+            ],
+            "top3": 11,
+            "top5": 13
+          },
+          "pool": {
+            "lost": 5,
+            "mrr": 0.49401,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.4286,
+              0.2105
+            ],
+            "recovered": 3,
+            "top1": 5,
+            "top1_wilson95": [
+              0.1119,
+              0.4687
+            ],
+            "top3": 14,
+            "top5": 15
+          },
+          "unlabelled": {
+            "lost": 3,
+            "mrr": 0.69167,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.2143,
+              0.4423
+            ],
+            "recovered": 6,
+            "top1": 10,
+            "top1_wilson95": [
+              0.2993,
+              0.7007
+            ],
+            "top3": 19,
+            "top5": 19
+          },
+          "z": {
+            "lost": 2,
+            "mrr": 0.5621,
+            "n": 20,
+            "paired_delta_fraction_date_ci": [
+              -0.1538,
+              0.2
+            ],
+            "recovered": 3,
+            "top1": 8,
+            "top1_wilson95": [
+              0.2188,
+              0.6134
+            ],
+            "top3": 12,
+            "top5": 17
+          }
+        },
+        "pod": {
+          "anonymous": {
+            "lost": 1,
+            "mrr": 0.05,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              -0.1364,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.1759
+            ],
+            "top3": 0,
+            "top5": 1
+          },
+          "exploratory_joint_tree": {
+            "lost": 1,
+            "mrr": 0.04376,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              -0.1364,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.1759
+            ],
+            "top3": 0,
+            "top5": 0
+          },
+          "exploratory_union": {
+            "lost": 0,
+            "mrr": 0.71944,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              0.2105,
+              0.7222
+            ],
+            "recovered": 9,
+            "top1": 10,
+            "top1_wilson95": [
+              0.3372,
+              0.7544
+            ],
+            "top3": 15,
+            "top5": 17
+          },
+          "g10": {
+            "lost": 0,
+            "mrr": 0.20949,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.2667
+            ],
+            "recovered": 2,
+            "top1": 3,
+            "top1_wilson95": [
+              0.0584,
+              0.3922
+            ],
+            "top3": 3,
+            "top5": 3
+          },
+          "invariant": {
+            "lost": 1,
+            "mrr": 0.04057,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              -0.1364,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.1759
+            ],
+            "top3": 0,
+            "top5": 0
+          },
+          "operational": {
+            "lost": 0,
+            "mrr": 0.93519,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              0.7047,
+              1.0
+            ],
+            "recovered": 15,
+            "top1": 16,
+            "top1_wilson95": [
+              0.672,
+              0.969
+            ],
+            "top3": 18,
+            "top5": 18
+          },
+          "peer": {
+            "lost": 0,
+            "mrr": 0.15592,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 1,
+            "top1_wilson95": [
+              0.0099,
+              0.2576
+            ],
+            "top3": 1,
+            "top5": 3
+          },
+          "physics": {
+            "lost": 0,
+            "mrr": 0.38283,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.2222
+            ],
+            "recovered": 2,
+            "top1": 3,
+            "top1_wilson95": [
+              0.0584,
+              0.3922
+            ],
+            "top3": 9,
+            "top5": 14
+          },
+          "pool": {
+            "lost": 1,
+            "mrr": 0.03699,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              -0.1364,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.1759
+            ],
+            "top3": 0,
+            "top5": 0
+          },
+          "unlabelled": {
+            "lost": 1,
+            "mrr": 0.05273,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              -0.1364,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.1759
+            ],
+            "top3": 0,
+            "top5": 1
+          },
+          "z": {
+            "lost": 0,
+            "mrr": 0.27641,
+            "n": 18,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 1,
+            "top1_wilson95": [
+              0.0099,
+              0.2576
+            ],
+            "top3": 7,
+            "top5": 11
+          }
+        },
+        "service": {
+          "anonymous": {
+            "lost": 0,
+            "mrr": 0.6794,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.3077,
+              0.9
+            ],
+            "recovered": 7,
+            "top1": 7,
+            "top1_wilson95": [
+              0.3195,
+              0.8067
+            ],
+            "top3": 9,
+            "top5": 10
+          },
+          "exploratory_joint_tree": {
+            "lost": 0,
+            "mrr": 0.675,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.3077,
+              0.9
+            ],
+            "recovered": 7,
+            "top1": 7,
+            "top1_wilson95": [
+              0.3195,
+              0.8067
+            ],
+            "top3": 8,
+            "top5": 11
+          },
+          "exploratory_union": {
+            "lost": 0,
+            "mrr": 0.68426,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.3077,
+              0.8889
+            ],
+            "recovered": 7,
+            "top1": 7,
+            "top1_wilson95": [
+              0.3195,
+              0.8067
+            ],
+            "top3": 9,
+            "top5": 10
+          },
+          "g10": {
+            "lost": 0,
+            "mrr": 0.33581,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.4375
+            ],
+            "recovered": 3,
+            "top1": 3,
+            "top1_wilson95": [
+              0.0889,
+              0.5323
+            ],
+            "top3": 4,
+            "top5": 5
+          },
+          "invariant": {
+            "lost": 0,
+            "mrr": 0.69246,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.3077,
+              0.8889
+            ],
+            "recovered": 7,
+            "top1": 7,
+            "top1_wilson95": [
+              0.3195,
+              0.8067
+            ],
+            "top3": 10,
+            "top5": 10
+          },
+          "operational": {
+            "lost": 0,
+            "mrr": 0.79676,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.5,
+              1.0
+            ],
+            "recovered": 9,
+            "top1": 9,
+            "top1_wilson95": [
+              0.4677,
+              0.9111
+            ],
+            "top3": 9,
+            "top5": 11
+          },
+          "peer": {
+            "lost": 0,
+            "mrr": 0.12206,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.2425
+            ],
+            "top3": 0,
+            "top5": 2
+          },
+          "physics": {
+            "lost": 0,
+            "mrr": 0.23976,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.25
+            ],
+            "recovered": 1,
+            "top1": 1,
+            "top1_wilson95": [
+              0.0149,
+              0.3539
+            ],
+            "top3": 3,
+            "top5": 4
+          },
+          "pool": {
+            "lost": 0,
+            "mrr": 0.27873,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.3012
+            ],
+            "recovered": 2,
+            "top1": 2,
+            "top1_wilson95": [
+              0.047,
+              0.448
+            ],
+            "top3": 3,
+            "top5": 3
+          },
+          "unlabelled": {
+            "lost": 0,
+            "mrr": 0.62986,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.2222,
+              0.8
+            ],
+            "recovered": 6,
+            "top1": 6,
+            "top1_wilson95": [
+              0.2538,
+              0.7462
+            ],
+            "top3": 8,
+            "top5": 11
+          },
+          "z": {
+            "lost": 0,
+            "mrr": 0.18041,
+            "n": 12,
+            "paired_delta_fraction_date_ci": [
+              0.0,
+              0.0
+            ],
+            "recovered": 0,
+            "top1": 0,
+            "top1_wilson95": [
+              0.0,
+              0.2425
+            ],
+            "top3": 2,
+            "top5": 3
+          }
+        }
+      },
+      "omitted_truth": 1,
+      "operational_audit": {
+        "all": {
+          "n": 51,
+          "tied_or_zero": 1,
+          "unique_correct": 25,
+          "zero": 0
+        },
+        "node": {
+          "n": 20,
+          "tied_or_zero": 0,
+          "unique_correct": 0,
+          "zero": 0
+        },
+        "pod": {
+          "n": 18,
+          "tied_or_zero": 0,
+          "unique_correct": 16,
+          "zero": 0
+        },
+        "service": {
+          "n": 12,
+          "tied_or_zero": 0,
+          "unique_correct": 9,
+          "zero": 0
+        }
+      },
+      "paired_source": {
+        "exploratory_joint_tree": {
+          "lost": 5,
+          "mrr": 0.45662,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            -0.17,
+            0.16
+          ],
+          "recovered": 5,
+          "top1": 18,
+          "top1_wilson95": [
+            0.2363,
+            0.4901
+          ],
+          "top3": 25,
+          "top5": 30
+        },
+        "exploratory_union": {
+          "lost": 0,
+          "mrr": 0.69063,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            0.0686,
+            0.3399
+          ],
+          "recovered": 10,
+          "top1": 28,
+          "top1_wilson95": [
+            0.4138,
+            0.6773
+          ],
+          "top3": 41,
+          "top5": 46
+        },
+        "invariant": {
+          "lost": 0,
+          "mrr": 0.4562,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            0.0,
+            0.0
+          ],
+          "recovered": 0,
+          "top1": 18,
+          "top1_wilson95": [
+            0.2363,
+            0.4901
+          ],
+          "top3": 28,
+          "top5": 29
+        },
+        "operational": {
+          "lost": 11,
+          "mrr": 0.63515,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            -0.0935,
+            0.3701
+          ],
+          "recovered": 18,
+          "top1": 25,
+          "top1_wilson95": [
+            0.3586,
+            0.6232
+          ],
+          "top3": 38,
+          "top5": 43
+        }
+      },
+      "raw_candidates_without_window": 0,
+      "tree_audits": {
+        "anonymous": {
+          "n": 51,
+          "tied_or_zero": 0,
+          "unique_correct": 18,
+          "zero": 0
+        },
+        "exploratory_joint_tree": {
+          "n": 51,
+          "tied_or_zero": 0,
+          "unique_correct": 18,
+          "zero": 0
+        },
+        "exploratory_union": {
+          "n": 51,
+          "tied_or_zero": 1,
+          "unique_correct": 28,
+          "zero": 0
+        },
+        "invariant": {
+          "n": 51,
+          "tied_or_zero": 1,
+          "unique_correct": 18,
+          "zero": 0
+        },
+        "unlabelled": {
+          "n": 51,
+          "tied_or_zero": 1,
+          "unique_correct": 16,
+          "zero": 0
+        }
+      },
+      "zero_shot": {
+        "anonymous": {
+          "lost": 3,
+          "mrr": 0.46182,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            0.0571,
+            0.3333
+          ],
+          "recovered": 13,
+          "top1": 18,
+          "top1_wilson95": [
+            0.2363,
+            0.4901
+          ],
+          "top3": 27,
+          "top5": 31
+        },
+        "exploratory_joint_tree": {
+          "lost": 3,
+          "mrr": 0.45662,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            0.0571,
+            0.3333
+          ],
+          "recovered": 13,
+          "top1": 18,
+          "top1_wilson95": [
+            0.2363,
+            0.4901
+          ],
+          "top3": 25,
+          "top5": 30
+        },
+        "exploratory_union": {
+          "lost": 4,
+          "mrr": 0.69063,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            0.1919,
+            0.5714
+          ],
+          "recovered": 24,
+          "top1": 28,
+          "top1_wilson95": [
+            0.4138,
+            0.6773
+          ],
+          "top3": 41,
+          "top5": 46
+        },
+        "g10": {
+          "lost": 4,
+          "mrr": 0.27613,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            -0.0833,
+            0.1455
+          ],
+          "recovered": 6,
+          "top1": 10,
+          "top1_wilson95": [
+            0.1102,
+            0.3246
+          ],
+          "top3": 13,
+          "top5": 16
+        },
+        "invariant": {
+          "lost": 5,
+          "mrr": 0.4562,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            0.0185,
+            0.3704
+          ],
+          "recovered": 15,
+          "top1": 18,
+          "top1_wilson95": [
+            0.2363,
+            0.4901
+          ],
+          "top3": 28,
+          "top5": 29
+        },
+        "operational": {
+          "lost": 7,
+          "mrr": 0.63515,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            0.2069,
+            0.5
+          ],
+          "recovered": 24,
+          "top1": 25,
+          "top1_wilson95": [
+            0.3586,
+            0.6232
+          ],
+          "top3": 38,
+          "top5": 43
+        },
+        "peer": {
+          "lost": 0,
+          "mrr": 0.29072,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            0.0,
+            0.0
+          ],
+          "recovered": 0,
+          "top1": 8,
+          "top1_wilson95": [
+            0.0817,
+            0.2801
+          ],
+          "top3": 13,
+          "top5": 19
+        },
+        "physics": {
+          "lost": 5,
+          "mrr": 0.34073,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            -0.1467,
+            0.0918
+          ],
+          "recovered": 4,
+          "top1": 7,
+          "top1_wilson95": [
+            0.0681,
+            0.2572
+          ],
+          "top3": 23,
+          "top5": 31
+        },
+        "pool": {
+          "lost": 6,
+          "mrr": 0.27237,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            -0.14,
+            0.0942
+          ],
+          "recovered": 5,
+          "top1": 7,
+          "top1_wilson95": [
+            0.0681,
+            0.2572
+          ],
+          "top3": 17,
+          "top5": 18
+        },
+        "unlabelled": {
+          "lost": 4,
+          "mrr": 0.43805,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            0.0,
+            0.3069
+          ],
+          "recovered": 12,
+          "top1": 16,
+          "top1_wilson95": [
+            0.2033,
+            0.4503
+          ],
+          "top3": 27,
+          "top5": 31
+        },
+        "z": {
+          "lost": 2,
+          "mrr": 0.36044,
+          "n": 51,
+          "paired_delta_fraction_date_ci": [
+            -0.0476,
+            0.0889
+          ],
+          "recovered": 3,
+          "top1": 9,
+          "top1_wilson95": [
+            0.0957,
+            0.3025
+          ],
+          "top3": 21,
+          "top5": 31
+        }
+      }
+    }
+  },
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "preparation_seconds": 45.159,
+  "promotion_eligible": false,
+  "total_seconds": 74.888
+}

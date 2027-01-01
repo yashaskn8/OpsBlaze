@@ -1,0 +1,1176 @@
+{
+  "by_environment": {
+    "re1ob": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.9516,
+        "n": 125,
+        "rescued": 0,
+        "top1": 115,
+        "top1_wilson95": [
+          0.859,
+          0.956
+        ],
+        "top3": 123,
+        "top5": 125
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.9516,
+        "n": 125,
+        "rescued": 0,
+        "top1": 115,
+        "top1_wilson95": [
+          0.859,
+          0.956
+        ],
+        "top3": 123,
+        "top5": 125
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.9516,
+        "n": 125,
+        "rescued": 0,
+        "top1": 115,
+        "top1_wilson95": [
+          0.859,
+          0.956
+        ],
+        "top3": 123,
+        "top5": 125
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.9516,
+        "n": 125,
+        "rescued": 0,
+        "top1": 115,
+        "top1_wilson95": [
+          0.859,
+          0.956
+        ],
+        "top3": 123,
+        "top5": 125
+      }
+    },
+    "re1ss": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.972,
+        "n": 125,
+        "rescued": 0,
+        "top1": 118,
+        "top1_wilson95": [
+          0.8889,
+          0.9726
+        ],
+        "top3": 125,
+        "top5": 125
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.972,
+        "n": 125,
+        "rescued": 0,
+        "top1": 118,
+        "top1_wilson95": [
+          0.8889,
+          0.9726
+        ],
+        "top3": 125,
+        "top5": 125
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.972,
+        "n": 125,
+        "rescued": 0,
+        "top1": 118,
+        "top1_wilson95": [
+          0.8889,
+          0.9726
+        ],
+        "top3": 125,
+        "top5": 125
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.972,
+        "n": 125,
+        "rescued": 0,
+        "top1": 118,
+        "top1_wilson95": [
+          0.8889,
+          0.9726
+        ],
+        "top3": 125,
+        "top5": 125
+      }
+    },
+    "re1tt": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.92473,
+        "n": 125,
+        "rescued": 0,
+        "top1": 111,
+        "top1_wilson95": [
+          0.8208,
+          0.9321
+        ],
+        "top3": 119,
+        "top5": 122
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.92473,
+        "n": 125,
+        "rescued": 0,
+        "top1": 111,
+        "top1_wilson95": [
+          0.8208,
+          0.9321
+        ],
+        "top3": 119,
+        "top5": 122
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.92473,
+        "n": 125,
+        "rescued": 0,
+        "top1": 111,
+        "top1_wilson95": [
+          0.8208,
+          0.9321
+        ],
+        "top3": 119,
+        "top5": 122
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.92473,
+        "n": 125,
+        "rescued": 0,
+        "top1": 111,
+        "top1_wilson95": [
+          0.8208,
+          0.9321
+        ],
+        "top3": 119,
+        "top5": 122
+      }
+    },
+    "re2ob": {
+      "joint": {
+        "lost": 1,
+        "mrr": 0.95185,
+        "n": 90,
+        "rescued": 2,
+        "top1": 82,
+        "top1_wilson95": [
+          0.8343,
+          0.9543
+        ],
+        "top3": 90,
+        "top5": 90
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.94815,
+        "n": 90,
+        "rescued": 0,
+        "top1": 81,
+        "top1_wilson95": [
+          0.8208,
+          0.9465
+        ],
+        "top3": 90,
+        "top5": 90
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.94167,
+        "n": 90,
+        "rescued": 0,
+        "top1": 81,
+        "top1_wilson95": [
+          0.8208,
+          0.9465
+        ],
+        "top3": 89,
+        "top5": 90
+      },
+      "with_trace": {
+        "lost": 1,
+        "mrr": 0.9537,
+        "n": 90,
+        "rescued": 2,
+        "top1": 82,
+        "top1_wilson95": [
+          0.8343,
+          0.9543
+        ],
+        "top3": 90,
+        "top5": 90
+      }
+    },
+    "re2ss": {
+      "joint": {
+        "lost": 1,
+        "mrr": 0.98056,
+        "n": 90,
+        "rescued": 0,
+        "top1": 87,
+        "top1_wilson95": [
+          0.9065,
+          0.9886
+        ],
+        "top3": 89,
+        "top5": 90
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.98444,
+        "n": 90,
+        "rescued": 0,
+        "top1": 88,
+        "top1_wilson95": [
+          0.9226,
+          0.9939
+        ],
+        "top3": 89,
+        "top5": 89
+      },
+      "with_log": {
+        "lost": 1,
+        "mrr": 0.98056,
+        "n": 90,
+        "rescued": 0,
+        "top1": 87,
+        "top1_wilson95": [
+          0.9065,
+          0.9886
+        ],
+        "top3": 89,
+        "top5": 90
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.98444,
+        "n": 90,
+        "rescued": 0,
+        "top1": 88,
+        "top1_wilson95": [
+          0.9226,
+          0.9939
+        ],
+        "top3": 89,
+        "top5": 89
+      }
+    },
+    "re2tt": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.93495,
+        "n": 90,
+        "rescued": 1,
+        "top1": 81,
+        "top1_wilson95": [
+          0.8208,
+          0.9465
+        ],
+        "top3": 87,
+        "top5": 88
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.93122,
+        "n": 90,
+        "rescued": 0,
+        "top1": 80,
+        "top1_wilson95": [
+          0.8074,
+          0.9385
+        ],
+        "top3": 87,
+        "top5": 89
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.92901,
+        "n": 90,
+        "rescued": 0,
+        "top1": 80,
+        "top1_wilson95": [
+          0.8074,
+          0.9385
+        ],
+        "top3": 87,
+        "top5": 87
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.93588,
+        "n": 90,
+        "rescued": 1,
+        "top1": 81,
+        "top1_wilson95": [
+          0.8208,
+          0.9465
+        ],
+        "top3": 87,
+        "top5": 89
+      }
+    },
+    "re3ob": {
+      "joint": {
+        "lost": 1,
+        "mrr": 0.925,
+        "n": 30,
+        "rescued": 0,
+        "top1": 26,
+        "top1_wilson95": [
+          0.7032,
+          0.9469
+        ],
+        "top3": 29,
+        "top5": 30
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.94444,
+        "n": 30,
+        "rescued": 0,
+        "top1": 27,
+        "top1_wilson95": [
+          0.7438,
+          0.9654
+        ],
+        "top3": 30,
+        "top5": 30
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.94167,
+        "n": 30,
+        "rescued": 0,
+        "top1": 27,
+        "top1_wilson95": [
+          0.7438,
+          0.9654
+        ],
+        "top3": 29,
+        "top5": 30
+      },
+      "with_trace": {
+        "lost": 1,
+        "mrr": 0.925,
+        "n": 30,
+        "rescued": 0,
+        "top1": 26,
+        "top1_wilson95": [
+          0.7032,
+          0.9469
+        ],
+        "top3": 29,
+        "top5": 30
+      }
+    },
+    "re3ss": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.91667,
+        "n": 30,
+        "rescued": 0,
+        "top1": 25,
+        "top1_wilson95": [
+          0.6644,
+          0.9266
+        ],
+        "top3": 30,
+        "top5": 30
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.91667,
+        "n": 30,
+        "rescued": 0,
+        "top1": 25,
+        "top1_wilson95": [
+          0.6644,
+          0.9266
+        ],
+        "top3": 30,
+        "top5": 30
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.91667,
+        "n": 30,
+        "rescued": 0,
+        "top1": 25,
+        "top1_wilson95": [
+          0.6644,
+          0.9266
+        ],
+        "top3": 30,
+        "top5": 30
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.91667,
+        "n": 30,
+        "rescued": 0,
+        "top1": 25,
+        "top1_wilson95": [
+          0.6644,
+          0.9266
+        ],
+        "top3": 30,
+        "top5": 30
+      }
+    },
+    "re3tt": {
+      "joint": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 30,
+        "rescued": 0,
+        "top1": 30,
+        "top1_wilson95": [
+          0.8865,
+          1.0
+        ],
+        "top3": 30,
+        "top5": 30
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 30,
+        "rescued": 0,
+        "top1": 30,
+        "top1_wilson95": [
+          0.8865,
+          1.0
+        ],
+        "top3": 30,
+        "top5": 30
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 30,
+        "rescued": 0,
+        "top1": 30,
+        "top1_wilson95": [
+          0.8865,
+          1.0
+        ],
+        "top3": 30,
+        "top5": 30
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 30,
+        "rescued": 0,
+        "top1": 30,
+        "top1_wilson95": [
+          0.8865,
+          1.0
+        ],
+        "top3": 30,
+        "top5": 30
+      }
+    }
+  },
+  "by_fault": {
+    "cpu": {
+      "joint": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 120,
+        "rescued": 0,
+        "top1": 120,
+        "top1_wilson95": [
+          0.969,
+          1.0
+        ],
+        "top3": 120,
+        "top5": 120
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 120,
+        "rescued": 0,
+        "top1": 120,
+        "top1_wilson95": [
+          0.969,
+          1.0
+        ],
+        "top3": 120,
+        "top5": 120
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 120,
+        "rescued": 0,
+        "top1": 120,
+        "top1_wilson95": [
+          0.969,
+          1.0
+        ],
+        "top3": 120,
+        "top5": 120
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 120,
+        "rescued": 0,
+        "top1": 120,
+        "top1_wilson95": [
+          0.969,
+          1.0
+        ],
+        "top3": 120,
+        "top5": 120
+      }
+    },
+    "delay": {
+      "joint": {
+        "lost": 1,
+        "mrr": 0.92882,
+        "n": 120,
+        "rescued": 2,
+        "top1": 106,
+        "top1_wilson95": [
+          0.8137,
+          0.9292
+        ],
+        "top3": 117,
+        "top5": 118
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.9234,
+        "n": 120,
+        "rescued": 0,
+        "top1": 105,
+        "top1_wilson95": [
+          0.804,
+          0.9228
+        ],
+        "top3": 117,
+        "top5": 117
+      },
+      "with_log": {
+        "lost": 1,
+        "mrr": 0.91701,
+        "n": 120,
+        "rescued": 0,
+        "top1": 104,
+        "top1_wilson95": [
+          0.7944,
+          0.9162
+        ],
+        "top3": 116,
+        "top5": 118
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.93174,
+        "n": 120,
+        "rescued": 2,
+        "top1": 107,
+        "top1_wilson95": [
+          0.8234,
+          0.9356
+        ],
+        "top3": 117,
+        "top5": 117
+      }
+    },
+    "disk": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.99583,
+        "n": 120,
+        "rescued": 0,
+        "top1": 119,
+        "top1_wilson95": [
+          0.9543,
+          0.9985
+        ],
+        "top3": 120,
+        "top5": 120
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.99583,
+        "n": 120,
+        "rescued": 0,
+        "top1": 119,
+        "top1_wilson95": [
+          0.9543,
+          0.9985
+        ],
+        "top3": 120,
+        "top5": 120
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.99583,
+        "n": 120,
+        "rescued": 0,
+        "top1": 119,
+        "top1_wilson95": [
+          0.9543,
+          0.9985
+        ],
+        "top3": 120,
+        "top5": 120
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.99583,
+        "n": 120,
+        "rescued": 0,
+        "top1": 119,
+        "top1_wilson95": [
+          0.9543,
+          0.9985
+        ],
+        "top3": 120,
+        "top5": 120
+      }
+    },
+    "f1": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.93269,
+        "n": 26,
+        "rescued": 0,
+        "top1": 23,
+        "top1_wilson95": [
+          0.7102,
+          0.96
+        ],
+        "top3": 25,
+        "top5": 26
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.9359,
+        "n": 26,
+        "rescued": 0,
+        "top1": 23,
+        "top1_wilson95": [
+          0.7102,
+          0.96
+        ],
+        "top3": 26,
+        "top5": 26
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.93269,
+        "n": 26,
+        "rescued": 0,
+        "top1": 23,
+        "top1_wilson95": [
+          0.7102,
+          0.96
+        ],
+        "top3": 25,
+        "top5": 26
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.93269,
+        "n": 26,
+        "rescued": 0,
+        "top1": 23,
+        "top1_wilson95": [
+          0.7102,
+          0.96
+        ],
+        "top3": 25,
+        "top5": 26
+      }
+    },
+    "f2": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.96154,
+        "n": 13,
+        "rescued": 0,
+        "top1": 12,
+        "top1_wilson95": [
+          0.6669,
+          0.9863
+        ],
+        "top3": 13,
+        "top5": 13
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.96154,
+        "n": 13,
+        "rescued": 0,
+        "top1": 12,
+        "top1_wilson95": [
+          0.6669,
+          0.9863
+        ],
+        "top3": 13,
+        "top5": 13
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.96154,
+        "n": 13,
+        "rescued": 0,
+        "top1": 12,
+        "top1_wilson95": [
+          0.6669,
+          0.9863
+        ],
+        "top3": 13,
+        "top5": 13
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.96154,
+        "n": 13,
+        "rescued": 0,
+        "top1": 12,
+        "top1_wilson95": [
+          0.6669,
+          0.9863
+        ],
+        "top3": 13,
+        "top5": 13
+      }
+    },
+    "f3": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.98077,
+        "n": 26,
+        "rescued": 0,
+        "top1": 25,
+        "top1_wilson95": [
+          0.8111,
+          0.9932
+        ],
+        "top3": 26,
+        "top5": 26
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.98077,
+        "n": 26,
+        "rescued": 0,
+        "top1": 25,
+        "top1_wilson95": [
+          0.8111,
+          0.9932
+        ],
+        "top3": 26,
+        "top5": 26
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.98077,
+        "n": 26,
+        "rescued": 0,
+        "top1": 25,
+        "top1_wilson95": [
+          0.8111,
+          0.9932
+        ],
+        "top3": 26,
+        "top5": 26
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.98077,
+        "n": 26,
+        "rescued": 0,
+        "top1": 25,
+        "top1_wilson95": [
+          0.8111,
+          0.9932
+        ],
+        "top3": 26,
+        "top5": 26
+      }
+    },
+    "f4": {
+      "joint": {
+        "lost": 1,
+        "mrr": 0.89474,
+        "n": 19,
+        "rescued": 0,
+        "top1": 15,
+        "top1_wilson95": [
+          0.5667,
+          0.9149
+        ],
+        "top3": 19,
+        "top5": 19
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.92105,
+        "n": 19,
+        "rescued": 0,
+        "top1": 16,
+        "top1_wilson95": [
+          0.6243,
+          0.9448
+        ],
+        "top3": 19,
+        "top5": 19
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.92105,
+        "n": 19,
+        "rescued": 0,
+        "top1": 16,
+        "top1_wilson95": [
+          0.6243,
+          0.9448
+        ],
+        "top3": 19,
+        "top5": 19
+      },
+      "with_trace": {
+        "lost": 1,
+        "mrr": 0.89474,
+        "n": 19,
+        "rescued": 0,
+        "top1": 15,
+        "top1_wilson95": [
+          0.5667,
+          0.9149
+        ],
+        "top3": 19,
+        "top5": 19
+      }
+    },
+    "f5": {
+      "joint": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 6,
+        "rescued": 0,
+        "top1": 6,
+        "top1_wilson95": [
+          0.6097,
+          1.0
+        ],
+        "top3": 6,
+        "top5": 6
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 6,
+        "rescued": 0,
+        "top1": 6,
+        "top1_wilson95": [
+          0.6097,
+          1.0
+        ],
+        "top3": 6,
+        "top5": 6
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 6,
+        "rescued": 0,
+        "top1": 6,
+        "top1_wilson95": [
+          0.6097,
+          1.0
+        ],
+        "top3": 6,
+        "top5": 6
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 6,
+        "rescued": 0,
+        "top1": 6,
+        "top1_wilson95": [
+          0.6097,
+          1.0
+        ],
+        "top3": 6,
+        "top5": 6
+      }
+    },
+    "loss": {
+      "joint": {
+        "lost": 1,
+        "mrr": 0.82204,
+        "n": 120,
+        "rescued": 1,
+        "top1": 85,
+        "top1_wilson95": [
+          0.6216,
+          0.7822
+        ],
+        "top3": 111,
+        "top5": 117
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.82479,
+        "n": 120,
+        "rescued": 0,
+        "top1": 85,
+        "top1_wilson95": [
+          0.6216,
+          0.7822
+        ],
+        "top3": 111,
+        "top5": 118
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.82175,
+        "n": 120,
+        "rescued": 0,
+        "top1": 85,
+        "top1_wilson95": [
+          0.6216,
+          0.7822
+        ],
+        "top3": 111,
+        "top5": 116
+      },
+      "with_trace": {
+        "lost": 1,
+        "mrr": 0.82412,
+        "n": 120,
+        "rescued": 1,
+        "top1": 85,
+        "top1_wilson95": [
+          0.6216,
+          0.7822
+        ],
+        "top3": 111,
+        "top5": 118
+      }
+    },
+    "mem": {
+      "joint": {
+        "lost": 0,
+        "mrr": 0.99583,
+        "n": 120,
+        "rescued": 0,
+        "top1": 119,
+        "top1_wilson95": [
+          0.9543,
+          0.9985
+        ],
+        "top3": 120,
+        "top5": 120
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 0.99583,
+        "n": 120,
+        "rescued": 0,
+        "top1": 119,
+        "top1_wilson95": [
+          0.9543,
+          0.9985
+        ],
+        "top3": 120,
+        "top5": 120
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 0.99583,
+        "n": 120,
+        "rescued": 0,
+        "top1": 119,
+        "top1_wilson95": [
+          0.9543,
+          0.9985
+        ],
+        "top3": 120,
+        "top5": 120
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 0.99583,
+        "n": 120,
+        "rescued": 0,
+        "top1": 119,
+        "top1_wilson95": [
+          0.9543,
+          0.9985
+        ],
+        "top3": 120,
+        "top5": 120
+      }
+    },
+    "socket": {
+      "joint": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 45,
+        "rescued": 0,
+        "top1": 45,
+        "top1_wilson95": [
+          0.9213,
+          1.0
+        ],
+        "top3": 45,
+        "top5": 45
+      },
+      "standalone": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 45,
+        "rescued": 0,
+        "top1": 45,
+        "top1_wilson95": [
+          0.9213,
+          1.0
+        ],
+        "top3": 45,
+        "top5": 45
+      },
+      "with_log": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 45,
+        "rescued": 0,
+        "top1": 45,
+        "top1_wilson95": [
+          0.9213,
+          1.0
+        ],
+        "top3": 45,
+        "top5": 45
+      },
+      "with_trace": {
+        "lost": 0,
+        "mrr": 1.0,
+        "n": 45,
+        "rescued": 0,
+        "top1": 45,
+        "top1_wilson95": [
+          0.9213,
+          1.0
+        ],
+        "top3": 45,
+        "top5": 45
+      }
+    }
+  },
+  "exposure": "EXPOSED_REGRESSION_ONLY",
+  "first_rank_audit": {
+    "joint": {
+      "tied_or_zero": 1,
+      "unique_correct": 675,
+      "zero": 0
+    },
+    "standalone": {
+      "tied_or_zero": 1,
+      "unique_correct": 675,
+      "zero": 0
+    },
+    "with_log": {
+      "tied_or_zero": 1,
+      "unique_correct": 674,
+      "zero": 0
+    },
+    "with_trace": {
+      "tied_or_zero": 1,
+      "unique_correct": 676,
+      "zero": 0
+    }
+  },
+  "observed": {
+    "log=False,trace=False": 375,
+    "log=False,trace=True": 1,
+    "log=True,trace=False": 120,
+    "log=True,trace=True": 239
+  },
+  "overall": {
+    "joint": {
+      "lost": 3,
+      "mrr": 0.9515,
+      "n": 735,
+      "rescued": 3,
+      "top1": 675,
+      "top1_wilson95": [
+        0.8963,
+        0.9361
+      ],
+      "top3": 722,
+      "top5": 730
+    },
+    "standalone": {
+      "lost": 0,
+      "mrr": 0.95186,
+      "n": 735,
+      "rescued": 0,
+      "top1": 675,
+      "top1_wilson95": [
+        0.8963,
+        0.9361
+      ],
+      "top3": 723,
+      "top5": 730
+    },
+    "with_log": {
+      "lost": 1,
+      "mrr": 0.95021,
+      "n": 735,
+      "rescued": 0,
+      "top1": 674,
+      "top1_wilson95": [
+        0.8948,
+        0.9348
+      ],
+      "top3": 721,
+      "top5": 729
+    },
+    "with_trace": {
+      "lost": 2,
+      "mrr": 0.95232,
+      "n": 735,
+      "rescued": 3,
+      "top1": 676,
+      "top1_wilson95": [
+        0.8978,
+        0.9373
+      ],
+      "top3": 722,
+      "top5": 730
+    }
+  },
+  "promotion_eligible": false,
+  "seconds": 50.1,
+  "sha256": {
+    "re1": "e55b369e6063ab241391eaa1bbf54724c010d5377f8574691cd3b3e9deb20dab",
+    "re2": "9bac2c552f764118d44d4098edd706fa753faa9ff49eec79661ff373bd3a2a2d",
+    "re3": "8da251650ad3fcc6bc54a2bdcf665527d67e4dc7c95a34eeb3144791cbaf959a"
+  }
+}

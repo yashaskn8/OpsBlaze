@@ -1,0 +1,372 @@
+{
+  "development_3d_ap": {
+    "damage": 0.032006630594829444,
+    "growth": 0.0349239272915159,
+    "trajectories": 0.031291513427870385
+  },
+  "development_wall_s": 18.258793799992418,
+  "frozen_utc": "2026-12-31T17:53:58.808584+00:00",
+  "horizons": {
+    "1": {
+      "boost_rounds": 180,
+      "fitted_sha256": "66cda425f9d60a09f6aa402e4ff58c0561a2d760c1d3b1e0cbdc2f413b98674e",
+      "positives": 220,
+      "sample_rows": 1166378,
+      "train_prevalence": 3.796781744244985e-05
+    },
+    "3": {
+      "boost_rounds": 180,
+      "fitted_sha256": "54508a9acbc381d38e90498b42f9081a448a4cf15ffee1f4a047e3136977c090",
+      "positives": 609,
+      "sample_rows": 1034993,
+      "train_prevalence": 0.00011753459888567936
+    },
+    "7": {
+      "boost_rounds": 180,
+      "fitted_sha256": "ae15d4d52d655e33320b95eb1d37c08eccaeb7ed4b683f56982358279587af27",
+      "positives": 1087,
+      "sample_rows": 789640,
+      "train_prevalence": 0.0002746011840944527
+    }
+  },
+  "model_code": {
+    "genesis18_backblaze_fit.py": "1b438de28b1a7dac5ed3f5ef6ef19e16e2840ed73adf8234d71296a09903bd74",
+    "genesis18_backblaze_hazard.py": "32baab58290cadc4baed8a0e37c60af67e741f7d069350f38bd507f002298270"
+  },
+  "model_sha256": "75e334e9fa2d5f8de76b9cf9782d40fd97f9891ddd9a6ae32f2a565fd70b7366",
+  "profiles": 40,
+  "protocol": "Backblaze-XVIII-v1",
+  "selected_candidate": "damage",
+  "sources": {
+    "dev": {
+      "days": [
+        "2025-03-18",
+        "2025-03-19",
+        "2025-03-20",
+        "2025-03-21",
+        "2025-03-22",
+        "2025-03-23",
+        "2025-03-24",
+        "2025-03-25",
+        "2025-03-26",
+        "2025-03-27",
+        "2025-03-28",
+        "2025-03-29",
+        "2025-03-30",
+        "2025-03-31"
+      ],
+      "devices": 315334,
+      "failures": 182,
+      "manifest_sha256": "9e3dd4f5b7771381efdc8c2d59170b93e088800a8f16d6cd59693bde2e757612",
+      "members": [
+        {
+          "comp_bytes": 11466715,
+          "comp_sha16": "ed6ec389fe0c6531",
+          "failures": 17,
+          "member": "data_Q1_2025/2025-03-18.csv",
+          "rows": 311471
+        },
+        {
+          "comp_bytes": 11466907,
+          "comp_sha16": "e401d43ade0b053e",
+          "failures": 9,
+          "member": "data_Q1_2025/2025-03-19.csv",
+          "rows": 311490
+        },
+        {
+          "comp_bytes": 11466552,
+          "comp_sha16": "63cdba5bc5ff45da",
+          "failures": 11,
+          "member": "data_Q1_2025/2025-03-20.csv",
+          "rows": 311466
+        },
+        {
+          "comp_bytes": 11447004,
+          "comp_sha16": "fc8525558227f67b",
+          "failures": 20,
+          "member": "data_Q1_2025/2025-03-21.csv",
+          "rows": 310570
+        },
+        {
+          "comp_bytes": 11441855,
+          "comp_sha16": "1fde7c529e096a8b",
+          "failures": 13,
+          "member": "data_Q1_2025/2025-03-22.csv",
+          "rows": 310423
+        },
+        {
+          "comp_bytes": 11443519,
+          "comp_sha16": "15d290668cf99ad9",
+          "failures": 6,
+          "member": "data_Q1_2025/2025-03-23.csv",
+          "rows": 310432
+        },
+        {
+          "comp_bytes": 11442129,
+          "comp_sha16": "450bc3f40d1d57a9",
+          "failures": 6,
+          "member": "data_Q1_2025/2025-03-24.csv",
+          "rows": 310422
+        },
+        {
+          "comp_bytes": 11448481,
+          "comp_sha16": "505d043cb87b1bc5",
+          "failures": 20,
+          "member": "data_Q1_2025/2025-03-25.csv",
+          "rows": 310444
+        },
+        {
+          "comp_bytes": 11444026,
+          "comp_sha16": "19eb44c5596cadae",
+          "failures": 14,
+          "member": "data_Q1_2025/2025-03-26.csv",
+          "rows": 310347
+        },
+        {
+          "comp_bytes": 11455340,
+          "comp_sha16": "01a00a7e76988baa",
+          "failures": 16,
+          "member": "data_Q1_2025/2025-03-27.csv",
+          "rows": 310550
+        },
+        {
+          "comp_bytes": 11464508,
+          "comp_sha16": "b73d37425c9b3f13",
+          "failures": 16,
+          "member": "data_Q1_2025/2025-03-28.csv",
+          "rows": 310623
+        },
+        {
+          "comp_bytes": 11473347,
+          "comp_sha16": "336f04eb96b0500a",
+          "failures": 14,
+          "member": "data_Q1_2025/2025-03-29.csv",
+          "rows": 311597
+        },
+        {
+          "comp_bytes": 11487970,
+          "comp_sha16": "5422550b8b547c72",
+          "failures": 13,
+          "member": "data_Q1_2025/2025-03-30.csv",
+          "rows": 311631
+        },
+        {
+          "comp_bytes": 11534077,
+          "comp_sha16": "662f4c2a52eee6a7",
+          "failures": 7,
+          "member": "data_Q1_2025/2025-03-31.csv",
+          "rows": 312831
+        }
+      ],
+      "missing_fraction": {
+        "smart_12_raw": 0.0013834609811870895,
+        "smart_187_raw": 0.6485793229079229,
+        "smart_188_raw": 0.6505461157105269,
+        "smart_192_raw": 0.0049142261081409925,
+        "smart_193_raw": 0.01104150681499218,
+        "smart_194_raw": 0.0013931066254782344,
+        "smart_197_raw": 0.027676109369664036,
+        "smart_198_raw": 0.008244040312362708,
+        "smart_199_raw": 0.007268911606167425,
+        "smart_5_raw": 0.007268911606167425,
+        "smart_9_raw": 0.0013834609811870895
+      },
+      "models": 75,
+      "parquet_sha256": "33812d10343b15db5bf849515877128151dd845e9789571ee21505bd155a3411",
+      "rows": 4354297,
+      "url": "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q1_2025.zip"
+    },
+    "train": {
+      "days": [
+        "2025-01-01",
+        "2025-01-02",
+        "2025-01-03",
+        "2025-01-04",
+        "2025-01-05",
+        "2025-01-06",
+        "2025-01-07",
+        "2025-01-08",
+        "2025-01-09",
+        "2025-01-10",
+        "2025-01-11",
+        "2025-01-12",
+        "2025-01-13",
+        "2025-01-14",
+        "2025-01-15",
+        "2025-01-16",
+        "2025-01-17",
+        "2025-01-18",
+        "2025-01-19",
+        "2025-01-20"
+      ],
+      "devices": 305539,
+      "failures": 249,
+      "manifest_sha256": "9e3dd4f5b7771381efdc8c2d59170b93e088800a8f16d6cd59693bde2e757612",
+      "members": [
+        {
+          "comp_bytes": 11166882,
+          "comp_sha16": "40e31e7882281c2d",
+          "failures": 6,
+          "member": "data_Q1_2025/2025-01-01.csv",
+          "rows": 304957
+        },
+        {
+          "comp_bytes": 11166420,
+          "comp_sha16": "5131222234593a7c",
+          "failures": 6,
+          "member": "data_Q1_2025/2025-01-02.csv",
+          "rows": 304842
+        },
+        {
+          "comp_bytes": 11167706,
+          "comp_sha16": "fd6c789d8e13a170",
+          "failures": 22,
+          "member": "data_Q1_2025/2025-01-03.csv",
+          "rows": 304848
+        },
+        {
+          "comp_bytes": 11162460,
+          "comp_sha16": "4564743bb2c48a09",
+          "failures": 16,
+          "member": "data_Q1_2025/2025-01-04.csv",
+          "rows": 304922
+        },
+        {
+          "comp_bytes": 11165812,
+          "comp_sha16": "c43f2f50dfa10ac1",
+          "failures": 6,
+          "member": "data_Q1_2025/2025-01-05.csv",
+          "rows": 304897
+        },
+        {
+          "comp_bytes": 11172529,
+          "comp_sha16": "5945014b27beac46",
+          "failures": 16,
+          "member": "data_Q1_2025/2025-01-06.csv",
+          "rows": 305135
+        },
+        {
+          "comp_bytes": 11181815,
+          "comp_sha16": "8b5925cc964c4285",
+          "failures": 16,
+          "member": "data_Q1_2025/2025-01-07.csv",
+          "rows": 305211
+        },
+        {
+          "comp_bytes": 11181422,
+          "comp_sha16": "5541ee14d36db82e",
+          "failures": 13,
+          "member": "data_Q1_2025/2025-01-08.csv",
+          "rows": 305243
+        },
+        {
+          "comp_bytes": 11184325,
+          "comp_sha16": "b20d7046402be4ce",
+          "failures": 15,
+          "member": "data_Q1_2025/2025-01-09.csv",
+          "rows": 305248
+        },
+        {
+          "comp_bytes": 11185933,
+          "comp_sha16": "544345c9261f110d",
+          "failures": 19,
+          "member": "data_Q1_2025/2025-01-10.csv",
+          "rows": 305255
+        },
+        {
+          "comp_bytes": 11179651,
+          "comp_sha16": "bc08953875adf464",
+          "failures": 8,
+          "member": "data_Q1_2025/2025-01-11.csv",
+          "rows": 305156
+        },
+        {
+          "comp_bytes": 11174572,
+          "comp_sha16": "9f8567d330af9cae",
+          "failures": 4,
+          "member": "data_Q1_2025/2025-01-12.csv",
+          "rows": 305017
+        },
+        {
+          "comp_bytes": 11180106,
+          "comp_sha16": "c4a7676406660a43",
+          "failures": 5,
+          "member": "data_Q1_2025/2025-01-13.csv",
+          "rows": 305072
+        },
+        {
+          "comp_bytes": 11188018,
+          "comp_sha16": "e5bbc59f8a15904d",
+          "failures": 23,
+          "member": "data_Q1_2025/2025-01-14.csv",
+          "rows": 305230
+        },
+        {
+          "comp_bytes": 11181158,
+          "comp_sha16": "aef7ea2112ef6ac7",
+          "failures": 11,
+          "member": "data_Q1_2025/2025-01-15.csv",
+          "rows": 305105
+        },
+        {
+          "comp_bytes": 11180828,
+          "comp_sha16": "8eec9eb449b29c06",
+          "failures": 8,
+          "member": "data_Q1_2025/2025-01-16.csv",
+          "rows": 305074
+        },
+        {
+          "comp_bytes": 11190114,
+          "comp_sha16": "f4af5b15f6c9b1ce",
+          "failures": 18,
+          "member": "data_Q1_2025/2025-01-17.csv",
+          "rows": 305186
+        },
+        {
+          "comp_bytes": 11188097,
+          "comp_sha16": "cec3d03a4b7c906c",
+          "failures": 22,
+          "member": "data_Q1_2025/2025-01-18.csv",
+          "rows": 305141
+        },
+        {
+          "comp_bytes": 11185718,
+          "comp_sha16": "8f6966d7df3e05a3",
+          "failures": 7,
+          "member": "data_Q1_2025/2025-01-19.csv",
+          "rows": 305105
+        },
+        {
+          "comp_bytes": 11185724,
+          "comp_sha16": "27f6fd960ede32d2",
+          "failures": 8,
+          "member": "data_Q1_2025/2025-01-20.csv",
+          "rows": 305122
+        }
+      ],
+      "missing_fraction": {
+        "smart_12_raw": 0.0014127057642000693,
+        "smart_187_raw": 0.6499757611157163,
+        "smart_188_raw": 0.6520014041836413,
+        "smart_192_raw": 0.005000027860786533,
+        "smart_193_raw": 0.011287060172415658,
+        "smart_194_raw": 0.0014192612433842923,
+        "smart_197_raw": 0.028083672825211587,
+        "smart_198_raw": 0.008424774073604265,
+        "smart_199_raw": 0.007425227384989854,
+        "smart_5_raw": 0.007425227384989854,
+        "smart_9_raw": 0.0014127057642000693
+      },
+      "models": 74,
+      "parquet_sha256": "33812d10343b15db5bf849515877128151dd845e9789571ee21505bd155a3411",
+      "rows": 6101766,
+      "url": "https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q1_2025.zip"
+    }
+  },
+  "training_wall_s": 187.32447829999728,
+  "versions": [
+    "1.9.1",
+    "2.5.5",
+    "27.0.0"
+  ]
+}

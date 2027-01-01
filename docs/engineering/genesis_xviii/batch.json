@@ -1,0 +1,149 @@
+{
+  "cpu_s": {
+    "g17_cold": 3.671875,
+    "g17_pooled": 3.875,
+    "joint_cold": 5.5,
+    "joint_pooled": 5.765625
+  },
+  "panels": {
+    "p4_c10": {
+      "g17_cold": {
+        "abstain": 28,
+        "calls": 990,
+        "correct": 95,
+        "cost": 1984,
+        "n": 256,
+        "reused": 0,
+        "unsupported": 0
+      },
+      "g17_pooled": {
+        "abstain": 12,
+        "calls": 944,
+        "correct": 123,
+        "cost": 2064,
+        "n": 256,
+        "paired_gain_ci95": [
+          0.07421875,
+          0.14453125
+        ],
+        "reused": 176,
+        "unsupported": 0
+      },
+      "joint_cold": {
+        "abstain": 26,
+        "calls": 942,
+        "correct": 98,
+        "cost": 1911,
+        "n": 256,
+        "reused": 0,
+        "unsupported": 0
+      },
+      "joint_pooled": {
+        "abstain": 10,
+        "calls": 843,
+        "correct": 124,
+        "cost": 1825,
+        "n": 256,
+        "paired_gain_ci95": [
+          0.06640625,
+          0.140625
+        ],
+        "reused": 176,
+        "unsupported": 0
+      }
+    },
+    "p5_c14": {
+      "g17_cold": {
+        "abstain": 6,
+        "calls": 1229,
+        "correct": 155,
+        "cost": 2820,
+        "n": 256,
+        "reused": 0,
+        "unsupported": 0
+      },
+      "g17_pooled": {
+        "abstain": 4,
+        "calls": 1154,
+        "correct": 184,
+        "cost": 2925,
+        "n": 256,
+        "paired_gain_ci95": [
+          0.0703125,
+          0.16015625
+        ],
+        "reused": 176,
+        "unsupported": 0
+      },
+      "joint_cold": {
+        "abstain": 6,
+        "calls": 1096,
+        "correct": 157,
+        "cost": 2449,
+        "n": 256,
+        "reused": 0,
+        "unsupported": 0
+      },
+      "joint_pooled": {
+        "abstain": 3,
+        "calls": 967,
+        "correct": 187,
+        "cost": 2321,
+        "n": 256,
+        "paired_gain_ci95": [
+          0.078125,
+          0.16015625
+        ],
+        "reused": 176,
+        "unsupported": 0
+      }
+    },
+    "p6_c28": {
+      "g17_cold": {
+        "abstain": 0,
+        "calls": 1536,
+        "correct": 232,
+        "cost": 4292,
+        "n": 256,
+        "reused": 0,
+        "unsupported": 0
+      },
+      "g17_pooled": {
+        "abstain": 0,
+        "calls": 1360,
+        "correct": 232,
+        "cost": 3963,
+        "n": 256,
+        "paired_gain_ci95": [
+          0.0,
+          0.0
+        ],
+        "reused": 176,
+        "unsupported": 0
+      },
+      "joint_cold": {
+        "abstain": 0,
+        "calls": 1216,
+        "correct": 232,
+        "cost": 3017,
+        "n": 256,
+        "reused": 0,
+        "unsupported": 0
+      },
+      "joint_pooled": {
+        "abstain": 0,
+        "calls": 1040,
+        "correct": 232,
+        "cost": 2688,
+        "n": 256,
+        "paired_gain_ci95": [
+          0.0,
+          0.0
+        ],
+        "reused": 176,
+        "unsupported": 0
+      }
+    }
+  },
+  "predictions_sha256": "fa74d00c61087620389f9a2fd8987f749e572e46dabbee88979d72d2d92086c6"
+}

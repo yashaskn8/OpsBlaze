@@ -1,0 +1,174 @@
+{
+  "attributes": {
+    "smart_12_raw": {
+      "median_min_max": [
+        2.0,
+        31.0
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 40,
+      "p99_min_max": [
+        14.0,
+        8715.599609375
+      ]
+    },
+    "smart_187_raw": {
+      "median_min_max": [
+        0.0,
+        0.0
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 18,
+      "p99_min_max": [
+        0.0,
+        222.69000244140625
+      ]
+    },
+    "smart_188_raw": {
+      "median_min_max": [
+        0.0,
+        12885098496.0
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 17,
+      "p99_min_max": [
+        0.0,
+        147190775808.0
+      ]
+    },
+    "smart_192_raw": {
+      "median_min_max": [
+        1.0,
+        12593.5
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 37,
+      "p99_min_max": [
+        11.0,
+        15151.5498046875
+      ]
+    },
+    "smart_193_raw": {
+      "median_min_max": [
+        22.0,
+        77658.0
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 33,
+      "p99_min_max": [
+        40.0,
+        105116.15625
+      ]
+    },
+    "smart_194_raw": {
+      "median_min_max": [
+        26.0,
+        39.0
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 40,
+      "p99_min_max": [
+        32.66999816894531,
+        50.0
+      ]
+    },
+    "smart_197_raw": {
+      "median_min_max": [
+        0.0,
+        0.0
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 32,
+      "p99_min_max": [
+        0.0,
+        310.32000732421875
+      ]
+    },
+    "smart_198_raw": {
+      "median_min_max": [
+        0.0,
+        0.0
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 34,
+      "p99_min_max": [
+        0.0,
+        310.32000732421875
+      ]
+    },
+    "smart_199_raw": {
+      "median_min_max": [
+        0.0,
+        0.0
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 36,
+      "p99_min_max": [
+        0.0,
+        4659.2001953125
+      ]
+    },
+    "smart_5_raw": {
+      "median_min_max": [
+        0.0,
+        16.0
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 36,
+      "p99_min_max": [
+        0.0,
+        35041.28125
+      ]
+    },
+    "smart_9_raw": {
+      "median_min_max": [
+        333.0,
+        73790.5
+      ],
+      "missing_min_max": [
+        0.0,
+        1.0
+      ],
+      "models_observed": 40,
+      "p99_min_max": [
+        532.0,
+        89672.1171875
+      ]
+    }
+  },
+  "classification": "EXPOSED_REGRESSION_ONLY",
+  "devices": 304607,
+  "models": 41,
+  "snapshot": "First January observation per serial, at least 100 serials per model.",
+  "source_sha256": "33812d10343b15db5bf849515877128151dd845e9789571ee21505bd155a3411"
+}

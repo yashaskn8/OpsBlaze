@@ -1,0 +1,48 @@
+{
+  "backblaze_prospective_4way_split": {
+    "calibration_threshold_freeze": "Q2 2025: 2025-05-01..2025-05-14 (HTTP Range stream, thresholds frozen BEFORE Q3 test)",
+    "dev_hyperparam": "Q1 2025: 2025-03-18..2025-03-31 (preserved cache, exposed in G17)",
+    "train": "Q1 2025: 2025-01-01..2025-01-20 (preserved cache)",
+    "untouched_final_test": "Q3 2025: 2025-08-18..2025-08-31 (HTTP Range stream, strictly zero peeking/thresholding)"
+  },
+  "baseline": "5888555fa391dfef2f633d3b2a5f58902e594376",
+  "exposed_regression_only": [
+    "OpenRCA Bank (136) & Telecom (51)",
+    "RCAEval RE1 (375), RE2 (270), RE3 (90) \u2014 all 735",
+    "Backblaze Q1 2025 Jan 1-20 & Mar 18-31 (G17 retrospective threshold defect disclosed)",
+    "RIPE Atlas W1-W4 & UCI MetroPT-3 (4 failures)",
+    "Genesis XIII-XVII suites (causal, acquisition, xiv1, xv1, xvi1, xvii1)"
+  ],
+  "exposure_status": {
+    "adaptive_oracles_xviii1": "FROZEN_UNEXPOSED",
+    "backblaze_q2_2025_cal": "FROZEN_UNEXPOSED",
+    "backblaze_q3_2025_final": "FROZEN_UNEXPOSED",
+    "calibration_xviii1": "FROZEN_UNEXPOSED",
+    "collective_preserv_xviii1": "FROZEN_UNEXPOSED",
+    "latent_precision_xviii1": "FROZEN_UNEXPOSED",
+    "low_obs_network_xviii1": "FROZEN_UNEXPOSED",
+    "multilag_preserv_xviii1": "FROZEN_UNEXPOSED",
+    "topology_competing_xviii1": "FROZEN_UNEXPOSED"
+  },
+  "frozen_utc": "2026-12-31T17:20:02.418118+00:00",
+  "isolation_disclosure": "Single primary agent only (zero subagents, zero delegation). Up to 8 local CPU workers permitted; BLAS threads pinned to 1. Procedural isolation on a shared Windows host is NOT equivalent to externally controlled independent evaluation.",
+  "protocol": "opsblaze-genesis-xviii-v1",
+  "safety_invariants": {
+    "auto_execute": false,
+    "default_scm_mode": "off",
+    "preserve_external_caches": true,
+    "preserve_g3_source_pins": true,
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false
+  },
+  "seed_commitments_sha256": {
+    "adaptive_oracles_xviii1": "31c7b3c9841ae6b86a2a285f59987d5529f4cc3d7b6c929c8a9b67346895ccb4",
+    "calibration_xviii1": "815dd465b47022cf781eda0dc4aeae7a22899c1186b4700f6ea0a24a4700e716",
+    "collective_preserv_xviii1": "74ec04d4a70d45cc5d3b20915602eedb87d2684eb053d76de591db77ac3fc451",
+    "latent_precision_xviii1": "2d62747fc0abfe450a9256ad1f0124223de2673dfb0673bffc22675c9754a9c8",
+    "low_obs_network_xviii1": "38c703eeb7370b7bc8edebc9380518ca31d7e7d61f5919e5a07ca729cbbd27a3",
+    "multilag_preserv_xviii1": "729f530efeca78cb26aa522606ad3a91914a4fa5edf41f17eb38cfa8e18003a5",
+    "topology_competing_xviii1": "219906ed98d055659cbe0f3bdcbd245b5b46f157e65c2a752199b3d07f0bf396"
+  },
+  "ui_freeze": "Zero modifications permitted under frontend/ (verified via git diff 5888555fa391dfef2f633d3b2a5f58902e594376..HEAD -- frontend/)."
+}

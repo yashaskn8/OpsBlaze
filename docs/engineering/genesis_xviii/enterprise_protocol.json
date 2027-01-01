@@ -1,0 +1,14 @@
+{
+  "frozen_utc": "2026-12-31T17:49:04Z",
+  "baseline": "5888555fa391dfef2f633d3b2a5f58902e594376",
+  "role": "Offline worker. Work inherited an unfinished low_obs_rca.py. All previous benchmarks EXPOSED_REGRESSION_ONLY. No post-hoc policy promotion.",
+  "openrca": {
+    "roster": "Pin openrca_inv9.pkl by SHA256 4d05a657772207055f1f78c9763c840b70cf8f771ca794699f589ebb4c283cb1. Join original record rows by local date and within-day file order. Require exact component-label alignment before use. Use original inv candidates. Misses for absent labels.",
+    "budget": "Source all. Target chronological prefix k=0,1,5,10,20,50 records charged including unavailable roots. Score remaining 136-k or 51-k against target-only, pooled, frozen invariant and anonymous operational contrasts. No target label in features. Source-only and unlabelled-target adaptations separate. Names used only for grouping and scoring. Report label and component coverage. Component-disjoint evaluation excludes repeated target roots after prefix. Family holdout excludes each fault family from training. Bootstrap at incident-date granularity.",
+    "priority": "Report DB, Docker, OS and omitted-from-candidates on all Telecom records. Use the existing 30/10 minute windows on cached telemetry. Stable lexical ties for historic comparators, log ambiguity. Inspect trace join availability and report evidence exclusions, never fabricate links.",
+    "historical_reference": "20/51 Banking to Telecom and 87/136 Telecom to Banking. Also preserve peer comparator DB 0/12 and Docker 1/18."
+  },
+  "rcaeval": "All frozen v2 feature tables, 735 cases. Exclude training records sharing either architecture or benchmark with target. Standalone 220 ExtraTrees seed 15. Count cross-modal recoveries and regressions, including the 43 historical loss and delay misses. Metrics-only, log and trace ablations. No tuning on these outcomes.",
+  "fresh": "Verify low_obs_network_xviii1 commitment. Generate 4 random architecture families with 48 trials each under complete, missing and indistinguishable routes. Same hidden source and symptom observations for metric-only, edge-only and joint methods. Measure competing-set coverage, false unique hypotheses and top-k separately. One frozen pass. Expose after scoring.",
+  "gates": "No automatic promotion. Require superiority over strongest comparator, no domain regression, no identification claim for ambiguous routes and fresh external architecture evidence. No raw incident evidence, no re-download, no automatic action. One computational thread per process."
+}

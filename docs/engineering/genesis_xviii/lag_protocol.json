@@ -1,0 +1,5 @@
+{
+  "seed": "b54f66e63d41a2151a4763c7191e5679",
+  "utc": "2027-01-01T04:30:34.311070+00:00",
+  "goal": "Test exact lag tuples against XVII and full VAR on 80 randomly permuted systems in each of six families. Vary widths, signs, lag pairs and noise. Dual delayed targets, direct plus common driver, missing observations, chain, two direct parents and serial nulls. Compare false and missing tuples by family and paired intervals. Do not accept losses on direct+common or positive-control regressions. Trigger re-test on observed lag-aligned common input only. Research only pending external evidence."
+}

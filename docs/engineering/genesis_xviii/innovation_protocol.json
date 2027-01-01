@@ -1,0 +1,5 @@
+{
+  "seed": "b15b49a5c6f8f52d5863c340304d5e8b",
+  "utc": "2027-01-01T04:34:28.238859+00:00",
+  "goal": "Pre-score follow-up. Distinguish AR disturbances from genuine repeated parent effects by fitting AR disturbances on mechanism residuals. 64 systems per class, new data construction, unequal autoregression, endogenous state memory, white control, missing, repeated and hidden driver. Include strong sparse, full VAR and XVII comparators. Exact cross-series lag triples, misses, extras, abstentions, clustered paired intervals and CPU. Reject general promotion on regression or missing external transfer."
+}
