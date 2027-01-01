@@ -11,7 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from backend.adapters.conformance import current_simulator_is_conformant
 from backend.adapters.simulator import SimulatorAdapter, utc
 from backend.effects.gateway import execute_simulator_effect, reconcile_effect
-from backend.effects.reservations import ReservationBusy, reserve_simulator_target
+from backend.effects.reservations import (
+    ReservationBusy,
+    release_simulator_reservation,
+    reserve_simulator_target,
+)
 from backend.events import notify_ui_event
 from backend.lineage_projection import replace_record_edges
 from backend.models import (
@@ -249,6 +253,9 @@ async def execute_approved_simulator_plan(
     except (ReservationBusy, ValueError):
         return "NEEDS_REVIEW"
     if permit.expected_version != target_version:
+        await release_simulator_reservation(
+            sessions, tenant_id, target_id, incident_id, permit.fence,
+        )
         return "NEEDS_REVIEW"
 
     state = await execute_simulator_effect(

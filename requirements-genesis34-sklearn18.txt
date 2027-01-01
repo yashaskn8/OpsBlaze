@@ -1,0 +1,14 @@
+# Isolated environment requirements for historical bit-exact scikit-learn 1.8.0 checks:
+#   tests/test_genesis34_forward_trajectory.py (scripts/genesis34_forward_trajectory.py)
+#
+# Reproducible Windows-native setup & run (preserves the sklearn == 1.8.0 guard):
+#   .venv\Scripts\python.exe -m venv .venv\sklearn18
+#   .venv\sklearn18\Scripts\pip.exe install -r requirements-genesis34-sklearn18.txt
+#   $env:OPENBLAS_NUM_THREADS="1"; $env:OMP_NUM_THREADS="1"; $env:MKL_NUM_THREADS="1"
+#   .venv\sklearn18\Scripts\python.exe -m pytest -q -o addopts="" --noconftest tests/test_genesis34_forward_trajectory.py
+scikit-learn==1.8.0
+numpy==2.6.0
+scipy==1.18.1
+pyarrow==27.0.0
+pandas==3.1.2
+pytest==9.2.0

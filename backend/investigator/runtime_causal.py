@@ -1323,22 +1323,29 @@ def build_runtime_enrichment_summary(
 
     out: dict[str, Any] = {"enabled": True, "auto_execute": False, "promotion_eligible": False}
     if scm_mode != "off" and scm_inputs is not None:
+        import numpy as np
+
         from backend.investigator.scm_solver import localize_scm, summarize_scm_diagnostics
 
         try:
+            if not isinstance(scm_inputs, dict):
+                raise TypeError("scm_inputs must be a dict")
+            raw_alpha = scm_inputs.get("alpha", 0.025)
+            if type(raw_alpha) not in (int, float) or not math.isfinite(raw_alpha):
+                raise ValueError("alpha must be a finite real number")
             scm_res = localize_scm(
                 scm_inputs["fit"],
                 scm_inputs["calibration"],
                 scm_inputs["observed"],
                 scm_inputs["edges"],
                 mode=scm_mode,
-                alpha=float(scm_inputs.get("alpha", 0.025)),
+                alpha=float(raw_alpha),
                 suppress_confounded_roots=True,
                 fitted=scm_inputs.get("fitted"),
                 cal_scores_cached=scm_inputs.get("cal_scores_cached"),
             )
             out["scm_diagnostics"] = summarize_scm_diagnostics(scm_res)
-        except (KeyError, ValueError) as exc:
+        except (KeyError, ValueError, TypeError, AttributeError, np.linalg.LinAlgError, FloatingPointError) as exc:
             # Failure isolation: never fail the governed incident review path on optional SCM enrichment.
             out["scm_diagnostics"] = {"status": "FALLBACK_ERROR", "reason": str(exc)}
 
