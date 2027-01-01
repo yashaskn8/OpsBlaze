@@ -490,20 +490,39 @@ def run_robust_adaptive_investigation(
         if next_k is None:
             break
         before_unresolved = set(unresolved)
+        prior_record_count = len(records)
         rep_n = _exec(next_k, f"{last_plan_meta['planning_mode']}(r={r_eff:.2f},ps={p_shared:.2f})")
         if rep_n is None:
             break
         rep = rep_n
-        # Separate unavailable responses from valid negative evidence!
-        unavail_this_probe = {
-            r.target_service
-            for r in available_probes.get(next_k, ())
-            if r.availability in {"UNAVAILABLE", "MISSING"}
-        }
+        # Inspect the actual collected batch, not the available probe menu again.
+        # A missing service, wrong modality, stale or invalid record is not a
+        # measured negative observation and must not shift a belief posterior.
+        batch = records[prior_record_count:]
+        uncertain_targets: set[str] = set()
+        observed_targets: set[str] = set()
+        for record in batch:
+            if (not ce._valid_citation_scope(record) or record.source_kind != next_k
+                    or record.target_service not in before_unresolved):
+                continue
+            if (not ce._valid_evidence_envelope(record)
+                    or record.availability != "OBSERVED"
+                    or record.freshness(now) != "FRESH"
+                    or not record.payload):
+                uncertain_targets.add(record.target_service)
+                continue
+            observed_targets.add(record.target_service)
+        # Retain the pre-existing conservative handling of explicitly
+        # unavailable responses, now also covering absent and invalid cells.
+        observed_targets -= uncertain_targets
+        if any(reason in {"CONFLICTING_EVIDENCE_IDENTITY", "CONFLICTING_DIRECT_MEASUREMENTS"}
+               for reason in getattr(rep, "abstention_reasons", ())):
+            observed_targets.clear()
+        unavail_this_probe = before_unresolved - observed_targets
         _, after_unresolved = ce._degraded_service_uncertainty(records, now, avail, set(chosen))
         resolved_now = before_unresolved - set(after_unresolved)
-        # Update hint reliability ONLY for services where the probe returned an OBSERVED response.
-        for svc in before_unresolved - unavail_this_probe:
+        # Update only for fresh, envelope-valid responses of the selected modality.
+        for svc in observed_targets:
             if next_k in raw_hints.get(svc, set()):
                 if svc in resolved_now:
                     hint_hits += 1.0

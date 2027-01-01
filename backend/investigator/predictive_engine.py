@@ -149,6 +149,20 @@ def _gap_bucket(gap: int) -> int:
     return 6
 
 
+def _observed_onset_window(window: np.ndarray) -> int | None:
+    """Return an observed event, a fully observed non-event, or unknown.
+
+    Missing observations cannot establish absence. An observed event suffices
+    for the existential horizon outcome even when its endpoint is missing.
+    """
+    finite = np.isfinite(window)
+    if np.any(finite & (window >= 1.0)):
+        return 1
+    if window.size and finite.all():
+        return 0
+    return None
+
+
 def _evaluate_regime_stream(
     data: np.ndarray,
     probe_indices: list[int],
@@ -304,16 +318,13 @@ def _evaluate_regime_stream(
             # Mature pending forecasts whose target window has fully elapsed (tgt <= t).
             while pending and pending[0][0] <= t:
                 tgt, orig_s, orig_bkt, orig_gbkt, pmap, feat, p_ens_x, o_hkf, o_hks, o_cu, o_pe, o_pe_now = pending.popleft()
-                if not np.isfinite(ev[tgt]):
-                    continue
-                yt = int(ev[tgt])
-                surv[orig_s][orig_bkt][yt] += 1.0
+                yt = int(ev[tgt]) if np.isfinite(ev[tgt]) else None
+                if yt is not None:
+                    surv[orig_s][orig_bkt][yt] += 1.0
                 if orig_s == 0:
-                    win = ev[tgt - horizon + 1 : tgt + 1]
-                    fin_w = win[np.isfinite(win)]
-                    if len(fin_w) == 0:
+                    y_on = _observed_onset_window(ev[tgt - horizon + 1 : tgt + 1])
+                    if y_on is None:
                         continue
-                    y_on = int(np.any(fin_w >= 1.0))
                     onset_cnt += 1
                     onset_pos += y_on
                     surv_onset[orig_bkt][y_on] += 1.0
@@ -345,11 +356,15 @@ def _evaluate_regime_stream(
                     for i, bn in enumerate(base_names):
                         loss_onset_x[i] = 0.96 * loss_onset_x[i] + 0.04 * ((pmap[bn] - y_on) ** 2)
                 else:
+                    if yt is None:
+                        continue
                     for i, bn in enumerate(g9_bases):
                         loss_cont_g9[i] = 0.96 * loss_cont_g9[i] + 0.04 * ((pmap[bn] - yt) ** 2)
                     for i, bn in enumerate(base_names):
                         loss_cont_x[i] = 0.96 * loss_cont_x[i] + 0.04 * ((pmap[bn] - yt) ** 2)
 
+                if yt is None:
+                    continue
                 ae = abs(yt - p_ens_x)
                 ref = (sum(err_win) / len(err_win)) if err_win else ae
                 err_win.append(ae)
@@ -485,17 +500,16 @@ def _evaluate_regime_stream(
             pmap["regime_ensemble_x"] = p_ens_x
             pending.append((tgt, last_ev, bkt, gbkt, pmap, feat, p_ens_x, hk_fast, hk_slow, cusum_stat, peer_ema, peer_ev))
 
-            if tgt >= eval_start and np.isfinite(ev[tgt]):
-                yt_eval = int(ev[tgt])
-                buckets["all"]["y"].append(yt_eval)
-                buckets["all"]["drift"].append(in_drift)
-                for m in models:
-                    buckets["all"]["p"][m].append(pmap[m])
+            if tgt >= eval_start:
+                yt_eval = int(ev[tgt]) if np.isfinite(ev[tgt]) else None
+                if yt_eval is not None:
+                    buckets["all"]["y"].append(yt_eval)
+                    buckets["all"]["drift"].append(in_drift)
+                    for m in models:
+                        buckets["all"]["p"][m].append(pmap[m])
                 if last_ev == 0:
-                    win = ev[t + 1 : tgt + 1]
-                    fin_w = win[np.isfinite(win)]
-                    if len(fin_w) > 0:
-                        y_on = int(np.any(fin_w >= 1.0))
+                    y_on = _observed_onset_window(ev[t + 1 : tgt + 1])
+                    if y_on is not None:
                         # Strict causal precursor flag: local/peer activity strictly BEFORE t+1 (<= t)!
                         has_prec = (gap_since_event <= 12) or (data.shape[0] > 1 and peer_ema > 0.02)
                         buckets["onset"]["y"].append(y_on)
@@ -503,7 +517,7 @@ def _evaluate_regime_stream(
                         for m in models:
                             buckets["onset"]["p"][m].append(pmap[m])
                             buckets["onset"]["lead_origins"].setdefault(m, {})[(pi, t)] = pmap[m]
-                else:
+                elif yt_eval is not None:
                     buckets["continuation"]["y"].append(yt_eval)
                     for m in models:
                         buckets["continuation"]["p"][m].append(pmap[m])

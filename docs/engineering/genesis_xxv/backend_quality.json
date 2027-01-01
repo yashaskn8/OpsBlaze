@@ -1,0 +1,77 @@
+{
+  "adaptive": {
+    "calibrated_observation_combinations": 49,
+    "full_valid_observation_unchanged": 4,
+    "insufficient_valid_coverage_preserves_prior": 45,
+    "new_joint_update_correct": 49,
+    "old_joint_update_correct": 9,
+    "scope": "Actual offline legacy adaptive API with controlled evidence records; no external target scan and no root cause metric claim.",
+    "source": "f213eeade91f0e05c6e3089d284f2be251ac656070ef72bf022fd729ba458103"
+  },
+  "calibration": {
+    "N": 100,
+    "counts": {
+      "predict_at_train_knots_wrong": 0,
+      "query_new_correct": 800,
+      "query_old_wrong": 268,
+      "unweighted": 400,
+      "weighted": 400,
+      "weighted_query_new_correct": 800,
+      "weighted_query_old_wrong": 298
+    },
+    "guard_rejections": 2,
+    "scope": "Brute exact contiguous monotone least-squares partition of unique score groups and weighted augmented query. Separate knot interpolation check highlights an existing representation limitation, not the tie pooling algorithm.",
+    "source": "7f7944a23a91f579978fbfd15cd77abbe84e398852a178e924c094c68fa96fa8"
+  },
+  "calibration_tie": {
+    "N": 100,
+    "counts": {
+      "predict_at_train_knots_wrong": 68,
+      "query_new_correct": 800,
+      "query_old_wrong": 268,
+      "unweighted": 400,
+      "weighted": 400,
+      "weighted_query_new_correct": 800,
+      "weighted_query_old_wrong": 298
+    },
+    "guard_rejections": 2,
+    "scope": "Brute exact contiguous monotone least-squares partition of unique score groups and weighted augmented query. Separate knot interpolation check highlights an existing representation limitation, not the tie pooling algorithm.",
+    "source": "e658ed5d0b3d197f757320a6ed9dc01a78f813d12e7e22348e9ca1f0b0991336"
+  },
+  "integrated_local": {
+    "failed": 0,
+    "passed": 412,
+    "selected_ruff": "pass",
+    "subtests_passed": 18
+  },
+  "rank": {
+    "counts": {
+      "after_correct": 192,
+      "averages": 765,
+      "constant_graph_false_after": 0,
+      "constant_graph_false_before": 0,
+      "continuous_exact": 64,
+      "old_corr_wrong": 187,
+      "pair_correlation": 192
+    },
+    "rank_source": "f7429cf823b8bb6e08a5cf6feb73215e88a059dac736d8a094ce9530517abded",
+    "scope": "Rank association and actual topology paths, not new field causal accuracy.",
+    "source": "f6d173ccf0b41da3a68db984f4ef00709413fd92c9e06277e7b8e3bd761767a6"
+  },
+  "survival_riskset": {
+    "exact_matches": true,
+    "held_origins": 1489,
+    "panels": 64,
+    "positive_periods": 323,
+    "risk_periods": 2670,
+    "scope": "Corrected source independent calendar riskset oracle; not forecasting accuracy."
+  },
+  "temporal_rank": {
+    "new_matches": 240,
+    "nonfinite_guard": 2,
+    "prior_wrong": 240,
+    "source": "d97d0aa0f4fa575ddc727e5088622c329e14f2bf003d2b1ed82274c1428eb552",
+    "tied_controls": 240,
+    "unique_rank_preservation": 80
+  }
+}

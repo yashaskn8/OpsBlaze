@@ -1,0 +1,37 @@
+{
+  "cases": 64,
+  "cost_per_package": 1,
+  "full_record_sha256": "829b9c815fc5bf36f813c90c2e940109e7bc6fd4288d1bc2282c61d319505af3",
+  "scope": "oracle mock calibration envelopes and same fixed center, no purchased/observed evidence",
+  "scope_note": "Public aggregate; full generated development record privately preserved.",
+  "summary": {
+    "componentwise_plan": {
+      "bounded": 47,
+      "correct": 22,
+      "excluded": 0,
+      "undetermined": 42,
+      "wrong": 0
+    },
+    "mass_plan": {
+      "bounded": 47,
+      "correct": 22,
+      "excluded": 0,
+      "undetermined": 42,
+      "wrong": 0
+    },
+    "orthant_plan": {
+      "bounded": 47,
+      "correct": 22,
+      "excluded": 0,
+      "undetermined": 42,
+      "wrong": 0
+    },
+    "uniform_plan": {
+      "bounded": 47,
+      "correct": 22,
+      "excluded": 0,
+      "undetermined": 42,
+      "wrong": 0
+    }
+  }
+}

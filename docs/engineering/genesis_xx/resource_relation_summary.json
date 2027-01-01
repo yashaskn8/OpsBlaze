@@ -1,0 +1,14 @@
+{
+  "N": 100,
+  "independent_receipt_sha256": "36f407792863c4aa3ed0f1bbef479216bd1b34c61797dd62bcf8f598fe041add",
+  "oracle_comparisons": 200,
+  "point_origins": {
+    "joint": 40,
+    "services_only": 19
+  },
+  "point_victims": {
+    "joint": 48,
+    "services_only": 24
+  },
+  "source": "9ca8498c106a429b5700cc354e97202cc64b1d714028651409485d0e42aaef49"
+}

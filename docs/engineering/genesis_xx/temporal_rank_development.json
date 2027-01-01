@@ -1,0 +1,82 @@
+{
+  "scope": "disclosed authored simulation diagnostics only",
+  "baseline_sha256": "114f2f0611ed11dfe4b4d18ea40b7f3115b352561a2aa42731812a1523913b1b",
+  "candidate_sha256": "d97d0aa0f4fa575ddc727e5088622c329e14f2bf003d2b1ed82274c1428eb552",
+  "results": {
+    "quantized_null": {
+      "n": 128,
+      "columns": [
+        "exact",
+        "tp",
+        "fp",
+        "fn"
+      ],
+      "baseline": [
+        105,
+        0,
+        24,
+        0
+      ],
+      "fixed": [
+        126,
+        0,
+        2,
+        0
+      ],
+      "paired_fixed": 21,
+      "paired_broken": 0,
+      "changed_graphs": 21,
+      "input_sha256": "6f92711cd21a8b369270f651a2f1f020fdcd6c4d11663ee345ded22f41123b8d"
+    },
+    "quantized_delayed": {
+      "n": 128,
+      "columns": [
+        "exact",
+        "tp",
+        "fp",
+        "fn"
+      ],
+      "baseline": [
+        115,
+        127,
+        13,
+        1
+      ],
+      "fixed": [
+        127,
+        127,
+        0,
+        1
+      ],
+      "paired_fixed": 12,
+      "paired_broken": 0,
+      "changed_graphs": 13,
+      "input_sha256": "f58181b947bfa73038381704ef645f59ff304d446ea7eca3c99213af9a250e39"
+    },
+    "continuous_delayed": {
+      "n": 128,
+      "columns": [
+        "exact",
+        "tp",
+        "fp",
+        "fn"
+      ],
+      "baseline": [
+        128,
+        128,
+        0,
+        0
+      ],
+      "fixed": [
+        128,
+        128,
+        0,
+        0
+      ],
+      "paired_fixed": 0,
+      "paired_broken": 0,
+      "changed_graphs": 0,
+      "input_sha256": "500bc0772d75f11d188be17e366f346f2cc7eb703c098111abc5db45326480dc"
+    }
+  }
+}

@@ -1,0 +1,449 @@
+{
+  "baseline_sha256": "6bb913fa1f127b56661267d7d054e03c1ef9cba1932dce80512ad8dd40f10c12",
+  "candidate_sha256": "f213eeade91f0e05c6e3089d284f2be251ac656070ef72bf022fd729ba458103",
+  "cases": {
+    "absent": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "explicit_unavailable": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 1.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "explicit_missing": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 1.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "stale": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "corrupt": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "ABSTAINED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "ABSTAINED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "invalid_envelope": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "ABSTAINED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "ABSTAINED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "invalid_citation": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "ABSTAINED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "ABSTAINED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "wrong_kind": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "wrong_target": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "empty_payload": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "partial_negative": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 1.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "partial_positive": {
+      "before": {
+        "hint_hits": 1.0,
+        "hint_misses": 1.0,
+        "shared_mechanism_posterior": 0.14245,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "PARTIALLY_CERTIFIED_DIRECT"
+      },
+      "after": {
+        "hint_hits": 1.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "PARTIALLY_CERTIFIED_DIRECT"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "full_negative": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "full_mixed": {
+      "before": {
+        "hint_hits": 1.0,
+        "hint_misses": 1.0,
+        "shared_mechanism_posterior": 0.14245,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "PARTIALLY_CERTIFIED_DIRECT"
+      },
+      "after": {
+        "hint_hits": 1.0,
+        "hint_misses": 1.0,
+        "shared_mechanism_posterior": 0.14245,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "PARTIALLY_CERTIFIED_DIRECT"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "full_positive": {
+      "before": {
+        "hint_hits": 2.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14245,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "CERTIFIED_DIRECT"
+      },
+      "after": {
+        "hint_hits": 2.0,
+        "hint_misses": 0.0,
+        "shared_mechanism_posterior": 0.14245,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "CERTIFIED_DIRECT"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "duplicate_same_service": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 2.0,
+        "shared_mechanism_posterior": 0.65,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 1.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    },
+    "missing_and_fresh": {
+      "before": {
+        "hint_hits": 0.0,
+        "hint_misses": 1.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "after": {
+        "hint_hits": 0.0,
+        "hint_misses": 1.0,
+        "shared_mechanism_posterior": 0.14,
+        "probed_kinds": [
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "probe_cost_units": 2,
+        "certification_status": "TENTATIVE_UNCORROBORATED"
+      },
+      "report_preserved": true,
+      "certifiable_exact": true
+    }
+  },
+  "scope": "disclosed deterministic local synthetic benign investigation; no live probes or actions"
+}

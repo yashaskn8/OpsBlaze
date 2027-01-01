@@ -1,0 +1,35 @@
+{
+  "healthy": {
+    "N": 10,
+    "correct": 9,
+    "may_hosts_alarm": 1,
+    "must_hosts_alarm": 0,
+    "point_correct": 0,
+    "point_overlaps": 0,
+    "unresolved": 1,
+    "wrong": 0
+  },
+  "independent_receipt_sha256": "37f54fe281a70563182e26a445a8ebe099e85f9e35f1691f55f0796aaba57db6",
+  "paired": {
+    "N": 30,
+    "correct": 0,
+    "may_hosts_alarm": 11,
+    "must_hosts_alarm": 0,
+    "point_correct": 30,
+    "point_overlaps": 30,
+    "unresolved": 11,
+    "wrong": 19
+  },
+  "scope": "Same earlier archived and exposed placements, extra independent measured nodes/placement mapping, conditional co-location contrast not verified harm.",
+  "source": "357bc90c5b385fca9be90e6f96dbefd8e5d841fd59d3294f80a4cb217877c258",
+  "stress": {
+    "N": 100,
+    "correct": 7,
+    "may_hosts_alarm": 46,
+    "must_hosts_alarm": 7,
+    "point_correct": 94,
+    "point_overlaps": 94,
+    "unresolved": 37,
+    "wrong": 56
+  }
+}

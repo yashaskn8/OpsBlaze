@@ -27,6 +27,7 @@ from typing import Any
 import numpy as np
 
 
+from backend.investigator.rank_statistics import average_rank_correlation
 from backend.investigator.temporal_latent import (
     discover_multilag_edges,
     discover_normal_latent_factors,
@@ -259,14 +260,7 @@ def _analyze_normal_history(
 
     R_p = np.nan_to_num(np.corrcoef(data_use, rowvar=False), nan=0.0)
     np.fill_diagonal(R_p, 1.0)
-    ranks = np.empty_like(data_use)
-    for j in range(d):
-        order = np.argsort(data_use[:, j], kind="mergesort")
-        rk = np.empty(len(data_use), dtype=float)
-        rk[order] = np.arange(len(data_use), dtype=float)
-        ranks[:, j] = rk
-    R_s = np.nan_to_num(np.corrcoef(ranks, rowvar=False), nan=0.0)
-    np.fill_diagonal(R_s, 1.0)
+    R_s = average_rank_correlation(data_use)
     # Prefer Spearman over Pearson only when signs agree and rank correlation is stronger (monotonic NL).
     R = np.where((R_p * R_s >= 0.0) & (np.abs(R_s) > np.abs(R_p)), R_s, R_p)
     np.fill_diagonal(R, 1.0)
@@ -774,14 +768,7 @@ def infer_topology_hypotheses(
         data_use = ml.whitened_residuals
         R_p = np.nan_to_num(np.corrcoef(data_use, rowvar=False), nan=0.0)
         np.fill_diagonal(R_p, 1.0)
-        ranks = np.empty_like(data_use)
-        for j in range(d):
-            order = np.argsort(data_use[:, j], kind="mergesort")
-            rk = np.empty(len(data_use), dtype=float)
-            rk[order] = np.arange(len(data_use), dtype=float)
-            ranks[:, j] = rk
-        R_s = np.nan_to_num(np.corrcoef(ranks, rowvar=False), nan=0.0)
-        np.fill_diagonal(R_s, 1.0)
+        R_s = average_rank_correlation(data_use)
         R = np.where((R_p * R_s >= 0.0) & (np.abs(R_s) > np.abs(R_p)), R_s, R_p)
         np.fill_diagonal(R, 1.0)
     else:

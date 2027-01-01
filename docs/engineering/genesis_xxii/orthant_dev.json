@@ -1,0 +1,200 @@
+{
+  "counts": {
+    "cancellation": 80,
+    "common_only": 80,
+    "direct": 80,
+    "large_correlated_error": 80,
+    "overlapping": 80,
+    "tight_calibration": 80,
+    "unmodeled_bounded": 80,
+    "weak_proxy": 80
+  },
+  "full_record_sha256": "74432a0783ec6d972d6acfb091f53695a79b358801ba9832cbb0303816cb8bf3",
+  "scope_note": "Public aggregate; full generated development record privately preserved.",
+  "summary": {
+    "cancellation": {
+      "componentwise": {
+        "bounded": 320,
+        "correct": 269,
+        "excluded": 0,
+        "undetermined": 51,
+        "wrong": 0
+      },
+      "orthants": {
+        "bounded": 320,
+        "correct": 275,
+        "excluded": 0,
+        "undetermined": 45,
+        "wrong": 0
+      },
+      "uniform": {
+        "bounded": 320,
+        "correct": 262,
+        "excluded": 0,
+        "undetermined": 58,
+        "wrong": 0
+      }
+    },
+    "common_only": {
+      "componentwise": {
+        "bounded": 320,
+        "correct": 241,
+        "excluded": 0,
+        "undetermined": 79,
+        "wrong": 0
+      },
+      "orthants": {
+        "bounded": 320,
+        "correct": 242,
+        "excluded": 0,
+        "undetermined": 78,
+        "wrong": 0
+      },
+      "uniform": {
+        "bounded": 320,
+        "correct": 240,
+        "excluded": 0,
+        "undetermined": 80,
+        "wrong": 0
+      }
+    },
+    "direct": {
+      "componentwise": {
+        "bounded": 320,
+        "correct": 316,
+        "excluded": 0,
+        "undetermined": 4,
+        "wrong": 0
+      },
+      "orthants": {
+        "bounded": 320,
+        "correct": 319,
+        "excluded": 0,
+        "undetermined": 1,
+        "wrong": 0
+      },
+      "uniform": {
+        "bounded": 320,
+        "correct": 312,
+        "excluded": 0,
+        "undetermined": 8,
+        "wrong": 0
+      }
+    },
+    "large_correlated_error": {
+      "componentwise": {
+        "bounded": 0,
+        "correct": 0,
+        "excluded": 0,
+        "undetermined": 320,
+        "wrong": 0
+      },
+      "orthants": {
+        "bounded": 0,
+        "correct": 0,
+        "excluded": 0,
+        "undetermined": 320,
+        "wrong": 0
+      },
+      "uniform": {
+        "bounded": 0,
+        "correct": 0,
+        "excluded": 0,
+        "undetermined": 320,
+        "wrong": 0
+      }
+    },
+    "overlapping": {
+      "componentwise": {
+        "bounded": 316,
+        "correct": 190,
+        "excluded": 0,
+        "undetermined": 130,
+        "wrong": 0
+      },
+      "orthants": {
+        "bounded": 316,
+        "correct": 288,
+        "excluded": 0,
+        "undetermined": 32,
+        "wrong": 0
+      },
+      "uniform": {
+        "bounded": 308,
+        "correct": 102,
+        "excluded": 0,
+        "undetermined": 218,
+        "wrong": 0
+      }
+    },
+    "tight_calibration": {
+      "componentwise": {
+        "bounded": 320,
+        "correct": 320,
+        "excluded": 0,
+        "undetermined": 0,
+        "wrong": 0
+      },
+      "orthants": {
+        "bounded": 320,
+        "correct": 320,
+        "excluded": 0,
+        "undetermined": 0,
+        "wrong": 0
+      },
+      "uniform": {
+        "bounded": 320,
+        "correct": 320,
+        "excluded": 0,
+        "undetermined": 0,
+        "wrong": 0
+      }
+    },
+    "unmodeled_bounded": {
+      "componentwise": {
+        "bounded": 320,
+        "correct": 43,
+        "excluded": 0,
+        "undetermined": 277,
+        "wrong": 0
+      },
+      "orthants": {
+        "bounded": 320,
+        "correct": 81,
+        "excluded": 0,
+        "undetermined": 239,
+        "wrong": 0
+      },
+      "uniform": {
+        "bounded": 320,
+        "correct": 20,
+        "excluded": 0,
+        "undetermined": 300,
+        "wrong": 0
+      }
+    },
+    "weak_proxy": {
+      "componentwise": {
+        "bounded": 0,
+        "correct": 0,
+        "excluded": 0,
+        "undetermined": 320,
+        "wrong": 0
+      },
+      "orthants": {
+        "bounded": 0,
+        "correct": 0,
+        "excluded": 0,
+        "undetermined": 320,
+        "wrong": 0
+      },
+      "uniform": {
+        "bounded": 0,
+        "correct": 0,
+        "excluded": 0,
+        "undetermined": 320,
+        "wrong": 0
+      }
+    }
+  }
+}

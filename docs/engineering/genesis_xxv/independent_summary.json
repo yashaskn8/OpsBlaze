@@ -1,0 +1,167 @@
+{
+  "acquisition": {
+    "N": 16,
+    "methods": {
+      "base": {
+        "cost": 0,
+        "decisive": 4,
+        "finite": 32,
+        "width_sum": 21.633353181084644
+      },
+      "fixed": {
+        "cost": 32,
+        "decisive": 13,
+        "finite": 32,
+        "width_sum": 9.624963943862484
+      },
+      "largest": {
+        "cost": 32,
+        "decisive": 11,
+        "finite": 32,
+        "width_sum": 10.53602411315665
+      },
+      "planned": {
+        "cost": 32,
+        "decisive": 14,
+        "finite": 32,
+        "width_sum": 7.276766523332168
+      }
+    },
+    "scope": "Synthetic fixed-center calibrated packages; actually check each selected bound against oracle-defined true moments. Not actual instrumentation or field evidence; no changing-center guarantee.",
+    "source": "3aaff43ae0a6f311b7e78e58c1608ef38660f274685a23eee260e325b643d5c3",
+    "target_components": 32,
+    "verified_calibration_envelope": true
+  },
+  "lineage": {
+    "N": 48,
+    "conditional_wrong": 0,
+    "guard_rejections": 192,
+    "interval_ablation_point": 37,
+    "oracle_matches": 48,
+    "point": 37,
+    "source": "d93e238174df9262052b4005464d2f211bab4e6c006a45e40295e4287736d9ac"
+  },
+  "orthant": {
+    "methods": {
+      "component": {
+        "bounded": 232,
+        "components": 316,
+        "cpu": 0.13783992900000464,
+        "decisive": 87,
+        "exclusions": 0,
+        "incorrect": 0
+      },
+      "orthant": {
+        "bounded": 232,
+        "components": 316,
+        "cpu": 14.792714362999996,
+        "decisive": 106,
+        "exclusions": 0,
+        "incorrect": 0
+      }
+    },
+    "panels": 80,
+    "source": "2d49cc8ad46080c8e07146a4438a738fee4f594d760c85108dac783b9aa62c6c"
+  },
+  "predictive": {
+    "complete_full_report_identical": 32,
+    "new_stream_count_matches": 32,
+    "old_stream_count_matches": 5,
+    "previous_false_absence": 57,
+    "previous_known_event_lost": 301,
+    "random_streams": 32,
+    "scope": "Ordinary onset label completeness, not better forecaster performance or historical metric reinterpretation.",
+    "source_hash": "e6f12db7a705c4c12883094645bdbe89199f9ba048b847f4540e7cb3a4e04cce",
+    "tristate_cases": 1092
+  },
+  "resource": {
+    "N": 100,
+    "oracle_comparisons": 200,
+    "point_origins": {
+      "joint": 40,
+      "services_only": 19
+    },
+    "point_victims": {
+      "joint": 48,
+      "services_only": 24
+    },
+    "source": "9ca8498c106a429b5700cc354e97202cc64b1d714028651409485d0e42aaef49"
+  },
+  "topology": {
+    "healthy": {
+      "N": 10,
+      "correct": 9,
+      "may_hosts_alarm": 1,
+      "must_hosts_alarm": 0,
+      "point_correct": 0,
+      "point_overlaps": 0,
+      "unresolved": 1,
+      "wrong": 0
+    },
+    "paired": {
+      "N": 30,
+      "correct": 0,
+      "may_hosts_alarm": 11,
+      "must_hosts_alarm": 0,
+      "point_correct": 30,
+      "point_overlaps": 30,
+      "unresolved": 11,
+      "wrong": 19
+    },
+    "scope": "Same earlier archived and exposed placements, extra independent measured nodes/placement mapping, conditional co-location contrast not verified harm.",
+    "source": "357bc90c5b385fca9be90e6f96dbefd8e5d841fd59d3294f80a4cb217877c258",
+    "stress": {
+      "N": 100,
+      "correct": 7,
+      "may_hosts_alarm": 46,
+      "must_hosts_alarm": 7,
+      "point_correct": 94,
+      "point_overlaps": 94,
+      "unresolved": 37,
+      "wrong": 56
+    }
+  },
+  "unified_temporal": {
+    "eligible": 48,
+    "invalid": 12,
+    "methods": {
+      "E": {
+        "applicable": 48,
+        "eligible_panel_total": 48,
+        "exact": 0,
+        "fn": 0,
+        "fp": 107,
+        "tp": 228,
+        "unknown_outside_scope": 0
+      },
+      "F": {
+        "applicable": 48,
+        "eligible_panel_total": 48,
+        "exact": 8,
+        "fn": 3,
+        "fp": 79,
+        "tp": 225,
+        "unknown_outside_scope": 0
+      },
+      "W1_same_information": {
+        "applicable": 24,
+        "eligible_panel_total": 48,
+        "exact": 0,
+        "fn": 0,
+        "fp": 40,
+        "tp": 108,
+        "unknown_outside_scope": 24
+      },
+      "average_proxy": {
+        "applicable": 48,
+        "eligible_panel_total": 48,
+        "exact": 32,
+        "fn": 0,
+        "fp": 18,
+        "tp": 228,
+        "unknown_outside_scope": 0
+      }
+    },
+    "source": "2878c18ce69561469a7b59c15cd4f7a1e8f363709ce3aef32f4d1f28e7304d74"
+  }
+}

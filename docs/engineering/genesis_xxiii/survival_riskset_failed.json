@@ -1,0 +1,8 @@
+{
+  "panels": 144,
+  "exact_periods": 123,
+  "positive_retention": 144,
+  "negative_subset": 143,
+  "oracle_periods": 22150,
+  "oracle_positive": 1391
+}

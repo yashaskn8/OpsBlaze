@@ -13,8 +13,9 @@ Guarantees:
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from itertools import groupby
 from typing import Any
 
 import numpy as np
@@ -227,27 +228,44 @@ def fit_beta(probs: Sequence[float], labels: Sequence[int], *, l2: float = 0.01,
     return BetaCalibrator(a=round(a, 6), b=round(b, 6), c=round(c, 6), support_n=n, score_min=float(min(probs)), score_max=float(max(probs)))
 
 
+def _pool_adjacent_ties(
+    ordered: Iterable[tuple[float, int, float]],
+) -> list[list[float]]:
+    """Weighted PAVA on entire score groups, not partial tie observations.
+
+    Pooling an incomplete tie can irreversibly merge distinct score groups
+    before later labels raise its mean. Aggregate each equal-score group first.
+    """
+    blocks: list[list[float]] = []  # [sum_wy, weight, x_max, x_min]
+    for x, group in groupby(ordered, key=lambda row: row[0]):
+        equal_score = list(group)
+        weight = math.fsum(w for _, _, w in equal_score)
+        sum_wy = math.fsum(w * y for _, y, w in equal_score)
+        blocks.append([sum_wy, weight, x, x])
+        while len(blocks) >= 2 and (blocks[-2][0] / blocks[-2][1]) > (blocks[-1][0] / blocks[-1][1]):
+            right = blocks.pop()
+            left = blocks[-1]
+            left[0] += right[0]
+            left[1] += right[1]
+            left[2] = right[2]
+    return blocks
+
+
 def fit_isotonic(scores: Sequence[float], labels: Sequence[int]) -> IsotonicCalibrator:
     """Pool Adjacent Violators Algorithm (PAVA) — pure Python monotonic calibration."""
     n = len(scores)
     if n < 20 or len(set(labels)) < 2:
         raise ValueError("need >=20 calibration samples spanning both classes")
     pairs = sorted((float(s), int(y)) for s, y in zip(scores, labels, strict=True))
-    # Merge identical x values first.
-    blocks: list[list[float]] = []  # [sum_y, count, x_max, x_min]
-    for x, y in pairs:
-        if blocks and x == blocks[-1][2]:
-            blocks[-1][0] += y
-            blocks[-1][1] += 1.0
-        else:
-            blocks.append([float(y), 1.0, x, x])
-        while len(blocks) >= 2 and (blocks[-2][0] / blocks[-2][1]) > (blocks[-1][0] / blocks[-1][1]):
-            b2 = blocks.pop()
-            blocks[-1][0] += b2[0]
-            blocks[-1][1] += b2[1]
-            blocks[-1][2] = b2[2]
-    xs = tuple(0.5 * (b[2] + b[3]) for b in blocks)
-    ys = tuple(b[0] / b[1] for b in blocks)
+    blocks = _pool_adjacent_ties((x, y, 1.0) for x, y in pairs)
+    # Store both endpoints of a pooled constant block. A midpoint alone
+    # incorrectly interpolates between different means inside the pooled block.
+    anchors = [
+        (x, total / count)
+        for total, count, x_max, x_min in blocks
+        for x in ((x_min,) if x_min == x_max else (x_min, x_max))
+    ]
+    xs, ys = zip(*anchors, strict=True)
     return IsotonicCalibrator(xs=xs, ys=ys, support_n=n, score_min=pairs[0][0], score_max=pairs[-1][0])
 
 
@@ -320,18 +338,7 @@ class ShiftAwareEnsembleCalibrator:
 def _pava_query_point(xs: tuple[float, ...], ys: tuple[int, ...], x_new: float, y_new: int) -> float:
     """Evaluate exact PAVA pooled probability at augmented sample (x_new, y_new)."""
     pairs = sorted([*zip(xs, ys, strict=True), (float(x_new), int(y_new))], key=lambda p: p[0])
-    blocks: list[list[float]] = []  # [sum_y, count, x_max, x_min]
-    for x, y in pairs:
-        if blocks and x == blocks[-1][2]:
-            blocks[-1][0] += y
-            blocks[-1][1] += 1.0
-        else:
-            blocks.append([float(y), 1.0, x, x])
-        while len(blocks) >= 2 and (blocks[-2][0] / blocks[-2][1]) > (blocks[-1][0] / blocks[-1][1]):
-            b2 = blocks.pop()
-            blocks[-1][0] += b2[0]
-            blocks[-1][1] += b2[1]
-            blocks[-1][2] = b2[2]
+    blocks = _pool_adjacent_ties((x, y, 1.0) for x, y in pairs)
     for sy, cnt, x_max, x_min in blocks:
         if x_min <= x_new <= x_max:
             return sy / cnt
@@ -409,18 +416,7 @@ class ShiftAwareVennAbersCalibrator:
 
     def _wpava_query(self, x_new: float, y_new: int) -> float:
         pairs = sorted([*zip(self.xs, self.ys, self.weights, strict=True), (float(x_new), int(y_new), 1.0)], key=lambda p: p[0])
-        blocks: list[list[float]] = []  # [sum_wy, sum_w, x_max, x_min]
-        for x, y, wt in pairs:
-            if blocks and x == blocks[-1][2]:
-                blocks[-1][0] += wt * y
-                blocks[-1][1] += wt
-            else:
-                blocks.append([wt * y, wt, x, x])
-            while len(blocks) >= 2 and (blocks[-2][0] / blocks[-2][1]) > (blocks[-1][0] / blocks[-1][1]):
-                b2 = blocks.pop()
-                blocks[-1][0] += b2[0]
-                blocks[-1][1] += b2[1]
-                blocks[-1][2] = b2[2]
+        blocks = _pool_adjacent_ties(pairs)
         for swy, sw, x_max, x_min in blocks:
             if x_min <= x_new <= x_max:
                 return swy / max(sw, 1e-9)

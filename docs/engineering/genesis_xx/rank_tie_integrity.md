@@ -1,0 +1,13 @@
+# Quantized or constant metrics: eliminate artificial tie-induced topology evidence
+
+The incumbent's two Spearman computations in `backend/investigator/topology_inference.py` used a stable chronological argsort followed by unique ordinal ranks. For a constant sensor that procedure invents the increasing sequence 0..n−1; unrelated constant sensors become perfectly rank-correlated because their scrape order is shared. The Pearson-vs-Spearman preference accepted this artificial association when Pearson was undefined and replaced with zero.
+
+Reproduced on the production entry point before modifying source:
+- Four constant 80-sample telemetry channels: all six off-diagonal associations were exactly +1 rather than zero. The actual downstream skeleton happened not to select those edges; distinguish this from six false edge outputs.
+- A 128-sample history with two constant sensors and two independently generated Gaussian channels: the two flat sensors gained +1 rank correlation, identical secondary associations with both independent varying channels, and the actual topology estimator emitted edge (0,1), despite neither constant channel providing evidence.
+
+The common pure NumPy helper now assigns *average ranks within exact tie groups*, rejects nonfinite arrays unless the caller establishes valid finite observations, and represents undefined off-diagonal association of a constant rank vector as 0 (self-diagonal convention 1). Both initial-history and multi-lag-whitened-history Spearman computations use this single helper. The separate temporal worker uses the same primitive; no copied implementation, external runtime dependency or threshold change.
+
+After correction, the four constant channels returned identity correlation, and the mixed history returned zero associations for both flat channels and **no selected edge**. This corrects an observable mathematical defect, not generic causal identifiability or broad enterprise diagnosis. Tied increasing/decreasing signals remain correctly monotonic and untied ranks produce exact original correlation values (including established diagonal convention).
+
+Developer controls: independent rank-by-count oracle with reversed ties, quantized-row permutation, nonfinite rejection, genuine monotonic signal, real topology entry point, and no-tie exact parity. Five tests pass. A focused existing Genesis XV–XVIII topology/SCM suite separately passed 49 tests on isolated source. The new helper/test Ruff clean; the existing topology file has the same inherited lint findings before and after. This scope does not repair missing-value imputation in other algorithms or authenticate reference telemetry. No enterprise score or production deployment is inferred.

@@ -24,6 +24,8 @@ from typing import Any
 
 import numpy as np
 
+from backend.investigator.rank_statistics import average_ranks_1d
+
 
 @dataclass(frozen=True)
 class MultiLagResult:
@@ -153,15 +155,13 @@ def _bin_irregular_series(data: np.ndarray, timestamps: np.ndarray) -> np.ndarra
 
 
 def _spearman_1d(a: np.ndarray, b: np.ndarray) -> float:
-    n = len(a)
-    if n < 12:
+    """Pairwise rank association, assigning equal measured values equal ranks."""
+    a, b = np.asarray(a), np.asarray(b)
+    if a.ndim != 1 or b.shape != a.shape or len(a) < 12:
         return 0.0
-    oa = np.argsort(a, kind="mergesort")
-    ra = np.empty(n, dtype=np.float64)
-    ra[oa] = np.arange(n, dtype=np.float64)
-    ob = np.argsort(b, kind="mergesort")
-    rb = np.empty(n, dtype=np.float64)
-    rb[ob] = np.arange(n, dtype=np.float64)
+    if not np.isfinite(a).all() or not np.isfinite(b).all():
+        return 0.0
+    ra, rb = average_ranks_1d(a), average_ranks_1d(b)
     ra -= ra.mean()
     rb -= rb.mean()
     dn = float(np.linalg.norm(ra) * np.linalg.norm(rb))
