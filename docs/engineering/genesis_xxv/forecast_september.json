@@ -1,0 +1,182 @@
+{
+  "all_panel_events": 190,
+  "eval_wall_seconds": 190.456392048,
+  "freeze_sha256": "209ff9fa3e7852182a0cc403636a4453840fe0d31d067cd71d636a848cde1126",
+  "methods": {
+    "paired_degradation": {
+      "duplicate_target_notifications": 0,
+      "issued": 2566,
+      "known_false": 2172,
+      "lead_days": [
+        2,
+        5,
+        9
+      ],
+      "preboundary_issues": 1281,
+      "prior_window_positive_notifications": 7,
+      "target_first_failures": 112,
+      "target_hits": 16,
+      "target_hits_from_preboundary_issue": 10,
+      "target_precision_lower": 0.006235385814497272,
+      "unconditional_recall": 0.14285714285714285,
+      "unresolved": 371
+    },
+    "survival_baseline": {
+      "duplicate_target_notifications": 0,
+      "issued": 2566,
+      "known_false": 2330,
+      "lead_days": [
+        9,
+        10,
+        14
+      ],
+      "preboundary_issues": 1281,
+      "prior_window_positive_notifications": 10,
+      "target_first_failures": 112,
+      "target_hits": 33,
+      "target_hits_from_preboundary_issue": 8,
+      "target_precision_lower": 0.012860483242400623,
+      "unconditional_recall": 0.29464285714285715,
+      "unresolved": 193
+    }
+  },
+  "origin_labels": [
+    14590,
+    5133133,
+    342
+  ],
+  "paired": {
+    "gained": 6,
+    "lost": 23,
+    "paired95": [
+      -0.24107142857142858,
+      -0.0625
+    ]
+  },
+  "rows": 6253160,
+  "slots": [
+    183,
+    183,
+    183,
+    183,
+    183,
+    183,
+    183,
+    183,
+    183,
+    184,
+    184,
+    184,
+    183,
+    184,
+    0,
+    0,
+    0
+  ],
+  "source_members": [
+    {
+      "compressed_sha256": "cb20b23a7b557f1f31311524c8e5d105a0b8852fc5fb8d7f3dcd42ac44673112",
+      "member": "2026-09-04.csv",
+      "rows": 367787,
+      "zip_crc32": 1028007977
+    },
+    {
+      "compressed_sha256": "3d2c891312e03a12d07b01971327567e93a279cbf9d30dcd43d2d5e318f5cb12",
+      "member": "2026-09-05.csv",
+      "rows": 367717,
+      "zip_crc32": 3139782520
+    },
+    {
+      "compressed_sha256": "758002bda8dcb855b4c7f16d918729005a156edc301603b229f3418b0aa58e05",
+      "member": "2026-09-06.csv",
+      "rows": 367288,
+      "zip_crc32": 181163370
+    },
+    {
+      "compressed_sha256": "6a30388f7e0b0b1428c0acc5d11d53f55e6f3e1b1f8627eae37b92995b1e2f09",
+      "member": "2026-09-07.csv",
+      "rows": 367284,
+      "zip_crc32": 680244665
+    },
+    {
+      "compressed_sha256": "56cc91746d3db7d23df79fde73f1d35a40a7901d3732a8ca73496f6548d09ce9",
+      "member": "2026-09-08.csv",
+      "rows": 367256,
+      "zip_crc32": 2840601140
+    },
+    {
+      "compressed_sha256": "fa1a9916ce23a455f7e10b9f41e7ec39a003f73ff588b5709b079132aacdb92c",
+      "member": "2026-09-09.csv",
+      "rows": 367112,
+      "zip_crc32": 4039190742
+    },
+    {
+      "compressed_sha256": "5886e51a5877df10c4fa6a5f258802c2d622c9e7d1d3ecd9e997de840757ab9c",
+      "member": "2026-09-10.csv",
+      "rows": 367408,
+      "zip_crc32": 3224391138
+    },
+    {
+      "compressed_sha256": "675fc2a7250e8214e051056be25493f216f32d4fbb45e9f98ee322f8b7cbe8ac",
+      "member": "2026-09-11.csv",
+      "rows": 367708,
+      "zip_crc32": 3496997494
+    },
+    {
+      "compressed_sha256": "a9160f6090b064a861bf38ce65f0bca600f182181d21634f4b531530a1eba70f",
+      "member": "2026-09-12.csv",
+      "rows": 367640,
+      "zip_crc32": 156039206
+    },
+    {
+      "compressed_sha256": "2b6b5eefe46e671120c01caaa61a4a1d600a297a9add69290d0b9797e7a99d80",
+      "member": "2026-09-13.csv",
+      "rows": 368141,
+      "zip_crc32": 2472788576
+    },
+    {
+      "compressed_sha256": "c6491f97e7bb0f72cf2e03f8083a0b888a03f13ac04c5edc42e5df3767392624",
+      "member": "2026-09-14.csv",
+      "rows": 368479,
+      "zip_crc32": 1086797865
+    },
+    {
+      "compressed_sha256": "3713f6b88a0b74b98186309029586a32205844c19d74c4cf1ade56716a464fb7",
+      "member": "2026-09-15.csv",
+      "rows": 368135,
+      "zip_crc32": 1999172222
+    },
+    {
+      "compressed_sha256": "55b1aebc218897ac0edad585acc7b594d43a3c42954f06109deb098ab48aee62",
+      "member": "2026-09-16.csv",
+      "rows": 367664,
+      "zip_crc32": 3332413788
+    },
+    {
+      "compressed_sha256": "7733f7b03467dc0a39d17e0cd9e17605be97ed4d36a1cc669c77252c9ff90c74",
+      "member": "2026-09-17.csv",
+      "rows": 368600,
+      "zip_crc32": 364855891
+    },
+    {
+      "compressed_sha256": "ed9539050cae6c859b4bb61981f8c0f232650abc0e631180ed33e133e0c1d561",
+      "member": "2026-09-18.csv",
+      "rows": 368417,
+      "zip_crc32": 4142491604
+    },
+    {
+      "compressed_sha256": "51d7f3430208701d6876a383cbfe876d2484dc116b5715a6418d9eab5a0aebd0",
+      "member": "2026-09-19.csv",
+      "rows": 368342,
+      "zip_crc32": 2912143567
+    },
+    {
+      "compressed_sha256": "06604fbbfdefea39df5d3ae3fd72036a84926ed9b658d8e262c46a51ee364cde",
+      "member": "2026-09-20.csv",
+      "rows": 368182,
+      "zip_crc32": 982448439
+    }
+  ],
+  "target_eligible": 95,
+  "target_events": 112
+}

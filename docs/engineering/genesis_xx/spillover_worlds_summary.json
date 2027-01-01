@@ -1,0 +1,53 @@
+{
+  "before_exact_exposure": 19,
+  "before_exact_origin": 22,
+  "cost1": {
+    "adaptive": {
+      "exact_exposure": 33,
+      "exact_origin": 33,
+      "reads": 57,
+      "remaining": 159
+    },
+    "incomplete": 0,
+    "oracle_worst": [
+      181,
+      162
+    ],
+    "width": {
+      "exact_exposure": 25,
+      "exact_origin": 30,
+      "reads": 57,
+      "remaining": 197
+    },
+    "width_worst": [
+      229,
+      211
+    ]
+  },
+  "cost2": {
+    "adaptive": {
+      "exact_exposure": 41,
+      "exact_origin": 45,
+      "reads": 106,
+      "remaining": 131
+    },
+    "incomplete": 0,
+    "oracle_worst": [
+      154,
+      133
+    ],
+    "width": {
+      "exact_exposure": 35,
+      "exact_origin": 40,
+      "reads": 109,
+      "remaining": 154
+    },
+    "width_worst": [
+      194,
+      181
+    ]
+  },
+  "independent_receipt_sha256": "6e6fbf911f70532496fb9419f5f425ead62ed9e7c6f2519cbaef81c86fcc26df",
+  "n": 72,
+  "source": "e3c87cfd59dfbd7345cd4d92482695bef05792980d21155516867702eadcf4bd"
+}

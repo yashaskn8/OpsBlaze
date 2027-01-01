@@ -1,0 +1,316 @@
+{
+  "causal": {
+    "N": 60,
+    "all_exact_brute_policy_comparisons": true,
+    "before": 0,
+    "cpu_two_step": 4.75150704,
+    "matched": {
+      "adaptive": {
+        "exact": 2,
+        "reads": 112,
+        "remaining": 398,
+        "spent": 117
+      },
+      "greedy": {
+        "exact": 2,
+        "reads": 106,
+        "remaining": 399,
+        "spent": 117
+      }
+    },
+    "source": "b8c302ddf421540441a5300793741adafbe542d19f90f55f77d05c2047c1dca4",
+    "worst1": 505,
+    "worst2": 484
+  },
+  "conformal": {
+    "counts": {
+      "aci_exact": 80,
+      "group_bounded": 123,
+      "group_exact_precision": 477,
+      "group_unbounded_reject": 123,
+      "invalid": 6,
+      "n_attainable": 477,
+      "n_unattainable": 123,
+      "new_attainable": 477,
+      "new_unattainable": 123,
+      "old_attainable": 477,
+      "old_unattainable": 0
+    },
+    "source": "ff21934b275e0b668279bf02fa6aa53b13d24ffb55304c5b75bac58945126140"
+  },
+  "contrast": {
+    "before": {
+      "decisive": 5,
+      "excluded": 0,
+      "wrong": 0
+    },
+    "matched": {
+      "adaptive": {
+        "cpu": 13.174663045,
+        "decisive": 11,
+        "excluded": 0,
+        "reads": 10,
+        "wrong": 0
+      },
+      "coordinate_grid": {
+        "cpu": 5.388314160999998,
+        "decisive": 10,
+        "excluded": 0,
+        "reads": 10,
+        "wrong": 0
+      },
+      "same_info_grid": {
+        "cpu": 7.442213692,
+        "decisive": 11,
+        "excluded": 0,
+        "reads": 10,
+        "wrong": 0
+      }
+    },
+    "panels": 12,
+    "source": "d24ef05ade5886c096e473ac370cd43761a39f2a151d68211b9adc1090fb0957"
+  },
+  "latent": {
+    "counts": {
+      "missing_guard": 80,
+      "quantized_null_new_correct": 40,
+      "quantized_null_old_correct": 0,
+      "quantized_signal_new_correct": 40,
+      "quantized_signal_old_correct": 40,
+      "schur_oracle": 50,
+      "second_order_new": 24,
+      "second_order_old": 10,
+      "third_order_new": 21,
+      "third_order_old": 12,
+      "tied_old_oracle": 0,
+      "tied_oracle": 200,
+      "unique_no_tie": 100
+    },
+    "source": "57a4c8b4a139c74b827028d34908daac321557314026b40da6bc3d23c950d6b0"
+  },
+  "latent_alias": {
+    "counts": {
+      "alias_cliques_new": 36,
+      "alias_cliques_previous": 0,
+      "ordinary_exact": 36,
+      "rank_degenerate_prior": 36,
+      "rank_degenerate_retained": 36
+    },
+    "source": "38d39ebcb0a968e032443cf2423c5529241f73a91891135630d821f6d4e3445e"
+  },
+  "moment": {
+    "before": {
+      "N": 66,
+      "decisive": 18,
+      "excluded": 0,
+      "wrong": 0
+    },
+    "matched": {
+      "grid": {
+        "N": 66,
+        "cpu": 28.662434244000004,
+        "decisive": 25,
+        "excluded": 0,
+        "reads": 25,
+        "worst_unresolved": 48,
+        "wrong": 0
+      },
+      "mass": {
+        "N": 66,
+        "decisive": 21,
+        "excluded": 0,
+        "reads": 28,
+        "wrong": 0
+      },
+      "witness": {
+        "N": 66,
+        "cpu": 41.69618450100003,
+        "decisive": 25,
+        "excluded": 0,
+        "reads": 25,
+        "worst_unresolved": 48,
+        "wrong": 0
+      }
+    },
+    "panels": 28,
+    "source": "cef3fb3c8b9ea1f21df254f46339babb5b0b5fa5de5d13418a74b93cf33bc430"
+  },
+  "posterior": {
+    "counts": {
+      "n": 96,
+      "new_correct": 96,
+      "old_correct": 48,
+      "order_invariance": 96
+    },
+    "source": "7539368737dd2abbcbcc2bfd0ce5ce8c8960fef1eab29cfa5cbafe3343c4c11b"
+  },
+  "pressure": {
+    "N": 36,
+    "eligible": 30,
+    "healthy_count": 12,
+    "invalid": 6,
+    "limits": {
+      "calibration_n": 12,
+      "max_hosts": 2,
+      "node_cut": 1.0,
+      "service_cut": 0.25
+    },
+    "matched": {
+      "new_guard": {
+        "exact": 18,
+        "healthy_false": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 0
+      },
+      "new_point": {
+        "exact": 30,
+        "healthy_false": 0,
+        "unresolved": 0,
+        "wrong_nonempty": 0
+      },
+      "old_guard": {
+        "exact": 24,
+        "healthy_false": 0,
+        "unresolved": 6,
+        "wrong_nonempty": 0
+      },
+      "old_point": {
+        "exact": 30,
+        "healthy_false": 0,
+        "unresolved": 0,
+        "wrong_nonempty": 0
+      }
+    },
+    "pair_count": 6,
+    "pair_exact": {
+      "new_guard": 6,
+      "new_point": 6,
+      "old_guard": 6,
+      "old_point": 6
+    },
+    "scope": "Source-aware independent adversarial control design after candidate inspection; not blind, no field transfer.",
+    "source": "e8be40bde8a5f4c7ac841af6b8509927a578639343f639fe557b17d7957c9563"
+  },
+  "resource": {
+    "N": 72,
+    "all_oracle_projections_and_policy_values_match": true,
+    "before_exposure": 19,
+    "before_origin": 22,
+    "cost1": {
+      "complete": 72,
+      "cpu": 0.10764228600000014,
+      "incomplete": 0,
+      "matched": {
+        "adaptive": {
+          "exact_exposure": 33,
+          "exact_origin": 33,
+          "reads": 57,
+          "remaining": 159
+        },
+        "width": {
+          "exact_exposure": 25,
+          "exact_origin": 30,
+          "reads": 57,
+          "remaining": 197
+        }
+      },
+      "worst_exposure_sum_minimax": 181,
+      "worst_exposure_sum_width": 229
+    },
+    "cost2": {
+      "complete": 72,
+      "cpu": 0.5125223180000003,
+      "incomplete": 0,
+      "matched": {
+        "adaptive": {
+          "exact_exposure": 41,
+          "exact_origin": 45,
+          "reads": 106,
+          "remaining": 131
+        },
+        "width": {
+          "exact_exposure": 35,
+          "exact_origin": 40,
+          "reads": 109,
+          "remaining": 154
+        }
+      },
+      "worst_exposure_sum_minimax": 154,
+      "worst_exposure_sum_width": 194
+    },
+    "source": "e3c87cfd59dfbd7345cd4d92482695bef05792980d21155516867702eadcf4bd"
+  },
+  "scope": "Construction-disjoint synthetic holdouts under explicitly declared data/evidence contracts. Internally separate evaluator, not an independent external lab. Pressure panel separate source-aware adversarial (not blind). No new field DeathStar output, causal certification, or historical metric overwrite. Invalid and abstaining cases retained and accounted; experimental policies compared at equal measured information/cost, no actual operational actions. Exact graph failures and inferior alternatives preserved. September outcome separate.",
+  "temporal": {
+    "N": 48,
+    "eligible": 36,
+    "invalid": 12,
+    "invalid_exact_E_fallback": 12,
+    "matched": {
+      "E": {
+        "cpu": 24.293913322999995,
+        "exact": 0,
+        "fn": 57,
+        "fp": 256,
+        "tp": 57
+      },
+      "G": {
+        "cpu": 39.73490990100002,
+        "exact": 0,
+        "fn": 35,
+        "fp": 165,
+        "tp": 79
+      },
+      "H": {
+        "cpu": 50.08081058699997,
+        "exact": 0,
+        "fn": 31,
+        "fp": 170,
+        "tp": 83
+      },
+      "dense": {
+        "cpu": 0.1114561079999663,
+        "exact": 0,
+        "fn": 37,
+        "fp": 152,
+        "tp": 77
+      },
+      "mean": {
+        "cpu": 1.0362641910000217,
+        "exact": 0,
+        "fn": 35,
+        "fp": 166,
+        "tp": 79
+      }
+    },
+    "source": "c52780e0f1e7f29e9c4948f721ccd90f3b4c80044351fbcd4381740e0cbc2874",
+    "states": {
+      "conditional_joint_gaussian_hypotheses_only": 7,
+      "joint_gaussian_scope_not_established": 8,
+      "latent_calibration_or_support_unresolved": 29,
+      "unresolved_calibrated_state": 4
+    }
+  },
+  "topology": {
+    "counts": {
+      "alias_undefined": 48,
+      "new_actual_clique": 20,
+      "old_actual_clique": 0,
+      "old_false_zero": 48,
+      "ordinary": 144,
+      "rank_deficient_estimable": 48
+    },
+    "source": "cffe1476edf4e7fbc5e792438ca3fe762da00f809b6f975f78976207c11c2e91"
+  },
+  "whitening": {
+    "counts": {
+      "all_missing_withholds": 24,
+      "complete_available": 24,
+      "complete_equal": 24,
+      "lag_graph_unchanged": 24,
+      "masked_new_withholds": 24,
+      "masked_old_fabricated": 24
+    },
+    "source": "f282c04d5d2b9580aae148d11339a5a15fc402506f1d97216ccf728251cc1972"
+  }
+}

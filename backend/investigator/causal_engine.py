@@ -1823,19 +1823,38 @@ def compute_causal_posterior(
     adj: dict[str, set[str]] = {}
     for caller, dep in report.dependency_edges:
         adj.setdefault(caller, set()).add(dep)
-    degraded = sorted({
-        r.target_service for r in records
-        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
-        and r.freshness(ref_now) == "FRESH"
-        and r.source_kind == "service_health"
-        and _health_outcome(r, ref_now) == "DEGRADED"
-    } | {
-        r.target_service for r in records
-        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
-        and r.freshness(ref_now) == "FRESH"
-        and r.source_kind == "service_health"
-        and _health_outcome(r, ref_now) == "UNREACHABLE"
-    })
+    # The model-relative report must use the same current health heads as
+    # the investigation, not every earlier failure still within its TTL.
+    classified: list[tuple[OperationalEvidenceRecord, AdmissionState]] = []
+    for rec in records:
+        if _valid_citation_scope(rec):
+            state = rec.freshness(ref_now) if _valid_evidence_envelope(rec) else "INVALID_ENVELOPE"
+            classified.append((rec, state))
+    conflicting_ids = _conflicting_citations(classified)
+    by_service: dict[str, list[OperationalEvidenceRecord]] = {}
+    for rec, state in classified:
+        if rec.source_kind != "service_health" or rec.evidence_id in conflicting_ids:
+            continue
+        if state == "FRESH":
+            by_service.setdefault(rec.target_service, []).append(rec)
+        elif state in {"MISSING", "UNAVAILABLE"}:
+            # A later failed poll on this stream is a current-state barrier,
+            # not healthy or degraded evidence in its own right.
+            try:
+                valid_clock = (
+                    rec.observed_at <= rec.ingested_at
+                    and timedelta(seconds=-5) <= ref_now-rec.observed_at
+                    <= timedelta(seconds=rec.freshness_window_seconds)
+                )
+            except (TypeError, ValueError, OverflowError):
+                valid_clock = False
+            if valid_clock:
+                by_service.setdefault(rec.target_service, []).append(rec)
+    degraded = []
+    for service, rows in sorted(by_service.items()):
+        heads, _, _ = _current_health_observations(rows, ref_now)
+        if any(_health_outcome(rec, ref_now) in {"DEGRADED", "UNREACHABLE"} for rec in heads):
+            degraded.append(service)
     root_hyps = [h for h in report.hypotheses if h.role in {"ROOT_CAUSE", "SYMPTOM"}]
     cand_services = sorted({h.service for h in root_hyps})
     local_strength = {h.service: h.ordinal_score for h in root_hyps}

@@ -131,8 +131,13 @@ def test_calibration_venn_abers_shift_beta_ensemble_and_aci():
 
     q_aci, cov_aci = adaptive_conformal_threshold([bsh.predict(p) for p in raw_p.tolist()], y.tolist(), alpha=0.10)
     assert 0.0 <= q_aci <= 1.0 and 0.70 <= cov_aci <= 1.0
-    gq = group_conformal_thresholds({"a": [0.1, 0.2, 0.3], "b": [0.2, 0.4, 0.5]}, alpha=0.10)
-    assert set(gq) == {"a", "b"}
+    small_groups = {"a": [0.1, 0.2, 0.3], "b": [0.2, 0.4, 0.5]}
+    # Three observations cannot yield the requested generic 90% rank.
+    with pytest.raises(ValueError, match="insufficient calibration support"):
+        group_conformal_thresholds(small_groups, alpha=0.10)
+    # Here the caller explicitly knows these are binary probability residuals.
+    gq = group_conformal_thresholds(small_groups, alpha=0.10, score_upper_bound=1.0)
+    assert gq == {"a": 1.0, "b": 1.0}
 
     with pytest.raises(ValueError):
         fit_venn_abers([0.1] * 10, [0, 1] * 5)

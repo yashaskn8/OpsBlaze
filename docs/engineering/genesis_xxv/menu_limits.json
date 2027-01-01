@@ -1,0 +1,308 @@
+{
+  "coordinate": {
+    "panels": 24,
+    "one_read_hindsight_ceiling": 28,
+    "individual_option_union": 28,
+    "passive_unresolved": 27,
+    "exact_intrinsic_ambiguity_under_all_offered_actual_reads": 0,
+    "rows": [
+      {
+        "inputs_sha256": "e5e054e79bf5b1e356f646fc406d918f8f1cf497e153d056b8ce7ab3aea10522",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "f04b35d5ce1b6f5edcf9313faf05de4526eec079e8ab4648e0dcfbea27aca1af",
+        "passive_unresolved": 2,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "b0916a8bcdcef12553987452b215d714b91d34e6b719a79896ef1e37c5b4fad6",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "7266353919e9ef02afcd65922c71a2e3509019779fbe06dc2b2aa3eda21fda6a",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "f96c7ca11beb9591df88abca52fe1bd0f4e4a37644bc3456657b57a23eae475c",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "eecee4aac7187a146bee86587e6ede981ce8f78b25002a053f541ac85322f430",
+        "passive_unresolved": 2,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "9dafb577415bd521a4405993359076da0c33ed932c65072518775ae947224759",
+        "passive_unresolved": 0,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "f310c10a0f635c97de381aae0937acb9c58c827edcc00cd5570b4580640cb038",
+        "passive_unresolved": 2,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "74af0c1d5ddc31b73c88b73e9f1709aaacb05dede88a8d1445207a38a17ae043",
+        "passive_unresolved": 0,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "ea9a60eb0eba36245b0ee045a31c99ea99dece23b2421c5651e0d62ca8414d2a",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 3,
+        "individually_potentially_decisive": 3,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "3f3a8afa37324437eb3e0c75a4e837c86525388a40ab2966fab233aa5f40902e",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "bcc421b008653f0c16c89e42c6dd71506c769472a6f6aa98b95915195ad7bb74",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "2e5b6f868ddcd9ea94f431421ebfb4bcb050f5aa0ab77820a9c6295bf8a67855",
+        "passive_unresolved": 0,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "a82ec95b9404ec2811d3dedccab81f0ce272ea7506d27392d5d5f677480c32c4",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "6f4913922faffc3ee2b48200b90da95f59ba986856279f00f4d819d0416c4bef",
+        "passive_unresolved": 0,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "c16ede70b05509b7ff1171e6d5abd491adebd3c31032b2e863882a90230a63f5",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 3,
+        "individually_potentially_decisive": 3,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "c8ff98500788631cf09323d75d81a050e8454040522dc34bf32d7584133b250c",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "2b8089a67ae065a54275a3ff1d99fb32d63f59131b14243731d9968f56c3ca81",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "dac1d42849d4cdac068a805c93fa1ffb39a587858468e73c65ec9caee13653c4",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "e046d2cf7dc248cfd584c0281b7db46b1f0e43f354c7c26b502a39c5e1b43336",
+        "passive_unresolved": 2,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "97b0ba7d8ed418567ae87b187e060967f76a2124d66e2da0f826493dc60d988d",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "29414a9d69fe440b4a647e55b800efa83c31e1e39f4bd6fd9e248e33e988aab9",
+        "passive_unresolved": 3,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "11e3062fda4db41e3d3f9793e1a77621003c5175a92288cc3104b721c4582107",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 5
+      },
+      {
+        "inputs_sha256": "d4e4bb58b98fea0c9d00c50bc713f979791d66b8634302159de7f4d1b5cf5f43",
+        "passive_unresolved": 2,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      }
+    ]
+  },
+  "contrast": {
+    "panels": 12,
+    "one_read_hindsight_ceiling": 15,
+    "individual_option_union": 16,
+    "passive_unresolved": 13,
+    "exact_intrinsic_ambiguity_under_all_offered_actual_reads": 0,
+    "rows": [
+      {
+        "inputs_sha256": "562aba404c934a794b365eb2dd5ce9a67a2d22b0ac2c101c59e289af3201bd15",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 6
+      },
+      {
+        "inputs_sha256": "4c7ba85e21b9912ff546c6db59228faa2a3be91fd73e496eb7217d2bb80fe430",
+        "passive_unresolved": 2,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "857833c719b138a0fe9d99c5073c0fd2a5eda4fb8739cfa20b66e82a295219cc",
+        "passive_unresolved": 0,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 6
+      },
+      {
+        "inputs_sha256": "fe47809a82d29ad00abd2febd2ec37fc5aebe7e33004bc3a2b6d4127729aa398",
+        "passive_unresolved": 2,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "791d0b64584ac45f51f88e6570d0d14eefdc431cf6cf221bbae4f249d059e428",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 6
+      },
+      {
+        "inputs_sha256": "68aae54af804a539edffd7bcde3991f5091e0dda21a033f114300842ebd52d96",
+        "passive_unresolved": 0,
+        "one_read_hindsight_best_correct": 3,
+        "individually_potentially_decisive": 3,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "3770efe83f315766744f991e217ee4bc0044695696e1f8af26ec537c03f027d6",
+        "passive_unresolved": 0,
+        "one_read_hindsight_best_correct": 1,
+        "individually_potentially_decisive": 1,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 6
+      },
+      {
+        "inputs_sha256": "04f61be724e8ca362741685c4feac49a3027fa64395ef4a0078f6417730c211e",
+        "passive_unresolved": 2,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "028cd08f1713cda1168b1fb00afa25ba84d124f0cb73e6107923678a00063e8c",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 6
+      },
+      {
+        "inputs_sha256": "2e1513c511c17c9f26361ee310d4486956dd33b2f7026e661d8b49ab65411bc7",
+        "passive_unresolved": 2,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 3,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      },
+      {
+        "inputs_sha256": "672eb3f920e371ebf06bb71c950ff362f8ae3cfd4287bb9079072e46215058ac",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 0,
+        "individually_potentially_decisive": 0,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 6
+      },
+      {
+        "inputs_sha256": "3e8415119ae824c57f282816fb1693ad1e3f47f33208f0bed8d72bdfb399a639",
+        "passive_unresolved": 1,
+        "one_read_hindsight_best_correct": 2,
+        "individually_potentially_decisive": 2,
+        "exact_pair_survives_every_actual_option": [],
+        "tested_options": 8
+      }
+    ]
+  }
+}

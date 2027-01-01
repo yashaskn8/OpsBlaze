@@ -175,6 +175,36 @@ def _fast_med_mad_t(x: np.ndarray) -> tuple[float, float]:
     return med, mad * 1.4826
 
 
+def _pcorr_span(R: np.ndarray, i: int, j: int, cond: tuple[int, ...]) -> tuple[float, bool]:
+    """Partial correlation in the conditioner span; undefined is not zero.
+
+    A redundant conditioner is estimable if both target residual variances
+    remain positive. Cross-correlation with a null direction is inconsistent
+    evidence, and a fully explained target has no conditional variation.
+    """
+    C = R[np.ix_(cond, cond)]
+    cross = R[np.ix_(cond, (i, j))]
+    try:
+        eig, basis = np.linalg.eigh(C)
+    except np.linalg.LinAlgError:
+        return math.nan, False
+    if not np.isfinite(eig).all() or eig.min() < -1e-8:
+        return math.nan, False
+    keep = eig > 1e-12
+    coords = basis.T @ cross
+    if np.any(np.abs(coords[~keep]) > 1e-7):
+        return math.nan, False
+    reduced = coords[keep] / np.sqrt(eig[keep])[:, None]
+    residual = R[np.ix_((i, j), (i, j))] - reduced.T @ reduced
+    v_i, v_j = float(residual[0, 0]), float(residual[1, 1])
+    if not np.isfinite(residual).all() or min(v_i, v_j) <= 1e-12:
+        return math.nan, bool(keep.all())
+    r = float(residual[0, 1]) / math.sqrt(v_i * v_j)
+    if abs(r) > 1.0 + 1e-7:
+        return math.nan, bool(keep.all())
+    return max(-1.0, min(1.0, r)), bool(keep.all())
+
+
 def _pcorr(R: np.ndarray, i: int, j: int, cond: tuple[int, ...]) -> float:
     k = len(cond)
     if k == 0:
@@ -183,30 +213,37 @@ def _pcorr(R: np.ndarray, i: int, j: int, cond: tuple[int, ...]) -> float:
         c = cond[0]
         ric, rjc = float(R[i, c]), float(R[j, c])
         den = (1.0 - ric * ric) * (1.0 - rjc * rjc)
-        return float((R[i, j] - ric * rjc) / math.sqrt(den)) if den > 1e-12 else 0.0
+        return float((R[i, j] - ric * rjc) / math.sqrt(den)) if den > 1e-12 else math.nan
     if k == 2:
         c0, c1 = cond[0], cond[1]
         a, b, r = float(R[i, j]), float(R[i, c0]), float(R[i, c1])
         d_ = float(R[j, c0]); e = float(R[j, c1]); f = float(R[c0, c1])
         # First partial out c0, then c1 (closed-form 2-step recursion, zero np.linalg.inv!).
         den0_i = 1.0 - b * b; den0_j = 1.0 - d_ * d_; den0_c = 1.0 - f * f
-        if den0_i <= 1e-12 or den0_j <= 1e-12 or den0_c <= 1e-12:
-            return 0.0
+        if den0_i <= 1e-12 or den0_j <= 1e-12:
+            return math.nan
+        if den0_c <= 1e-12:
+            return _pcorr_span(R, i, j, cond)[0]
         rij_0 = (a - b * d_) / math.sqrt(den0_i * den0_j)
         ric_0 = (r - b * f) / math.sqrt(den0_i * den0_c)
         rjc_0 = (e - d_ * f) / math.sqrt(den0_j * den0_c)
         den1 = (1.0 - ric_0 * ric_0) * (1.0 - rjc_0 * rjc_0)
-        return float((rij_0 - ric_0 * rjc_0) / math.sqrt(den1)) if den1 > 1e-12 else 0.0
+        return float((rij_0 - ric_0 * rjc_0) / math.sqrt(den1)) if den1 > 1e-12 else math.nan
+    span, full_rank = _pcorr_span(R, i, j, cond)
+    if not math.isfinite(span) or not full_rank:
+        return span
     idx = [i, j, *cond]
     sub = R[np.ix_(idx, idx)]
     try:
         P = np.linalg.inv(sub + np.eye(len(idx), dtype=float) * 1e-6)
         return float(-P[0, 1] / math.sqrt(max(P[0, 0] * P[1, 1], 1e-12)))
     except np.linalg.LinAlgError:
-        return 0.0
+        return span
 
 
 def _fisher_z(r: float, n_eff: int, k: int) -> float:
+    if not math.isfinite(r):
+        return math.nan
     rc = max(-0.99999, min(0.99999, r))
     return 0.5 * math.log((1.0 + rc) / (1.0 - rc)) * math.sqrt(max(n_eff - k - 3, 4))
 
@@ -464,6 +501,8 @@ def _pc_stable_cpdag(
                     continue
                 r0 = abs(_pcorr(R, u, v, tuple(sorted(sep))))
                 r1 = abs(_pcorr(R, u, v, tuple(sorted(sep | {w}))))
+                if not math.isfinite(r0) or not math.isfinite(r1):
+                    continue  # undefined conditional variance cannot orient a collider
                 fz0 = abs(_fisher_z(r0, n_eff, len(sep)))
                 fz1 = abs(_fisher_z(r1, n_eff, len(sep) + 1))
                 adv = _v_bic_adv(u, v, w)

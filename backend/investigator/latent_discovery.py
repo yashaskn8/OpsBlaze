@@ -17,9 +17,12 @@ from __future__ import annotations
 import itertools
 import math
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any
 
 import numpy as np
+
+from backend.investigator.rank_statistics import average_rank_correlation
 
 
 @dataclass(frozen=True)
@@ -47,7 +50,7 @@ def _partial_corr(corr: np.ndarray, i: int, j: int, cond: tuple[int, ...]) -> fl
     try:
         prec = np.linalg.inv(sub)
     except np.linalg.LinAlgError:
-        return 0.0
+        return math.nan
     denom = float(math.sqrt(max(prec[0, 0] * prec[1, 1], 1e-12)))
     return float(np.clip(-prec[0, 1] / denom, -0.999999, 0.999999))
 
@@ -64,10 +67,8 @@ def _fisher_z_independent(r: float, n: int, cond_size: int, alpha: float) -> boo
 
 
 def _spearman_matrix(data: np.ndarray) -> np.ndarray:
-    ranks = np.empty_like(data, dtype=float)
-    for j in range(data.shape[1]):
-        ranks[:, j] = np.argsort(np.argsort(data[:, j])).astype(float)
-    return np.corrcoef(ranks, rowvar=False)
+    """Rank associations with tied telemetry grouped at its measured value."""
+    return average_rank_correlation(data)
 
 
 def discover_latent_pag(
@@ -102,10 +103,57 @@ def discover_latent_pag(
     corr = np.corrcoef(data, rowvar=False)
 
     # 1. Skeleton search via conditional independence (up to max_cond_size).
+    if type(max_cond_size) is not int or max_cond_size < 0:
+        raise ValueError("max_cond_size must be a nonnegative integer")
     adj: dict[int, set[int]] = {i: set(range(d)) - {i} for i in range(d)}
     sep: dict[tuple[int, int], tuple[int, ...]] = {}
-    for k in range(max_cond_size + 1):
-        changed = False
+
+    @lru_cache(maxsize=8192)
+    def conditioned(cond: tuple[int, ...]) -> tuple[np.ndarray, bool] | None:
+        # Test observability in the unregularized conditioner span first.
+        # A duplicate sensor can have exactly zero conditional variance;
+        # regularization may manufacture a finite-looking "independence".
+        cross = corr[:, cond]
+        control = corr[np.ix_(cond, cond)]
+        try:
+            eig, basis = np.linalg.eigh(control)
+            if not np.isfinite(eig).all() or eig.min() < -1e-8:
+                return None
+            keep = eig > 1e-12
+            coords = basis.T @ cross.T
+            inconsistent = np.any(np.abs(coords[~keep]) > 1e-7, axis=0)
+            reduced = coords[keep] / np.sqrt(eig[keep])[:, None]
+            unregularized = corr - reduced.T @ reduced
+            estimable = (np.isfinite(np.diag(unregularized))
+                         & (np.diag(unregularized) > 1e-12) & ~inconsistent)
+            full_rank = bool(keep.all())
+            if full_rank:
+                # Same regularized Schur complement as the existing pairwise
+                # precision path, reused across all pairs with this set.
+                regularized = control + np.eye(len(cond)) * 1e-6
+                residual = corr + np.eye(d) * 1e-6 - cross @ np.linalg.solve(regularized, cross.T)
+            else:
+                # Redundant but consistent conditioners carry their span,
+                # not extra independent information.
+                residual = unregularized
+        except np.linalg.LinAlgError:
+            return None
+        diag = np.diag(residual)
+        with np.errstate(invalid="ignore", divide="ignore"):
+            result = residual / np.sqrt(np.outer(diag, diag))
+        result = np.clip(result, -0.999999, 0.999999)
+        unsafe = ~estimable | ~np.isfinite(diag) | (diag <= 1e-12)
+        result[unsafe, :] = np.nan
+        result[:, unsafe] = np.nan
+        return result, full_rank
+
+    tests = 0
+    # The default d<=32, size<=3 search is fully covered by this ceiling;
+    # larger caller-requested searches fail rather than silently certify an
+    # incomplete graph.
+    max_tests = 2_500_000
+    for k in range(min(max_cond_size, d - 2) + 1):
+        eligible = False
         for i in range(d):
             for j in sorted(adj[i]):
                 if j <= i or j not in adj[i]:
@@ -113,17 +161,39 @@ def discover_latent_pag(
                 nbrs = sorted((adj[i] | adj[j]) - {i, j})
                 if len(nbrs) < k:
                     continue
+                eligible = True
                 for cond in itertools.combinations(nbrs, k):
-                    r = _partial_corr(corr, i, j, cond)
+                    tests += 1
+                    if tests > max_tests:
+                        raise ValueError("conditional independence search exceeds work budget")
+                    if cond:
+                        cached = conditioned(cond)
+                        if cached is None:
+                            continue
+                        matrix, full_rank = cached
+                        r = float(matrix[i, j])
+                        if not math.isfinite(r):
+                            continue  # undefined variance cannot establish independence
+                        # Near the threshold preserve the original full-rank
+                        # pairwise precision computation.
+                        df = n - k - 3
+                        crit = 2.575829 if alpha <= 0.01 else (1.959964 if alpha <= 0.05 else 1.644854)
+                        boundary = math.tanh(crit / math.sqrt(df)) if df > 3 else 1.0
+                        if full_rank and abs(abs(r) - boundary) <= 1e-7:
+                            r = _partial_corr(corr, i, j, cond)
+                    else:
+                        r = _partial_corr(corr, i, j, cond)
                     if _fisher_z_independent(r, n, k, alpha):
                         adj[i].discard(j)
                         adj[j].discard(i)
                         sep[(i, j)] = cond
                         sep[(j, i)] = cond
-                        changed = True
                         break
-        if not changed and k >= 1:
+        # No deletions at the current order do NOT imply that a larger set
+        # cannot separate a pair. Stop only when no pair can be tested here.
+        if not eligible:
             break
+    conditioned.cache_clear()
 
     # 2. Orient unshielded colliders (v-structures): i -> k <- j if i-k-j, i!~j, k not in sep(i,j).
     # Track arrowheads marks[a][b] = True means edge a *-> b has arrowhead at b.
@@ -144,17 +214,24 @@ def discover_latent_pag(
     #    Fisher-z significance + Spearman monotone rank + time-delayed cross-lag + MP eigen excess.
     delayed_latent: list[tuple[str, str, int, float]] = []
     eigen_excess = 0.0
-    if known_residuals is not None and known_residuals.shape[1] == d and known_residuals.shape[0] >= 8:
+    if (known_residuals is not None and known_residuals.ndim == 2
+            and known_residuals.shape[1] == d and known_residuals.shape[0] >= 8):
         rn = known_residuals.shape[0]
-        r_stds = known_residuals.std(axis=0)
-        ok_cols = np.where(r_stds >= 1e-6)[0]
+        # Missing or nonfinite observations cannot supply residual evidence.
+        # Keep the complete measured columns; do not rank a NaN as a value.
+        measured = np.isfinite(known_residuals).all(axis=0)
+        r_stds = np.zeros(d, dtype=float)
+        with np.errstate(over="ignore", invalid="ignore"):
+            r_stds[measured] = known_residuals[:, measured].std(axis=0)
+        ok_cols = np.flatnonzero(measured & np.isfinite(r_stds) & (r_stds >= 1e-6))
         n_pairs = max(1, len(ok_cols) * (len(ok_cols) - 1) // 2)
         z_crit = min(3.4, max(2.45, math.sqrt(2.0 * math.log(100.0 * n_pairs))))
         df_r = max(rn - 3, 1)
-        spear = _spearman_matrix(known_residuals) if nonlinear_rank and len(ok_cols) >= 2 else None
-        for i, j in itertools.combinations(range(d), 2):
-            if r_stds[i] < 1e-6 or r_stds[j] < 1e-6:
-                continue
+        spear = None
+        if nonlinear_rank and len(ok_cols) >= 2:
+            spear = np.zeros((d, d), dtype=float)
+            spear[np.ix_(ok_cols, ok_cols)] = _spearman_matrix(known_residuals[:, ok_cols])
+        for i, j in itertools.combinations(ok_cols.tolist(), 2):
             rp = float(np.corrcoef(known_residuals[:, i], known_residuals[:, j])[0, 1])
             rs = float(spear[i, j]) if spear is not None else 0.0
             best_r = max(abs(rp), abs(rs))

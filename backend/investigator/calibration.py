@@ -15,6 +15,7 @@ from __future__ import annotations
 import math
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from itertools import groupby
 from typing import Any
 
@@ -269,15 +270,36 @@ def fit_isotonic(scores: Sequence[float], labels: Sequence[int]) -> IsotonicCali
     return IsotonicCalibrator(xs=xs, ys=ys, support_n=n, score_min=pairs[0][0], score_max=pairs[-1][0])
 
 
-def conformal_threshold(nonconformity_scores: Sequence[float], *, alpha: float = 0.10) -> float:
-    """Finite-sample split conformal quantile q_{1-alpha} (exchangeability assumption)."""
-    n = len(nonconformity_scores)
-    if n == 0:
+def _conformal_rank(n: int, alpha: float) -> int:
+    """Compute the discrete rank using the input's decimal representation."""
+    if n <= 0:
         raise ValueError("empty calibration nonconformity scores")
-    if not 0.0 < alpha < 1.0:
+    a = float(alpha)
+    if not math.isfinite(a) or not 0.0 < a < 1.0:
         raise ValueError("alpha must be in (0, 1)")
-    ordered = sorted(float(x) for x in nonconformity_scores)
-    rank = min(n, max(1, math.ceil((1.0 - alpha) * (n + 1))))
+    # Decimal-form fractions avoid an accidental off-by-one at ranks such as
+    # (1 - 0.3) * 10. No clipping of an unattainable order statistic.
+    return math.ceil((1 - Fraction(str(a))) * (n + 1))
+
+
+def _ordered_nonconformity(scores: Sequence[float]) -> list[float]:
+    ordered = sorted(float(x) for x in scores)
+    if not all(math.isfinite(x) for x in ordered):
+        raise ValueError("calibration nonconformity scores must be finite")
+    return ordered
+
+
+def conformal_threshold(nonconformity_scores: Sequence[float], *, alpha: float = 0.10) -> float:
+    """Finite-sample split conformal quantile (exchangeability assumption).
+
+    Without an externally established score-domain bound, an unattainable
+    rank requires an unbounded set. Refuse a misleading finite threshold
+    rather than returning infinity in a serializable public result.
+    """
+    rank = _conformal_rank(len(nonconformity_scores), alpha)
+    ordered = _ordered_nonconformity(nonconformity_scores)
+    if rank > len(ordered):
+        raise ValueError("insufficient calibration support for requested conformal coverage")
     return ordered[rank - 1]
 
 
@@ -552,33 +574,70 @@ def adaptive_conformal_threshold(
     """Gibbs-Candes Adaptive Conformal Inference (ACI) returning (final_q, empirical_coverage)."""
     if len(scores) < 10 or len(scores) != len(labels):
         raise ValueError("need >=10 matched scores and labels")
+    _conformal_rank(len(scores), alpha)
+    if not math.isfinite(gamma) or gamma < 0.0:
+        raise ValueError("gamma must be finite and nonnegative")
+    ps = [float(sc) for sc in scores]
+    ys = [float(y) for y in labels]
+    if any(not math.isfinite(sc) or not 0.0 <= sc <= 1.0 for sc in ps) or any(
+        y not in (0.0, 1.0) for y in ys
+    ):
+        raise ValueError("ACI requires probability scores in [0, 1] and binary labels")
     a_t = alpha
     hits = 0
     window: list[float] = []
     q_t = 1.0
-    for sc, y in zip(scores, labels, strict=True):
+    for sc, y in zip(ps, ys, strict=True):
         if len(window) >= 5:
-            q_t = conformal_threshold(window, alpha=max(0.01, min(0.99, a_t)))
-        err = 0.0 if abs(float(y) - float(sc)) <= q_t else 1.0
+            a = max(0.01, min(0.99, a_t))
+            # For a verified binary probability residual the mathematical
+            # upper support is exactly 1.0. If the finite rank is unattainable,
+            # the full bounded set is honest; the observed maximum is not.
+            q_t = 1.0 if _conformal_rank(len(window), a) > len(window) else conformal_threshold(window, alpha=a)
+        err = 0.0 if abs(y - sc) <= q_t else 1.0
         hits += int(err == 0.0)
-        window.append(abs(float(y) - float(sc)))
+        window.append(abs(y - sc))
         if len(window) > 128:
             window.pop(0)
         a_t = max(0.01, min(0.50, a_t + gamma * (alpha - err)))
-    return round(q_t, 4), round(hits / len(labels), 4)
+    return q_t, round(hits / len(labels), 4)
 
 
 def group_conformal_thresholds(
     nonconformity_by_group: dict[str, Sequence[float]],
     *,
     alpha: float = 0.10,
+    score_upper_bound: float | None = None,
 ) -> dict[str, float]:
-    """Group-conditional finite-sample split conformal quantiles (e.g., banking vs telecom)."""
-    return {
-        grp: round(conformal_threshold(vals, alpha=alpha), 4)
-        for grp, vals in sorted(nonconformity_by_group.items())
-        if len(vals) > 0
-    }
+    """Group-wise conformal thresholds conditional on exchangeability.
+
+    score_upper_bound may be used only when the caller independently
+    establishes an actual finite upper support of future scores in every
+    group, not merely the observed maximum. Without that bound, insufficient
+    group calibration support raises rather than offering a false guarantee.
+    """
+    _conformal_rank(1, alpha)
+    if score_upper_bound is not None:
+        score_upper_bound = float(score_upper_bound)
+        if not math.isfinite(score_upper_bound):
+            raise ValueError("score_upper_bound must be finite")
+    result = {}
+    for grp, vals in sorted(nonconformity_by_group.items()):
+        if len(vals) == 0:
+            continue
+        ordered = _ordered_nonconformity(vals)
+        if score_upper_bound is not None and ordered[-1] > score_upper_bound:
+            raise ValueError("calibration observation exceeds declared score_upper_bound")
+        rank = _conformal_rank(len(ordered), alpha)
+        if rank > len(ordered):
+            if score_upper_bound is None:
+                raise ValueError(f"insufficient calibration support for group {grp!r}")
+            result[grp] = score_upper_bound
+        else:
+            # A downward-rounded displayed threshold can exclude its own
+            # calibration order statistic. Retain the actual fitted value.
+            result[grp] = ordered[rank - 1]
+    return result
 
 
 def safe_calibrated_confidence(

@@ -1,0 +1,12 @@
+{
+  "counts": {
+    "alias_undefined": 48,
+    "new_actual_clique": 20,
+    "old_actual_clique": 0,
+    "old_false_zero": 48,
+    "ordinary": 144,
+    "rank_deficient_estimable": 48
+  },
+  "independent_receipt_sha256": "69e281afdd446f47781990707b722da007524581c1da8a57801ebbd3ba110079",
+  "source": "cffe1476edf4e7fbc5e792438ca3fe762da00f809b6f975f78976207c11c2e91"
+}

@@ -1,0 +1,82 @@
+{
+  "source_receipt_sha256": "18ba5328ccc868646bf6b0f36c8b484d7ff72e0863ea85e4fb1a61d687fd4469",
+  "rows": 6253160,
+  "all_panel_events": 190,
+  "target_events": 112,
+  "target_eligible": 95,
+  "origin_labels": [
+    14590,
+    5133133,
+    342
+  ],
+  "slots": [
+    183,
+    183,
+    183,
+    183,
+    183,
+    183,
+    183,
+    183,
+    183,
+    184,
+    184,
+    184,
+    183,
+    184,
+    0,
+    0,
+    0
+  ],
+  "methods": {
+    "survival_baseline": {
+      "issued": 2566,
+      "preboundary_issues": 1281,
+      "known_false": 2330,
+      "unresolved": 193,
+      "prior_window_positive_notifications": 10,
+      "duplicate_target_notifications": 0,
+      "target_first_failures": 112,
+      "target_hits": 33,
+      "target_hits_from_preboundary_issue": 8,
+      "unconditional_recall": 0.29464285714285715,
+      "target_precision_lower": 0.012860483242400623,
+      "lead_days": [
+        9,
+        10,
+        14
+      ],
+      "private_issue_ledger_sha256": "3d12666211d6c06749395b66fd8804a04c5d9d5e95242fcc3d9ba61e6ce2c532"
+    },
+    "paired_degradation": {
+      "issued": 2566,
+      "preboundary_issues": 1281,
+      "known_false": 2172,
+      "unresolved": 371,
+      "prior_window_positive_notifications": 7,
+      "duplicate_target_notifications": 0,
+      "target_first_failures": 112,
+      "target_hits": 16,
+      "target_hits_from_preboundary_issue": 10,
+      "unconditional_recall": 0.14285714285714285,
+      "target_precision_lower": 0.006235385814497272,
+      "lead_days": [
+        2,
+        5,
+        9
+      ],
+      "private_issue_ledger_sha256": "ad57e1abc7a1207a20f2c15509fe0f0d486de577944381e579f492e0a4a8739d"
+    }
+  },
+  "paired": {
+    "gained": 6,
+    "lost": 23,
+    "paired95": [
+      -0.24107142857142858,
+      -0.0625
+    ]
+  },
+  "all_checks_passed": true,
+  "cpu": 12.685912927999999,
+  "scope": "Untouched September 2026 chronology, 7-day pre-roll charged, independent raw source calendar and frozen warning ledgers; not causal or deployment."
+}

@@ -1,0 +1,22 @@
+# Distinguishing directly exposed services from common-demand and spillover
+
+The previous finite resource-exposure profile assumed a shared calibrated drift and direct host incidence. This protocol explicitly separates global healthy demand at two sensed layers from direct resource pressure and bounded graph-linked service spillover. A service showing pressure does not thereby become a direct victim or root cause.
+
+For every caller-supplied complete candidate service-resource incidence matrix A (binary) and sparse resource intensity vector x (at most two positive integer entries), observed node bands constrain x+d, measured direct-resource bands constrain x, and observed service bands constrain A*x+e+spill. The common node and service shifts d/e use independent signed bounded ranges with an optional **independently verified** inclusive e−d constraint. An observed directed transport bound u→v with integer nonnegative coefficient determines a finite one-hop maximum plausible spill from direct exposure at u into v; actual spill independently ranges from zero to that maximum. No actual propagation is inferred merely from topology or graph reachability. Cycles do not recursively generate pressure. Missing observation bands impose no constraint. Direct victim threshold is applied only to A*x without nuisance or spill. Conditional intervals allow exact finite enumeration of topology/strength/drift worlds without multiplying independent per-service spill combinations. Each feasible world retains all possible measured service values.
+
+Origin supports are separate from the possible/necessary direct exposure projection. Multiple origin/topology/spill worlds can yield the same exact service set; if they disagree, report ambiguity instead of choosing a maximum-score hypothesis. Empty feasible roster means inconsistent, budget exhaustion means incomplete, and missing evidence is not a normal declaration. The physical model is explicit and conditional; unmodelled transport, unbounded nuisance, semantic aliases and incorrect topology can invalidate assumptions.
+
+## Additional measurement design, same read budget
+
+The one/two-read menu is an explicit permitted set of independently available, typed exact integer measurements: resource x, aggregate node x+d, or service aggregate from the interval above. A read outcome partitions every feasible compatible world; service intervals narrow to the measured value rather than fabricate a single latent spill variable. The adaptive policy chooses the first read minimizing worst-case count of remaining distinct direct exposure sets; each possible measured value receives at most one additional admissible read within cost/budget. Secondary origin counts and ambiguity tie-breaks apply per branch. Compare strong greedy maximization of distinct possible observable outcomes with the same menu and cost. Both stop if exact exposure and origin are already identified. No read is executed or considered authorized by this planning helper. The finite complete exploration budget must pass or no partial policy is returned.
+
+## Independent held conditional results
+
+72 independently generated finite layouts, including overlapping sources, node/service shared demand and bounded possible spillover, were graded against brute force. All world projections and one/two-step policies matched the independent oracle, with truth retained conditional to the supplied model. The prior input alone resolved 19/72 exposure sets and 22/72 origins.
+
+| Fixed acquisition opportunity | Greedy exact exposure | Minimax exact exposure | Greedy exact origin | Minimax exact origin | Greedy→minimax total worst exposure-set count |
+|---|---:|---:|---:|---:|---:|
+| At most one read | 25/72 | 33/72 | 30/72 | 33/72 | 229→181 |
+| At most two adaptive reads | 35/72 | 41/72 | 40/72 | 45/72 | 194→154 |
+
+The two-read policies used 109→106 actual reads, and one-read 57 each, with no budget-incomplete cases. This is meaningful acquisition efficiency under the declared world model, not a score gain on unchanged enterprise evidence. New exact outcomes require a genuinely obtained extra measurement. Seven additional developer tests passed, including direct exhaustive spill-value expansion, true exposure vs spill separation, nuisance-only healthy null, uncertain topology, budget fail-closed, and two-read minimax oracle. No fresh actual DeathStar or production result was acquired.

@@ -110,7 +110,7 @@ def _robust_standardize_masked(data: np.ndarray) -> tuple[np.ndarray, int]:
         col = arr[:, j]
         ok = np.isfinite(col)
         if not np.any(ok):
-            out[:, j] = 0.0
+            out[:, j] = np.nan
             continue
         vals = col[ok]
         med = float(np.median(vals))
@@ -307,8 +307,7 @@ def discover_multilag_edges(
     n, d = zw.shape
     eff_max_lag = min(max_lag, max(1, (n - 24) // max(d + 2, 4)))
     if n < 40 or d < 2 or eff_max_lag < 1:
-        clean = np.nan_to_num(zw, nan=0.0)
-        return MultiLagResult(0, ((0, 0.0),), (), {}, (), (), clean, 0.0, used_bin, n_masked)
+        return MultiLagResult(0, ((0, 0.0),), (), {}, (), (), zw[:0].copy(), 0.0, used_bin, n_masked)
 
     # Step 1: Compute max own-lag autocorrelation strictly from AR(1) diagonal first.
     auto_max = 0.0
@@ -353,7 +352,7 @@ def discover_multilag_edges(
             if lm > max_screen_r:
                 max_screen_r = lm
         if auto_max < 0.20 and max_screen_r < 0.22 and not check_nonlinear:
-            return MultiLagResult(0, ((0, 0.0),), (), {}, (), (), np.nan_to_num(zw, nan=0.0), auto_max, used_bin, n_masked)
+            return MultiLagResult(0, ((0, 0.0),), (), {}, (), (), zw[:0].copy(), auto_max, used_bin, n_masked)
 
     # Step 3: Adaptive Bayesian Lag-Order Selection over regularized VAR(p), p=0..eff_max_lag.
     # Evaluate all lags on identical target slice [eff_max_lag : n] so BICs are strictly comparable!
@@ -365,7 +364,10 @@ def discover_multilag_edges(
     bic_curve: list[tuple[int, float]] = []
     best_p = 0
     best_bic = math.inf
-    best_resid = np.nan_to_num(zw[1:], nan=0.0)
+    # Lag-order screening can suggest a search horizon without fitting a
+    # joint positive-order VAR. That is not a whitening receipt.
+    fitted_order = 0
+    best_resid = zw[:0].copy()
 
     if auto_max >= 0.20 or max_screen_r >= 0.22 or has_nans:
         if n_cmp >= max(d * (eff_max_lag + 1) + 12, 32):
@@ -389,7 +391,8 @@ def discover_multilag_edges(
                 if bic < best_bic:
                     best_bic = bic
                     best_p = p_ord
-                    best_resid = E
+                    fitted_order = p_ord
+                    best_resid = E if fitted_order >= 1 else zw[:0].copy()
         else:
             best_p = min(eff_max_lag, 3)
             bic_curve.append((0, 0.0))
@@ -435,8 +438,9 @@ def discover_multilag_edges(
     # Precompute innovation correlation matrix (from VAR(p) residual) to distinguish true
     # cross-lag feedback loops (orthogonal innovations) from AR(1) bleed of contemporaneous edges.
     R_innov: np.ndarray | None = None
-    if best_p >= 1 and best_resid.shape[0] >= 24:
-        R_innov = np.nan_to_num(np.corrcoef(best_resid, rowvar=False), nan=0.0)
+    if fitted_order >= 1 and best_resid.shape[0] >= 24:
+        with np.errstate(divide="ignore", invalid="ignore"):
+            R_innov = np.corrcoef(best_resid, rowvar=False)
         np.fill_diagonal(R_innov, 1.0)
 
     confirmed_lags: dict[tuple[int, int], list[int]] = {}
@@ -546,8 +550,11 @@ def discover_multilag_edges(
             # Innovation-orthogonality check: true cross-lag feedback loops have weak contemporaneous
             # innovation correlation (`|R_innov| < 0.35`), whereas nonlinear contemporaneous edges
             # under AR(1) leak into BOTH lag directions while keeping high `|R_innov|`!
-            r_in = abs(float(R_innov[u, v])) if R_innov is not None else 0.0
-            if r_in >= 0.35:
+            r_in = (
+                abs(float(R_innov[u, v]))
+                if R_innov is not None and np.isfinite(R_innov[u, v]) else None
+            )
+            if r_in is not None and r_in >= 0.35:
                 # Contemporaneous nonlinear bleed: defer to PC-stable CPDAG unless one side dominates strongly.
                 if tu >= tv + 3.0 and tu >= t_crit + 1.0:
                     lag_edges.add((u, v))
@@ -567,8 +574,11 @@ def discover_multilag_edges(
             # Single-direction candidate: if `lag == 1` ONLY and strong contemporaneous innovation
             # correlation exists, verify reverse lag-1 wasn't barely sub-threshold due to NL bleed!
             ls_uv = confirmed_lags[(u, v)]
-            r_in = abs(float(R_innov[u, v])) if R_innov is not None else 0.0
-            if ls_uv == [1] and r_in >= 0.40:
+            r_in = (
+                abs(float(R_innov[u, v]))
+                if R_innov is not None and np.isfinite(R_innov[u, v]) else None
+            )
+            if ls_uv == [1] and r_in is not None and r_in >= 0.40:
                 _, t_rev, ok_r = _lag_regression_t(zw, v, u, 1, include_contemp=True)
                 if ok_r >= 24 and confirmed_best_t[(u, v)] < t_rev + 2.0:
                     continue
@@ -577,10 +587,11 @@ def discover_multilag_edges(
     # Build sparse VAR whitened residuals for contemporaneous PC-stable discovery when AR/lag present.
     if best_p == 0 and lag_edges:
         best_p = max(min(ls) for ls in confirmed_lags.values())
-    if best_p >= 1 and best_resid.shape[0] >= 24:
-        resid_out = best_resid
-    else:
-        resid_out = np.nan_to_num(zw, nan=0.0)
+    # Empty rows explicitly mean no selected positive-order whitening fit.
+    # Existing topology consumers check the residual row count and fall back
+    # to their observation-only path. Never return zero-filled observations
+    # as innovations merely because a lag-screening order was selected.
+    resid_out = best_resid if fitted_order >= 1 else zw[:0].copy()
 
     return MultiLagResult(
         selected_lag_order=best_p,
