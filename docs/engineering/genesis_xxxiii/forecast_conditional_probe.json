@@ -1,0 +1,42 @@
+{
+  "base": {
+    "iterations": [
+      100
+    ],
+    "weighted_logloss": 0.00026492217735085504,
+    "weighted_brier": 3.1313265821120585e-05,
+    "weighted_average_precision": 0.023172977472597073,
+    "predicted_positive_mass": 485.27179500449785,
+    "observed_positive_mass": 370,
+    "approx_top_weighted_person_period_mass": 6064.0,
+    "positive_periods_in_weighted_top_half_per_1000": 64,
+    "positive_periods_score_mean": 0.020152125076248414,
+    "negative_periods_score_mean": 3.9197463217786195e-05,
+    "number_nonzero_parameters": 73
+  },
+  "rich": {
+    "iterations": [
+      163
+    ],
+    "weighted_logloss": 0.0003207578475659012,
+    "weighted_brier": 4.53978795637458e-05,
+    "weighted_average_precision": 0.010341527634287237,
+    "predicted_positive_mass": 691.777933385363,
+    "observed_positive_mass": 370,
+    "approx_top_weighted_person_period_mass": 6063.0,
+    "positive_periods_in_weighted_top_half_per_1000": 63,
+    "positive_periods_score_mean": 0.023363379376627375,
+    "negative_periods_score_mean": 5.60406665006292e-05,
+    "number_nonzero_parameters": 208
+  },
+  "scope": {
+    "n_prior": 1019435,
+    "training_rows": 100915,
+    "training_positive_periods": 915,
+    "diagnostic_rows": 305119,
+    "diagnostic_positive_periods": 370,
+    "negative_inclusion_fraction": 0.0024545418843027137,
+    "spearman": 0.8871055332999662,
+    "status": "already-exposed February training block; row-period conditional association diagnostic only, no episode recall or unseen qualification"
+  }
+}
