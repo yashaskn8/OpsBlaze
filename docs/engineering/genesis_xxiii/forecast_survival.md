@@ -144,3 +144,58 @@ b9ab95475fc321d1bc3f1ebeedc0ec0f672283c1a92ff00cdeb7070336258e11.
 It includes 52,958,536 observed pre-sampling hazard periods across the four
 historical panels and all per-offset counts. The process waited for
 independent evaluator gate after recording this immutable identity.
+
+## Fresh chronological April result
+
+The independent evaluator checked the exact frozen candidate/source, all 62
+earlier training day member identities and 21 new source members, then unlocked
+the gate. The process exited successfully after the complete actual held-window
+run. The estimator was fitted only once after correcting the earlier failed
+fit; numerical work used one BLAS/OpenMP thread. The corrected complete fit
+took approximately 3.5 minutes; the full gated multi-offset evaluation about
+9 minutes. Per-process peak memory was not independently instrumented.
+The compact new source cache was about 138 MiB; no full quarterly ZIP
+download was necessary. Source telemetry, row-level ledgers and serials are
+not published.
+
+Population: 7,283,679 actual drive-days, 416 first observed failure epochs in
+the full 21-day panel, 308 target failures from April 8–21 (248 with eligible
+origins). The exact forecast-origin ledger contains 746 positive,
+6,222,024 known-negative and 14,951 unresolved entries. All pre-roll issue
+costs are included. Target unconditional opportunity ceiling is
+248/308 = 80.52%; no performance claim exceeds this boundary.
+
+| Method | Actual issues | Pre-roll issues | Target failures warned / 308 | Known false | Unresolved | Prior-window positives |
+|---|---:|---:|---:|---:|---:|---:|
+| Legacy | 4,469 | 2,550 | 52 | 4,157 | 239 | 21 |
+| Matched risk renewal | 4,469 | 2,550 | 68 | 4,151 | 227 | 23 |
+| Matched hybrid | 4,469 | 2,550 | 63 | 4,160 | 225 | 21 |
+| **Matched survival** | **4,469** | **2,550** | **84** | 4,101 | 255 | 29 |
+| Fixed risk renewal | 3,109 | 1,206 | 67 | 2,825 | 201 | 16 |
+| Fixed hybrid | 3,109 | 1,206 | 56 | 2,837 | 200 | 16 |
+| **Fixed survival** | **3,109** | **1,206** | **83** | 2,785 | 222 | 19 |
+
+At the same actual per-date incumbent workload, the prespecified comparison
+against hybrid was 63/308 → 84/308 (20.45% → 27.27%), a **+6.82 percentage
+point gain** (38 gains, 17 losses; paired event-bootstrap interval
+[+2.27,+11.36] points). Against the stronger risk-renewal comparator,
+68/308 → 84/308 (22.08% → 27.27%), **+5.19 points** (34 gains, 18 losses;
+[+0.65,+9.74]). The separate fixed-budget comparisons are 56 → 83 versus
+hybrid (44 gains,17 losses; [+3.90,+13.64] points), and 67 → 83 versus
+risk renewal (36 gains,20 losses; [+0.32,+10.06] points). The matched survivor
+lead-day counts were 29 / 25 / 30 (one/two/three days), versus strongest
+matched risk renewal 19 / 24 / 25. Target lower precision nevertheless
+remains only 1.88% at 4,469 issues and 2.67% at 3,109 issues. The reduction
+in observed known false warnings coexists with an increase in unresolved
+warnings and must not be treated as an equal reduction in actual failures.
+
+These paired event bootstrap intervals exclude zero in this single historical
+test window; they do not account for all possible dependent device/model
+or calendar clustering or multiple comparisons. This is a material
+scoped improvement in warning coverage on a procedurally held-out
+chronological population, not a universal guarantee or proof of a commercial
+alerting product. April is now exposed for future work, and further new
+date replication is required. **No production activation.** Independent
+raw issue-ledger adjudication is delivered separately. Aggregate
+[April receipt](forecast_april.json) SHA-256
+6fdc1c501f083c3ff42b8a67d6004dcd4a3374cbceee61417a467396bfe717ef.

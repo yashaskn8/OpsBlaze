@@ -1,0 +1,182 @@
+{
+  "all_panel_events": 416,
+  "candidate_receipt_sha256": "6fdc1c501f083c3ff42b8a67d6004dcd4a3374cbceee61417a467396bfe717ef",
+  "candidate_source_sha256": "854f2dc9f79a26944c445f2301f5e8b2d03f990746b77d592dddcff3fb5e0faf",
+  "eligible_events": 248,
+  "eval_events": 308,
+  "freeze": "5b9ea799ad70dd60dfce903804931ca9c323977142ad8885d240a832dbe6e178",
+  "ledger_reconciliation": "seven actual ledgers; daily burden, exact event identity/lead/censor and paired bootstrap fully matched independently",
+  "methods": {
+    "fixed_hybrid": {
+      "duplicate_target_notifications": 0,
+      "issued": 3109,
+      "known_false": 2837,
+      "lead_days": [
+        16,
+        19,
+        21
+      ],
+      "preboundary_issues": 1206,
+      "prior_window_positive_notifications": 16,
+      "target_first_failures": 308,
+      "target_hits": 56,
+      "target_hits_from_preboundary_issue": 10,
+      "target_precision_lower": 0.018012222579607592,
+      "unconditional_recall": 0.18181818181818182,
+      "unresolved": 200
+    },
+    "fixed_risk": {
+      "duplicate_target_notifications": 0,
+      "issued": 3109,
+      "known_false": 2825,
+      "lead_days": [
+        20,
+        19,
+        28
+      ],
+      "preboundary_issues": 1206,
+      "prior_window_positive_notifications": 16,
+      "target_first_failures": 308,
+      "target_hits": 67,
+      "target_hits_from_preboundary_issue": 12,
+      "target_precision_lower": 0.021550337729173367,
+      "unconditional_recall": 0.21753246753246752,
+      "unresolved": 201
+    },
+    "fixed_survival": {
+      "duplicate_target_notifications": 0,
+      "issued": 3109,
+      "known_false": 2785,
+      "lead_days": [
+        26,
+        30,
+        27
+      ],
+      "preboundary_issues": 1206,
+      "prior_window_positive_notifications": 19,
+      "target_first_failures": 308,
+      "target_hits": 83,
+      "target_hits_from_preboundary_issue": 21,
+      "target_precision_lower": 0.02669668703763268,
+      "unconditional_recall": 0.2694805194805195,
+      "unresolved": 222
+    },
+    "legacy": {
+      "duplicate_target_notifications": 0,
+      "issued": 4469,
+      "known_false": 4157,
+      "lead_days": [
+        13,
+        22,
+        17
+      ],
+      "preboundary_issues": 2550,
+      "prior_window_positive_notifications": 21,
+      "target_first_failures": 308,
+      "target_hits": 52,
+      "target_hits_from_preboundary_issue": 9,
+      "target_precision_lower": 0.011635712687402103,
+      "unconditional_recall": 0.16883116883116883,
+      "unresolved": 239
+    },
+    "matched_hybrid": {
+      "duplicate_target_notifications": 0,
+      "issued": 4469,
+      "known_false": 4160,
+      "lead_days": [
+        20,
+        20,
+        23
+      ],
+      "preboundary_issues": 2550,
+      "prior_window_positive_notifications": 21,
+      "target_first_failures": 308,
+      "target_hits": 63,
+      "target_hits_from_preboundary_issue": 12,
+      "target_precision_lower": 0.014097113448198702,
+      "unconditional_recall": 0.20454545454545456,
+      "unresolved": 225
+    },
+    "matched_risk": {
+      "duplicate_target_notifications": 0,
+      "issued": 4469,
+      "known_false": 4151,
+      "lead_days": [
+        19,
+        24,
+        25
+      ],
+      "preboundary_issues": 2550,
+      "prior_window_positive_notifications": 23,
+      "target_first_failures": 308,
+      "target_hits": 68,
+      "target_hits_from_preboundary_issue": 14,
+      "target_precision_lower": 0.01521593197583352,
+      "unconditional_recall": 0.22077922077922077,
+      "unresolved": 227
+    },
+    "matched_survival": {
+      "duplicate_target_notifications": 0,
+      "issued": 4469,
+      "known_false": 4101,
+      "lead_days": [
+        29,
+        25,
+        30
+      ],
+      "preboundary_issues": 2550,
+      "prior_window_positive_notifications": 29,
+      "target_first_failures": 308,
+      "target_hits": 84,
+      "target_hits_from_preboundary_issue": 21,
+      "target_precision_lower": 0.018796151264264937,
+      "unconditional_recall": 0.2727272727272727,
+      "unresolved": 255
+    }
+  },
+  "origin_labels": [
+    14951,
+    6222024,
+    746
+  ],
+  "origins": 6237721,
+  "paired": {
+    "fixed_survival_minus_hybrid": {
+      "gained": 44,
+      "lost": 17,
+      "paired95": [
+        0.03896103896103896,
+        0.13636363636363635
+      ]
+    },
+    "fixed_survival_minus_risk": {
+      "gained": 36,
+      "lost": 20,
+      "paired95": [
+        0.003246753246753247,
+        0.10064935064935066
+      ]
+    },
+    "matched_survival_minus_hybrid": {
+      "gained": 38,
+      "lost": 17,
+      "paired95": [
+        0.022727272727272728,
+        0.11363636363636363
+      ]
+    },
+    "matched_survival_minus_risk": {
+      "gained": 34,
+      "lost": 18,
+      "paired95": [
+        0.006493506493506494,
+        0.09740259740259741
+      ]
+    }
+  },
+  "rows": 7283679,
+  "scope": "April later historical holdout, actual seven evaluation ledgers and independently reconstructed complete calendar risk outcomes; all prior-window issue costs charged.",
+  "source_members_verified": 21,
+  "trained_model_sha256": "b9ab95475fc321d1bc3f1ebeedc0ec0f672283c1a92ff00cdeb7070336258e11",
+  "training_riskset_source_count": 62
+}
