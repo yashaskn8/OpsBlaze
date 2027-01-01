@@ -1,0 +1,14 @@
+{
+ "source_sha256":"20fd77852fdba8d90e688e5d33e4a4518e59a4e46db41a9bc39f701d4490dbef",
+ "fixture_sha256":"c3103b0ade1ab2cdb05287af7c30e15b1d2265194d23e59759f12c81ef267f06",
+ "receipt_sha256":"6c7e3b82ddeae863d2b180a8e947bb4f91db146e50a9a2acabcc7961971dd6b4",
+ "scope":"independent controlled synthetic allocation; not field forecast accuracy",
+ "total_panels":24,"valid_panels":20,"rejected_malformed_panels":4,"valid_incomplete":0,"literal_objective_days":161,
+ "max_absolute_objective_error":2.22e-16,"prefix_invariance_cases":20,
+ "matched_daily_workload_panels":19,"unmatched_daily_workload_panels":1,"unmatched_total_warnings_each":12,
+ "baseline":{"issued":225,"events":71,"unique_hits":36,"known_false":153,"unresolved":36,"lead_days_1_2_3":[16,18,2]},
+ "candidate":{"issued":225,"events":71,"unique_hits":36,"known_false":150,"unresolved":39,"lead_days_1_2_3":[19,12,5]},
+ "paired_panels_with_gains":2,"paired_panels_with_losses":2,
+ "cpu_seconds":0.038248361,
+ "disposition":"No recall gain; unresolved burden increased. Reject production/default or forecast-accuracy promotion."
+}

@@ -1,0 +1,7 @@
+# Lossless SMART integer representation (offline feature investigation)
+
+The existing float32 conversion can erase exact changes in large integer-valued telemetry. The older historical precision audit confirmed this behavior, including for SMART188. Exact data-derived counts and source evidence are retained privately, not published. This is not a model-accuracy result or proof of a failure cause.
+
+SMART188 is not generically a scalar physical counter. [Seagate's openSeaChest Drive Health and SMART guide](https://github.com/Seagate/openSeaChest/wiki/Drive-Health-and-SMART) describes separate total/long-completion fields; [smartmontools' device database](https://github.com/smartmontools/smartmontools/blob/main/drivedb/drivedb.h) provides device-specific formats. Actual model/firmware encoding must be independently established; a large value or apparent word pattern does not prove interpretation.
+
+The standalone `scripts/genesis35_packed_telemetry.py` helper preserves exact integer words only under supplied verified encoding scope. Same-epoch adjacent changes are reported only for two admitted observed days, with no gap bridges. A decrease is a numeric observation, not inferred healthy reset. Independent synthetic QA: 128 randomized panels, 5,300 admitted exact roundtrips and 1,131 eligible deltas matched oracle; all prefix perturbations preserved issue-time features. Nine malformed input cases refused. Four local test methods passed. Not runtime wired, no new field score.
