@@ -11,6 +11,7 @@ from sqlalchemy import (
     ForeignKeyConstraint,
     Index,
     Integer,
+    SmallInteger,
     String,
     UniqueConstraint,
     Uuid,
@@ -34,6 +35,14 @@ class Incident(Base):
             "tenant_id",
             "target_id",
             "status_projection",
+        ),
+        Index(
+            "ix_incident_active_tenant",
+            "tenant_id",
+            postgresql_where=text(
+                "status_projection IN ('DISPATCH_PENDING', 'INVESTIGATING', 'AWAITING_APPROVAL', "
+                "'CANCEL_REQUESTED', 'REVIEW_ACKNOWLEDGED')"
+            ),
         ),
     )
 
@@ -1260,3 +1269,43 @@ class AgenticSuspensionControl(Base):
     reason: Mapped[str] = mapped_column(String(256), nullable=False)
     updated_by: Mapped[str] = mapped_column(String(64), nullable=False)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+
+
+class AdmissionCapacityMeta(Base):
+    """Active global limit watermark for escrowed admission capacity shards."""
+
+    __tablename__ = "admission_capacity_meta"
+    __table_args__ = (
+        CheckConstraint("id = 1", name="ck_admission_cap_meta_singleton"),
+        CheckConstraint("global_limit >= 1", name="ck_admission_cap_meta_positive"),
+    )
+
+    id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    global_limit: Mapped[int] = mapped_column(Integer, nullable=False)
+
+
+class AdmissionCapacityShard(Base):
+    """Trigger-maintained per-shard active incident count and escrowed quota."""
+
+    __tablename__ = "admission_capacity_shard"
+    __table_args__ = (
+        CheckConstraint("shard_id >= 0 AND shard_id < 8", name="ck_admission_cap_shard_range"),
+        CheckConstraint("active_count >= 0", name="ck_admission_cap_shard_active_nn"),
+        CheckConstraint("quota >= 0", name="ck_admission_cap_shard_quota_nn"),
+    )
+
+    shard_id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
+    active_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+    quota: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))
+
+
+class AdmissionTenantActive(Base):
+    """Trigger-maintained exact per-tenant active incident count."""
+
+    __tablename__ = "admission_tenant_active"
+    __table_args__ = (
+        CheckConstraint("active_count >= 0", name="ck_admission_tenant_active_nn"),
+    )
+
+    tenant_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    active_count: Mapped[int] = mapped_column(Integer, nullable=False, server_default=text("0"))

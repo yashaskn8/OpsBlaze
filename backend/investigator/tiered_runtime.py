@@ -49,6 +49,7 @@ import os
 import re
 import threading
 import time
+import uuid
 from collections.abc import Callable, Collection, Sequence
 from datetime import UTC, datetime
 from graphlib import CycleError, TopologicalSorter
@@ -69,6 +70,7 @@ MAX_SHADOW_BYTES = 1_048_576  # 1 MiB raw array budget per shadow request
 MAX_SHADOW_RESPONSE_BYTES = 524_288  # 512 KiB serialized shadow response budget
 MAX_SHADOW_EDGES = 120
 TIER3_SCHEMA_VERSION = "tier3-attestation-v1"
+DEFAULT_SHARED_LEASE_TTL_S = 15.0
 _SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
 _SCM_ALLOWED_KEYS = frozenset({"fit", "calibration", "observed", "edges", "alpha"})
 _PAG_ALLOWED_KEYS = frozenset({"data", "variables"})
@@ -595,21 +597,273 @@ def canonical_evidence_digest(payload: dict[str, Any]) -> str:
     return hashlib.sha256(raw).hexdigest()
 
 
+def _pid_is_alive(pid: int) -> bool:
+    """OS-level liveness check (never trusts internal counters alone)."""
+    if type(pid) is not int or pid <= 0:
+        return False
+    if os.name == "nt":
+        try:
+            import ctypes
+
+            k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+            k32.OpenProcess.restype = ctypes.c_void_p
+            handle = k32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not handle:
+                return ctypes.get_last_error() == 5  # ERROR_ACCESS_DENIED => alive other user
+            try:
+                exit_code = ctypes.c_ulong(0)
+                if k32.GetExitCodeProcess(ctypes.c_void_p(handle), ctypes.byref(exit_code)):
+                    return exit_code.value == 259  # STILL_ACTIVE
+                return False
+            finally:
+                k32.CloseHandle(ctypes.c_void_p(handle))
+        except Exception:
+            return True
+    try:
+        os.kill(pid, 0)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+
+
+class SharedTier2LeaseCoordinator:
+    """Host-wide multi-process Tier 2 admission coordinator via atomic O_EXCL leases.
+
+    Enforces:
+    - Deployment-wide (single-host shared directory) worker slot cap across OS processes.
+    - Per-tenant fairness cap so one tenant cannot starve all shared slots.
+    - Automatic OS-level dead-PID and TTL-expiry lease reclamation.
+    - Ownership-token-verified release (an expired holder can never unlink a new holder).
+
+    Scope honesty: enforces host-wide multi-process caps when API processes share
+    `lease_dir` (NOT cross-host cluster scheduling without a shared durable store).
+    """
+
+    def __init__(
+        self,
+        lease_dir: str | os.PathLike[str],
+        *,
+        global_max_workers: int = MAX_SHADOW_WORKERS,
+        per_tenant_max_workers: int | None = None,
+        lease_ttl_s: float = DEFAULT_SHARED_LEASE_TTL_S,
+    ) -> None:
+        if type(global_max_workers) is not int or not 1 <= global_max_workers <= 16:
+            raise ValueError("global_max_workers must be an int in [1, 16]")
+        cap_t = max(1, global_max_workers // 2) if per_tenant_max_workers is None else per_tenant_max_workers
+        if type(cap_t) is not int or not 1 <= cap_t <= global_max_workers:
+            raise ValueError("per_tenant_max_workers must lie in [1, global_max_workers]")
+        if type(lease_ttl_s) not in (int, float) or not math.isfinite(lease_ttl_s) or not 0.2 <= lease_ttl_s <= 300.0:
+            raise ValueError("lease_ttl_s must lie in [0.2, 300.0]")
+        self.lease_dir = os.fspath(lease_dir)
+        os.makedirs(self.lease_dir, exist_ok=True)
+        self.global_max_workers = global_max_workers
+        self.per_tenant_max_workers = cap_t
+        self.lease_ttl_s = float(lease_ttl_s)
+
+    def _slot_path(self, idx: int) -> str:
+        return os.path.join(self.lease_dir, f"tier2_slot_{idx}.lock")
+
+    def _read_slot(self, path: str) -> dict[str, Any] | None:
+        try:
+            with open(path, encoding="utf-8") as f:
+                data = json.load(f)
+            return data if isinstance(data, dict) else None
+        except (OSError, json.JSONDecodeError):
+            return None
+
+    def _reclaim_stale(self) -> int:
+        mutex_path = os.path.join(self.lease_dir, "tier2_reclaim.lock")
+        now = time.time()
+        try:
+            fd = os.open(mutex_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            try:
+                os.write(fd, str(now).encode("ascii"))
+            finally:
+                os.close(fd)
+        except FileExistsError:
+            try:
+                age = now - os.path.getmtime(mutex_path)
+                if age > 2.0:
+                    os.unlink(mutex_path)
+            except OSError:
+                pass
+            return 0
+        reclaimed = 0
+        try:
+            for idx in range(self.global_max_workers):
+                sp = self._slot_path(idx)
+                if not os.path.exists(sp):
+                    continue
+                meta = self._read_slot(sp)
+                stale = meta is None
+                if meta is not None:
+                    exp = meta.get("expires_at_epoch", 0.0)
+                    pid = meta.get("pid", -1)
+                    if not isinstance(exp, (int, float)) or exp <= now or not _pid_is_alive(int(pid)):
+                        stale = True
+                if stale:
+                    try:
+                        os.unlink(sp)
+                        reclaimed += 1
+                    except OSError:
+                        pass
+        finally:
+            try:
+                os.unlink(mutex_path)
+            except OSError:
+                pass
+        return reclaimed
+
+    def try_acquire(self, tenant_id: str) -> tuple[str | None, str | None, str]:
+        """Attempt non-blocking atomic lease acquisition. Returns `(slot_path, token, reason)`."""
+        t_clean = (tenant_id or "_global")[:64]
+        self._reclaim_stale()
+        tenant_active = 0
+        now = time.time()
+        for idx in range(self.global_max_workers):
+            meta = self._read_slot(self._slot_path(idx))
+            if meta and meta.get("expires_at_epoch", 0.0) > now and _pid_is_alive(int(meta.get("pid", -1))):
+                if meta.get("tenant_id") == t_clean:
+                    tenant_active += 1
+        if tenant_active >= self.per_tenant_max_workers:
+            return None, None, "tenant_shared_quota_exhausted"
+        token = uuid.uuid4().hex
+        payload = json.dumps({
+            "pid": os.getpid(),
+            "tenant_id": t_clean,
+            "token": token,
+            "expires_at_epoch": now + self.lease_ttl_s,
+        }, separators=(",", ":")).encode("utf-8")
+        for idx in range(self.global_max_workers):
+            sp = self._slot_path(idx)
+            try:
+                fd = os.open(sp, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+                try:
+                    os.write(fd, payload)
+                finally:
+                    os.close(fd)
+                return sp, token, ""
+            except FileExistsError:
+                continue
+            except OSError as exc:
+                return None, None, f"lease_io_error:{type(exc).__name__}"
+        return None, None, "global_shared_capacity_exhausted"
+
+    def release(self, slot_path: str | None, token: str | None) -> bool:
+        if not slot_path or not token:
+            return False
+        meta = self._read_slot(slot_path)
+        if meta is None or meta.get("token") != token:
+            return False
+        try:
+            os.unlink(slot_path)
+            return True
+        except OSError:
+            return False
+
+    def snapshot(self) -> dict[str, Any]:
+        now = time.time()
+        active_by_tenant: dict[str, int] = {}
+        active_pids: list[int] = []
+        stale_files = 0
+        for idx in range(self.global_max_workers):
+            sp = self._slot_path(idx)
+            if not os.path.exists(sp):
+                continue
+            meta = self._read_slot(sp)
+            if meta is None or meta.get("expires_at_epoch", 0.0) <= now or not _pid_is_alive(int(meta.get("pid", -1))):
+                stale_files += 1
+                continue
+            tid = str(meta.get("tenant_id", "_global"))
+            active_by_tenant[tid] = active_by_tenant.get(tid, 0) + 1
+            active_pids.append(int(meta["pid"]))
+        return {
+            "scope": "host_shared_lease_dir",
+            "global_max_workers": self.global_max_workers,
+            "per_tenant_max_workers": self.per_tenant_max_workers,
+            "active_slots": len(active_pids),
+            "active_pids": sorted(set(active_pids)),
+            "active_by_tenant": active_by_tenant,
+            "stale_files": stale_files,
+        }
+
+
+def _configured_shared_coordinator() -> SharedTier2LeaseCoordinator | None:
+    ldir = os.environ.get("OPSBLAZE_TIER2_LEASE_DIR")
+    if not ldir or not ldir.strip():
+        return None
+    raw_g = os.environ.get("OPSBLAZE_TIER2_GLOBAL_MAX_WORKERS")
+    raw_t = os.environ.get("OPSBLAZE_TIER2_TENANT_MAX_WORKERS")
+    try:
+        g_cap = max(1, min(16, int(raw_g))) if raw_g and raw_g.strip() else MAX_SHADOW_WORKERS
+    except ValueError:
+        g_cap = MAX_SHADOW_WORKERS
+    try:
+        t_cap = max(1, min(g_cap, int(raw_t))) if raw_t and raw_t.strip() else None
+    except ValueError:
+        t_cap = None
+    return SharedTier2LeaseCoordinator(ldir.strip(), global_max_workers=g_cap, per_tenant_max_workers=t_cap)
+
+
 def run_tier2_shadow_only(
     *,
     scm_inputs: dict[str, Any] | None = None,
     pag_inputs: dict[str, Any] | None = None,
     timeout_s: float = 2.0,
+    tenant_id: str | None = None,
+    coordinator: SharedTier2LeaseCoordinator | None = None,
     pool: Tier2ShadowPool | None = None,
 ) -> dict[str, Any]:
     """Run validated, bounded, killable Tier 2 shadow inference (never authoritative)."""
     if type(timeout_s) not in (int, float) or not math.isfinite(timeout_s) or not 0.05 <= timeout_s <= 10.0:
         raise ValueError("tier2_timeout_s must lie in [0.05, 10.0]")
+    t0 = time.perf_counter()
+    deadline = time.monotonic() + float(timeout_s)
     payload, reject = _validate_shadow_payload(scm_inputs, pag_inputs)
     if reject is not None:
         return {**reject, "authoritative": False, "overrode_tier1": False}
-    active_pool = _get_default_pool() if pool is None else pool
-    return active_pool.run(payload, timeout_s=float(timeout_s))
+
+    coord = coordinator if coordinator is not None else _configured_shared_coordinator()
+    lease_slot: str | None = None
+    lease_token: str | None = None
+    lease_wait_ms = 0.0
+    if coord is not None:
+        lease_slot, lease_token, lease_err = coord.try_acquire(tenant_id or "_global")
+        lease_wait_ms = round((time.perf_counter() - t0) * 1000.0, 3)
+        if lease_slot is None:
+            status = "FALLBACK_TENANT_QUOTA" if "tenant" in lease_err else "FALLBACK_OVERLOADED"
+            return {
+                "status": status,
+                "reason": lease_err,
+                "governance_scope": "host_shared_lease_dir",
+                "lease_wait_ms": lease_wait_ms,
+                "total_caller_ms": lease_wait_ms,
+                "latency_ms": lease_wait_ms,
+                "authoritative": False,
+                "overrode_tier1": False,
+            }
+    try:
+        remaining = deadline - time.monotonic()
+        if remaining <= 0.0:
+            return {
+                "status": "FALLBACK_TIMEOUT",
+                "reason": "deadline_exhausted_during_lease_acquire",
+                "governance_scope": "host_shared_lease_dir" if coord is not None else "process_local",
+                "lease_wait_ms": lease_wait_ms,
+                "total_caller_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+                "authoritative": False,
+                "overrode_tier1": False,
+            }
+        active_pool = _get_default_pool() if pool is None else pool
+        res = active_pool.run(payload, timeout_s=remaining)
+        res["governance_scope"] = "host_shared_lease_dir" if coord is not None else "process_local"
+        res["lease_wait_ms"] = lease_wait_ms
+        return res
+    finally:
+        if coord is not None:
+            coord.release(lease_slot, lease_token)
 
 
 def evaluate_tiered_investigation(
@@ -672,6 +926,7 @@ def evaluate_tiered_investigation(
             scm_inputs=scm_inputs,
             pag_inputs=pag_inputs,
             timeout_s=float(tier2_timeout_s),
+            tenant_id=tenant_id,
             pool=_pool,
         )
 

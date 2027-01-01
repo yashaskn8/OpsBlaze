@@ -1,0 +1,1388 @@
+{
+  "dataset": "IntelligentDDS/Nezha rca_data (EXPOSED DIAGNOSTIC - NETWORK-DELAY & ADAPTIVE FUSION)",
+  "exposure_status": "EXPOSED",
+  "trace_minutes_streamed": 303,
+  "raw_trace_csv_disk_bytes": 0,
+  "approx_streamed_mb": 742.31,
+  "causal_certifications_issued": 0,
+  "total_incidents": 101,
+  "clock_skew_incidents_flagged": 55,
+  "endpoint_ambiguous_edge_hypotheses": 19,
+  "abstained_incidents": 1,
+  "runtime_s": 12.81,
+  "overall": {
+    "metrics_only": {
+      "n": 101,
+      "top1": 18.51,
+      "top1_rate": 0.1833,
+      "top3": 34.53,
+      "top3_rate": 0.3419,
+      "top5": 47.55,
+      "top5_rate": 0.4708,
+      "mrr": 0.3127,
+      "by_fault_type_top1": {
+        "cpu_consumed": "1.00/10 (10.0%)",
+        "cpu_contention": "10.51/23 (45.7%)",
+        "exception": "1.00/20 (5.0%)",
+        "network_delay": "4.00/30 (13.3%)",
+        "return": "2.00/18 (11.1%)"
+      },
+      "top1_ci95": [
+        0.1221,
+        0.2525
+      ]
+    },
+    "traces_mean_only": {
+      "n": 101,
+      "top1": 27.0,
+      "top1_rate": 0.2673,
+      "top3": 37.0,
+      "top3_rate": 0.3663,
+      "top5": 46.5,
+      "top5_rate": 0.4604,
+      "mrr": 0.3643,
+      "by_fault_type_top1": {
+        "cpu_consumed": "7.00/10 (70.0%)",
+        "cpu_contention": "15.00/23 (65.2%)",
+        "exception": "2.00/20 (10.0%)",
+        "network_delay": "1.00/30 (3.3%)",
+        "return": "2.00/18 (11.1%)"
+      },
+      "top1_ci95": [
+        0.1881,
+        0.3564
+      ]
+    },
+    "logs_only": {
+      "n": 101,
+      "top1": 18.0,
+      "top1_rate": 0.1782,
+      "top3": 43.0,
+      "top3_rate": 0.4257,
+      "top5": 54.0,
+      "top5_rate": 0.5347,
+      "mrr": 0.3368,
+      "by_fault_type_top1": {
+        "cpu_consumed": "1.00/10 (10.0%)",
+        "cpu_contention": "3.00/23 (13.0%)",
+        "exception": "4.00/20 (20.0%)",
+        "network_delay": "0.00/30 (0.0%)",
+        "return": "10.00/18 (55.6%)"
+      },
+      "top1_ci95": [
+        0.1089,
+        0.2574
+      ]
+    },
+    "omega_fixed_fusion": {
+      "n": 101,
+      "top1": 32.0,
+      "top1_rate": 0.3168,
+      "top3": 51.0,
+      "top3_rate": 0.505,
+      "top5": 63.0,
+      "top5_rate": 0.6238,
+      "mrr": 0.4552,
+      "by_fault_type_top1": {
+        "cpu_consumed": "5.00/10 (50.0%)",
+        "cpu_contention": "15.00/23 (65.2%)",
+        "exception": "4.00/20 (20.0%)",
+        "network_delay": "2.00/30 (6.7%)",
+        "return": "6.00/18 (33.3%)"
+      },
+      "top1_ci95": [
+        0.2277,
+        0.4059
+      ]
+    },
+    "trace_self_only": {
+      "n": 101,
+      "top1": 31.0,
+      "top1_rate": 0.3069,
+      "top3": 43.0,
+      "top3_rate": 0.4257,
+      "top5": 55.0,
+      "top5_rate": 0.5446,
+      "mrr": 0.3972,
+      "by_fault_type_top1": {
+        "cpu_consumed": "8.00/10 (80.0%)",
+        "cpu_contention": "18.00/23 (78.3%)",
+        "exception": "3.00/20 (15.0%)",
+        "network_delay": "0.00/30 (0.0%)",
+        "return": "2.00/18 (11.1%)"
+      },
+      "top1_ci95": [
+        0.2178,
+        0.3963
+      ]
+    },
+    "trace_edge_rtt_only": {
+      "n": 101,
+      "top1": 65.0,
+      "top1_rate": 0.6436,
+      "top3": 74.0,
+      "top3_rate": 0.7327,
+      "top5": 83.0,
+      "top5_rate": 0.8218,
+      "mrr": 0.7119,
+      "by_fault_type_top1": {
+        "cpu_consumed": "10.00/10 (100.0%)",
+        "cpu_contention": "21.00/23 (91.3%)",
+        "exception": "3.00/20 (15.0%)",
+        "network_delay": "30.00/30 (100.0%)",
+        "return": "1.00/18 (5.6%)"
+      },
+      "top1_ci95": [
+        0.5446,
+        0.7327
+      ]
+    },
+    "adaptive_unsupervised": {
+      "n": 101,
+      "top1": 67.0,
+      "top1_rate": 0.6634,
+      "top3": 78.0,
+      "top3_rate": 0.7723,
+      "top5": 82.0,
+      "top5_rate": 0.8119,
+      "mrr": 0.7237,
+      "by_fault_type_top1": {
+        "cpu_consumed": "10.00/10 (100.0%)",
+        "cpu_contention": "23.00/23 (100.0%)",
+        "exception": "5.00/20 (25.0%)",
+        "network_delay": "23.00/30 (76.7%)",
+        "return": "6.00/18 (33.3%)"
+      },
+      "top1_ci95": [
+        0.5644,
+        0.7525
+      ]
+    },
+    "adaptive_loso_prior": {
+      "n": 101,
+      "top1": 67.0,
+      "top1_rate": 0.6634,
+      "top3": 73.0,
+      "top3_rate": 0.7228,
+      "top5": 77.0,
+      "top5_rate": 0.7624,
+      "mrr": 0.7001,
+      "by_fault_type_top1": {
+        "cpu_consumed": "10.00/10 (100.0%)",
+        "cpu_contention": "23.00/23 (100.0%)",
+        "exception": "4.00/20 (20.0%)",
+        "network_delay": "28.00/30 (93.3%)",
+        "return": "2.00/18 (11.1%)"
+      },
+      "top1_ci95": [
+        0.5743,
+        0.7525
+      ]
+    }
+  },
+  "by_system": {
+    "online_boutique": {
+      "metrics_only": {
+        "n": 56,
+        "top1": 17.31,
+        "top1_rate": 0.3091,
+        "top3": 30.43,
+        "top3_rate": 0.5434,
+        "top5": 41.71,
+        "top5_rate": 0.7449,
+        "mrr": 0.4889,
+        "by_fault_type_top1": {
+          "cpu_consumed": "1.00/10 (10.0%)",
+          "cpu_contention": "9.81/16 (61.3%)",
+          "exception": "1.00/7 (14.3%)",
+          "network_delay": "4.00/16 (25.0%)",
+          "return": "1.50/7 (21.4%)"
+        },
+        "top1_ci95": [
+          0.1986,
+          0.4225
+        ]
+      },
+      "traces_mean_only": {
+        "n": 56,
+        "top1": 25.0,
+        "top1_rate": 0.4464,
+        "top3": 33.0,
+        "top3_rate": 0.5893,
+        "top5": 39.5,
+        "top5_rate": 0.7054,
+        "mrr": 0.5753,
+        "by_fault_type_top1": {
+          "cpu_consumed": "7.00/10 (70.0%)",
+          "cpu_contention": "13.00/16 (81.2%)",
+          "exception": "2.00/7 (28.6%)",
+          "network_delay": "1.00/16 (6.2%)",
+          "return": "2.00/7 (28.6%)"
+        },
+        "top1_ci95": [
+          0.3214,
+          0.5714
+        ]
+      },
+      "logs_only": {
+        "n": 56,
+        "top1": 8.0,
+        "top1_rate": 0.1429,
+        "top3": 29.0,
+        "top3_rate": 0.5179,
+        "top5": 35.0,
+        "top5_rate": 0.625,
+        "mrr": 0.3615,
+        "by_fault_type_top1": {
+          "cpu_consumed": "1.00/10 (10.0%)",
+          "cpu_contention": "2.00/16 (12.5%)",
+          "exception": "2.00/7 (28.6%)",
+          "network_delay": "0.00/16 (0.0%)",
+          "return": "3.00/7 (42.9%)"
+        },
+        "top1_ci95": [
+          0.0536,
+          0.2321
+        ]
+      },
+      "omega_fixed_fusion": {
+        "n": 56,
+        "top1": 26.0,
+        "top1_rate": 0.4643,
+        "top3": 37.0,
+        "top3_rate": 0.6607,
+        "top5": 44.0,
+        "top5_rate": 0.7857,
+        "mrr": 0.6184,
+        "by_fault_type_top1": {
+          "cpu_consumed": "5.00/10 (50.0%)",
+          "cpu_contention": "12.00/16 (75.0%)",
+          "exception": "4.00/7 (57.1%)",
+          "network_delay": "2.00/16 (12.5%)",
+          "return": "3.00/7 (42.9%)"
+        },
+        "top1_ci95": [
+          0.3393,
+          0.5893
+        ]
+      },
+      "trace_self_only": {
+        "n": 56,
+        "top1": 24.0,
+        "top1_rate": 0.4286,
+        "top3": 34.0,
+        "top3_rate": 0.6071,
+        "top5": 41.0,
+        "top5_rate": 0.7321,
+        "mrr": 0.5419,
+        "by_fault_type_top1": {
+          "cpu_consumed": "8.00/10 (80.0%)",
+          "cpu_contention": "11.00/16 (68.8%)",
+          "exception": "3.00/7 (42.9%)",
+          "network_delay": "0.00/16 (0.0%)",
+          "return": "2.00/7 (28.6%)"
+        },
+        "top1_ci95": [
+          0.2857,
+          0.5536
+        ]
+      },
+      "trace_edge_rtt_only": {
+        "n": 56,
+        "top1": 46.0,
+        "top1_rate": 0.8214,
+        "top3": 50.0,
+        "top3_rate": 0.8929,
+        "top5": 54.0,
+        "top5_rate": 0.9643,
+        "mrr": 0.8702,
+        "by_fault_type_top1": {
+          "cpu_consumed": "10.00/10 (100.0%)",
+          "cpu_contention": "16.00/16 (100.0%)",
+          "exception": "3.00/7 (42.9%)",
+          "network_delay": "16.00/16 (100.0%)",
+          "return": "1.00/7 (14.3%)"
+        },
+        "top1_ci95": [
+          0.7143,
+          0.9107
+        ]
+      },
+      "adaptive_unsupervised": {
+        "n": 56,
+        "top1": 49.0,
+        "top1_rate": 0.875,
+        "top3": 53.0,
+        "top3_rate": 0.9464,
+        "top5": 55.0,
+        "top5_rate": 0.9821,
+        "mrr": 0.9089,
+        "by_fault_type_top1": {
+          "cpu_consumed": "10.00/10 (100.0%)",
+          "cpu_contention": "16.00/16 (100.0%)",
+          "exception": "5.00/7 (71.4%)",
+          "network_delay": "15.00/16 (93.8%)",
+          "return": "3.00/7 (42.9%)"
+        },
+        "top1_ci95": [
+          0.7857,
+          0.9464
+        ]
+      },
+      "adaptive_loso_prior": {
+        "n": 56,
+        "top1": 47.0,
+        "top1_rate": 0.8393,
+        "top3": 48.0,
+        "top3_rate": 0.8571,
+        "top5": 49.0,
+        "top5_rate": 0.875,
+        "mrr": 0.8497,
+        "by_fault_type_top1": {
+          "cpu_consumed": "10.00/10 (100.0%)",
+          "cpu_contention": "16.00/16 (100.0%)",
+          "exception": "4.00/7 (57.1%)",
+          "network_delay": "16.00/16 (100.0%)",
+          "return": "1.00/7 (14.3%)"
+        },
+        "top1_ci95": [
+          0.7321,
+          0.9286
+        ]
+      }
+    },
+    "trainticket": {
+      "metrics_only": {
+        "n": 45,
+        "top1": 1.2,
+        "top1_rate": 0.0267,
+        "top3": 4.1,
+        "top3_rate": 0.0911,
+        "top5": 5.83,
+        "top5_rate": 0.1296,
+        "mrr": 0.0934,
+        "by_fault_type_top1": {
+          "cpu_contention": "0.70/7 (10.0%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "0.50/11 (4.5%)"
+        },
+        "top1_ci95": [
+          0.0038,
+          0.0596
+        ]
+      },
+      "traces_mean_only": {
+        "n": 45,
+        "top1": 2.0,
+        "top1_rate": 0.0444,
+        "top3": 4.0,
+        "top3_rate": 0.0889,
+        "top5": 7.0,
+        "top5_rate": 0.1556,
+        "mrr": 0.1017,
+        "by_fault_type_top1": {
+          "cpu_contention": "2.00/7 (28.6%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "0.00/11 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.1111
+        ]
+      },
+      "logs_only": {
+        "n": 45,
+        "top1": 10.0,
+        "top1_rate": 0.2222,
+        "top3": 14.0,
+        "top3_rate": 0.3111,
+        "top5": 19.0,
+        "top5_rate": 0.4222,
+        "mrr": 0.306,
+        "by_fault_type_top1": {
+          "cpu_contention": "1.00/7 (14.3%)",
+          "exception": "2.00/13 (15.4%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "7.00/11 (63.6%)"
+        },
+        "top1_ci95": [
+          0.1111,
+          0.3556
+        ]
+      },
+      "omega_fixed_fusion": {
+        "n": 45,
+        "top1": 6.0,
+        "top1_rate": 0.1333,
+        "top3": 14.0,
+        "top3_rate": 0.3111,
+        "top5": 19.0,
+        "top5_rate": 0.4222,
+        "mrr": 0.2521,
+        "by_fault_type_top1": {
+          "cpu_contention": "3.00/7 (42.9%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "3.00/11 (27.3%)"
+        },
+        "top1_ci95": [
+          0.0444,
+          0.2444
+        ]
+      },
+      "trace_self_only": {
+        "n": 45,
+        "top1": 7.0,
+        "top1_rate": 0.1556,
+        "top3": 9.0,
+        "top3_rate": 0.2,
+        "top5": 14.0,
+        "top5_rate": 0.3111,
+        "mrr": 0.2173,
+        "by_fault_type_top1": {
+          "cpu_contention": "7.00/7 (100.0%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "0.00/11 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0667,
+          0.2667
+        ]
+      },
+      "trace_edge_rtt_only": {
+        "n": 45,
+        "top1": 19.0,
+        "top1_rate": 0.4222,
+        "top3": 24.0,
+        "top3_rate": 0.5333,
+        "top5": 29.0,
+        "top5_rate": 0.6444,
+        "mrr": 0.5148,
+        "by_fault_type_top1": {
+          "cpu_contention": "5.00/7 (71.4%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "14.00/14 (100.0%)",
+          "return": "0.00/11 (0.0%)"
+        },
+        "top1_ci95": [
+          0.2667,
+          0.5778
+        ]
+      },
+      "adaptive_unsupervised": {
+        "n": 45,
+        "top1": 18.0,
+        "top1_rate": 0.4,
+        "top3": 25.0,
+        "top3_rate": 0.5556,
+        "top5": 27.0,
+        "top5_rate": 0.6,
+        "mrr": 0.4932,
+        "by_fault_type_top1": {
+          "cpu_contention": "7.00/7 (100.0%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "8.00/14 (57.1%)",
+          "return": "3.00/11 (27.3%)"
+        },
+        "top1_ci95": [
+          0.2667,
+          0.5333
+        ]
+      },
+      "adaptive_loso_prior": {
+        "n": 45,
+        "top1": 20.0,
+        "top1_rate": 0.4444,
+        "top3": 25.0,
+        "top3_rate": 0.5556,
+        "top5": 28.0,
+        "top5_rate": 0.6222,
+        "mrr": 0.514,
+        "by_fault_type_top1": {
+          "cpu_contention": "7.00/7 (100.0%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "12.00/14 (85.7%)",
+          "return": "1.00/11 (9.1%)"
+        },
+        "top1_ci95": [
+          0.3111,
+          0.6
+        ]
+      }
+    }
+  },
+  "network_delay_recovery": {
+    "all_30": {
+      "metrics_only": {
+        "n": 30,
+        "top1": 4.0,
+        "top1_rate": 0.1333,
+        "top3": 6.0,
+        "top3_rate": 0.2,
+        "top5": 12.0,
+        "top5_rate": 0.4,
+        "mrr": 0.2324,
+        "by_fault_type_top1": {
+          "network_delay": "4.00/30 (13.3%)"
+        },
+        "top1_ci95": [
+          0.0333,
+          0.2667
+        ]
+      },
+      "traces_mean_only": {
+        "n": 30,
+        "top1": 1.0,
+        "top1_rate": 0.0333,
+        "top3": 2.0,
+        "top3_rate": 0.0667,
+        "top5": 6.5,
+        "top5_rate": 0.2167,
+        "mrr": 0.1358,
+        "by_fault_type_top1": {
+          "network_delay": "1.00/30 (3.3%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.1
+        ]
+      },
+      "logs_only": {
+        "n": 30,
+        "top1": 0.0,
+        "top1_rate": 0.0,
+        "top3": 7.0,
+        "top3_rate": 0.2333,
+        "top5": 12.0,
+        "top5_rate": 0.4,
+        "mrr": 0.1662,
+        "by_fault_type_top1": {
+          "network_delay": "0.00/30 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "omega_fixed_fusion": {
+        "n": 30,
+        "top1": 2.0,
+        "top1_rate": 0.0667,
+        "top3": 3.0,
+        "top3_rate": 0.1,
+        "top5": 6.0,
+        "top5_rate": 0.2,
+        "mrr": 0.1644,
+        "by_fault_type_top1": {
+          "network_delay": "2.00/30 (6.7%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.1667
+        ]
+      },
+      "trace_self_only": {
+        "n": 30,
+        "top1": 0.0,
+        "top1_rate": 0.0,
+        "top3": 3.0,
+        "top3_rate": 0.1,
+        "top5": 7.0,
+        "top5_rate": 0.2333,
+        "mrr": 0.1065,
+        "by_fault_type_top1": {
+          "network_delay": "0.00/30 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "trace_edge_rtt_only": {
+        "n": 30,
+        "top1": 30.0,
+        "top1_rate": 1.0,
+        "top3": 30.0,
+        "top3_rate": 1.0,
+        "top5": 30.0,
+        "top5_rate": 1.0,
+        "mrr": 1.0,
+        "by_fault_type_top1": {
+          "network_delay": "30.00/30 (100.0%)"
+        },
+        "top1_ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "adaptive_unsupervised": {
+        "n": 30,
+        "top1": 23.0,
+        "top1_rate": 0.7667,
+        "top3": 29.0,
+        "top3_rate": 0.9667,
+        "top5": 29.0,
+        "top5_rate": 0.9667,
+        "mrr": 0.8644,
+        "by_fault_type_top1": {
+          "network_delay": "23.00/30 (76.7%)"
+        },
+        "top1_ci95": [
+          0.6,
+          0.9
+        ]
+      },
+      "adaptive_loso_prior": {
+        "n": 30,
+        "top1": 28.0,
+        "top1_rate": 0.9333,
+        "top3": 30.0,
+        "top3_rate": 1.0,
+        "top5": 30.0,
+        "top5_rate": 1.0,
+        "mrr": 0.9611,
+        "by_fault_type_top1": {
+          "network_delay": "28.00/30 (93.3%)"
+        },
+        "top1_ci95": [
+          0.8333,
+          1.0
+        ]
+      }
+    },
+    "online_boutique_16": {
+      "metrics_only": {
+        "n": 16,
+        "top1": 4.0,
+        "top1_rate": 0.25,
+        "top3": 6.0,
+        "top3_rate": 0.375,
+        "top5": 11.0,
+        "top5_rate": 0.6875,
+        "mrr": 0.4085,
+        "by_fault_type_top1": {
+          "network_delay": "4.00/16 (25.0%)"
+        },
+        "top1_ci95": [
+          0.0625,
+          0.5
+        ]
+      },
+      "traces_mean_only": {
+        "n": 16,
+        "top1": 1.0,
+        "top1_rate": 0.0625,
+        "top3": 2.0,
+        "top3_rate": 0.125,
+        "top5": 5.5,
+        "top5_rate": 0.3438,
+        "mrr": 0.2286,
+        "by_fault_type_top1": {
+          "network_delay": "1.00/16 (6.2%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.1875
+        ]
+      },
+      "logs_only": {
+        "n": 16,
+        "top1": 0.0,
+        "top1_rate": 0.0,
+        "top3": 5.0,
+        "top3_rate": 0.3125,
+        "top5": 7.0,
+        "top5_rate": 0.4375,
+        "mrr": 0.2013,
+        "by_fault_type_top1": {
+          "network_delay": "0.00/16 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "omega_fixed_fusion": {
+        "n": 16,
+        "top1": 2.0,
+        "top1_rate": 0.125,
+        "top3": 3.0,
+        "top3_rate": 0.1875,
+        "top5": 5.0,
+        "top5_rate": 0.3125,
+        "mrr": 0.2744,
+        "by_fault_type_top1": {
+          "network_delay": "2.00/16 (12.5%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.3125
+        ]
+      },
+      "trace_self_only": {
+        "n": 16,
+        "top1": 0.0,
+        "top1_rate": 0.0,
+        "top3": 3.0,
+        "top3_rate": 0.1875,
+        "top5": 5.0,
+        "top5_rate": 0.3125,
+        "mrr": 0.1444,
+        "by_fault_type_top1": {
+          "network_delay": "0.00/16 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "trace_edge_rtt_only": {
+        "n": 16,
+        "top1": 16.0,
+        "top1_rate": 1.0,
+        "top3": 16.0,
+        "top3_rate": 1.0,
+        "top5": 16.0,
+        "top5_rate": 1.0,
+        "mrr": 1.0,
+        "by_fault_type_top1": {
+          "network_delay": "16.00/16 (100.0%)"
+        },
+        "top1_ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "adaptive_unsupervised": {
+        "n": 16,
+        "top1": 15.0,
+        "top1_rate": 0.9375,
+        "top3": 16.0,
+        "top3_rate": 1.0,
+        "top5": 16.0,
+        "top5_rate": 1.0,
+        "mrr": 0.9688,
+        "by_fault_type_top1": {
+          "network_delay": "15.00/16 (93.8%)"
+        },
+        "top1_ci95": [
+          0.8125,
+          1.0
+        ]
+      },
+      "adaptive_loso_prior": {
+        "n": 16,
+        "top1": 16.0,
+        "top1_rate": 1.0,
+        "top3": 16.0,
+        "top3_rate": 1.0,
+        "top5": 16.0,
+        "top5_rate": 1.0,
+        "mrr": 1.0,
+        "by_fault_type_top1": {
+          "network_delay": "16.00/16 (100.0%)"
+        },
+        "top1_ci95": [
+          1.0,
+          1.0
+        ]
+      }
+    },
+    "trainticket_14": {
+      "metrics_only": {
+        "n": 14,
+        "top1": 0.0,
+        "top1_rate": 0.0,
+        "top3": 0.0,
+        "top3_rate": 0.0,
+        "top5": 1.0,
+        "top5_rate": 0.0714,
+        "mrr": 0.0312,
+        "by_fault_type_top1": {
+          "network_delay": "0.00/14 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "traces_mean_only": {
+        "n": 14,
+        "top1": 0.0,
+        "top1_rate": 0.0,
+        "top3": 0.0,
+        "top3_rate": 0.0,
+        "top5": 1.0,
+        "top5_rate": 0.0714,
+        "mrr": 0.0298,
+        "by_fault_type_top1": {
+          "network_delay": "0.00/14 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "logs_only": {
+        "n": 14,
+        "top1": 0.0,
+        "top1_rate": 0.0,
+        "top3": 2.0,
+        "top3_rate": 0.1429,
+        "top5": 5.0,
+        "top5_rate": 0.3571,
+        "mrr": 0.1262,
+        "by_fault_type_top1": {
+          "network_delay": "0.00/14 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "omega_fixed_fusion": {
+        "n": 14,
+        "top1": 0.0,
+        "top1_rate": 0.0,
+        "top3": 0.0,
+        "top3_rate": 0.0,
+        "top5": 1.0,
+        "top5_rate": 0.0714,
+        "mrr": 0.0387,
+        "by_fault_type_top1": {
+          "network_delay": "0.00/14 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "trace_self_only": {
+        "n": 14,
+        "top1": 0.0,
+        "top1_rate": 0.0,
+        "top3": 0.0,
+        "top3_rate": 0.0,
+        "top5": 2.0,
+        "top5_rate": 0.1429,
+        "mrr": 0.0632,
+        "by_fault_type_top1": {
+          "network_delay": "0.00/14 (0.0%)"
+        },
+        "top1_ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "trace_edge_rtt_only": {
+        "n": 14,
+        "top1": 14.0,
+        "top1_rate": 1.0,
+        "top3": 14.0,
+        "top3_rate": 1.0,
+        "top5": 14.0,
+        "top5_rate": 1.0,
+        "mrr": 1.0,
+        "by_fault_type_top1": {
+          "network_delay": "14.00/14 (100.0%)"
+        },
+        "top1_ci95": [
+          1.0,
+          1.0
+        ]
+      },
+      "adaptive_unsupervised": {
+        "n": 14,
+        "top1": 8.0,
+        "top1_rate": 0.5714,
+        "top3": 13.0,
+        "top3_rate": 0.9286,
+        "top5": 13.0,
+        "top5_rate": 0.9286,
+        "mrr": 0.7452,
+        "by_fault_type_top1": {
+          "network_delay": "8.00/14 (57.1%)"
+        },
+        "top1_ci95": [
+          0.2857,
+          0.8571
+        ]
+      },
+      "adaptive_loso_prior": {
+        "n": 14,
+        "top1": 12.0,
+        "top1_rate": 0.8571,
+        "top3": 14.0,
+        "top3_rate": 1.0,
+        "top5": 14.0,
+        "top5_rate": 1.0,
+        "mrr": 0.9167,
+        "by_fault_type_top1": {
+          "network_delay": "12.00/14 (85.7%)"
+        },
+        "top1_ci95": [
+          0.6429,
+          1.0
+        ]
+      }
+    }
+  },
+  "paired_vs_omega_fixed": {
+    "adaptive_unsupervised_overall": {
+      "mean_delta": 0.3465,
+      "wins": 39,
+      "losses": 4,
+      "ci95": [
+        0.2376,
+        0.4554
+      ]
+    },
+    "adaptive_loso_overall": {
+      "mean_delta": 0.3465,
+      "wins": 43,
+      "losses": 8,
+      "ci95": [
+        0.2178,
+        0.4653
+      ]
+    },
+    "adaptive_unsupervised_ts": {
+      "mean_delta": 0.2667,
+      "wins": 14,
+      "losses": 2,
+      "ci95": [
+        0.1111,
+        0.4222
+      ]
+    },
+    "adaptive_unsupervised_ob": {
+      "mean_delta": 0.4107,
+      "wins": 25,
+      "losses": 2,
+      "ci95": [
+        0.2679,
+        0.5536
+      ]
+    },
+    "edge_rtt_vs_omega_fixed_netdelay": {
+      "mean_delta": 0.9333,
+      "wins": 28,
+      "losses": 0,
+      "ci95": [
+        0.8333,
+        1.0
+      ]
+    }
+  },
+  "loso_priors_learned": {
+    "online_boutique": {
+      "metrics": 0.2802,
+      "trace_self": 0.6519,
+      "trace_edge_rtt": 1.5444,
+      "trace_op_shift": 0.25,
+      "logs": 0.918
+    },
+    "trainticket": {
+      "metrics": 1.4667,
+      "trace_self": 1.6257,
+      "trace_edge_rtt": 2.6106,
+      "trace_op_shift": 1.2024,
+      "logs": 1.0845
+    }
+  },
+  "sample_network_delay_diagnostics": [
+    {
+      "system": "online_boutique",
+      "day": "2022-08-22",
+      "gt_svc": "cartservice",
+      "edge_rtt_top3": [
+        "cartservice",
+        "productcatalogservice",
+        "shippingservice"
+      ],
+      "adaptive_top3": [
+        "cartservice",
+        "paymentservice",
+        "adservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "frontend->cartservice",
+          "rtt_jump_score": 4.1173,
+          "rtt_delta_ms": 188.45,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "checkoutservice->cartservice",
+          "rtt_jump_score": 2.9401,
+          "rtt_delta_ms": 163.33,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 0,
+      "weights": {
+        "metrics": 0.1699,
+        "trace_self": 0.0648,
+        "trace_edge_rtt": 0.5196,
+        "trace_op_shift": 0.0,
+        "logs": 0.0522
+      }
+    },
+    {
+      "system": "online_boutique",
+      "day": "2022-08-22",
+      "gt_svc": "checkoutservice",
+      "edge_rtt_top3": [
+        "checkoutservice",
+        "productcatalogservice",
+        "recommendationservice"
+      ],
+      "adaptive_top3": [
+        "checkoutservice",
+        "productcatalogservice",
+        "adservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "frontend->checkoutservice",
+          "rtt_jump_score": 3.8082,
+          "rtt_delta_ms": 118.24,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "frontend->productcatalogservice",
+          "rtt_jump_score": 0.4703,
+          "rtt_delta_ms": 2.49,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 0,
+      "weights": {
+        "metrics": 0.0162,
+        "trace_self": 0.1179,
+        "trace_edge_rtt": 0.568,
+        "trace_op_shift": 0.0,
+        "logs": 0.0345
+      }
+    },
+    {
+      "system": "online_boutique",
+      "day": "2022-08-22",
+      "gt_svc": "currencyservice",
+      "edge_rtt_top3": [
+        "currencyservice",
+        "frontend",
+        "productcatalogservice"
+      ],
+      "adaptive_top3": [
+        "currencyservice",
+        "frontend",
+        "emailservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "frontend->currencyservice",
+          "rtt_jump_score": 1.5812,
+          "rtt_delta_ms": 375.66,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "frontend->productcatalogservice",
+          "rtt_jump_score": 0.198,
+          "rtt_delta_ms": 1.45,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 0,
+      "weights": {
+        "metrics": 0.1759,
+        "trace_self": 0.1435,
+        "trace_edge_rtt": 0.3937,
+        "trace_op_shift": 0.0024,
+        "logs": 0.0244
+      }
+    },
+    {
+      "system": "online_boutique",
+      "day": "2022-08-22",
+      "gt_svc": "emailservice",
+      "edge_rtt_top3": [
+        "emailservice",
+        "shippingservice",
+        "productcatalogservice"
+      ],
+      "adaptive_top3": [
+        "emailservice",
+        "shippingservice",
+        "checkoutservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "checkoutservice->emailservice",
+          "rtt_jump_score": 2.8049,
+          "rtt_delta_ms": 397.28,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "checkoutservice->shippingservice",
+          "rtt_jump_score": 0.3858,
+          "rtt_delta_ms": 2.75,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 0,
+      "weights": {
+        "metrics": 0.1968,
+        "trace_self": 0.0884,
+        "trace_edge_rtt": 0.4403,
+        "trace_op_shift": 0.0,
+        "logs": 0.0423
+      }
+    },
+    {
+      "system": "online_boutique",
+      "day": "2022-08-22",
+      "gt_svc": "paymentservice",
+      "edge_rtt_top3": [
+        "paymentservice",
+        "productcatalogservice",
+        "frontend"
+      ],
+      "adaptive_top3": [
+        "paymentservice",
+        "frontend",
+        "adservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "checkoutservice->paymentservice",
+          "rtt_jump_score": 3.6356,
+          "rtt_delta_ms": 303.42,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "frontend->productcatalogservice",
+          "rtt_jump_score": 0.3412,
+          "rtt_delta_ms": 2.06,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 0,
+      "weights": {
+        "metrics": 0.1283,
+        "trace_self": 0.1037,
+        "trace_edge_rtt": 0.5893,
+        "trace_op_shift": 0.0,
+        "logs": 0.0268
+      }
+    },
+    {
+      "system": "online_boutique",
+      "day": "2022-08-22",
+      "gt_svc": "recommendationservice",
+      "edge_rtt_top3": [
+        "recommendationservice",
+        "paymentservice",
+        "frontend"
+      ],
+      "adaptive_top3": [
+        "recommendationservice",
+        "adservice",
+        "productcatalogservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "frontend->recommendationservice",
+          "rtt_jump_score": 4.6537,
+          "rtt_delta_ms": 222.44,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "frontend->productcatalogservice",
+          "rtt_jump_score": 0.2635,
+          "rtt_delta_ms": 1.72,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 0,
+      "weights": {
+        "metrics": 0.0685,
+        "trace_self": 0.1256,
+        "trace_edge_rtt": 0.6675,
+        "trace_op_shift": 0.0,
+        "logs": 0.066
+      }
+    },
+    {
+      "system": "online_boutique",
+      "day": "2022-08-22",
+      "gt_svc": "shippingservice",
+      "edge_rtt_top3": [
+        "shippingservice",
+        "productcatalogservice",
+        "frontend"
+      ],
+      "adaptive_top3": [
+        "shippingservice",
+        "adservice",
+        "checkoutservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "frontend->shippingservice",
+          "rtt_jump_score": 4.4652,
+          "rtt_delta_ms": 209.56,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "checkoutservice->shippingservice",
+          "rtt_jump_score": 3.4067,
+          "rtt_delta_ms": 223.11,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 1,
+      "weights": {
+        "metrics": 0.0639,
+        "trace_self": 0.0929,
+        "trace_edge_rtt": 0.6164,
+        "trace_op_shift": 0.0223,
+        "logs": 0.039
+      }
+    },
+    {
+      "system": "online_boutique",
+      "day": "2022-08-23",
+      "gt_svc": "cartservice",
+      "edge_rtt_top3": [
+        "cartservice",
+        "shippingservice",
+        "adservice"
+      ],
+      "adaptive_top3": [
+        "cartservice",
+        "frontend",
+        "productcatalogservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "frontend->cartservice",
+          "rtt_jump_score": 3.7286,
+          "rtt_delta_ms": 102.21,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "checkoutservice->cartservice",
+          "rtt_jump_score": 2.6026,
+          "rtt_delta_ms": 83.46,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 0,
+      "weights": {
+        "metrics": 0.1297,
+        "trace_self": 0.0676,
+        "trace_edge_rtt": 0.4775,
+        "trace_op_shift": 0.0,
+        "logs": 0.0579
+      }
+    },
+    {
+      "system": "online_boutique",
+      "day": "2022-08-23",
+      "gt_svc": "checkoutservice",
+      "edge_rtt_top3": [
+        "checkoutservice",
+        "emailservice",
+        "productcatalogservice"
+      ],
+      "adaptive_top3": [
+        "checkoutservice",
+        "adservice",
+        "emailservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "frontend->checkoutservice",
+          "rtt_jump_score": 3.9092,
+          "rtt_delta_ms": 131.74,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "checkoutservice->emailservice",
+          "rtt_jump_score": 1.1662,
+          "rtt_delta_ms": 6.74,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 0,
+      "weights": {
+        "metrics": 0.1861,
+        "trace_self": 0.2035,
+        "trace_edge_rtt": 0.4622,
+        "trace_op_shift": 0.0,
+        "logs": 0.0247
+      }
+    },
+    {
+      "system": "online_boutique",
+      "day": "2022-08-23",
+      "gt_svc": "currencyservice",
+      "edge_rtt_top3": [
+        "currencyservice",
+        "shippingservice",
+        "checkoutservice"
+      ],
+      "adaptive_top3": [
+        "currencyservice",
+        "frontend",
+        "checkoutservice"
+      ],
+      "top_edges": [
+        {
+          "edge": "frontend->currencyservice",
+          "rtt_jump_score": 1.8705,
+          "rtt_delta_ms": 384.42,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        },
+        {
+          "edge": "checkoutservice->shippingservice",
+          "rtt_jump_score": 0.4849,
+          "rtt_delta_ms": 2.84,
+          "endpoint_ambiguous": false,
+          "clock_skew_detected": false
+        }
+      ],
+      "skew_edges": 0,
+      "weights": {
+        "metrics": 0.1527,
+        "trace_self": 0.2765,
+        "trace_edge_rtt": 0.3033,
+        "trace_op_shift": 0.0131,
+        "logs": 0.0167
+      }
+    }
+  ]
+}
