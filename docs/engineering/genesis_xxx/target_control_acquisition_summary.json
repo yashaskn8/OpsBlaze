@@ -1,0 +1,14 @@
+{
+ "candidate_sha256":"18d2265ebea1a3a0cb5ed113c53b650f56fefbbeb3a9258d68ebdc8eae0e4444",
+ "scope":"independent fresh synthetic finite contemporaneous scalar observation banks; no real-world field detection",
+ "presealed_fixture_sha256":"02e2fa7dcbafc2bd39ce2d5b63782bbd140d768f4b992bd3031c21a45a0d9a8f",
+ "cases":32,"complete":32,"optimal_policy_oracle_objective_matches":32,"actual_selected_branch_projection_verified":32,"true_signature_exclusions":0,
+ "before":{"exact_effect":4,"exact_exposure":4,"exact_origin":3},
+ "arbitrary":{"exact_effect":8,"exact_exposure":13,"exact_origin":12,"actual_scalar_reads":61,"actual_reference_reads":34,"sum_remaining_effect_sets":88,"worst_effect_sum":104,"worst_exposure_sum":75,"worst_origin_sum":73,"sum_max_reads":62},
+ "greedy":{"exact_effect":14,"exact_exposure":19,"exact_origin":20,"actual_scalar_reads":58,"actual_reference_reads":19,"sum_remaining_effect_sets":68,"worst_effect_sum":95,"worst_exposure_sum":63,"worst_origin_sum":56,"sum_max_reads":61},
+ "optimal_minimax":{"exact_effect":11,"exact_exposure":14,"exact_origin":14,"actual_scalar_reads":26,"actual_reference_reads":0,"sum_remaining_effect_sets":75,"worst_effect_sum":95,"worst_exposure_sum":63,"worst_origin_sum":56,"sum_max_reads":28},
+ "unavailable_reference_actions":8,"panels_with_invalid_reference_actions":4,
+ "cpu_seconds":13.775410522,
+ "disposition":"Reject optimal minimax as improved exact-effect diagnosis; preserve conditional policy verification and unfavorable actual truth-path comparison; additional physically defined observations under greedy comparator are information gain, not passive improvement",
+ "independent_result_receipt_sha256":"bc767cf355a907f36e3db3e7ee7a442f33438c37f7aba5fc606da9e74e7f10b6"
+}

@@ -1,0 +1,12 @@
+{
+ "candidate_sha256":"62b0cc411d2ae5d9d6cfa2872837a6e5d7c41900cae2b07ad83183debc7d1b44",
+ "scope":"independent controlled paired observations with explicitly stable topology and susceptibility; not actual field victim detection",
+ "total":40,"eligible":34,"independent_oracle_matches":40,"true_theta_and_signature_exclusions":0,
+ "unverified_sharing_guards":3,"contradictory_calibration_guards":3,
+ "target_only":{"exact_effect":7,"exact_exposure":8,"exact_origin":10,"exact_signature":5,"effect_sets_sum":174,"full_triple_sum":492,"theta_sum":1811},
+ "marginal_calibrated":{"exact_effect":10,"exact_exposure":10,"exact_origin":11,"exact_signature":5,"effect_sets_sum":132,"full_triple_sum":350,"theta_sum":990},
+ "shared":{"exact_effect":10,"exact_exposure":10,"exact_origin":11,"exact_signature":5,"effect_sets_sum":128,"full_triple_sum":316,"theta_sum":875},
+ "remaining_effect_ambiguous":24,"within_theta_ambiguity":23,"solely_across_theta_ambiguity":1,
+ "cpu_seconds_full":3.500379148,
+ "independent_receipt_sha256":"2b4203c04252ef36c5dbb48a44cf097294c02930ebe70ff3553326c6150b57d9"
+}

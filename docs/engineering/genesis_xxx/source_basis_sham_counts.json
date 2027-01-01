@@ -1,0 +1,9 @@
+{
+  "false_attested_causal_certified": 0,
+  "false_attested_model_contradicted": 0,
+  "false_attested_truth_excluded": 15,
+  "false_attested_wrong_singleton_graph": 15,
+  "n": 24,
+  "unqualified_causal_certified": 0,
+  "unqualified_withheld": 24
+}

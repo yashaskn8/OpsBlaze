@@ -1,0 +1,232 @@
+{
+  "sixth": {
+    "fourth": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 8,
+      "correct": 8,
+      "wrong": 0,
+      "support": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "cpu_seconds": 0.3277704619999998
+    },
+    "independent": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 0.5923714720000003
+    },
+    "marginal": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 0.6941695900000002
+    },
+    "joint": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 0.5883427890000004
+    }
+  },
+  "noisy_sixth": {
+    "fourth": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 8,
+      "correct": 8,
+      "wrong": 0,
+      "support": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "cpu_seconds": 0.21121420799999946
+    },
+    "independent": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 14,
+      "correct": 14,
+      "wrong": 0,
+      "support": 4,
+      "graph": 4,
+      "exclusions": 0,
+      "cpu_seconds": 0.8303782319999993
+    },
+    "marginal": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 14,
+      "correct": 14,
+      "wrong": 0,
+      "support": 4,
+      "graph": 4,
+      "exclusions": 0,
+      "cpu_seconds": 0.7938164660000009
+    },
+    "joint": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 1.0300105290000006
+    }
+  },
+  "mixed": {
+    "fourth": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 0.07003718999999897
+    },
+    "independent": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 0.29086467299999885
+    },
+    "marginal": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 0.22618459599999863
+    },
+    "joint": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 0.25415599499999963
+    }
+  },
+  "scaled_gaussian": {
+    "fourth": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 8,
+      "correct": 8,
+      "wrong": 0,
+      "support": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "cpu_seconds": 0.21839129400000168
+    },
+    "independent": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 8,
+      "correct": 8,
+      "wrong": 0,
+      "support": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "cpu_seconds": 0.9997430850000004
+    },
+    "marginal": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 8,
+      "correct": 8,
+      "wrong": 0,
+      "support": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "cpu_seconds": 0.9359987340000009
+    },
+    "joint": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 8,
+      "correct": 8,
+      "wrong": 0,
+      "support": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "cpu_seconds": 1.1148080610000006
+    }
+  },
+  "regulated_gaussian": {
+    "fourth": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 8,
+      "correct": 8,
+      "wrong": 0,
+      "support": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "cpu_seconds": 0.2763964930000018
+    },
+    "independent": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 8,
+      "correct": 8,
+      "wrong": 0,
+      "support": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "cpu_seconds": 1.160974966000003
+    },
+    "marginal": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 0.22983441300000074
+    },
+    "joint": {
+      "panels": 8,
+      "coordinates": 20,
+      "decisive": 20,
+      "correct": 20,
+      "wrong": 0,
+      "support": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "cpu_seconds": 0.2537597089999988
+    }
+  }
+}

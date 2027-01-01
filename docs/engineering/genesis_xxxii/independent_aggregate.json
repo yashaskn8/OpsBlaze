@@ -1,0 +1,973 @@
+{
+  "acquisition": {
+    "N": 32,
+    "all_oracle_objectives_and_actual_branch_supports_match": true,
+    "before_effect_exposure_origin_exact": [
+      4,
+      4,
+      3
+    ],
+    "complete": 32,
+    "cpu": 13.775410522,
+    "invalid_control_actions": 8,
+    "methods": {
+      "arbitrary": {
+        "exact_effect": 8,
+        "exact_exposure": 13,
+        "exact_origin": 12,
+        "max_reads": 62,
+        "reads": 61,
+        "reference_reads": 34,
+        "remaining_effect": 88,
+        "worst_effect": 104,
+        "worst_exposure": 75,
+        "worst_origins": 73
+      },
+      "greedy": {
+        "exact_effect": 14,
+        "exact_exposure": 19,
+        "exact_origin": 20,
+        "max_reads": 61,
+        "reads": 58,
+        "reference_reads": 19,
+        "remaining_effect": 68,
+        "worst_effect": 95,
+        "worst_exposure": 63,
+        "worst_origins": 56
+      },
+      "optimal": {
+        "exact_effect": 11,
+        "exact_exposure": 14,
+        "exact_origin": 14,
+        "max_reads": 28,
+        "reads": 26,
+        "reference_reads": 0,
+        "remaining_effect": 75,
+        "worst_effect": 95,
+        "worst_exposure": 63,
+        "worst_origins": 56
+      }
+    },
+    "source": "18d2265ebea1a3a0cb5ed113c53b650f56fefbbeb3a9258d68ebdc8eae0e4444",
+    "true_signature_exclusions": 0
+  },
+  "basis": {
+    "N": 28,
+    "scope": "Equal scalar read cap, actual counted known external source contrasts are changed information. Each source contrast requires extra laboratory excitation; no real action. Full-menu hindsight remains empirical within finite model. One incomplete policy per arm retained.",
+    "source": "fd3022cc1889d072399068f9c18529324731a96963c1c62c05b0996f13e81985",
+    "targets": {
+      "graph": {
+        "complete": 27,
+        "exact": {
+          "combined": {
+            "actual_unique": 5,
+            "cpu": 7.0907743839999915,
+            "full_unique": 9,
+            "initial_labels": 81,
+            "initial_unique": 0,
+            "remaining": 64,
+            "source_probes": 35,
+            "spent": 52,
+            "worst": 78
+          },
+          "restoration": {
+            "actual_unique": 1,
+            "cpu": 3.053126437999983,
+            "full_unique": 1,
+            "initial_labels": 81,
+            "initial_unique": 0,
+            "remaining": 76,
+            "source_probes": 0,
+            "spent": 41,
+            "worst": 80
+          }
+        },
+        "greedy": {
+          "combined": {
+            "actual_unique": 4,
+            "remaining": 66,
+            "source_probes": 33,
+            "spent": 48
+          },
+          "restoration": {
+            "actual_unique": 1,
+            "remaining": 76,
+            "source_probes": 0,
+            "spent": 36
+          }
+        },
+        "incomplete": 1
+      },
+      "joint": {
+        "complete": 27,
+        "exact": {
+          "combined": {
+            "actual_unique": 0,
+            "cpu": 6.533353470000029,
+            "full_unique": 3,
+            "initial_labels": 423,
+            "initial_unique": 0,
+            "remaining": 147,
+            "source_probes": 26,
+            "spent": 54,
+            "worst": 196
+          },
+          "restoration": {
+            "actual_unique": 0,
+            "cpu": 2.715978234999994,
+            "full_unique": 0,
+            "initial_labels": 423,
+            "initial_unique": 0,
+            "remaining": 217,
+            "source_probes": 0,
+            "spent": 51,
+            "worst": 247
+          }
+        },
+        "greedy": {
+          "combined": {
+            "actual_unique": 0,
+            "remaining": 148,
+            "source_probes": 25,
+            "spent": 54
+          },
+          "restoration": {
+            "actual_unique": 0,
+            "remaining": 213,
+            "source_probes": 0,
+            "spent": 49
+          }
+        },
+        "incomplete": 1
+      },
+      "support": {
+        "complete": 27,
+        "exact": {
+          "combined": {
+            "actual_unique": 2,
+            "cpu": 6.544324937000018,
+            "full_unique": 11,
+            "initial_labels": 155,
+            "initial_unique": 0,
+            "remaining": 91,
+            "source_probes": 19,
+            "spent": 54,
+            "worst": 108
+          },
+          "restoration": {
+            "actual_unique": 0,
+            "cpu": 2.752406013000001,
+            "full_unique": 1,
+            "initial_labels": 155,
+            "initial_unique": 0,
+            "remaining": 101,
+            "source_probes": 0,
+            "spent": 49,
+            "worst": 113
+          }
+        },
+        "greedy": {
+          "combined": {
+            "actual_unique": 1,
+            "remaining": 82,
+            "source_probes": 20,
+            "spent": 54
+          },
+          "restoration": {
+            "actual_unique": 0,
+            "remaining": 102,
+            "source_probes": 0,
+            "spent": 49
+          }
+        },
+        "incomplete": 1
+      }
+    }
+  },
+  "multiregime": {
+    "N": 36,
+    "by_family": {
+      "0": {
+        "N": 5,
+        "methods": {
+          "fourth": {
+            "cpu": 0.34915778399999264,
+            "decisive": 9,
+            "exact_graph": 0,
+            "exact_support": 2,
+            "retained": 30,
+            "signed": 3,
+            "wrong": 0
+          },
+          "independent_regimes": {
+            "cpu": 1.535171455999999,
+            "decisive": 9,
+            "exact_graph": 0,
+            "exact_support": 2,
+            "retained": 30,
+            "signed": 3,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 1.4164263169999942,
+            "decisive": 9,
+            "exact_graph": 0,
+            "exact_support": 2,
+            "retained": 30,
+            "signed": 3,
+            "wrong": 0
+          },
+          "marginal_sixth": {
+            "cpu": 1.6055301460000009,
+            "decisive": 9,
+            "exact_graph": 0,
+            "exact_support": 2,
+            "retained": 30,
+            "signed": 3,
+            "wrong": 0
+          }
+        }
+      },
+      "1": {
+        "N": 5,
+        "methods": {
+          "fourth": {
+            "cpu": 2.344718495000004,
+            "decisive": 8,
+            "exact_graph": 0,
+            "exact_support": 1,
+            "retained": 84,
+            "signed": 4,
+            "wrong": 0
+          },
+          "independent_regimes": {
+            "cpu": 24.03875707400001,
+            "decisive": 8,
+            "exact_graph": 0,
+            "exact_support": 1,
+            "retained": 84,
+            "signed": 4,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 2.6020629060000147,
+            "decisive": 16,
+            "exact_graph": 2,
+            "exact_support": 3,
+            "retained": 8,
+            "signed": 6,
+            "wrong": 0
+          },
+          "marginal_sixth": {
+            "cpu": 2.3034931230000044,
+            "decisive": 16,
+            "exact_graph": 2,
+            "exact_support": 3,
+            "retained": 8,
+            "signed": 6,
+            "wrong": 0
+          }
+        }
+      },
+      "2": {
+        "N": 5,
+        "methods": {
+          "fourth": {
+            "cpu": 0.25806746399999625,
+            "decisive": 9,
+            "exact_graph": 0,
+            "exact_support": 2,
+            "retained": 30,
+            "signed": 3,
+            "wrong": 0
+          },
+          "independent_regimes": {
+            "cpu": 0.6969194470000133,
+            "decisive": 15,
+            "exact_graph": 5,
+            "exact_support": 5,
+            "retained": 5,
+            "signed": 5,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 0.6173266240000039,
+            "decisive": 15,
+            "exact_graph": 5,
+            "exact_support": 5,
+            "retained": 5,
+            "signed": 5,
+            "wrong": 0
+          },
+          "marginal_sixth": {
+            "cpu": 0.7204782129999927,
+            "decisive": 15,
+            "exact_graph": 5,
+            "exact_support": 5,
+            "retained": 5,
+            "signed": 5,
+            "wrong": 0
+          }
+        }
+      },
+      "3": {
+        "N": 5,
+        "methods": {
+          "fourth": {
+            "cpu": 1.5334388400000023,
+            "decisive": 10,
+            "exact_graph": 0,
+            "exact_support": 2,
+            "retained": 66,
+            "signed": 3,
+            "wrong": 0
+          },
+          "independent_regimes": {
+            "cpu": 5.564991229999986,
+            "decisive": 17,
+            "exact_graph": 5,
+            "exact_support": 5,
+            "retained": 5,
+            "signed": 4,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 1.2961630989999975,
+            "decisive": 17,
+            "exact_graph": 5,
+            "exact_support": 5,
+            "retained": 5,
+            "signed": 4,
+            "wrong": 0
+          },
+          "marginal_sixth": {
+            "cpu": 1.2846571539999943,
+            "decisive": 17,
+            "exact_graph": 5,
+            "exact_support": 5,
+            "retained": 5,
+            "signed": 4,
+            "wrong": 0
+          }
+        }
+      },
+      "4": {
+        "N": 5,
+        "methods": {
+          "fourth": {
+            "cpu": 0.253535767999999,
+            "decisive": 8,
+            "exact_graph": 0,
+            "exact_support": 1,
+            "retained": 30,
+            "signed": 5,
+            "wrong": 0
+          },
+          "independent_regimes": {
+            "cpu": 0.8607752909999995,
+            "decisive": 12,
+            "exact_graph": 0,
+            "exact_support": 2,
+            "retained": 13,
+            "signed": 6,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 1.1567991019999972,
+            "decisive": 15,
+            "exact_graph": 5,
+            "exact_support": 5,
+            "retained": 5,
+            "signed": 6,
+            "wrong": 0
+          },
+          "marginal_sixth": {
+            "cpu": 0.8562106959999909,
+            "decisive": 12,
+            "exact_graph": 0,
+            "exact_support": 2,
+            "retained": 13,
+            "signed": 6,
+            "wrong": 0
+          }
+        }
+      },
+      "5": {
+        "N": 5,
+        "methods": {
+          "fourth": {
+            "cpu": 0.4597091629999994,
+            "decisive": 17,
+            "exact_graph": 1,
+            "exact_support": 4,
+            "retained": 9,
+            "signed": 5,
+            "wrong": 0
+          },
+          "independent_regimes": {
+            "cpu": 2.867233308000003,
+            "decisive": 18,
+            "exact_graph": 3,
+            "exact_support": 5,
+            "retained": 7,
+            "signed": 5,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 1.4811475479999814,
+            "decisive": 18,
+            "exact_graph": 5,
+            "exact_support": 5,
+            "retained": 5,
+            "signed": 5,
+            "wrong": 0
+          },
+          "marginal_sixth": {
+            "cpu": 1.5849454049999956,
+            "decisive": 18,
+            "exact_graph": 5,
+            "exact_support": 5,
+            "retained": 5,
+            "signed": 5,
+            "wrong": 0
+          }
+        }
+      }
+    },
+    "coordinates": 98,
+    "eligible": 30,
+    "invalid": 6,
+    "methods": {
+      "fourth": {
+        "cpu": 5.198627513999994,
+        "decisive": 61,
+        "exact_graph": 1,
+        "exact_support": 12,
+        "retained": 249,
+        "signed": 23,
+        "wrong": 0
+      },
+      "independent_regimes": {
+        "cpu": 35.56384780600001,
+        "decisive": 79,
+        "exact_graph": 13,
+        "exact_support": 20,
+        "retained": 144,
+        "signed": 27,
+        "wrong": 0
+      },
+      "joint": {
+        "cpu": 8.569925595999988,
+        "decisive": 90,
+        "exact_graph": 22,
+        "exact_support": 25,
+        "retained": 58,
+        "signed": 29,
+        "wrong": 0
+      },
+      "marginal_sixth": {
+        "cpu": 8.35531473699998,
+        "decisive": 87,
+        "exact_graph": 17,
+        "exact_support": 22,
+        "retained": 66,
+        "signed": 29,
+        "wrong": 0
+      }
+    },
+    "numerical_joint_oracle_extras": 0,
+    "scope": "Exact population higher cumulants and additional covariance regimes, externally verified stable linear mechanisms and independent observed disturbances. Fourth-only has less information; independent regime and invariant marginal-sixth same evidence. Not noisy passive field.",
+    "source": "4e8709f8f7a2e11f3ff1e1113641a1fe315a4b4ea5301c8688b0877d83262e28"
+  },
+  "scope": "Internally separate evaluator synthetic declared models. No field or historical metric overwrite, no real interventions. Scope-invalid and ambiguous cases withheld. No forecast result here; corrected training execution still in progress, held July source not scored.",
+  "shared_effects": {
+    "N": 40,
+    "across_theta_only_effect_ambiguity": 1,
+    "eligible": 34,
+    "inconsistent_windows": 3,
+    "methods": {
+      "marginal_calibrated": {
+        "ambiguous_effect_multiple_theta": 24,
+        "ambiguous_effect_singleton_theta": 0,
+        "effect_sets": 132,
+        "exact_effect": 10,
+        "exact_exposure": 10,
+        "exact_origin": 11,
+        "exact_signature": 5,
+        "exposure_sets": 89,
+        "origin_sets": 81,
+        "sig": 350,
+        "thetas": 990
+      },
+      "shared": {
+        "ambiguous_effect_multiple_theta": 24,
+        "ambiguous_effect_singleton_theta": 0,
+        "effect_sets": 128,
+        "exact_effect": 10,
+        "exact_exposure": 10,
+        "exact_origin": 11,
+        "exact_signature": 5,
+        "exposure_sets": 88,
+        "origin_sets": 81,
+        "sig": 316,
+        "thetas": 875
+      },
+      "target_only": {
+        "ambiguous_effect_multiple_theta": 27,
+        "ambiguous_effect_singleton_theta": 0,
+        "effect_sets": 174,
+        "exact_effect": 7,
+        "exact_exposure": 8,
+        "exact_origin": 10,
+        "exact_signature": 5,
+        "exposure_sets": 99,
+        "origin_sets": 85,
+        "sig": 492,
+        "thetas": 1811
+      }
+    },
+    "scope": "Same calibration evidence and fixed whole topology/susceptibility. Remaining transient spill/demand ambiguity persists even within fixed theta. No causal cert.",
+    "source": "62b0cc411d2ae5d9d6cfa2872837a6e5d7c41900cae2b07ad83183debc7d1b44",
+    "unverified_sharing": 3,
+    "within_theta_effect_ambiguity": 23
+  },
+  "temporal": {
+    "N": 40,
+    "adaptation_updates": 224,
+    "adaptive_vs_fixed_paired": {
+      "broken": 0,
+      "fixed": 0
+    },
+    "by_driver_count": {
+      "1": {
+        "N": 11,
+        "methods": {
+          "E": {
+            "cpu": 2.5453512509999987,
+            "exact": 7,
+            "fn": 3,
+            "fp": 1,
+            "tp": 28
+          },
+          "G": {
+            "cpu": 4.852465852000012,
+            "exact": 9,
+            "fn": 1,
+            "fp": 1,
+            "tp": 30
+          },
+          "H": {
+            "cpu": 6.362751502999999,
+            "exact": 9,
+            "fn": 1,
+            "fp": 1,
+            "tp": 30
+          },
+          "J": {
+            "cpu": 7.659828678,
+            "exact": 10,
+            "fn": 1,
+            "fp": 0,
+            "tp": 30
+          },
+          "K": {
+            "cpu": 10.407103461000016,
+            "exact": 10,
+            "fn": 1,
+            "fp": 1,
+            "tp": 30
+          },
+          "fixed": {
+            "cpu": 10.982578112999969,
+            "exact": 10,
+            "fn": 1,
+            "fp": 1,
+            "tp": 30
+          },
+          "fused_dense": {
+            "exact": 8,
+            "fn": 3,
+            "fp": 1,
+            "tp": 28
+          },
+          "fused_innovations": {
+            "exact": 7,
+            "fn": 4,
+            "fp": 2,
+            "tp": 27
+          },
+          "smoothed_dense": {
+            "exact": 8,
+            "fn": 3,
+            "fp": 1,
+            "tp": 28
+          },
+          "stable": {
+            "exact": 10,
+            "fn": 1,
+            "fp": 1,
+            "tp": 30
+          }
+        }
+      },
+      "2": {
+        "N": 21,
+        "methods": {
+          "E": {
+            "cpu": 5.378698860999997,
+            "exact": 6,
+            "fn": 10,
+            "fp": 10,
+            "tp": 51
+          },
+          "K": {
+            "cpu": 27.877191386000025,
+            "exact": 19,
+            "fn": 0,
+            "fp": 3,
+            "tp": 61
+          },
+          "fixed": {
+            "cpu": 28.562864564000023,
+            "exact": 19,
+            "fn": 0,
+            "fp": 3,
+            "tp": 61
+          },
+          "fused_dense": {
+            "exact": 16,
+            "fn": 1,
+            "fp": 4,
+            "tp": 60
+          },
+          "fused_innovations": {
+            "exact": 14,
+            "fn": 6,
+            "fp": 3,
+            "tp": 55
+          },
+          "smoothed_dense": {
+            "exact": 16,
+            "fn": 1,
+            "fp": 4,
+            "tp": 60
+          },
+          "stable": {
+            "exact": 19,
+            "fn": 0,
+            "fp": 3,
+            "tp": 61
+          }
+        }
+      }
+    },
+    "by_family": {
+      "0": {
+        "N": 7,
+        "methods": {
+          "E": {
+            "cpu": 2.094874196999995,
+            "exact": 3,
+            "fn": 1,
+            "fp": 4,
+            "tp": 16
+          },
+          "K": {
+            "cpu": 8.212009904000013,
+            "exact": 6,
+            "fn": 0,
+            "fp": 2,
+            "tp": 17
+          },
+          "fixed": {
+            "cpu": 9.403794416000007,
+            "exact": 6,
+            "fn": 0,
+            "fp": 2,
+            "tp": 17
+          },
+          "fused_dense": {
+            "exact": 5,
+            "fn": 0,
+            "fp": 2,
+            "tp": 17
+          },
+          "fused_innovations": {
+            "exact": 7,
+            "fn": 0,
+            "fp": 0,
+            "tp": 17
+          },
+          "smoothed_dense": {
+            "exact": 5,
+            "fn": 0,
+            "fp": 2,
+            "tp": 17
+          },
+          "stable": {
+            "exact": 6,
+            "fn": 0,
+            "fp": 2,
+            "tp": 17
+          }
+        }
+      },
+      "1": {
+        "N": 7,
+        "methods": {
+          "E": {
+            "cpu": 1.2419117120000074,
+            "exact": 3,
+            "fn": 4,
+            "fp": 0,
+            "tp": 14
+          },
+          "K": {
+            "cpu": 8.565923990999993,
+            "exact": 6,
+            "fn": 0,
+            "fp": 1,
+            "tp": 18
+          },
+          "fixed": {
+            "cpu": 9.081593134999988,
+            "exact": 6,
+            "fn": 0,
+            "fp": 1,
+            "tp": 18
+          },
+          "fused_dense": {
+            "exact": 5,
+            "fn": 0,
+            "fp": 2,
+            "tp": 18
+          },
+          "fused_innovations": {
+            "exact": 4,
+            "fn": 2,
+            "fp": 2,
+            "tp": 16
+          },
+          "smoothed_dense": {
+            "exact": 5,
+            "fn": 0,
+            "fp": 2,
+            "tp": 18
+          },
+          "stable": {
+            "exact": 6,
+            "fn": 0,
+            "fp": 1,
+            "tp": 18
+          }
+        }
+      },
+      "2": {
+        "N": 6,
+        "methods": {
+          "E": {
+            "cpu": 1.6524098920000085,
+            "exact": 2,
+            "fn": 5,
+            "fp": 2,
+            "tp": 16
+          },
+          "K": {
+            "cpu": 6.898800491000001,
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 21
+          },
+          "fixed": {
+            "cpu": 6.788778667999992,
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 21
+          },
+          "fused_dense": {
+            "exact": 5,
+            "fn": 1,
+            "fp": 1,
+            "tp": 20
+          },
+          "fused_innovations": {
+            "exact": 1,
+            "fn": 5,
+            "fp": 2,
+            "tp": 16
+          },
+          "smoothed_dense": {
+            "exact": 5,
+            "fn": 1,
+            "fp": 1,
+            "tp": 20
+          },
+          "stable": {
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 21
+          }
+        }
+      },
+      "3": {
+        "N": 6,
+        "methods": {
+          "E": {
+            "cpu": 1.2494930719999893,
+            "exact": 2,
+            "fn": 2,
+            "fp": 2,
+            "tp": 13
+          },
+          "K": {
+            "cpu": 6.538570233000007,
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 15
+          },
+          "fixed": {
+            "cpu": 6.951664666000008,
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 15
+          },
+          "fused_dense": {
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 15
+          },
+          "fused_innovations": {
+            "exact": 4,
+            "fn": 2,
+            "fp": 1,
+            "tp": 13
+          },
+          "smoothed_dense": {
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 15
+          },
+          "stable": {
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 15
+          }
+        }
+      },
+      "4": {
+        "N": 6,
+        "methods": {
+          "E": {
+            "cpu": 1.6853612389999952,
+            "exact": 3,
+            "fn": 1,
+            "fp": 3,
+            "tp": 20
+          },
+          "K": {
+            "cpu": 8.068990228000025,
+            "exact": 5,
+            "fn": 1,
+            "fp": 1,
+            "tp": 20
+          },
+          "fixed": {
+            "cpu": 7.319611791999996,
+            "exact": 5,
+            "fn": 1,
+            "fp": 1,
+            "tp": 20
+          },
+          "fused_dense": {
+            "exact": 3,
+            "fn": 3,
+            "fp": 0,
+            "tp": 18
+          },
+          "fused_innovations": {
+            "exact": 5,
+            "fn": 1,
+            "fp": 0,
+            "tp": 20
+          },
+          "smoothed_dense": {
+            "exact": 3,
+            "fn": 3,
+            "fp": 0,
+            "tp": 18
+          },
+          "stable": {
+            "exact": 5,
+            "fn": 1,
+            "fp": 1,
+            "tp": 20
+          }
+        }
+      }
+    },
+    "eligible": 32,
+    "invalid": 8,
+    "invalid_exact_E_fallback": 8,
+    "methods": {
+      "E": {
+        "cpu": 7.924050111999995,
+        "exact": 13,
+        "fn": 13,
+        "fp": 11,
+        "tp": 79
+      },
+      "K": {
+        "cpu": 38.28429484700004,
+        "exact": 29,
+        "fn": 1,
+        "fp": 4,
+        "tp": 91
+      },
+      "fixed": {
+        "cpu": 39.54544267699999,
+        "exact": 29,
+        "fn": 1,
+        "fp": 4,
+        "tp": 91
+      },
+      "fused_dense": {
+        "exact": 24,
+        "fn": 4,
+        "fp": 5,
+        "tp": 88
+      },
+      "fused_innovations": {
+        "exact": 21,
+        "fn": 10,
+        "fp": 5,
+        "tp": 82
+      },
+      "smoothed_dense": {
+        "exact": 24,
+        "fn": 4,
+        "fp": 5,
+        "tp": 88
+      },
+      "stable": {
+        "exact": 29,
+        "fn": 1,
+        "fp": 4,
+        "tp": 91
+      }
+    },
+    "source": "cda9b5af31e86b1f6fa0aa6efde98a0f69fde4c01c59d9ffbb4bba088ff39f52",
+    "statuses": {
+      "conditional_joint_adaptive_hypotheses_only": 32,
+      "joint_gaussian_scope_not_established": 5,
+      "unresolved_calibrated_state": 3
+    }
+  }
+}
