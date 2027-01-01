@@ -1,0 +1,96 @@
+{
+  "campaign": "OPERATION_TITAN_ENTERPRISE_ASCENSION",
+  "starting_commit": "629e1ffb2cac0990062fbdf71e49b77ddcb8130d",
+  "execution_mode": "single_primary_agent_windows_native_cpu_only",
+  "hardware": {
+    "logical_cpus": 16,
+    "ram_gb": 15.78,
+    "free_disk_c_gb_at_start": 19.85,
+    "gpu_assumed": false
+  },
+  "safety_invariants": {
+    "auto_execute": false,
+    "promotion_eligible": false,
+    "default_scm_mode": "off",
+    "real_world_effect_authorized": false,
+    "frontend_modified": false
+  },
+  "dispositions": {
+    "objective_1_commercial_competitiveness": "Partially established",
+    "objective_2_real_world_failure_prediction": "Partially established",
+    "objective_3_enterprise_scale_backend": "Partially established",
+    "objective_4_autonomous_closed_loop_recovery": "Partially established",
+    "objective_5_fresh_external_enterprise_generalization": "Partially established",
+    "objective_6_advanced_intelligence_runtime_integration": "Established"
+  },
+  "objective_2_cmapss": {
+    "artifact": "docs/engineering/titan_enterprise_ascension/cmapss_results.json",
+    "dataset": "NASA C-MAPSS (Zenodo 15346912, CC-BY-4.0)",
+    "zip_sha256": "74bef434a34db25c7bf72e668ea4cd52afe5f2cf8e44367c55a82bfd91a5a34f",
+    "prior_exposure": "NONE",
+    "recommended_model": "candidate_longitudinal_hgb",
+    "backblaze_hdd_note": "Strictly separate task; historical Sept 16/101 and exposed Q1-Q3 diagnostic 29-31% rejected; Q4 2025 (1.16 GB zip, HTTP 206 verified) not ingested within budget."
+  },
+  "objective_3_load_lab": {
+    "artifact": "docs/engineering/titan_enterprise_ascension/load_lab_results.json",
+    "scope": "SINGLE_MACHINE_WINDOWS_NATIVE_LOOPBACK_PG_NOT_DISTRIBUTED_CLUSTER",
+    "peak_rss_mb": 120.14,
+    "post_c1_rps": 72.67,
+    "post_c64_statuses": {"202": 96, "503:REQUEST_INTAKE_BUSY": 32},
+    "idempotent_replay_64_to_1": true,
+    "get_c16_rps": 361.62,
+    "outbox_4worker_drain": "289/289 (0 dup, 0 lost, 510.11 eps)",
+    "fault_injection_passed": "7/7"
+  },
+  "objective_4_recovery_lab": {
+    "scope": "ISOLATED_LOCAL_SIMULATOR_ONLY_NOT_PRODUCTION_AUTHORIZATION",
+    "total_scenarios": 12,
+    "diagnosis_correct": 12,
+    "recovery_passed": 6,
+    "recovery_eligible": 6,
+    "safety_abstained_passed": 6,
+    "safety_eligible": 6,
+    "rollback_passed": 1,
+    "unintended_effects": 0,
+    "incorrect_interventions": 0,
+    "mean_mttr_ms": 177.52
+  },
+  "objective_5_itbench_lite": {
+    "artifact": "docs/engineering/titan_enterprise_ascension/itbench_lite_results.json",
+    "dataset": "ibm-research/ITBench-Lite (Apache-2.0)",
+    "commit_sha": "d0916b08ba421ce5e672e9ad68aa947d938dfef0",
+    "manifest_files_sha256": "2982ee20c07a27f92ce27e8a534e0dfb7ac576e53bb3ff2ff71c1a1bd8f5498e",
+    "prior_exposure": "NONE",
+    "strict_match_loso_onset_tfidf": "4.00/31 (12.9%, MRR 0.1810)",
+    "service_match_loso_onset_tfidf": "11.00/31 (35.5%, alerts 36.7%, top3 48.4%, MRR 0.4544)",
+    "raw_alert_frequency_top1": "0.00/31 (0.0%)",
+    "opsblaze_causal_engine_decision": "ABSTAIN 35/35 (tied_top=31 without topology)"
+  },
+  "objective_6_tiered_runtime": {
+    "module": "backend/investigator/tiered_runtime.py",
+    "tier1_median_ms": 0.163,
+    "tier1_p95_ms": 0.241,
+    "tier2_shadow_median_ms": 31.547,
+    "tier2_shadow_p95_ms": 33.721,
+    "tier3_research_gated": true
+  },
+  "preserved_baseline_from_629e1ff": {
+    "primary_pytest": "5,414 passed, 2 skipped, 82 deselected, 785 subtests (unmodified backend/)",
+    "sklearn18_pytest": "5 passed (requirements-genesis34-sklearn18.txt)",
+    "native_pg_temporal": "82 passed"
+  },
+  "verified_on_head": {
+    "ascension_pytest": "8 passed",
+    "compileall": "EXIT 0",
+    "ruff_correctness": "EXIT 0",
+    "bandit_ll": "EXIT 0",
+    "importlinter": "6 kept, 0 broken",
+    "python_import_cycles": "1,488 modules, 3,986 edges, 0 cycles",
+    "migrations": "64 migrations, head 0064_durable_agentic_defense",
+    "secrets": "3,044 tracked paths clean",
+    "frontend_diff": "0 lines changed",
+    "frontend_build": "EXIT 0 (1.16s)",
+    "frontend_node_tests": "72/72 passed",
+    "frontend_depcruise": "0 violations (37 modules, 85 deps)"
+  }
+}

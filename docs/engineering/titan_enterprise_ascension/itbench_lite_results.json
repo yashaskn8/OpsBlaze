@@ -1,0 +1,914 @@
+{
+  "dataset": "ibm-research/ITBench-Lite",
+  "license": "apache-2.0",
+  "commit_sha": "d0916b08ba421ce5e672e9ad68aa947d938dfef0",
+  "manifest_files_sha256": "2982ee20c07a27f92ce27e8a534e0dfb7ac576e53bb3ff2ff71c1a1bd8f5498e",
+  "prior_exposure": "NONE",
+  "modalities_used": [
+    "alerts/*.json",
+    "k8s_events_raw.tsv"
+  ],
+  "modalities_omitted_disk_limit": [
+    "metrics/*.tsv (17.86 GB)",
+    "otel_traces_raw.tsv (7.47 GB)",
+    "otel_logs_raw.tsv (4.11 GB)",
+    "k8s_objects_raw.tsv (1.49 GB)"
+  ],
+  "anti_leakage": "Chaos injector CRDs excluded completely; ground_truth.yaml read strictly by scorer; zero hardcoded scenario/service names.",
+  "total_scenarios": 35,
+  "fault_labeled_scenarios": 31,
+  "missing_alert_scenarios": [
+    "Scenario-11"
+  ],
+  "empty_gt_scenarios": [
+    {
+      "scenario": "Scenario-20",
+      "opsblaze_decision": "ABSTAIN",
+      "n_alerts": 1398,
+      "n_events": 59
+    },
+    {
+      "scenario": "Scenario-23",
+      "opsblaze_decision": "ABSTAIN",
+      "n_alerts": 257,
+      "n_events": 39
+    },
+    {
+      "scenario": "Scenario-31",
+      "opsblaze_decision": "ABSTAIN",
+      "n_alerts": 121,
+      "n_events": 12
+    },
+    {
+      "scenario": "Scenario-105",
+      "opsblaze_decision": "ABSTAIN",
+      "n_alerts": 1289,
+      "n_events": 39
+    }
+  ],
+  "strict_match": {
+    "raw_alert_frequency": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 0.0,
+      "top1_rate_all": 0.0,
+      "top1_rate_with_alerts": 0.0,
+      "top3_expected": 2.5,
+      "top3_rate_all": 0.0806,
+      "top5_expected": 9.5,
+      "top5_rate_all": 0.3065,
+      "mrr_all": 0.0829
+    },
+    "opsblaze_causal_engine": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 31,
+      "top1_expected": 2.09,
+      "top1_rate_all": 0.0675,
+      "top1_rate_with_alerts": 0.0697,
+      "top3_expected": 5.73,
+      "top3_rate_all": 0.1849,
+      "top5_expected": 8.04,
+      "top5_rate_all": 0.2594,
+      "mrr_all": 0.1471
+    },
+    "loso_onset_tfidf": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 4.0,
+      "top1_rate_all": 0.129,
+      "top1_rate_with_alerts": 0.1333,
+      "top3_expected": 5.0,
+      "top3_rate_all": 0.1613,
+      "top5_expected": 10.0,
+      "top5_rate_all": 0.3226,
+      "mrr_all": 0.181
+    }
+  },
+  "service_level_match": {
+    "raw_alert_frequency": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 0.0,
+      "top1_rate_all": 0.0,
+      "top1_rate_with_alerts": 0.0,
+      "top3_expected": 5.0,
+      "top3_rate_all": 0.1613,
+      "top5_expected": 19.5,
+      "top5_rate_all": 0.629,
+      "mrr_all": 0.1658
+    },
+    "opsblaze_causal_engine": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 31,
+      "top1_expected": 3.41,
+      "top1_rate_all": 0.1101,
+      "top1_rate_with_alerts": 0.1138,
+      "top3_expected": 9.5,
+      "top3_rate_all": 0.3065,
+      "top5_expected": 13.99,
+      "top5_rate_all": 0.4512,
+      "mrr_all": 0.2561
+    },
+    "loso_onset_tfidf": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 11.0,
+      "top1_rate_all": 0.3548,
+      "top1_rate_with_alerts": 0.3667,
+      "top3_expected": 15.0,
+      "top3_rate_all": 0.4839,
+      "top5_expected": 20.0,
+      "top5_rate_all": 0.6452,
+      "mrr_all": 0.4544
+    }
+  },
+  "runtime_s": 2.24,
+  "per_scenario": [
+    {
+      "scenario": "Scenario-1",
+      "gt": [
+        "Pod:load-generator-pod-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "frontend-proxy",
+        "checkout"
+      ],
+      "ops_top3": [
+        "checkout",
+        "frontend",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "frontend-proxy",
+        "checkout",
+        "prometheus-kube-prometheus-kubelet"
+      ]
+    },
+    {
+      "scenario": "Scenario-2",
+      "gt": [
+        "Service:frontend",
+        "Service:cart",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "cart",
+        "checkout"
+      ],
+      "loso_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "fraud-detection"
+      ]
+    },
+    {
+      "scenario": "Scenario-4",
+      "gt": [
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "frontend",
+        "frontend-proxy",
+        "jaeger-traces-recorder"
+      ],
+      "loso_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ]
+    },
+    {
+      "scenario": "Scenario-5",
+      "gt": [
+        "Service:frontend",
+        "Service:adservice",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "accounting",
+        "ad",
+        "cart"
+      ],
+      "loso_top3": [
+        "flagd",
+        "kafka",
+        "valkey-cart"
+      ]
+    },
+    {
+      "scenario": "Scenario-6",
+      "gt": [
+        "Service:ad",
+        "Service:frontend",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "frontend",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "ad",
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus"
+      ]
+    },
+    {
+      "scenario": "Scenario-7",
+      "gt": [
+        "Service:frontend",
+        "Service:checkout",
+        "Service:payment",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "checkout",
+        "fraud-detection"
+      ],
+      "loso_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "recommendation"
+      ]
+    },
+    {
+      "scenario": "Scenario-8",
+      "gt": [
+        "Service:otel-demo-emailservice",
+        "Service:checkout",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "frontend",
+        "frontend-proxy",
+        "jaeger-traces-recorder"
+      ],
+      "loso_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ]
+    },
+    {
+      "scenario": "Scenario-9",
+      "gt": [
+        "Service:frontend-proxy",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "frontend-proxy",
+        "jaeger-traces-recorder",
+        "metrics-server"
+      ],
+      "loso_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "metrics-server"
+      ]
+    },
+    {
+      "scenario": "Scenario-11",
+      "gt": [
+        "Service:fraud-detection",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [],
+      "ops_top3": [
+        "fraud-detection",
+        "otel-collector",
+        "topology-monitor"
+      ],
+      "loso_top3": [
+        "fraud-detection",
+        "topology-monitor",
+        "otel-collector"
+      ]
+    },
+    {
+      "scenario": "Scenario-12",
+      "gt": [
+        "Service:frontend",
+        "Service:product-catalog",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-prometheus",
+        "prometheus-kube-prometheus-kubelet",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "frontend-proxy",
+        "jaeger-traces-recorder",
+        "metrics-server"
+      ],
+      "loso_top3": [
+        "prometheus-kube-prometheus-prometheus",
+        "prometheus-kube-prometheus-kubelet",
+        "metrics-server"
+      ]
+    },
+    {
+      "scenario": "Scenario-13",
+      "gt": [
+        "Service:frontend",
+        "Service:checkout",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "checkout",
+        "fraud-detection"
+      ],
+      "loso_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "recommendation"
+      ]
+    },
+    {
+      "scenario": "Scenario-14",
+      "gt": [
+        "Service:frontend",
+        "Service:checkout",
+        "Service:payment",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "checkout",
+        "frontend"
+      ],
+      "loso_top3": [
+        "ad",
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus"
+      ]
+    },
+    {
+      "scenario": "Scenario-15",
+      "gt": [
+        "Service:frontend",
+        "Service:ad",
+        "ConfigMap:flagd-config"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-prometheus",
+        "prometheus-kube-prometheus-kubelet",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "checkout",
+        "fraud-detection"
+      ],
+      "loso_top3": [
+        "ad",
+        "fraud-detection",
+        "prometheus-kube-prometheus-kubelet"
+      ]
+    },
+    {
+      "scenario": "Scenario-16",
+      "gt": [
+        "Deployment:shipping-deployment-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "shipping"
+      ],
+      "ops_top3": [
+        "accounting",
+        "checkout",
+        "email"
+      ],
+      "loso_top3": [
+        "shipping",
+        "quote",
+        "email"
+      ]
+    },
+    {
+      "scenario": "Scenario-17",
+      "gt": [
+        "Service:delay-otel-demo-product-catalog-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "frontend-proxy",
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus"
+      ],
+      "ops_top3": [
+        "accounting",
+        "checkout",
+        "currency"
+      ],
+      "loso_top3": [
+        "recommendation",
+        "checkout",
+        "frontend"
+      ]
+    },
+    {
+      "scenario": "Scenario-18",
+      "gt": [
+        "Service:pod-otel-demo-checkout-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-prometheus",
+        "prometheus-kube-prometheus-kubelet",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "accounting",
+        "ad",
+        "checkout"
+      ],
+      "loso_top3": [
+        "checkout",
+        "quote",
+        "currency"
+      ]
+    },
+    {
+      "scenario": "Scenario-19",
+      "gt": [
+        "Service:partition-otel-demo-shippingservice-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "shipping",
+        "checkout"
+      ],
+      "ops_top3": [
+        "checkout",
+        "frontend",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "shipping",
+        "checkout",
+        "frontend-proxy"
+      ]
+    },
+    {
+      "scenario": "Scenario-20",
+      "gt": [],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "product-catalog"
+      ],
+      "ops_top3": [
+        "accounting",
+        "ad",
+        "checkout"
+      ],
+      "loso_top3": [
+        "product-catalog",
+        "prometheus-kube-state-metrics",
+        "quote"
+      ]
+    },
+    {
+      "scenario": "Scenario-21",
+      "gt": [
+        "StressChaos:otel-demo-valkey-memory-stress"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy",
+        "prometheus-kube-prometheus-kubelet"
+      ],
+      "ops_top3": [
+        "checkout",
+        "frontend",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "valkey-cart",
+        "cart",
+        "checkout"
+      ]
+    },
+    {
+      "scenario": "Scenario-22",
+      "gt": [
+        "StressChaos:otel-demo-ad-memory-stress"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "frontend",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "ad",
+        "prometheus-kube-state-metrics",
+        "prometheus-kube-prometheus-kubelet"
+      ]
+    },
+    {
+      "scenario": "Scenario-23",
+      "gt": [],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-prometheus",
+        "prometheus-kube-prometheus-kubelet",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "accounting",
+        "ad",
+        "checkout"
+      ],
+      "loso_top3": [
+        "checkout",
+        "prometheus-kube-state-metrics",
+        "quote"
+      ]
+    },
+    {
+      "scenario": "Scenario-24",
+      "gt": [
+        "Deployment:checkout-deployment"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "accounting",
+        "ad",
+        "checkout"
+      ],
+      "loso_top3": [
+        "prometheus-kube-state-metrics",
+        "accounting",
+        "fraud-detection"
+      ]
+    },
+    {
+      "scenario": "Scenario-25",
+      "gt": [
+        "Service:cpustress-recommendation-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "frontend-proxy",
+        "prometheus-kube-prometheus-prometheus"
+      ],
+      "ops_top3": [
+        "fraud-detection",
+        "frontend",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "recommendation",
+        "frontend",
+        "fraud-detection"
+      ]
+    },
+    {
+      "scenario": "Scenario-29",
+      "gt": [
+        "Service:jvm-return-otel-demo-ad-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "fraud-detection",
+        "frontend"
+      ],
+      "loso_top3": [
+        "neo4j-lb-neo4j",
+        "ad",
+        "prometheus-kube-prometheus-kubelet"
+      ]
+    },
+    {
+      "scenario": "Scenario-31",
+      "gt": [],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "email",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "image-provider",
+        "email",
+        "prometheus-kube-prometheus-kubelet"
+      ]
+    },
+    {
+      "scenario": "Scenario-33",
+      "gt": [
+        "Pod:ad-pod-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "cart"
+      ],
+      "ops_top3": [
+        "ad",
+        "cart",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "cart",
+        "ad",
+        "prometheus-kube-prometheus-kubelet"
+      ]
+    },
+    {
+      "scenario": "Scenario-34",
+      "gt": [
+        "Pod:valkey-pod-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "frontend-proxy",
+        "prometheus-kube-prometheus-prometheus"
+      ],
+      "ops_top3": [
+        "accounting",
+        "checkout",
+        "currency"
+      ],
+      "loso_top3": [
+        "cart",
+        "neo4j-lb-neo4j",
+        "quote"
+      ]
+    },
+    {
+      "scenario": "Scenario-35",
+      "gt": [
+        "JVMChaos:otel-demo-ad-jvm-chaos"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "frontend",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "ad",
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus"
+      ]
+    },
+    {
+      "scenario": "Scenario-38",
+      "gt": [
+        "HorizontalPodAutoscaler:otel-demo-*"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-state-metrics",
+        "prometheus-kube-prometheus-kubelet",
+        "fraud-detection"
+      ],
+      "ops_top3": [
+        "accounting",
+        "ad",
+        "cart"
+      ],
+      "loso_top3": [
+        "prometheus-kube-state-metrics",
+        "postgres",
+        "image-provider"
+      ]
+    },
+    {
+      "scenario": "Scenario-80",
+      "gt": [
+        "NetworkChaos:otel-demo-checkout-kafka-network-partition"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "frontend-proxy",
+        "checkout"
+      ],
+      "ops_top3": [
+        "accounting",
+        "ad",
+        "checkout"
+      ],
+      "loso_top3": [
+        "accounting",
+        "checkout",
+        "frontend-proxy"
+      ]
+    },
+    {
+      "scenario": "Scenario-81",
+      "gt": [
+        "NetworkChaos:otel-demo-shipping-quote-network-partition"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "checkout",
+        "prometheus-kube-prometheus-prometheus"
+      ],
+      "ops_top3": [
+        "checkout",
+        "frontend",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "shipping",
+        "checkout",
+        "prometheus-kube-prometheus-kubelet"
+      ]
+    },
+    {
+      "scenario": "Scenario-83",
+      "gt": [
+        "NetworkChaos:otel-demo-email-checkout-network-partition"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "checkout",
+        "prometheus-kube-prometheus-prometheus"
+      ],
+      "ops_top3": [
+        "checkout",
+        "frontend",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "checkout",
+        "frontend-proxy",
+        "prometheus-kube-prometheus-kubelet"
+      ]
+    },
+    {
+      "scenario": "Scenario-91",
+      "gt": [
+        "NetworkChaos:otel-demo-fraud-detection-kafka-network-partition"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "ad",
+        "fraud-detection",
+        "frontend-proxy"
+      ],
+      "loso_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "fraud-detection"
+      ]
+    },
+    {
+      "scenario": "Scenario-102",
+      "gt": [
+        "Namespace:otel-demo-namespace-1"
+      ],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-prometheus",
+        "prometheus-kube-prometheus-kubelet",
+        "frontend-proxy"
+      ],
+      "ops_top3": [
+        "accounting",
+        "ad",
+        "ad-554b849958"
+      ],
+      "loso_top3": [
+        "prometheus-kube-state-metrics",
+        "ad-554b849958",
+        "ad"
+      ]
+    },
+    {
+      "scenario": "Scenario-105",
+      "gt": [],
+      "ops_decision": "ABSTAIN",
+      "raw_top3": [
+        "prometheus-kube-prometheus-kubelet",
+        "prometheus-kube-prometheus-prometheus",
+        "prometheus-kube-state-metrics"
+      ],
+      "ops_top3": [
+        "accounting",
+        "checkout",
+        "currency"
+      ],
+      "loso_top3": [
+        "product-catalog",
+        "prometheus-kube-state-metrics",
+        "quote"
+      ]
+    }
+  ]
+}
