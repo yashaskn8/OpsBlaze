@@ -97,17 +97,70 @@ class CollectorState:
     # binds provider source so overlapping provider IDs cannot suppress facts.
     airflow_owner: str | None = None
 
+    # Auxiliary O(1) membership index kept lazily synchronized with seen_event_ids
+    # so external list mutations/replacements never drift from remember()/has_seen().
+    _seen_set: set[str] = field(default_factory=set, init=False, repr=False, compare=False)
+    _seen_list_id: int = field(default=0, init=False, repr=False, compare=False)
+    _seen_list_len: int = field(default=0, init=False, repr=False, compare=False)
+    _seen_head: str | None = field(default=None, init=False, repr=False, compare=False)
+    _seen_tail: str | None = field(default=None, init=False, repr=False, compare=False)
+
+    def _sync_seen_index(self) -> None:
+        lst = self.seen_event_ids
+        n = len(lst)
+        head = lst[0] if n else None
+        tail = lst[-1] if n else None
+        if (
+            id(lst) != self._seen_list_id
+            or n != self._seen_list_len
+            or head != self._seen_head
+            or tail != self._seen_tail
+        ):
+            self._seen_set = set(lst)
+            self._seen_list_id = id(lst)
+            self._seen_list_len = n
+            self._seen_head = head
+            self._seen_tail = tail
+
+    def _record_seen_meta(self) -> None:
+        lst = self.seen_event_ids
+        n = len(lst)
+        self._seen_list_id = id(lst)
+        self._seen_list_len = n
+        self._seen_head = lst[0] if n else None
+        self._seen_tail = lst[-1] if n else None
+
+    def has_seen(self, event_id: str) -> bool:
+        """O(1) membership check synchronized with seen_event_ids."""
+        self._sync_seen_index()
+        return event_id in self._seen_set
+
     def next_poll_seq(self) -> int:
         self.poll_seq += 1
         return self.poll_seq
 
     def remember(self, event_id: str) -> bool:
         """Return True if event_id is new; False if already emitted before restart."""
-        if event_id in self.seen_event_ids:
+        self._sync_seen_index()
+        if event_id in self._seen_set:
             return False
         self.seen_event_ids.append(event_id)
-        if len(self.seen_event_ids) > self.max_seen_cache:
-            self.seen_event_ids = self.seen_event_ids[-self.max_seen_cache :]
+        self._seen_set.add(event_id)
+        overflow = len(self.seen_event_ids) - self.max_seen_cache
+        if overflow > 0:
+            evicted = self.seen_event_ids[:overflow]
+            del self.seen_event_ids[:overflow]
+            # Evicted IDs might appear later in the list if caller inserted duplicates externally.
+            remaining = self.seen_event_ids
+            for old_id in evicted:
+                if old_id not in self._seen_set:
+                    continue
+                if overflow > 16:
+                    self._seen_set = set(remaining)
+                    break
+                if old_id not in remaining:
+                    self._seen_set.discard(old_id)
+        self._record_seen_meta()
         return True
 
     def bind_legacy_airflow_cache(self, *, tenant: str, source: str) -> None:
@@ -732,7 +785,7 @@ async def _collect_airflow_api_observations(
                         snapshot["task_rosters_retryable"] += 1
                         continue
                     inspected_id = _stable_id("af-tasks-inspected-v2", dag_id, run_id, dr_state)
-                    if inspected_id in state.seen_event_ids:
+                    if state.has_seen(inspected_id):
                         continue
                     tasks, pages, complete = await _airflow_task_roster(client, dag_id, run_id)
                     snapshot["task_pages_read"] = snapshot.get("task_pages_read", 0) + pages

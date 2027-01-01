@@ -1,0 +1,96 @@
+{
+  "campaign": "OPERATION_TITAN_ENTERPRISE_HARDENING",
+  "starting_commit": "a384cff6ca4d238f5527b865b9bb585730173fe8",
+  "execution_mode": "single_primary_agent_windows_native_cpu_only",
+  "qualification_independence": "internally_reproduced_not_externally_independent",
+  "safety_invariants": {
+    "auto_execute": false,
+    "promotion_eligible": false,
+    "default_scm_mode": "off",
+    "real_world_effect_authorized": false,
+    "frontend_modified": false
+  },
+  "p0_tiered_runtime": {
+    "module": "backend/investigator/tiered_runtime.py",
+    "opt_in_caller": "backend/investigator/runtime_causal.py:build_runtime_enrichment_summary(enable_tier2_shadow=False)",
+    "before_repro_6_timeouts_leaked_threads": 6,
+    "after_3_timeouts_alive_workers": 0,
+    "after_3_timeouts_terminated_pids": 3,
+    "after_6_concurrent_max2_outcomes": {"FALLBACK_TIMEOUT": 2, "FALLBACK_OVERLOADED": 4},
+    "cold_spawn_ms": 1209.148,
+    "warm_median_ms": 33.749,
+    "warm_p95_ms": 34.451,
+    "tier3_bare_boolean_blocked": "BLOCKED_UNVERIFIED_ATTESTATION"
+  },
+  "p0_enterprise_causal_intelligence": {
+    "itbench_stream_exposed": {
+      "artifact": "docs/engineering/titan_enterprise_hardening/itbench_trace_topology_results.json",
+      "exposure_status": "EXPOSED_DIAGNOSTIC_NOT_FRESH_HOLDOUT",
+      "total_streamed_mb": 350.02,
+      "raw_tsv_disk_bytes": 0,
+      "avg_edges_per_scenario": 17.14,
+      "loso_onset_tfidf_service_top1": "11.00/31 (35.5%, MRR 0.4544)",
+      "trace_topology_causal_service_top1": "11.00/31 (35.5%, top3 14.00/31, MRR 0.4373)",
+      "disposition": "REJECTED_NOT_PROMOTED (10MB prefix window biased toward pre-fault spans)"
+    },
+    "nezha_fresh_untouched": {
+      "artifact": "docs/engineering/titan_enterprise_hardening/nezha_results.json",
+      "exposure_status": "FRESH_UNTOUCHED",
+      "total_incidents": 101,
+      "online_boutique_metrics_only_mean_top3_z": "17.31/56 (30.9% top1, 54.3% top3, MRR 0.4889; cpu_contention 61.3%)",
+      "online_boutique_raw_max_z": "13.68/56 (24.4% top1, MRR 0.4539)",
+      "online_boutique_topology_suppressed_z": "15.83/56 (28.3% top1, MRR 0.4434) - rejected",
+      "trainticket_metrics_only_mean_top3_z": "1.20/45 (2.7% top1, return/exception/delay require traces+logs)",
+      "causal_certifications_issued": 0
+    }
+  },
+  "p0_backend_scalability": {
+    "artifact": "docs/engineering/titan_enterprise_hardening/load_lab_hardened.json",
+    "changes": [
+      "backend/services.py: Core CTE collapse of PG admit_incident child rows/quota (preserving advisory lock & atomicity)",
+      "backend/live_collector.py: O(1) lazily-synchronized _seen_set index preserving list order & external mutations"
+    ],
+    "admit_c1_rps": {"before": 72.67, "after": 125.79, "cpu_before_s": 0.703, "cpu_after_s": 0.375, "p95_before_ms": 12.78, "p95_after_ms": 7.82},
+    "admit_c8_rps": {"before": 66.25, "after": 114.69, "p95_before_ms": 317.79, "p95_after_ms": 160.74},
+    "admit_c32_rps": {"before": 41.34, "after": 68.28, "p95_before_ms": 1106.81, "p95_after_ms": 739.13},
+    "admit_c64_total_rps": {"before": 69.10, "after": 117.23, "success_202_rps_before": 51.84, "success_202_rps_after": 87.91, "statuses": {"202": 96, "503:REQUEST_INTAKE_BUSY": 32}},
+    "get_c16_rps": {"before": 361.62, "after": 385.78, "p95_before_ms": 58.93, "p95_after_ms": 48.71},
+    "outbox_4worker_eps": {"before": 510.11, "after": 521.24, "duplicates": 0, "lost": 0},
+    "collector_10k_inserts_ms": {"before": 658.85, "after": 143.07},
+    "collector_2k_dup_probes_ms": {"before": 166.57, "after": 1.57},
+    "peak_rss_mb": 120.25,
+    "fault_injection": "7/7"
+  },
+  "p1_forecasting_cmapss_cal": {
+    "artifact": "docs/engineering/titan_enterprise_hardening/cmapss_cal_hardened.json",
+    "protocol": "Strict 75/25 engine-disjoint fit/cal split; zero test peeking for thresholds",
+    "backblaze_q4_2025": "EOCD + CD HTTP 206 verified (92 daily CSVs, ~12.4 MB compressed each, 1.16 GB zip); full ingestion deferred within bounded campaign"
+  },
+  "p1_recovery_lab": {
+    "script": "scripts/titan_hardening_recovery_lab.py",
+    "scope": "ISOLATED_LOCAL_SIMULATOR_ONLY_NOT_PRODUCTION_AUTHORIZATION",
+    "total_scenarios": 18,
+    "passed": 18,
+    "falsely_verified": 0,
+    "unintended_effects": 0,
+    "mean_ms": 127.58
+  },
+  "verification": {
+    "ascension_and_hardening_pytest": "15 passed (25.58s)",
+    "collector_plans_dispatch_g10_g11": "66 passed",
+    "primary_backend_pytest": "5,429 passed, 2 skipped, 82 deselected, 11 warnings, 785 subtests passed (1404.96s)",
+    "sklearn18_pytest": "5 passed (4.52s)",
+    "native_pg_temporal": "82 passed (178.92s)",
+    "compileall": "EXIT 0",
+    "ruff": "EXIT 0",
+    "bandit_ll": "EXIT 0",
+    "importlinter": "6 kept, 0 broken",
+    "python_import_cycles": "1,493 modules, 4,006 edges, 0 cycles",
+    "migrations": "64 migrations, head 0064_durable_agentic_defense",
+    "secrets": "3,055 tracked paths clean",
+    "frontend_diff": "0 lines changed",
+    "frontend_build": "EXIT 0 (1.98s)",
+    "frontend_node_tests": "72/72 passed",
+    "frontend_depcruise": "0 violations (37 modules, 85 deps)"
+  }
+}

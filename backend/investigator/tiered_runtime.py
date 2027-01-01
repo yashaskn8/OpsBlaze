@@ -1,17 +1,25 @@
-"""Opt-in assumption-gated 3-tier runtime intelligence router (strictly read-only).
+"""Hardened opt-in assumption-gated 3-tier runtime intelligence router (read-only).
 
 Architecture:
 - Tier 1 (lightweight synchronous): `analyze_operational_evidence` over compact,
-  SHA-256-verified `ops.*` receipts (<1 ms, deterministic, default authority).
-- Tier 2 (bounded opt-in shadow deep inference): validates explicit matrix
-  dimensions, finiteness, declared DAG, wall-clock timeout, and sample counts
-  before running `localize_scm(..., mode="bma_student_t", suppress_confounded_roots=True)`
-  or `discover_latent_pag` strictly in **shadow** mode (never alters Tier 1
-  decisions, never authorizes effects, falls back cleanly on unmet assumptions).
-- Tier 3 (isolated offline research-only): `titan_temporal_fast`,
-  `titan_causal_basis_guard`, `titan_resource_pareto`, and Backblaze survival
-  models — explicitly blocked unless caller supplies externally verified
-  contracts that live `ops.*` collectors do not emit.
+  SHA-256-verified `ops.*` receipts (<1 ms, deterministic, sole authority).
+- Tier 2 (bounded opt-in shadow deep inference): executes inside a shared,
+  Windows-compatible, killable `spawn` worker-process pool (`Tier2ShadowPool`):
+    * Strict shared admission control (`max_workers=2`, fail-fast overload with
+      zero unbounded queue accumulation).
+    * Cheap pre-admission validation of shapes, dtypes, finiteness, DAG
+      acyclicity, variable labels, tenant scope, and raw byte budgets BEFORE
+      acquiring a worker slot or serializing IPC data.
+    * Real OS-level process termination (`terminate` -> brief wait -> `kill` ->
+      `join`) on timeout — guaranteeing zero surviving background computation,
+      zero leaked threads, and zero leaked child PIDs.
+    * Monotonic request-ID binding preventing stale-result cross-contamination.
+    * Strictly non-authoritative shadow output (`authoritative=False`,
+      `overrode_tier1=False`).
+- Tier 3 (isolated offline research-only): explicitly blocked unless required
+  contract keys AND verifier attestation metadata (`verifier_id`, 64-hex
+  `evidence_sha256`) are supplied. Even then, returns
+  `ELIGIBLE_FOR_OFFLINE_RESEARCH_ONLY` (`promotion_eligible=False`).
 
 Safety invariants (immutable in every tier):
   auto_execute=False, promotion_eligible=False, real_world_effect_authorized=False.
@@ -19,11 +27,16 @@ Safety invariants (immutable in every tier):
 
 from __future__ import annotations
 
+import atexit
 import math
+import multiprocessing as mp
+import os
+import re
+import threading
 import time
-from collections.abc import Sequence
-from concurrent.futures import ThreadPoolExecutor, TimeoutError as FutureTimeout
+from collections.abc import Callable, Sequence
 from datetime import datetime
+from graphlib import CycleError, TopologicalSorter
 from typing import Any, Literal
 
 from backend.investigator.causal_engine import InvestigationReport, analyze_operational_evidence
@@ -31,23 +44,483 @@ from backend.investigator.evidence_model import OperationalEvidenceRecord
 
 Tier3Kind = Literal["temporal_fast", "source_basis", "resource_pareto", "hardware_forecast"]
 
+MAX_SHADOW_WORKERS = 2
+MAX_SHADOW_DIM = 16
+MAX_SHADOW_FIT_ROWS = 512
+MAX_SHADOW_CAL_BLOCKS = 128
+MAX_SHADOW_WINDOW = 32
+MAX_SHADOW_PAG_ROWS = 512
+MAX_SHADOW_BYTES = 1_048_576  # 1 MiB raw array budget per shadow request
+MAX_SHADOW_EDGES = 120
+_SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
+_SCM_ALLOWED_KEYS = frozenset({"fit", "calibration", "observed", "edges", "alpha"})
+_PAG_ALLOWED_KEYS = frozenset({"data", "variables"})
+
+
+def _tier2_worker_loop(conn: Any) -> None:
+    """Isolated child-process entry point (BLAS pinned to 1 thread)."""
+    os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MKL_NUM_THREADS", "1")
+    import numpy as np
+
+    while True:
+        try:
+            msg = conn.recv()
+        except (EOFError, OSError):
+            break
+        if msg is None:
+            break
+        req_id, payload = msg
+        try:
+            result: dict[str, Any] = {}
+            scm_payload = payload.get("scm")
+            if scm_payload is not None:
+                from backend.investigator.scm_solver import localize_scm, summarize_scm_diagnostics
+
+                fit = np.asarray(scm_payload["fit"], dtype=np.float64)
+                cal = np.asarray(scm_payload["calibration"], dtype=np.float64)
+                obs = np.asarray(scm_payload["observed"], dtype=np.float64)
+                edges = [tuple(e) for e in scm_payload["edges"]]
+                alpha = float(scm_payload["alpha"])
+                res = localize_scm(
+                    fit,
+                    cal,
+                    obs,
+                    edges,
+                    mode="bma_student_t",
+                    alpha=alpha,
+                    suppress_confounded_roots=True,
+                )
+                result["scm_shadow"] = summarize_scm_diagnostics(res)
+            pag_payload = payload.get("pag")
+            if pag_payload is not None:
+                from backend.investigator.latent_discovery import discover_latent_pag
+
+                data = np.asarray(pag_payload["data"], dtype=np.float64)
+                variables = pag_payload.get("variables")
+                pag = discover_latent_pag(data, variables=variables)
+                result["pag_shadow"] = {
+                    "ambiguity_status": pag.ambiguity_status,
+                    "bidirected_latent_edges": [list(e) for e in pag.bidirected_latent_edges],
+                    "directed_edges": [list(e) for e in pag.directed_edges],
+                }
+            conn.send((req_id, "SHADOW_COMPLETE", result))
+        except Exception as exc:
+            try:
+                conn.send((req_id, "FALLBACK_ERROR", {"reason": type(exc).__name__}))
+            except OSError:
+                break
+    try:
+        conn.close()
+    except OSError:
+        pass
+
+
+class _WorkerSlot:
+    __slots__ = ("proc", "conn", "busy")
+
+    def __init__(self, proc: Any, conn: Any) -> None:
+        self.proc = proc
+        self.conn = conn
+        self.busy = False
+
+
+class Tier2ShadowPool:
+    """Shared bounded killable spawn-process pool with fail-fast admission."""
+
+    def __init__(
+        self,
+        *,
+        max_workers: int = MAX_SHADOW_WORKERS,
+        worker_target: Callable[[Any], None] = _tier2_worker_loop,
+    ) -> None:
+        if type(max_workers) is not int or not 1 <= max_workers <= 4:
+            raise ValueError("max_workers must be an int in [1, 4]")
+        self._max_workers = max_workers
+        self._worker_target = worker_target
+        self._ctx = mp.get_context("spawn")
+        self._lock = threading.Lock()
+        self._slots: list[_WorkerSlot] = []
+        self._seq = 0
+        self._closed = False
+        self._stats = {
+            "submitted": 0,
+            "completed": 0,
+            "overloaded": 0,
+            "timed_out": 0,
+            "terminated": 0,
+            "worker_errors": 0,
+            "last_cleanup_ms": 0.0,
+        }
+
+    def _spawn_slot(self) -> _WorkerSlot:
+        parent_conn, child_conn = self._ctx.Pipe(duplex=True)
+        proc = self._ctx.Process(target=self._worker_target, args=(child_conn,), daemon=True)
+        proc.start()
+        child_conn.close()
+        return _WorkerSlot(proc, parent_conn)
+
+    @staticmethod
+    def _terminate_slot(slot: _WorkerSlot) -> float:
+        t0 = time.perf_counter()
+        try:
+            if slot.proc.is_alive():
+                slot.proc.terminate()
+                slot.proc.join(timeout=0.35)
+                if slot.proc.is_alive():
+                    slot.proc.kill()
+                    slot.proc.join(timeout=1.0)
+            else:
+                slot.proc.join(timeout=0.1)
+        finally:
+            try:
+                slot.conn.close()
+            except OSError:
+                pass
+        return (time.perf_counter() - t0) * 1000.0
+
+    def _acquire(self) -> tuple[_WorkerSlot | None, int]:
+        with self._lock:
+            if self._closed:
+                return None, 0
+            # Drop dead idle slots before checking capacity.
+            alive_slots: list[_WorkerSlot] = []
+            for slot in self._slots:
+                if not slot.busy and not slot.proc.is_alive():
+                    try:
+                        slot.conn.close()
+                    except OSError:
+                        pass
+                    continue
+                alive_slots.append(slot)
+            self._slots = alive_slots
+            for slot in self._slots:
+                if not slot.busy:
+                    slot.busy = True
+                    self._seq += 1
+                    self._stats["submitted"] += 1
+                    return slot, self._seq
+            if len(self._slots) < self._max_workers:
+                slot = self._spawn_slot()
+                slot.busy = True
+                self._slots.append(slot)
+                self._seq += 1
+                self._stats["submitted"] += 1
+                return slot, self._seq
+            self._stats["overloaded"] += 1
+            return None, 0
+
+    def run(self, payload: dict[str, Any], *, timeout_s: float) -> dict[str, Any]:
+        slot, req_id = self._acquire()
+        if slot is None:
+            return {
+                "status": "FALLBACK_OVERLOADED",
+                "reason": "shadow_pool_saturated_or_closed",
+                "authoritative": False,
+                "overrode_tier1": False,
+            }
+        t0 = time.perf_counter()
+        deadline = time.monotonic() + timeout_s
+        kill_slot = False
+        try:
+            slot.conn.send((req_id, payload))
+            while True:
+                remaining = deadline - time.monotonic()
+                if remaining <= 0.0:
+                    kill_slot = True
+                    with self._lock:
+                        self._stats["timed_out"] += 1
+                    return {
+                        "status": "FALLBACK_TIMEOUT",
+                        "reason": f"exceeded_{timeout_s}s_bound",
+                        "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+                        "authoritative": False,
+                        "overrode_tier1": False,
+                    }
+                if slot.conn.poll(min(remaining, 0.05)):
+                    resp_id, status, body = slot.conn.recv()
+                    if resp_id != req_id:
+                        kill_slot = True
+                        with self._lock:
+                            self._stats["worker_errors"] += 1
+                        return {
+                            "status": "FALLBACK_STALE_RESPONSE",
+                            "reason": "request_id_mismatch",
+                            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+                            "authoritative": False,
+                            "overrode_tier1": False,
+                        }
+                    out = dict(body)
+                    out.update(
+                        status=status,
+                        latency_ms=round((time.perf_counter() - t0) * 1000.0, 3),
+                        authoritative=False,
+                        overrode_tier1=False,
+                        request_id=req_id,
+                    )
+                    with self._lock:
+                        if status == "SHADOW_COMPLETE":
+                            self._stats["completed"] += 1
+                        else:
+                            self._stats["worker_errors"] += 1
+                    return out
+        except (EOFError, BrokenPipeError, OSError, ValueError, TypeError) as exc:
+            kill_slot = True
+            with self._lock:
+                self._stats["worker_errors"] += 1
+            return {
+                "status": "FALLBACK_ERROR",
+                "reason": type(exc).__name__,
+                "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+                "authoritative": False,
+                "overrode_tier1": False,
+            }
+        finally:
+            if kill_slot:
+                cleanup_ms = self._terminate_slot(slot)
+                with self._lock:
+                    if slot in self._slots:
+                        self._slots.remove(slot)
+                    self._stats["terminated"] += 1
+                    self._stats["last_cleanup_ms"] = round(cleanup_ms, 3)
+            else:
+                with self._lock:
+                    slot.busy = False
+
+    def stats(self) -> dict[str, Any]:
+        with self._lock:
+            alive = sum(1 for s in self._slots if s.proc.is_alive())
+            busy = sum(1 for s in self._slots if s.busy)
+            return {
+                "max_workers": self._max_workers,
+                "alive_workers": alive,
+                "busy_workers": busy,
+                "closed": self._closed,
+                **self._stats,
+            }
+
+    def shutdown(self) -> None:
+        with self._lock:
+            self._closed = True
+            slots = list(self._slots)
+            self._slots.clear()
+        for slot in slots:
+            if slot.proc.is_alive():
+                try:
+                    slot.conn.send(None)
+                    slot.proc.join(timeout=0.25)
+                except (OSError, BrokenPipeError):
+                    pass
+            cleanup_ms = self._terminate_slot(slot)
+            with self._lock:
+                self._stats["last_cleanup_ms"] = round(cleanup_ms, 3)
+
+
+_DEFAULT_POOL_LOCK = threading.Lock()
+_DEFAULT_POOL: Tier2ShadowPool | None = None
+
+
+def _get_default_pool() -> Tier2ShadowPool:
+    global _DEFAULT_POOL
+    with _DEFAULT_POOL_LOCK:
+        if _DEFAULT_POOL is None or _DEFAULT_POOL.stats()["closed"]:
+            _DEFAULT_POOL = Tier2ShadowPool(max_workers=MAX_SHADOW_WORKERS)
+        return _DEFAULT_POOL
+
+
+def get_tier2_pool_stats() -> dict[str, Any]:
+    with _DEFAULT_POOL_LOCK:
+        if _DEFAULT_POOL is None:
+            return {
+                "max_workers": MAX_SHADOW_WORKERS,
+                "alive_workers": 0,
+                "busy_workers": 0,
+                "closed": False,
+                "submitted": 0,
+                "completed": 0,
+                "overloaded": 0,
+                "timed_out": 0,
+                "terminated": 0,
+                "worker_errors": 0,
+                "last_cleanup_ms": 0.0,
+            }
+        return _DEFAULT_POOL.stats()
+
+
+def shutdown_tier2_pool() -> None:
+    global _DEFAULT_POOL
+    with _DEFAULT_POOL_LOCK:
+        pool = _DEFAULT_POOL
+        _DEFAULT_POOL = None
+    if pool is not None:
+        pool.shutdown()
+
+
+atexit.register(shutdown_tier2_pool)
+
+
+def _validate_numeric_array(arr: Any, np: Any, *, expected_ndim: int, name: str) -> tuple[bool, str]:
+    if not isinstance(arr, np.ndarray):
+        return False, f"{name}_not_ndarray"
+    if arr.ndim != expected_ndim:
+        return False, f"{name}_bad_ndim"
+    if arr.dtype.kind not in ("f", "i", "u"):
+        return False, f"{name}_non_numeric_dtype"
+    return True, ""
+
+
+def _validate_shadow_payload(
+    scm_inputs: dict[str, Any] | None,
+    pag_inputs: dict[str, Any] | None,
+) -> tuple[dict[str, Any] | None, dict[str, Any] | None]:
+    """Cheap strict pre-admission validation BEFORE acquiring any worker slot."""
+    import numpy as np
+
+    if scm_inputs is None and pag_inputs is None:
+        return None, {"status": "FALLBACK_NO_CONTINUOUS_TELEMETRY", "reason": "live_ops_snapshots_lack_history_matrices"}
+
+    total_bytes = 0
+    payload: dict[str, Any] = {}
+
+    if scm_inputs is not None:
+        if not isinstance(scm_inputs, dict):
+            return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "scm_inputs_not_dict"}
+        if set(scm_inputs.keys()) - _SCM_ALLOWED_KEYS:
+            return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "scm_unknown_keys"}
+        fit = scm_inputs.get("fit")
+        cal = scm_inputs.get("calibration")
+        obs = scm_inputs.get("observed")
+        edges = scm_inputs.get("edges")
+        alpha = scm_inputs.get("alpha", 0.025)
+        if type(alpha) not in (int, float) or not math.isfinite(alpha) or not 0.001 <= alpha <= 0.25:
+            return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "invalid_alpha"}
+        for arr, nd, nm in ((fit, 2, "fit"), (cal, 3, "calibration"), (obs, 2, "observed")):
+            ok, why = _validate_numeric_array(arr, np, expected_ndim=nd, name=nm)
+            if not ok:
+                return None, {"status": "FALLBACK_INVALID_INPUT", "reason": why}
+            total_bytes += int(arr.nbytes)
+        if total_bytes > MAX_SHADOW_BYTES:
+            return None, {"status": "FALLBACK_BOUNDED_COST", "reason": "byte_budget_exceeded"}
+        n, d = fit.shape
+        m, w, dc = cal.shape
+        if n < 32 or m < 19 or w < 4:
+            return None, {"status": "FALLBACK_INSUFFICIENT_HISTORY", "reason": "minimum_sample_contract_unmet"}
+        if d < 2 or dc != d or obs.shape != (w, d):
+            return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "dimension_mismatch_or_out_of_bounds"}
+        if d > MAX_SHADOW_DIM or n > MAX_SHADOW_FIT_ROWS or m > MAX_SHADOW_CAL_BLOCKS or w > MAX_SHADOW_WINDOW:
+            return None, {"status": "FALLBACK_BOUNDED_COST", "reason": "dimension_or_history_exceeds_tier2_limit"}
+        if not isinstance(edges, (list, tuple)) or len(edges) > MAX_SHADOW_EDGES:
+            return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "invalid_edges_container"}
+        clean_edges: list[tuple[int, int]] = []
+        seen_edges: set[tuple[int, int]] = set()
+        preds: dict[int, set[int]] = {i: set() for i in range(d)}
+        for edge in edges:
+            if (
+                not isinstance(edge, (list, tuple))
+                or len(edge) != 2
+                or type(edge[0]) is not int
+                or type(edge[1]) is not int
+            ):
+                return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "malformed_edge_entry"}
+            u, v = edge
+            if not (0 <= u < d and 0 <= v < d) or u == v or (u, v) in seen_edges:
+                return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "invalid_or_duplicate_edge"}
+            seen_edges.add((u, v))
+            clean_edges.append((u, v))
+            preds[v].add(u)
+        try:
+            tuple(TopologicalSorter(preds).static_order())
+        except CycleError:
+            return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "cyclic_dag_edges"}
+        if not (np.isfinite(fit).all() and np.isfinite(cal).all() and np.isfinite(obs).all()):
+            return None, {"status": "FALLBACK_NON_FINITE", "reason": "non_finite_telemetry"}
+        payload["scm"] = {
+            "fit": np.asarray(fit, dtype=np.float64),
+            "calibration": np.asarray(cal, dtype=np.float64),
+            "observed": np.asarray(obs, dtype=np.float64),
+            "edges": clean_edges,
+            "alpha": float(alpha),
+        }
+
+    if pag_inputs is not None:
+        if not isinstance(pag_inputs, dict):
+            return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "pag_inputs_not_dict"}
+        if set(pag_inputs.keys()) - _PAG_ALLOWED_KEYS:
+            return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "pag_unknown_keys"}
+        data = pag_inputs.get("data")
+        ok, why = _validate_numeric_array(data, np, expected_ndim=2, name="pag_data")
+        if not ok:
+            return None, {"status": "FALLBACK_INVALID_INPUT", "reason": why}
+        total_bytes += int(data.nbytes)
+        if total_bytes > MAX_SHADOW_BYTES:
+            return None, {"status": "FALLBACK_BOUNDED_COST", "reason": "byte_budget_exceeded"}
+        pn, pd = data.shape
+        if pn < 20 or pd < 2:
+            return None, {"status": "FALLBACK_INSUFFICIENT_HISTORY", "reason": "invalid_pag_matrix"}
+        if pd > MAX_SHADOW_DIM or pn > MAX_SHADOW_PAG_ROWS:
+            return None, {"status": "FALLBACK_BOUNDED_COST", "reason": "pag_exceeds_tier2_limit"}
+        variables = pag_inputs.get("variables")
+        clean_vars: tuple[str, ...] | None = None
+        if variables is not None:
+            if not isinstance(variables, (list, tuple)) or len(variables) != pd:
+                return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "variables_length_mismatch"}
+            if any(not isinstance(v, str) or not 1 <= len(v) <= 64 for v in variables) or len(set(variables)) != pd:
+                return None, {"status": "FALLBACK_INVALID_INPUT", "reason": "invalid_or_duplicate_variables"}
+            clean_vars = tuple(variables)
+        if not np.isfinite(data).all():
+            return None, {"status": "FALLBACK_NON_FINITE", "reason": "non_finite_pag_data"}
+        payload["pag"] = {
+            "data": np.asarray(data, dtype=np.float64),
+            "variables": clean_vars,
+        }
+
+    return payload, None
+
+
+def run_tier2_shadow_only(
+    *,
+    scm_inputs: dict[str, Any] | None = None,
+    pag_inputs: dict[str, Any] | None = None,
+    timeout_s: float = 2.0,
+    pool: Tier2ShadowPool | None = None,
+) -> dict[str, Any]:
+    """Run validated, bounded, killable Tier 2 shadow inference (never authoritative)."""
+    if type(timeout_s) not in (int, float) or not math.isfinite(timeout_s) or not 0.05 <= timeout_s <= 10.0:
+        raise ValueError("tier2_timeout_s must lie in [0.05, 10.0]")
+    payload, reject = _validate_shadow_payload(scm_inputs, pag_inputs)
+    if reject is not None:
+        return {**reject, "authoritative": False, "overrode_tier1": False}
+    active_pool = _get_default_pool() if pool is None else pool
+    return active_pool.run(payload, timeout_s=float(timeout_s))
+
 
 def evaluate_tiered_investigation(
     records: Sequence[OperationalEvidenceRecord],
     *,
     now: datetime | None = None,
+    tenant_id: str | None = None,
     enable_tier2_shadow: bool = False,
     scm_inputs: dict[str, Any] | None = None,
     pag_inputs: dict[str, Any] | None = None,
     tier2_timeout_s: float = 2.0,
     tier3_request: Tier3Kind | None = None,
     tier3_contracts_verified: dict[str, bool] | None = None,
+    tier3_attestation: dict[str, str] | None = None,
+    _pool: Tier2ShadowPool | None = None,
 ) -> dict[str, Any]:
     """Run Tier 1 synchronously, optional bounded Tier 2 shadow, and explicit Tier 3 gates."""
     if type(enable_tier2_shadow) is not bool:
         raise ValueError("enable_tier2_shadow must be boolean")
     if type(tier2_timeout_s) not in (int, float) or not math.isfinite(tier2_timeout_s) or not 0.05 <= tier2_timeout_s <= 10.0:
         raise ValueError("tier2_timeout_s must lie in [0.05, 10.0]")
+    if tenant_id is not None:
+        if not isinstance(tenant_id, str) or not 1 <= len(tenant_id) <= 64:
+            raise ValueError("invalid tenant_id")
+        for rec in records:
+            rec_tenant = rec.metadata.get("tenant_id") if isinstance(rec.metadata, dict) else None
+            if rec_tenant is not None and rec_tenant != tenant_id:
+                raise ValueError("cross-tenant evidence record rejected")
 
     t0 = time.perf_counter()
     tier1_report: InvestigationReport = analyze_operational_evidence(records, now=now)
@@ -76,114 +549,21 @@ def evaluate_tiered_investigation(
     }
 
     if enable_tier2_shadow:
-        result["tier2_shadow"] = _run_tier2_shadow(
+        result["tier2_shadow"] = run_tier2_shadow_only(
             scm_inputs=scm_inputs,
             pag_inputs=pag_inputs,
             timeout_s=float(tier2_timeout_s),
+            pool=_pool,
         )
 
     if tier3_request is not None:
-        result["tier3_research"] = _check_tier3_gate(tier3_request, tier3_contracts_verified or {})
+        result["tier3_research"] = _check_tier3_gate(
+            tier3_request,
+            tier3_contracts_verified or {},
+            tier3_attestation,
+        )
 
     return result
-
-
-def _run_tier2_shadow(
-    *,
-    scm_inputs: dict[str, Any] | None,
-    pag_inputs: dict[str, Any] | None,
-    timeout_s: float,
-) -> dict[str, Any]:
-    import numpy as np
-
-    if scm_inputs is None and pag_inputs is None:
-        return {
-            "status": "FALLBACK_NO_CONTINUOUS_TELEMETRY",
-            "reason": "live_ops_snapshots_lack_history_matrices",
-            "authoritative": False,
-            "overrode_tier1": False,
-        }
-
-    def _compute() -> dict[str, Any]:
-        payload: dict[str, Any] = {"authoritative": False, "overrode_tier1": False}
-        if scm_inputs is not None:
-            from backend.investigator.scm_solver import localize_scm, summarize_scm_diagnostics
-
-            if not isinstance(scm_inputs, dict):
-                return {**payload, "status": "FALLBACK_INVALID_INPUT", "reason": "scm_inputs_not_dict"}
-            fit = scm_inputs.get("fit")
-            cal = scm_inputs.get("calibration")
-            obs = scm_inputs.get("observed")
-            edges = scm_inputs.get("edges")
-            alpha = scm_inputs.get("alpha", 0.025)
-            if (
-                not isinstance(fit, np.ndarray)
-                or not isinstance(cal, np.ndarray)
-                or not isinstance(obs, np.ndarray)
-                or type(alpha) not in (int, float)
-                or not math.isfinite(alpha)
-                or not 0.001 <= alpha <= 0.25
-                or edges is None
-            ):
-                return {**payload, "status": "FALLBACK_INVALID_INPUT", "reason": "invalid_scm_contract"}
-            if fit.ndim != 2 or cal.ndim != 3 or obs.ndim != 2 or fit.shape[0] < 32 or cal.shape[0] < 19 or obs.shape[0] < 4:
-                return {**payload, "status": "FALLBACK_INSUFFICIENT_HISTORY", "reason": "minimum_sample_contract_unmet"}
-            if fit.shape[1] > 16:
-                return {**payload, "status": "FALLBACK_BOUNDED_COST", "reason": "dimension_exceeds_tier2_limit"}
-            if not (np.isfinite(fit).all() and np.isfinite(cal).all() and np.isfinite(obs).all()):
-                return {**payload, "status": "FALLBACK_NON_FINITE", "reason": "non_finite_telemetry"}
-            res = localize_scm(
-                fit, cal, obs, edges,
-                mode="bma_student_t", alpha=float(alpha), suppress_confounded_roots=True,
-            )
-            payload["scm_shadow"] = summarize_scm_diagnostics(res)
-            payload["status"] = "SHADOW_COMPLETE"
-
-        if pag_inputs is not None:
-            from backend.investigator.latent_discovery import discover_latent_pag
-
-            if not isinstance(pag_inputs, dict):
-                return {**payload, "status": "FALLBACK_INVALID_INPUT", "reason": "pag_inputs_not_dict"}
-            data = pag_inputs.get("data")
-            if not isinstance(data, np.ndarray) or data.ndim != 2 or data.shape[0] < 20 or not 2 <= data.shape[1] <= 16:
-                return {**payload, "status": "FALLBACK_INSUFFICIENT_HISTORY", "reason": "invalid_pag_matrix"}
-            if not np.isfinite(data).all():
-                return {**payload, "status": "FALLBACK_NON_FINITE", "reason": "non_finite_pag_data"}
-            pag = discover_latent_pag(data, variables=pag_inputs.get("variables"))
-            payload["pag_shadow"] = {
-                "ambiguity_status": pag.ambiguity_status,
-                "bidirected_latent_edges": [list(e) for e in pag.bidirected_latent_edges],
-                "directed_edges": [list(e) for e in pag.directed_edges],
-            }
-            payload["status"] = "SHADOW_COMPLETE"
-        return payload
-
-    t0 = time.perf_counter()
-    # One worker, strictly bounded wall-clock wait; never blocks Tier 1 return.
-    pool = ThreadPoolExecutor(max_workers=1)
-    try:
-        fut = pool.submit(_compute)
-        out = fut.result(timeout=timeout_s)
-        out["latency_ms"] = round((time.perf_counter() - t0) * 1000.0, 3)
-        return out
-    except FutureTimeout:
-        return {
-            "status": "FALLBACK_TIMEOUT",
-            "reason": f"exceeded_{timeout_s}s_bound",
-            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
-            "authoritative": False,
-            "overrode_tier1": False,
-        }
-    except (ValueError, TypeError, KeyError, np.linalg.LinAlgError, FloatingPointError) as exc:
-        return {
-            "status": "FALLBACK_ERROR",
-            "reason": type(exc).__name__,
-            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
-            "authoritative": False,
-            "overrode_tier1": False,
-        }
-    finally:
-        pool.shutdown(wait=False, cancel_futures=True)
 
 
 _TIER3_REQUIRED_CONTRACTS: dict[Tier3Kind, tuple[str, ...]] = {
@@ -211,10 +591,14 @@ _TIER3_REQUIRED_CONTRACTS: dict[Tier3Kind, tuple[str, ...]] = {
 }
 
 
-def _check_tier3_gate(kind: Tier3Kind, verified: dict[str, bool]) -> dict[str, Any]:
+def _check_tier3_gate(
+    kind: Tier3Kind,
+    verified: dict[str, bool],
+    attestation: dict[str, str] | None,
+) -> dict[str, Any]:
     required = _TIER3_REQUIRED_CONTRACTS.get(kind)
     if required is None:
-        return {"status": "BLOCKED_UNKNOWN_TIER3_KIND", "authoritative": False}
+        return {"status": "BLOCKED_UNKNOWN_TIER3_KIND", "authoritative": False, "promotion_eligible": False}
     missing = [key for key in required if verified.get(key) is not True]
     if missing:
         return {
@@ -222,12 +606,30 @@ def _check_tier3_gate(kind: Tier3Kind, verified: dict[str, bool]) -> dict[str, A
             "kind": kind,
             "missing_contracts": missing,
             "authoritative": False,
+            "promotion_eligible": False,
+        }
+    # Require explicit grounded attestation metadata; bare caller booleans never suffice.
+    if (
+        not isinstance(attestation, dict)
+        or not isinstance(attestation.get("verifier_id"), str)
+        or not 1 <= len(attestation["verifier_id"].strip()) <= 128
+        or not isinstance(attestation.get("evidence_sha256"), str)
+        or _SHA256_HEX_RE.fullmatch(attestation["evidence_sha256"]) is None
+    ):
+        return {
+            "status": "BLOCKED_UNVERIFIED_ATTESTATION",
+            "kind": kind,
+            "missing_contracts": [],
+            "authoritative": False,
+            "promotion_eligible": False,
         }
     # Even when contracts are attested, live production promotion remains gated off.
     return {
         "status": "ELIGIBLE_FOR_OFFLINE_RESEARCH_ONLY",
         "kind": kind,
         "missing_contracts": [],
+        "verifier_id": attestation["verifier_id"].strip(),
+        "evidence_sha256": attestation["evidence_sha256"],
         "authoritative": False,
         "promotion_eligible": False,
     }

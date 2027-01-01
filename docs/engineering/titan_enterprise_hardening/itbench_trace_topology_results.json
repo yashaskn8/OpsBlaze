@@ -1,0 +1,94 @@
+{
+  "dataset": "ibm-research/ITBench-Lite (EXPOSED DIAGNOSTIC - NOT FRESH HOLDOUT)",
+  "exposure_status": "EXPOSED",
+  "commit_sha": "d0916b08ba421ce5e672e9ad68aa947d938dfef0",
+  "streaming_summary_cache_bytes": 94201,
+  "total_streamed_mb": 350.02,
+  "raw_tsv_disk_bytes": 0,
+  "avg_reconstructed_edges_per_scenario": 17.14,
+  "anti_leakage": "Chaos CRDs excluded; ground_truth read strictly by scorer; bounded 20MB/scenario stream.",
+  "causal_certifications_issued": 0,
+  "strict_match": {
+    "raw_alert_frequency": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 0.0,
+      "top1_rate_all": 0.0,
+      "top1_rate_with_alerts": 0.0,
+      "top3_expected": 2.5,
+      "top3_rate_all": 0.0806,
+      "top5_expected": 9.5,
+      "top5_rate_all": 0.3065,
+      "mrr_all": 0.0829
+    },
+    "loso_onset_tfidf": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 4.0,
+      "top1_rate_all": 0.129,
+      "top1_rate_with_alerts": 0.1333,
+      "top3_expected": 5.0,
+      "top3_rate_all": 0.1613,
+      "top5_expected": 10.0,
+      "top5_rate_all": 0.3226,
+      "mrr_all": 0.181
+    },
+    "trace_topology_causal": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 3.0,
+      "top1_rate_all": 0.0968,
+      "top1_rate_with_alerts": 0.1,
+      "top3_expected": 4.0,
+      "top3_rate_all": 0.129,
+      "top5_expected": 8.0,
+      "top5_rate_all": 0.2581,
+      "mrr_all": 0.1537
+    }
+  },
+  "service_level_match": {
+    "raw_alert_frequency": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 0.0,
+      "top1_rate_all": 0.0,
+      "top1_rate_with_alerts": 0.0,
+      "top3_expected": 5.0,
+      "top3_rate_all": 0.1613,
+      "top5_expected": 19.5,
+      "top5_rate_all": 0.629,
+      "mrr_all": 0.1658
+    },
+    "loso_onset_tfidf": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 11.0,
+      "top1_rate_all": 0.3548,
+      "top1_rate_with_alerts": 0.3667,
+      "top3_expected": 15.0,
+      "top3_rate_all": 0.4839,
+      "top5_expected": 20.0,
+      "top5_rate_all": 0.6452,
+      "mrr_all": 0.4544
+    },
+    "trace_topology_causal": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 11.0,
+      "top1_rate_all": 0.3548,
+      "top1_rate_with_alerts": 0.3667,
+      "top3_expected": 14.0,
+      "top3_rate_all": 0.4516,
+      "top5_expected": 18.0,
+      "top5_rate_all": 0.5806,
+      "mrr_all": 0.4373
+    }
+  },
+  "runtime_s": 80.04
+}

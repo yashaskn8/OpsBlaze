@@ -125,25 +125,37 @@ def test_tiered_runtime_tier2_shadow_scm_and_pag_run_bounded():
     assert res["auto_execute"] is False
 
 
-def test_tiered_runtime_tier2_timeout_falls_back(monkeypatch):
+def _slow_shadow_worker(conn: Any) -> None:
     import time
 
-    from backend.investigator import scm_solver
+    while True:
+        try:
+            msg = conn.recv()
+        except (EOFError, OSError):
+            break
+        if msg is None:
+            break
+        time.sleep(2.0)
 
-    def _slow(*args, **kwargs):
-        time.sleep(0.25)
-        raise RuntimeError("should have timed out")
 
-    monkeypatch.setattr(scm_solver, "localize_scm", _slow)
-    res = evaluate_tiered_investigation(
-        [_sample_record("e1", "api")],
-        now=datetime(2027, 1, 1, 0, 0, 10, tzinfo=UTC),
-        enable_tier2_shadow=True,
-        scm_inputs=_synth_scm_inputs(),
-        tier2_timeout_s=0.05,
-    )
-    assert res["tier2_shadow"]["status"] == "FALLBACK_TIMEOUT"
-    assert res["tier2_shadow"]["overrode_tier1"] is False
+def test_tiered_runtime_tier2_timeout_falls_back():
+    from backend.investigator.tiered_runtime import Tier2ShadowPool
+
+    pool = Tier2ShadowPool(max_workers=1, worker_target=_slow_shadow_worker)
+    try:
+        res = evaluate_tiered_investigation(
+            [_sample_record("e1", "api")],
+            now=datetime(2027, 1, 1, 0, 0, 10, tzinfo=UTC),
+            enable_tier2_shadow=True,
+            scm_inputs=_synth_scm_inputs(),
+            tier2_timeout_s=0.05,
+            _pool=pool,
+        )
+        assert res["tier2_shadow"]["status"] == "FALLBACK_TIMEOUT"
+        assert res["tier2_shadow"]["overrode_tier1"] is False
+        assert pool.stats()["alive_workers"] == 0
+    finally:
+        pool.shutdown()
 
 
 def test_tiered_runtime_tier3_blocks_missing_contracts_and_never_promotes():
@@ -152,6 +164,17 @@ def test_tiered_runtime_tier3_blocks_missing_contracts_and_never_promotes():
     assert "stationary_linear_gaussian" in blocked["tier3_research"]["missing_contracts"]
     assert blocked["promotion_eligible"] is False
 
+    bare = evaluate_tiered_investigation(
+        [],
+        tier3_request="hardware_forecast",
+        tier3_contracts_verified={
+            "untouched_chronological_holdout": True,
+            "precursor_signal_qualified": True,
+        },
+    )
+    assert bare["tier3_research"]["status"] == "BLOCKED_UNVERIFIED_ATTESTATION"
+    assert bare["promotion_eligible"] is False
+
     attested = evaluate_tiered_investigation(
         [],
         tier3_request="hardware_forecast",
@@ -159,6 +182,7 @@ def test_tiered_runtime_tier3_blocks_missing_contracts_and_never_promotes():
             "untouched_chronological_holdout": True,
             "precursor_signal_qualified": True,
         },
+        tier3_attestation={"verifier_id": "offline-auditor", "evidence_sha256": "b" * 64},
     )
     assert attested["tier3_research"]["status"] == "ELIGIBLE_FOR_OFFLINE_RESEARCH_ONLY"
     assert attested["tier3_research"]["promotion_eligible"] is False

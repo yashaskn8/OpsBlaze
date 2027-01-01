@@ -9,7 +9,7 @@ from sqlalchemy import case, func, select, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.events import notify_ui_event
+from backend.events import UI_EVENT_NOTIFY_CHANNEL, notify_ui_event
 from backend.lifecycle import ACTIVE_STATES
 from backend.models import (
     AdmissionUsage,
@@ -41,6 +41,59 @@ def request_fingerprint(payload: IncidentCreate) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
+_PG_ADMIT_INCIDENT_SQL = text("""
+WITH slot AS (
+    INSERT INTO admission_usage (tenant_id, window_start, accepted)
+    VALUES (:tenant_id, :window_start, 1)
+    ON CONFLICT (tenant_id, window_start) DO UPDATE
+        SET accepted = admission_usage.accepted + 1
+        WHERE admission_usage.accepted < :limit
+    RETURNING 1
+),
+ins_inc AS (
+    INSERT INTO incident (
+        id, tenant_id, client_key, request_sha256, target_id,
+        created_by, status_projection, status_version, probe_used
+    )
+    SELECT
+        :id, :tenant_id, :client_key, :request_sha256, :target_id,
+        :created_by, 'DISPATCH_PENDING', 1, 0
+    FROM slot
+    RETURNING
+        id, tenant_id, client_key, request_sha256, target_id, created_by,
+        status_projection, status_version, created_at, probe_used,
+        projector_lock_marker, phase_entered_at, operator_handoff_reason
+)
+SELECT * FROM ins_inc
+""")
+
+_PG_ADMIT_CHILDREN_SQL = text("""
+WITH ins_pa AS (
+    INSERT INTO policy_assignment (tenant_id, incident_id, policy_id, bundle_id, rollout_id, source)
+    VALUES (:tenant_id, :incident_id, :policy_id, NULL, NULL, 'PINNED_INCUMBENT')
+    RETURNING 1
+),
+ins_ob AS (
+    INSERT INTO outbox (incident_id, kind)
+    VALUES (:incident_id, 'START_WORKFLOW')
+    RETURNING 1
+),
+ins_ui AS (
+    INSERT INTO ui_event (tenant_id, incident_id, kind, projection_version)
+    VALUES (:tenant_id, :incident_id, 'ADMITTED', 1)
+    RETURNING 1
+),
+ntf AS (
+    SELECT pg_notify(:channel, :payload)
+)
+SELECT
+    (SELECT count(*) FROM ins_pa),
+    (SELECT count(*) FROM ins_ob),
+    (SELECT count(*) FROM ins_ui),
+    (SELECT 1 FROM ntf)
+""")
+
+
 async def admit_incident(
     session: AsyncSession, tenant_id: str, client_key: str, payload: IncidentCreate,
     created_by: str | None = None,
@@ -65,7 +118,8 @@ async def admit_incident(
             async with session.begin():
                 # Serialize global admission-capacity reads across PostgreSQL
                 # processes. No lock is held over network or workflow calls.
-                if session.bind.dialect.name == "postgresql":
+                is_pg = session.bind.dialect.name == "postgresql"
+                if is_pg:
                     await session.execute(text("SELECT pg_advisory_xact_lock(817263)"))
                 tenant_limit = settings.max_active_incidents_per_tenant
                 global_limit = settings.max_active_incidents_global
@@ -104,30 +158,71 @@ async def admit_incident(
                 if (tenant_count or 0) >= tenant_limit:
                     record_incident_admitted("rate_limited")
                     raise RateLimited("tenant active-incident capacity exhausted")
-                await reserve_admission_slot(
-                    session, tenant_id, limit=settings.admission_limit_per_minute,
-                )
-                session.add(incident)
-                session.add(
-                    PolicyAssignment(
-                        tenant_id=tenant_id,
-                        incident_id=incident.id,
-                        policy_id=INCUMBENT_POLICY_ID,
-                        bundle_id=None,
-                        rollout_id=None,
-                        source="PINNED_INCUMBENT",
+                if is_pg and stage_admission is None:
+                    # Collapse quota upsert + incident insert + child rows + NOTIFY
+                    # into two FK-safe Core statements to shrink lock hold time and
+                    # eliminate ORM unit-of-work flush overhead under concurrency.
+                    limit = settings.admission_limit_per_minute
+                    if limit < 1:
+                        raise ValueError("admission limit must be positive")
+                    now_win = datetime.now(UTC).replace(second=0, microsecond=0)
+                    row = (
+                        await session.execute(
+                            _PG_ADMIT_INCIDENT_SQL,
+                            {
+                                "id": incident.id,
+                                "tenant_id": tenant_id,
+                                "client_key": client_key,
+                                "request_sha256": fingerprint,
+                                "target_id": payload.target_id,
+                                "created_by": created_by,
+                                "window_start": now_win,
+                                "limit": limit,
+                            },
+                        )
+                    ).mappings().one_or_none()
+                    if row is None:
+                        record_incident_admitted("rate_limited")
+                        raise RateLimited("tenant admission limit reached")
+                    await session.execute(
+                        _PG_ADMIT_CHILDREN_SQL,
+                        {
+                            "tenant_id": tenant_id,
+                            "incident_id": incident.id,
+                            "policy_id": INCUMBENT_POLICY_ID,
+                            "channel": UI_EVENT_NOTIFY_CHANNEL,
+                            "payload": f"{tenant_id}:{incident.id}",
+                        },
                     )
-                )
-                session.add(OutboxEntry(incident_id=incident.id, kind="START_WORKFLOW"))
-                if stage_admission is not None:
-                    await session.flush()
-                    stage_admission(incident)
-                session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="ADMITTED", projection_version=1))
-                await notify_ui_event(session, tenant_id, incident.id)
-                span_ids = recorded_span_ids(span)
-                if span_ids is not None:
-                    await session.flush()
-                    await store_trace_ref(session, tenant_id, incident.id, "incident", incident.id, span_ids)
+                    span_ids = recorded_span_ids(span)
+                    if span_ids is not None:
+                        await store_trace_ref(session, tenant_id, incident.id, "incident", incident.id, span_ids)
+                    incident = Incident(**dict(row))
+                else:
+                    await reserve_admission_slot(
+                        session, tenant_id, limit=settings.admission_limit_per_minute,
+                    )
+                    session.add(incident)
+                    session.add(
+                        PolicyAssignment(
+                            tenant_id=tenant_id,
+                            incident_id=incident.id,
+                            policy_id=INCUMBENT_POLICY_ID,
+                            bundle_id=None,
+                            rollout_id=None,
+                            source="PINNED_INCUMBENT",
+                        )
+                    )
+                    session.add(OutboxEntry(incident_id=incident.id, kind="START_WORKFLOW"))
+                    if stage_admission is not None:
+                        await session.flush()
+                        stage_admission(incident)
+                    session.add(UIEvent(tenant_id=tenant_id, incident_id=incident.id, kind="ADMITTED", projection_version=1))
+                    await notify_ui_event(session, tenant_id, incident.id)
+                    span_ids = recorded_span_ids(span)
+                    if span_ids is not None:
+                        await session.flush()
+                        await store_trace_ref(session, tenant_id, incident.id, "incident", incident.id, span_ids)
         record_incident_admitted("admitted")
         return incident
     except IntegrityError:

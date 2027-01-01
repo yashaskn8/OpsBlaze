@@ -1304,18 +1304,23 @@ def build_runtime_enrichment_summary(
     scm_inputs: dict[str, Any] | None = None,
     scm_mode: Literal["off", "bma_conformal", "bma_student_t"] = "off",
     confidence_calibrator: Any = None,
+    enable_tier2_shadow: bool = False,
+    tier2_timeout_s: float = 2.0,
 ) -> dict[str, Any]:
     """Opt-in, feature-gated Genesis X/XI runtime envelope (non-executing, fail-closed).
 
-    Default `enable_g10_enrichment=False` and `scm_mode="off"` keep incumbent runtime paths
-    completely unchanged. When opted in, attaches common-cause geometry, optional Student-t
-    BMA Woodbury-GLS SCM diagnostics (with confounded-root suppression), leaf-first recovery
-    plan digest (`auto_execute=False`), and fail-closed confidence status without ever
-    promoting models or dispatching mutations.
+    Default `enable_g10_enrichment=False`, `scm_mode="off"`, and `enable_tier2_shadow=False`
+    keep incumbent runtime paths completely unchanged. When opted in, attaches common-cause
+    geometry, optional Student-t BMA Woodbury-GLS SCM diagnostics (with confounded-root
+    suppression), optional isolated Tier 2 shadow diagnostics (never authoritative), leaf-first
+    recovery plan digest (`auto_execute=False`), and fail-closed confidence status without
+    ever promoting models or dispatching mutations.
     """
     if scm_mode not in ("off", "bma_conformal", "bma_student_t"):
         raise ValueError(f"unsupported scm_mode: {scm_mode}")
-    if not enable_g10_enrichment and scm_mode == "off":
+    if type(enable_tier2_shadow) is not bool:
+        raise ValueError("enable_tier2_shadow must be boolean")
+    if not enable_g10_enrichment and scm_mode == "off" and not enable_tier2_shadow:
         return {"enabled": False, "auto_execute": False, "promotion_eligible": False}
     from backend.investigator.calibration import safe_calibrated_confidence
     from backend.investigator.latent_discovery import classify_common_cause_structure
@@ -1382,4 +1387,11 @@ def build_runtime_enrichment_summary(
             "recovery_step_order": [s.target_service for s in plan.steps],
             "calibrated_confidence": conf,
         })
+    if enable_tier2_shadow:
+        from backend.investigator.tiered_runtime import run_tier2_shadow_only
+
+        out["tier2_shadow"] = run_tier2_shadow_only(
+            scm_inputs=scm_inputs,
+            timeout_s=tier2_timeout_s,
+        )
     return out

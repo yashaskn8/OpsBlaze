@@ -1,0 +1,173 @@
+{
+  "dataset": "IntelligentDDS/Nezha rca_data (FSE'23, MIT)",
+  "prior_exposure": "NONE (fresh untouched external enterprise microservice benchmark)",
+  "modalities_used": [
+    "metric/*.csv",
+    "dependency.csv (Online Boutique only)"
+  ],
+  "modalities_omitted_size": [
+    "trace/*.csv (734 MB)",
+    "log/*.csv (2.19 GB)"
+  ],
+  "causal_certifications_issued": 0,
+  "runtime_s": 6.9,
+  "total_incidents": 101,
+  "overall": {
+    "raw_max_z": {
+      "n": 101,
+      "top1": 15.03,
+      "top1_rate": 0.1488,
+      "top3": 32.58,
+      "top3_rate": 0.3225,
+      "top5": 49.71,
+      "top5_rate": 0.4922,
+      "mrr": 0.294,
+      "by_fault_type_top1": {
+        "cpu_consumed": "1.00/10 (10.0%)",
+        "cpu_contention": "9.34/23 (40.6%)",
+        "exception": "0.93/20 (4.7%)",
+        "network_delay": "2.64/30 (8.8%)",
+        "return": "1.11/18 (6.2%)"
+      }
+    },
+    "mean_top3_z": {
+      "n": 101,
+      "top1": 18.51,
+      "top1_rate": 0.1833,
+      "top3": 34.53,
+      "top3_rate": 0.3419,
+      "top5": 47.55,
+      "top5_rate": 0.4708,
+      "mrr": 0.3127,
+      "by_fault_type_top1": {
+        "cpu_consumed": "1.00/10 (10.0%)",
+        "cpu_contention": "10.51/23 (45.7%)",
+        "exception": "1.00/20 (5.0%)",
+        "network_delay": "4.00/30 (13.3%)",
+        "return": "2.00/18 (11.1%)"
+      }
+    },
+    "topology_suppressed_z": {
+      "n": 101,
+      "top1": 17.03,
+      "top1_rate": 0.1686,
+      "top3": 31.1,
+      "top3_rate": 0.3079,
+      "top5": 41.83,
+      "top5_rate": 0.4142,
+      "mrr": 0.2875,
+      "by_fault_type_top1": {
+        "cpu_consumed": "1.00/10 (10.0%)",
+        "cpu_contention": "9.03/23 (39.3%)",
+        "exception": "1.00/20 (5.0%)",
+        "network_delay": "4.00/30 (13.3%)",
+        "return": "2.00/18 (11.1%)"
+      }
+    }
+  },
+  "by_system": {
+    "online_boutique": {
+      "raw_max_z": {
+        "n": 56,
+        "top1": 13.68,
+        "top1_rate": 0.2443,
+        "top3": 28.55,
+        "top3_rate": 0.5098,
+        "top5": 41.0,
+        "top5_rate": 0.7321,
+        "mrr": 0.4539,
+        "by_fault_type_top1": {
+          "cpu_consumed": "1.00/10 (10.0%)",
+          "cpu_contention": "8.35/16 (52.2%)",
+          "exception": "0.83/7 (11.9%)",
+          "network_delay": "2.50/16 (15.6%)",
+          "return": "1.00/7 (14.3%)"
+        }
+      },
+      "mean_top3_z": {
+        "n": 56,
+        "top1": 17.31,
+        "top1_rate": 0.3091,
+        "top3": 30.43,
+        "top3_rate": 0.5434,
+        "top5": 41.71,
+        "top5_rate": 0.7449,
+        "mrr": 0.4889,
+        "by_fault_type_top1": {
+          "cpu_consumed": "1.00/10 (10.0%)",
+          "cpu_contention": "9.81/16 (61.3%)",
+          "exception": "1.00/7 (14.3%)",
+          "network_delay": "4.00/16 (25.0%)",
+          "return": "1.50/7 (21.4%)"
+        }
+      },
+      "topology_suppressed_z": {
+        "n": 56,
+        "top1": 15.83,
+        "top1_rate": 0.2827,
+        "top3": 27.0,
+        "top3_rate": 0.4821,
+        "top5": 36.0,
+        "top5_rate": 0.6429,
+        "mrr": 0.4434,
+        "by_fault_type_top1": {
+          "cpu_consumed": "1.00/10 (10.0%)",
+          "cpu_contention": "8.33/16 (52.1%)",
+          "exception": "1.00/7 (14.3%)",
+          "network_delay": "4.00/16 (25.0%)",
+          "return": "1.50/7 (21.4%)"
+        }
+      }
+    },
+    "trainticket": {
+      "raw_max_z": {
+        "n": 45,
+        "top1": 1.34,
+        "top1_rate": 0.0298,
+        "top3": 4.03,
+        "top3_rate": 0.0895,
+        "top5": 8.71,
+        "top5_rate": 0.1936,
+        "mrr": 0.0951,
+        "by_fault_type_top1": {
+          "cpu_contention": "0.99/7 (14.1%)",
+          "exception": "0.10/13 (0.8%)",
+          "network_delay": "0.14/14 (1.0%)",
+          "return": "0.11/11 (1.0%)"
+        }
+      },
+      "mean_top3_z": {
+        "n": 45,
+        "top1": 1.2,
+        "top1_rate": 0.0267,
+        "top3": 4.1,
+        "top3_rate": 0.0911,
+        "top5": 5.83,
+        "top5_rate": 0.1296,
+        "mrr": 0.0934,
+        "by_fault_type_top1": {
+          "cpu_contention": "0.70/7 (10.0%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "0.50/11 (4.5%)"
+        }
+      },
+      "topology_suppressed_z": {
+        "n": 45,
+        "top1": 1.2,
+        "top1_rate": 0.0267,
+        "top3": 4.1,
+        "top3_rate": 0.0911,
+        "top5": 5.83,
+        "top5_rate": 0.1296,
+        "mrr": 0.0934,
+        "by_fault_type_top1": {
+          "cpu_contention": "0.70/7 (10.0%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "0.50/11 (4.5%)"
+        }
+      }
+    }
+  }
+}
