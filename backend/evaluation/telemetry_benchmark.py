@@ -119,10 +119,14 @@ def service_scores(series, *, onset, window=60, horizon=30, floor=1e-6):
     for name, values in series.items():
         baseline = values[onset - window:onset]
         center = median(baseline)
+        if not finite(center):
+            raise MetricScoreOverflow("nonfinite ranking center")
         scale = max(1.4826 * median(abs(v - center) for v in baseline), floor)
+        if not finite(scale):
+            raise MetricScoreOverflow("nonfinite ranking scale")
         score = max(abs(v - center) / scale for v in values[onset:onset + horizon])
         if not finite(score):
-            raise ValueError("nonfinite ranking score")
+            raise MetricScoreOverflow("nonfinite ranking score")
         scores[name] = score
     return scores
 

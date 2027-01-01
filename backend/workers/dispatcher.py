@@ -212,7 +212,12 @@ async def dispatch_batch(
                 async with sem:
                     await _deliver_and_ack(client, sessions, intent)
 
-            await asyncio.gather(*(_bounded_deliver(intent) for intent in intents))
+            # A locally cancelled item remains leased for retry. Structured
+            # concurrency drains the rest of the claimed batch before the
+            # caller returns; cancelling the caller still cancels/joins all.
+            async with asyncio.TaskGroup() as tasks:
+                for intent in intents:
+                    tasks.create_task(_bounded_deliver(intent))
         else:
             delivered: list[Claim] = []
 
@@ -244,7 +249,13 @@ async def dispatch_batch(
                             entry_id, type(exc).__name__,
                         )
 
-            await asyncio.gather(*(_deliver_only(intent) for intent in intents))
+            # An independently cancelled RPC is not a batch-wide shutdown:
+            # retain that lease, join surviving deliveries, acknowledge only
+            # those that actually completed. Never let sibling work escape
+            # the batch/worker lifetime.
+            async with asyncio.TaskGroup() as tasks:
+                for intent in intents:
+                    tasks.create_task(_deliver_only(intent))
             if delivered:
                 try:
                     async with asyncio.timeout(TEMPORAL_ITEM_TIMEOUT_SECONDS):

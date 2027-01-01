@@ -74,9 +74,12 @@ class RequestBodyLimit:
             return
         self._active_body_reads += 1
         try:
-            body = await self._read_body(scope, receive, send, declared, invalid, too_large)
+            body, rejection = await self._read_body(receive, declared, invalid, too_large)
         finally:
             self._active_body_reads -= 1
+        if rejection is not None:
+            await rejection(scope, receive, send)
+            return
         if body is None:
             return
 
@@ -92,36 +95,39 @@ class RequestBodyLimit:
         await self.app(scope, bounded_receive, send)
 
     async def _read_body(
-        self, scope: Scope, receive: Receive, send: Send, declared: int | None,
+        self, receive: Receive, declared: int | None,
         invalid: JSONResponse, too_large: JSONResponse,
-    ) -> bytes | None:
+    ) -> tuple[bytes | None, JSONResponse | None]:
+        # Deadline and reservation bound only intake. A slow ASGI send of a
+        # rejection must neither consume a read slot nor time out as a second
+        # response after the first response headers have already been sent.
         body = bytearray()
         try:
             async with asyncio.timeout(BODY_TIMEOUT_SECONDS):
                 for _ in range(MAX_BODY_FRAMES):
                     message = await receive()
-                    if message["type"] == "http.disconnect":
-                        return None
-                    if message["type"] != "http.request":
-                        await invalid(scope, receive, send)
-                        return None
+                    if message.get("type") == "http.disconnect":
+                        return None, None
+                    if message.get("type") != "http.request":
+                        return None, invalid
                     chunk = message.get("body", b"")
+                    more_body = message.get("more_body", False)
+                    if not isinstance(chunk, bytes) or type(more_body) is not bool:
+                        return None, invalid
                     if len(body) + len(chunk) > MAX_REQUEST_BYTES:
-                        await too_large(scope, receive, send)
-                        return None
+                        return None, too_large
                     body.extend(chunk)
                     if declared is not None and len(body) > declared:
-                        await invalid(scope, receive, send)
-                        return None
-                    if not message.get("more_body", False):
+                        return None, invalid
+                    if not more_body:
                         break
                 else:
-                    await invalid(scope, receive, send)
-                    return None
+                    return None, invalid
         except TimeoutError:
-            await JSONResponse({"detail": "Request body deadline exceeded", "code": "BODY_TIMEOUT"}, 408)(scope, receive, send)
-            return None
+            return None, JSONResponse(
+                {"detail": "Request body deadline exceeded", "code": "BODY_TIMEOUT"},
+                408,
+            )
         if declared is not None and len(body) != declared:
-            await invalid(scope, receive, send)
-            return None
-        return bytes(body)
+            return None, invalid
+        return bytes(body), None

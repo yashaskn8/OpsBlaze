@@ -1,11 +1,16 @@
 import itertools
+import json
+import math
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, Response
-from fastapi.responses import PlainTextResponse, StreamingResponse
+from fastapi.encoders import jsonable_encoder
+from fastapi.exception_handlers import request_validation_exception_handler
+from fastapi.exceptions import RequestValidationError
+from fastapi.responses import JSONResponse, PlainTextResponse, StreamingResponse
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -90,6 +95,57 @@ async def _apply_security_headers(request: Request, call_next) -> Response:
 @app.exception_handler(500)
 async def _server_error(request: Request, _error: Exception) -> Response:
     return _secure_response(request, PlainTextResponse("Internal Server Error", status_code=500))
+
+
+class _EscapedValidationResponse(JSONResponse):
+    """Keep exceptional validation diagnostics valid JSON/UTF-8."""
+
+    def render(self, content) -> bytes:
+        # An invalid Unicode scalar in a client input must not make the
+        # diagnostic's UTF-8 encoding fail. JSON escapes retain its position.
+        return json.dumps(
+            content, ensure_ascii=True, allow_nan=False, separators=(",", ":"),
+        ).encode("utf-8")
+
+
+def _diagnostic_float(value: float) -> float | str:
+    if math.isfinite(value):
+        return value
+    if math.isnan(value):
+        return "NaN"
+    return "Infinity" if value > 0 else "-Infinity"
+
+
+@app.exception_handler(RequestValidationError)
+async def _request_validation_error(
+    request: Request, error: RequestValidationError,
+) -> Response:
+    # Normal finite errors retain exactly the framework's existing 422 body.
+    # Python's permissive request JSON parser can produce nonfinite values
+    # and lone surrogates; the default response serializer cannot emit them.
+    try:
+        return await request_validation_exception_handler(request, error)
+    except (ValueError, TypeError, RecursionError, UnicodeError):
+        try:
+            detail = jsonable_encoder(
+                error.errors(), custom_encoder={float: _diagnostic_float},
+            )
+            return _EscapedValidationResponse({"detail": detail}, status_code=422)
+        except (ValueError, TypeError, RecursionError, UnicodeError):
+            # Unserializable diagnostic input is not an application failure.
+            # Preserve the validator's basic field information without echoing
+            # the problematic input or context.
+            detail = []
+            for item in error.errors():
+                detail.append({
+                    "type": str(item.get("type", "invalid_request")),
+                    "loc": [
+                        part for part in item.get("loc", ())
+                        if isinstance(part, (str, int))
+                    ],
+                    "msg": str(item.get("msg", "Invalid request")),
+                })
+            return _EscapedValidationResponse({"detail": detail}, status_code=422)
 
 
 def _secure_response(request: Request, response: Response) -> Response:

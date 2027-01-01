@@ -32,6 +32,8 @@ from typing import Any, Literal
 
 import numpy as np
 
+from backend.investigator.rank_statistics import average_ranks_1d
+
 SolverMode = Literal["bma_conformal", "bma_student_t", "bma_pip", "gls_hard"]
 
 
@@ -402,8 +404,8 @@ def _bma_node_score(
 
 
 def _spearman_corr(a: np.ndarray, b: np.ndarray) -> float:
-    ra = np.argsort(np.argsort(a)).astype(float)
-    rb = np.argsort(np.argsort(b)).astype(float)
+    ra = average_ranks_1d(a)
+    rb = average_ranks_1d(b)
     ra -= ra.mean()
     rb -= rb.mean()
     den = float(np.linalg.norm(ra) * np.linalg.norm(rb))
@@ -919,6 +921,8 @@ def localize_scm(
         raise ValueError("alpha must be in [0.001, 0.25]")
     if type(experimental_structure) is not bool:
         raise ValueError("experimental_structure must be boolean")
+    if mode not in ("bma_conformal", "bma_student_t", "bma_pip", "gls_hard"):
+        raise ValueError("unsupported SCM solver mode")
     if fitted is not None and fitted.experimental_structure != experimental_structure:
         raise ValueError("fitted model and experimental_structure option disagree")
 
@@ -1005,16 +1009,20 @@ def localize_scm(
     scm = fitted if fitted is not None else fit_scm_models(
         fit, edges, extended_bases=extended_bases, experimental_structure=experimental_structure,
     )
+    # An explicitly supplied normal-history model is valid only for the
+    # exact history, declared DAG, and basis configuration of this call.
+    # The legacy solver and partial-identification path share this contract.
+    if fitted is not None and (
+        scm.d != d
+        or set(scm.edges) != set(edges)
+        or scm.extended_bases != extended_bases
+        or not np.array_equal(scm.med, np.median(fit, axis=0))
+        or scm.history_digest != _history_digest(fit)
+    ):
+        raise ValueError("inconsistent fitted history or topology")
     if partial_identification:
         if mode != "bma_student_t" or not suppress_confounded_roots:
             raise ValueError("partial identification requires gated Student-t inference")
-        if (
-            scm.d != d
-            or set(scm.edges) != set(edges)
-            or not np.array_equal(scm.med, np.median(fit, axis=0))
-            or (fitted is not None and scm.history_digest != _history_digest(fit))
-        ):
-            raise ValueError("inconsistent fitted history or topology")
         # Legacy cache holds different statistics and cannot calibrate the new score.
         return _partial_identification(
             scm, fit, calibration, observed, alpha, isolation_windows,
@@ -1024,13 +1032,14 @@ def localize_scm(
         raise ValueError("isolation windows require partial identification")
     edge_set = set(scm.edges)
 
-    if cal_scores_cached is not None and cal_scores_cached.shape == (m, d):
-        cal_scores = cal_scores_cached
-    else:
-        cal_scores = np.zeros((m, d), dtype=float)
-        for k in range(m):
-            sc_k, _ = score_scm_block(scm, calibration[k], mode=mode)
-            cal_scores[k] = sc_k
+    # The legacy ndarray API has no binding to calibration bytes, fitted
+    # history/topology, or score mode. Keep accepting this argument for
+    # compatibility, but never treat anonymous scores as calibration evidence.
+    # Recompute even a same-shape, apparently finite cache.
+    cal_scores = np.zeros((m, d), dtype=float)
+    for k in range(m):
+        sc_k, _ = score_scm_block(scm, calibration[k], mode=mode)
+        cal_scores[k] = sc_k
     obs_scores, resid_obs = score_scm_block(scm, observed, mode=mode)
 
     cal_med = np.median(cal_scores, axis=0)
@@ -1055,7 +1064,13 @@ def localize_scm(
         for j in range(d)
     )
 
-    if mode == "bma_pip":
+    # The smallest attainable conformal rank p-value is 1/(m+1).
+    # Clipping the empirical critical index to the final calibration row
+    # must not fabricate an alpha-level localization below that resolution.
+    insufficient_calibration = alpha < 1.0 / (m + 1)
+    if insufficient_calibration:
+        raw_selected = ()
+    elif mode == "bma_pip":
         raw_selected = tuple(j for j in range(d) if pips[j] > 0.50 and obs_norm[j] > crit * 0.85)
     else:
         raw_selected = tuple(j for j in range(d) if obs_norm[j] > crit)
@@ -1072,8 +1087,8 @@ def localize_scm(
     # co-selected non-adjacent pair, NEVER certify those nodes as independent originating roots!
     confounded: tuple[int, ...] = ()
     selected = raw_selected
-    ident_status = "IDENTIFIABLE"
-    req_disc: tuple[str, ...] = ()
+    ident_status = "INSUFFICIENT_CALIBRATION" if insufficient_calibration else "IDENTIFIABLE"
+    req_disc: tuple[str, ...] = ("additional_disjoint_normal_blocks",) if insufficient_calibration else ()
     plausible_hyps: list[dict[str, Any]] = []
 
     if suppress_confounded_roots and bf_records:

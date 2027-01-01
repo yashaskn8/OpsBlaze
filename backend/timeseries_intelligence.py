@@ -725,11 +725,49 @@ def run_nab_streaming_tsbad_evaluation(
 # Adaptive Calibration, Selective Prediction & Adaptive Conformal Inference
 # ---------------------------------------------------------------------------
 
+def _calibration_vectors(labels, probabilities) -> tuple[np.ndarray, np.ndarray]:
+    """Reject malformed observations before a numeric cast can change their meaning."""
+    y, p = np.asarray(labels), np.asarray(probabilities)
+    if (y.ndim != 1 or y.shape != p.shape or not len(y)
+            or y.dtype.kind not in "biuf" or p.dtype.kind not in "iuf"
+            or not np.all((y == 0) | (y == 1))
+            or not np.isfinite(p).all() or np.any((p < 0) | (p > 1))):
+        raise ValueError("calibration requires aligned binary labels and finite unit probabilities")
+    return y.astype(int, copy=False), p.astype(float, copy=False)
+
+
+def _selective_risk_summary(confidence: np.ndarray, errors: np.ndarray) -> tuple[float, float, float]:
+    """Expected prefix risk under uniform ordering inside exact confidence ties.
+
+    Preserve the historical trapezoidal integration over coverage 1/n..1 and
+    the integer floor of the 85% target. Equal-confidence examples cannot
+    justify ordering by input row or label, so average every within-tie order
+    analytically. Full preceding groups have their observed integer error
+    counts; a partially retained tie has its expected fractional count.
+    """
+    n = len(confidence)
+    ordered = np.argsort(-confidence, kind="stable")
+    c = confidence[ordered]
+    starts = np.r_[0, np.flatnonzero(c[1:] != c[:-1]) + 1]
+    sizes = np.diff(np.r_[starts, n])
+    totals = np.add.reduceat(errors[ordered], starts)
+    previous = np.cumsum(totals) - totals
+    retained = np.arange(1, n + 1)
+    within = retained - np.repeat(starts, sizes)
+    expected_errors = np.repeat(previous, sizes) + within * np.repeat(totals / sizes, sizes)
+    risks = expected_errors / retained
+    k85 = max(1, 85 * n // 100)
+    return (round(float(np.trapezoid(risks, retained / n)), 4),
+            round(1.0 - float(risks[k85 - 1]), 4),
+            round((n - k85) / n, 4))
+
+
 def expected_calibration_error(y_true: list[int], probs: list[float], n_bins: int = 10) -> tuple[float, list[dict[str, Any]]]:
     """Compute ECE and 10-bin reliability diagram."""
-    y = np.asarray(y_true, dtype=float)
-    p = np.clip(np.asarray(probs, dtype=float), 0.0, 1.0)
-    n = max(1, len(y))
+    y, p = _calibration_vectors(y_true, probs)
+    if type(n_bins) is not int or not 1 <= n_bins <= 10_000:
+        raise ValueError("invalid calibration bin count")
+    n = len(y)
     ece = 0.0
     bins_out: list[dict[str, Any]] = []
     edges = np.linspace(0.0, 1.0, n_bins + 1)
@@ -755,10 +793,10 @@ def evaluate_calibration_and_conformal(
     aci_gamma: float = 0.05,
 ) -> dict[str, Any]:
     """Compare Raw, Platt, Isotonic, Temperature scaling, Selective Prediction & Adaptive Conformal Inference."""
-    yv = np.asarray(y_val, dtype=int)
-    sv = np.clip(np.asarray(scores_val, dtype=float), 1e-5, 1.0 - 1e-5)
-    yt = np.asarray(y_test, dtype=int)
-    st = np.clip(np.asarray(scores_test, dtype=float), 1e-5, 1.0 - 1e-5)
+    yv, sv = _calibration_vectors(y_val, scores_val)
+    yt, st = _calibration_vectors(y_test, scores_test)
+    sv = np.clip(sv, 1e-5, 1.0 - 1e-5)
+    st = np.clip(st, 1e-5, 1.0 - 1e-5)
 
     # 1. Platt scaling (fit strictly on val)
     logits_v = np.log(sv / (1.0 - sv)).reshape(-1, 1)
@@ -799,16 +837,8 @@ def evaluate_calibration_and_conformal(
     # 4. Selective Prediction (Risk-Coverage Curve & AURC using Platt probabilities)
     conf = np.maximum(p_platt, 1.0 - p_platt)
     errs = ((p_platt >= 0.5).astype(int) != yt).astype(float)
-    order = np.argsort(-conf)
-    sorted_errs = errs[order]
     n = len(yt)
-    coverages = [(k + 1) / n for k in range(n)]
-    risks = [float(np.mean(sorted_errs[: k + 1])) for k in range(n)]
-    aurc = round(float(np.trapezoid(risks, coverages)), 4)
-
-    # Selective accuracy at 85% coverage (honestly reporting abstention rate separately!)
-    k85 = max(1, int(0.85 * n))
-    sel_acc_85 = round(1.0 - float(np.mean(sorted_errs[:k85])), 4)
+    aurc, sel_acc_85, abstention_85 = _selective_risk_summary(conf, errs)
     uncond_acc_platt = round(1.0 - float(np.mean(errs)), 4)
 
     # 5. Adaptive Conformal Inference (Gibbs & Candes, NeurIPS 2021) over online test stream
@@ -839,9 +869,11 @@ def evaluate_calibration_and_conformal(
         "selective_prediction": {
             "unconditional_accuracy": uncond_acc_platt,
             "selective_accuracy_at_85pct_coverage": sel_acc_85,
-            "abstention_rate_at_85pct_coverage": 0.15,
+            "abstention_rate_at_85pct_coverage": abstention_85,
             "aurc": aurc,
-            "note": "Abstentions are NOT counted as correct predictions; unconditional and selective accuracy reported separately.",
+            "note": ("Abstentions are not counted as correct. The 85% coverage target is rounded down to an integer "
+                     "retained count (at least one); the abstention rate is the resulting fraction. "
+                     "Selective accuracy and AURC average uniform orderings within exact confidence ties."),
         },
         "adaptive_conformal_inference": {
             "target_coverage": round(1.0 - target_alpha, 4),

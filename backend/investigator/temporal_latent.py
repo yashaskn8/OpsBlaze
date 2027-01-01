@@ -20,6 +20,7 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass
 from itertools import combinations
+from fractions import Fraction
 from typing import Any
 
 import numpy as np
@@ -133,6 +134,20 @@ def _robust_standardize_masked(data: np.ndarray) -> tuple[np.ndarray, int]:
     return out, n_masked
 
 
+def _exact_finite_mean(values: np.ndarray) -> float:
+    """Mean of finite IEEE-754 observations after a raw sum overflows.
+
+    Only used for overflowed bin/channel pairs. Every finite binary64 is an
+    integer multiple of 2**-1074; exact integer accumulation avoids both
+    overflow and cancellation before the final correctly rounded mean.
+    """
+    total = 0
+    for value in values:
+        numerator, denominator = float(value).as_integer_ratio()
+        total += numerator << (1074 - (denominator.bit_length() - 1))
+    return float(Fraction(total, len(values) << 1074))
+
+
 def _bin_irregular_series(
     data: np.ndarray, timestamps: np.ndarray, *, max_lag: int = 6,
 ) -> np.ndarray:
@@ -182,13 +197,22 @@ def _bin_irregular_series(
     bins = np.full((n_bins, arr.shape[1]), np.nan, dtype=np.float64)
     counts = np.zeros((n_bins, arr.shape[1]), dtype=np.float64)
     sums = np.zeros((n_bins, arr.shape[1]), dtype=np.float64)
-    for r_i, b_i in enumerate(idx):
-        row = arr[r_i]
-        ok = np.isfinite(row)
-        sums[b_i, ok] += row[ok]
-        counts[b_i, ok] += 1.0
+    with np.errstate(over="ignore", invalid="ignore"):
+        for r_i, b_i in enumerate(idx):
+            row = arr[r_i]
+            ok = np.isfinite(row)
+            sums[b_i, ok] += row[ok]
+            counts[b_i, ok] += 1.0
     has = counts > 0.0
-    bins[has] = sums[has] / counts[has]
+    ordinary = has & np.isfinite(sums)
+    bins[ordinary] = sums[ordinary] / counts[ordinary]
+    # Preserve ordinary arithmetic exactly. Recompute only the finite
+    # observations whose raw sum exceeded range (the finite mean need not).
+    for b_i, col in np.argwhere(has & ~np.isfinite(sums)):
+        lo = np.searchsorted(idx, b_i, side="left")
+        hi = np.searchsorted(idx, b_i, side="right")
+        vals = arr[lo:hi, col]
+        bins[b_i, col] = _exact_finite_mean(vals[np.isfinite(vals)])
     return bins
 
 
@@ -718,46 +742,57 @@ def discover_normal_latent_factors(
        and vanishing-tetrad consistency (`m >= 4`) — distinguishing `LIKELY_LATENT_FACTOR`
        from `EQUIV_CLIQUE_OR_LATENT` (3-node symmetric clique without tetrads).
     """
+    data_use = np.asarray(data_use)
     n_obs, d = data_use.shape
     if d < 3 or n_obs < 32:
         return NormalLatentResult((), (), (), 0.0, 0)
 
-    clean = np.nan_to_num(data_use, nan=0.0)
-    R_raw = np.nan_to_num(np.corrcoef(clean, rowvar=False), nan=0.0)
-    np.fill_diagonal(R_raw, 1.0)
-
-    # 1. Non-adjacent residual correlation screen (preserves Genesis XV signal).
-    res = np.empty_like(clean)
-    pa_map: dict[int, list[int]] = {j: [] for j in range(d)}
-    for u, v in selected_dag:
-        pa_map[v].append(u)
-    for j in range(d):
-        ps = pa_map[j]
-        if not ps:
-            res[:, j] = clean[:, j] - float(np.mean(clean[:, j]))
-            continue
-        X = np.column_stack([np.ones(n_obs, dtype=float), clean[:, ps]])
-        reg = np.eye(X.shape[1], dtype=float) * 0.1
-        reg[0, 0] = 0.0
-        b = np.linalg.solve(X.T @ X + reg, X.T @ clean[:, j])
-        res[:, j] = clean[:, j] - X @ b
-    R_res = np.nan_to_num(np.corrcoef(res, rowvar=False), nan=0.0)
-    np.fill_diagonal(R_res, 1.0)
-    eigs_res = np.linalg.eigvalsh(R_res)
-    mp_edge = (1.0 + math.sqrt(d / max(n_obs, 1))) ** 2
-    eig_excess = max(0.0, float(eigs_res[-1]) - mp_edge)
-
+    # A common observation mask can itself create near-perfect latent
+    # correlations when unavailable values are replaced with zero. Use
+    # actual jointly measured rows for the global correlation/eigen screen;
+    # each clique below may have more measured rows than the full system.
+    complete_rows = np.isfinite(data_use).all(axis=1)
+    fully_measured = bool(complete_rows.all())
+    clean = data_use if fully_measured else data_use[complete_rows]
+    global_n = len(clean)
+    R_raw: np.ndarray | None = None
     pairs: list[tuple[int, int, float]] = []
-    n_pairs = max(1, d * (d - 1) // 2)
-    z_thr = max(3.5, math.sqrt(2.0 * math.log(n_pairs / 0.02)))
-    for i in range(d):
-        for j in range(i + 1, d):
-            if j in adj[i]:
+    eig_excess = 0.0
+
+    if global_n >= 32:
+        R_raw = np.nan_to_num(np.corrcoef(clean, rowvar=False), nan=0.0)
+        np.fill_diagonal(R_raw, 1.0)
+        # 1. Non-adjacent measured residual-correlation screen.
+        res = np.empty_like(clean)
+        pa_map: dict[int, list[int]] = {j: [] for j in range(d)}
+        for u, v in selected_dag:
+            pa_map[v].append(u)
+        for j in range(d):
+            ps = pa_map[j]
+            if not ps:
+                res[:, j] = clean[:, j] - float(np.mean(clean[:, j]))
                 continue
-            r_ij = max(-0.99999, min(0.99999, float(R_res[i, j])))
-            fz = 0.5 * math.log((1.0 + r_ij) / (1.0 - r_ij)) * math.sqrt(max(n_obs - 3, 4))
-            if abs(fz) >= z_thr and abs(r_ij) >= 0.25:
-                pairs.append((i, j, round(r_ij, 4)))
+            X = np.column_stack([np.ones(global_n, dtype=float), clean[:, ps]])
+            reg = np.eye(X.shape[1], dtype=float) * 0.1
+            reg[0, 0] = 0.0
+            b = np.linalg.solve(X.T @ X + reg, X.T @ clean[:, j])
+            res[:, j] = clean[:, j] - X @ b
+        R_res = np.nan_to_num(np.corrcoef(res, rowvar=False), nan=0.0)
+        np.fill_diagonal(R_res, 1.0)
+        eigs_res = np.linalg.eigvalsh(R_res)
+        mp_edge = (1.0 + math.sqrt(d / global_n)) ** 2
+        eig_excess = max(0.0, float(eigs_res[-1]) - mp_edge)
+
+        n_pairs = max(1, d * (d - 1) // 2)
+        z_thr = max(3.5, math.sqrt(2.0 * math.log(n_pairs / 0.02)))
+        for i in range(d):
+            for j in range(i + 1, d):
+                if j in adj[i]:
+                    continue
+                r_ij = max(-0.99999, min(0.99999, float(R_res[i, j])))
+                fz = 0.5 * math.log((1.0 + r_ij) / (1.0 - r_ij)) * math.sqrt(max(global_n - 3, 4))
+                if abs(fz) >= z_thr and abs(r_ij) >= 0.25:
+                    pairs.append((i, j, round(r_ij, 4)))
 
     # 2. Per-clique rank-1 latent factor screening (catches absorbed confounded cliques!).
     cliques = _find_dense_cliques(adj)
@@ -769,7 +804,16 @@ def discover_normal_latent_factors(
 
     def _eval_clique(cl: tuple[int, ...]) -> LatentFactorGroup | None:
         m = len(cl)
-        sub_R = R_raw[np.ix_(cl, cl)].copy()
+        if fully_measured and R_raw is not None:
+            sub_R = R_raw[np.ix_(cl, cl)].copy()
+            local_n = n_obs
+        else:
+            observed = data_use[:, cl]
+            observed = observed[np.isfinite(observed).all(axis=1)]
+            local_n = len(observed)
+            if local_n < 32:
+                return None
+            sub_R = np.nan_to_num(np.corrcoef(observed, rowvar=False), nan=0.0)
         np.fill_diagonal(sub_R, 1.0)
         off_vals = [abs(float(sub_R[a, b])) for a in range(m) for b in range(a + 1, m)]
         if min(off_vals) < 0.35:
@@ -784,8 +828,8 @@ def discover_normal_latent_factors(
         lam1 = float(ev_c[0])
         lam2 = max(float(ev_c[1]), 1e-4)
         ratio = lam1 / lam2
-        L1, _psi1, bic1, rmsea1 = _em_factor_analysis_bic(sub_R, n_obs, 1)
-        _L0, _psi0, bic0, _rmsea0 = _em_factor_analysis_bic(sub_R, n_obs, 0)
+        L1, _psi1, bic1, rmsea1 = _em_factor_analysis_bic(sub_R, local_n, 1)
+        _L0, _psi0, bic0, _rmsea0 = _em_factor_analysis_bic(sub_R, local_n, 0)
         bic_gain = bic0 - bic1
         loadings = tuple(float(x) for x in L1[:, 0])
         abs_l = [abs(x) for x in loadings]
@@ -857,7 +901,7 @@ def discover_normal_latent_factors(
 
     # 3. Also evaluate global multi-factor BIC only when eigenvalues exceed Marchenko-Pastur edge!
     best_k = 0
-    if d >= 5 and d <= 24 and eig_excess > 0.15:
+    if R_raw is not None and d >= 5 and d <= 24 and eig_excess > 0.15:
         act = [i for i in range(d) if len(adj[i]) >= 2]
         if len(act) >= 4:
             sub_g = R_raw[np.ix_(act, act)].copy()
@@ -865,11 +909,11 @@ def discover_normal_latent_factors(
             best_bic_g = math.inf
             k_cap = min(max_factors, (len(act) - 1) // 2)
             for k in range(0, k_cap + 1):
-                _, _, bic_k, rm_k = _em_factor_analysis_bic(sub_g, n_obs, k, max_iter=15)
+                _, _, bic_k, rm_k = _em_factor_analysis_bic(sub_g, global_n, k, max_iter=15)
                 if k == 0 or (bic_k < best_bic_g and rm_k <= 0.12):
                     best_bic_g = bic_k
                     best_k = k
-    if groups and best_k == 0:
+    if groups and best_k == 0 and fully_measured:
         best_k = len(groups)
 
     return NormalLatentResult(

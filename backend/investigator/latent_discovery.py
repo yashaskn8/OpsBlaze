@@ -430,8 +430,23 @@ def classify_common_cause_structure(
             "latent_candidates": [],
         }
 
+    # This classification is scoped to the observed degraded set. A
+    # conflicting health observation prevents an identifiable explanation.
+    conflicts = sorted(set(deg) & healthy_services)
+    if conflicts:
+        return {
+            "classification": "INCIDENTAL_OR_INSUFFICIENT",
+            "identifiable": False,
+            "competing_explanations": ["conflicting_health_observations"],
+            "minimal_discriminating_requests": [
+                {"kind": "service_health", "targets": conflicts, "goal": "reconcile_conflicting_health"},
+            ],
+            "latent_candidates": [],
+        }
+    scoped_typed = {s: typed_local_faults[s] for s in deg if s in typed_local_faults}
+
     # Check feedback loop between degraded generic services.
-    generic = [s for s in deg if s not in typed_local_faults]
+    generic = [s for s in deg if s not in scoped_typed]
     for a, b in itertools.combinations(generic, 2):
         if b in _reach(a) and a in _reach(b):
             return {
@@ -454,7 +469,7 @@ def classify_common_cause_structure(
         if s in healthy_services:
             continue
         callers = [c for c in generic if c != s and s in _reach(c)]
-        if len(callers) >= 2 and s in typed_local_faults:
+        if len(callers) >= 2 and len(callers) == len(generic) and set(scoped_typed) == {s}:
             return {
                 "classification": "COMMON_DOWNSTREAM_ROOT",
                 "identifiable": True,
@@ -493,10 +508,12 @@ def classify_common_cause_structure(
         }
 
     # All degraded services have corroborated distinct typed local mechanisms -> independent!
-    if len(typed_local_faults) >= 2 and not generic:
+    if len(scoped_typed) >= 2 and not generic:
         high_corr = [
             (a, b, r) for (a, b), r in sorted(res_corr.items())
-            if a in typed_local_faults and b in typed_local_faults and abs(r) >= 0.45
+            if a != b and a in scoped_typed and b in scoped_typed
+            and isinstance(r, (int, float, np.integer, np.floating)) and not isinstance(r, bool)
+            and math.isfinite(r) and 0.45 <= abs(r) <= 1.0
         ]
         if high_corr:
             return {
@@ -516,8 +533,8 @@ def classify_common_cause_structure(
         return {
             "classification": "INDEPENDENT_SIMULTANEOUS_FAULTS",
             "identifiable": True,
-            "roots": sorted(typed_local_faults.items()),
-            "competing_explanations": [f"independent_faults:{sorted(typed_local_faults)}"],
+            "roots": sorted(scoped_typed.items()),
+            "competing_explanations": [f"independent_faults:{sorted(scoped_typed)}"],
             "minimal_discriminating_requests": [],
             "latent_candidates": [],
         }

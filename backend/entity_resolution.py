@@ -119,43 +119,73 @@ class HierarchicalEntityGraph:
     def register_entity(self, node: EntityNode) -> None:
         if not (0.0 <= node.confidence <= 1.0):
             raise ValueError("entity confidence must lie in [0, 1]")
-        self.entities[node.entity_id] = node
-        for p in node.parent_ids:
-            self.parents_of[node.entity_id].add(p)
-            self.children_of[p].add(node.entity_id)
-        for ms in node.metric_sources:
-            self.metric_to_entities[ms].add(node.entity_id)
+        # Registration replaces the inventory snapshot for this identity.
+        # Remove obsolete reverse indexes before installing the new mapping;
+        # otherwise an observed migration leaves fictitious shared hosts.
+        eid = node.entity_id
+        previous = self.entities.get(eid)
+        new_parents = set(node.parent_ids)
+        new_sources = set(node.metric_sources)
+        for parent in self.parents_of.get(eid, set()) - new_parents:
+            children = self.children_of[parent]
+            children.discard(eid)
+            if not children:
+                self.children_of.pop(parent)
+        if previous is not None:
+            for source in set(previous.metric_sources) - new_sources:
+                entities = self.metric_to_entities[source]
+                entities.discard(eid)
+                if not entities:
+                    self.metric_to_entities.pop(source)
+        self.entities[eid] = node
+        self.parents_of[eid] = new_parents
+        for parent in new_parents:
+            self.children_of[parent].add(eid)
+        for source in new_sources:
+            self.metric_to_entities[source].add(eid)
 
     def register_dependency(self, edge: DependencyEdge) -> None:
         if edge.caller_id != edge.callee_id:
             self.dep_fwd[edge.caller_id].add(edge.callee_id)
             self.dep_rev[edge.callee_id].add(edge.caller_id)
 
-    def _ancestors(self, entity_id: str, *, max_depth: int = 16) -> set[str]:
+    def _in_scope(self, entity_id: str, tenant_id: str | None, at_time: str | None) -> bool:
+        if tenant_id is None and at_time is None:
+            return True
+        node = self.entities.get(entity_id)
+        return node is not None and (
+            tenant_id is None or node.tenant_id in (None, tenant_id)
+        ) and self._is_valid_at(node, at_time)
+
+    def _walk(
+        self, entity_id: str, links: dict[str, set[str]], *, max_depth: int,
+        tenant_id: str | None, at_time: str | None,
+    ) -> set[str]:
+        # A scoped relationship needs an admitted path, not merely two valid
+        # endpoints reached through an expired or out-of-scope intermediate.
         seen: set[str] = set()
-        q: deque[tuple[str, int]] = deque((p, 1) for p in self.parents_of.get(entity_id, ()))
+        q: deque[tuple[str, int]] = deque((node, 1) for node in links.get(entity_id, ()))
         while q:
             cur, depth = q.popleft()
-            if cur in seen or depth > max_depth:
+            if cur == entity_id or cur in seen or depth > max_depth or not self._in_scope(cur, tenant_id, at_time):
                 continue
             seen.add(cur)
-            for p in self.parents_of.get(cur, ()):
-                if p not in seen:
-                    q.append((p, depth + 1))
+            for next_node in links.get(cur, ()):
+                if next_node not in seen:
+                    q.append((next_node, depth + 1))
         return seen
 
-    def _descendants(self, entity_id: str, *, max_depth: int = 16) -> set[str]:
-        seen: set[str] = set()
-        q: deque[tuple[str, int]] = deque((c, 1) for c in self.children_of.get(entity_id, ()))
-        while q:
-            cur, depth = q.popleft()
-            if cur in seen or depth > max_depth:
-                continue
-            seen.add(cur)
-            for c in self.children_of.get(cur, ()):
-                if c not in seen:
-                    q.append((c, depth + 1))
-        return seen
+    def _ancestors(
+        self, entity_id: str, *, max_depth: int = 16,
+        tenant_id: str | None = None, at_time: str | None = None,
+    ) -> set[str]:
+        return self._walk(entity_id, self.parents_of, max_depth=max_depth, tenant_id=tenant_id, at_time=at_time)
+
+    def _descendants(
+        self, entity_id: str, *, max_depth: int = 16,
+        tenant_id: str | None = None, at_time: str | None = None,
+    ) -> set[str]:
+        return self._walk(entity_id, self.children_of, max_depth=max_depth, tenant_id=tenant_id, at_time=at_time)
 
     def classify_entity_match(
         self,
@@ -193,7 +223,7 @@ class HierarchicalEntityGraph:
                 "confidence": min(pred_node.confidence, truth_node.confidence),
                 "provenance": pred_node.provenance,
             }
-        truth_anc = self._ancestors(truth_entity)
+        truth_anc = self._ancestors(truth_entity, tenant_id=tenant_id, at_time=at_time)
         if predicted_entity in truth_anc:
             return {
                 "relation": "ancestor",
@@ -204,7 +234,7 @@ class HierarchicalEntityGraph:
                 "confidence": min(pred_node.confidence, truth_node.confidence),
                 "reason": "coarse_ancestor_not_exact_component",
             }
-        truth_desc = self._descendants(truth_entity)
+        truth_desc = self._descendants(truth_entity, tenant_id=tenant_id, at_time=at_time)
         if predicted_entity in truth_desc:
             return {
                 "relation": "descendant",
@@ -216,7 +246,7 @@ class HierarchicalEntityGraph:
                 "reason": "finer_descendant_not_exact_component",
             }
         shared_hosts = {
-            a for a in (truth_anc & self._ancestors(predicted_entity))
+            a for a in (truth_anc & self._ancestors(predicted_entity, tenant_id=tenant_id, at_time=at_time))
             if a in self.entities and self.entities[a].kind in {"host", "vm", "node"}
         }
         return {
@@ -266,7 +296,8 @@ class HierarchicalEntityGraph:
             "metric_source": metric_source,
             "resolved_entities": [eid],
             "entity_kind": node.kind,
-            "parents": sorted(self.parents_of.get(eid, set())),
+            "parents": sorted(parent for parent in self.parents_of.get(eid, set())
+                              if self._in_scope(parent, tenant_id, at_time)),
             "provenance": node.provenance,
             "confidence": node.confidence,
             "status": "RESOLVED_UNIQUE",
