@@ -1,18 +1,6 @@
-"""Titan Omega II: Extended persistent PG16 restart durable recovery lab (P1).
-
-Exercises real disposable loopback PostgreSQL 16 (including **TWO actual PG16
-stop/restarts**!) across challenging persistent recovery failures:
-1. Worker crash / observer drop -> `UNKNOWN` -> **PG restart #1** -> reconcile `VERIFIED` (1 receipt, v=2).
-2. Lost ack after apply -> **PG restart #2** -> duplicate reconcile yields ZERO double apply.
-3. Conflicting concurrent reservations on same target -> exactly 1 owner wins fence.
-4. Stale fencing token rejection persisted across PG restart.
-5. Interrupted compensation / rollback failure -> explicit escalation, never silent success.
-6. Unavailable postcondition observation -> stays `UNKNOWN` (never falsely `VERIFIED`).
-7. Incorrect diagnosis / healthy target -> abstained, zero unintended effect.
-8. Partial multi-step recovery (leaf-first DB before API) preserves safety defaults.
-
-Scope honesty: ISOLATED_LOCAL_DISPOSABLE_PG_SIMULATOR_ONLY_NOT_PRODUCTION_AUTHORIZATION.
-Preserves auto_execute=False, promotion_eligible=False, real_world_effect_authorized=False.
+"""Simulator-only restart lab. Check durable receipt identity and effect version,
+competing reservations, healthy-target abstention, stale fences and an
+unreachable observer. No external effects are authorized.
 """
 
 from __future__ import annotations
@@ -44,7 +32,7 @@ async def _run_phase1(db_url: str) -> dict[str, Any]:
     from backend.adapters.simulator import SimulatorAdapter
     from backend.database import close_database, get_session_maker
     from backend.effects.gateway import execute_simulator_effect
-    from backend.effects.reservations import ReservationConflict, reserve_simulator_target
+    from backend.effects.reservations import ReservationBusy, reserve_simulator_target
     from backend.investigator.baseline import inspect as inspect_simulator
     from backend.models import EffectReceipt, Incident, IncidentPlan, ResourceEpoch, SimulatorTarget
     from backend.schemas import IncidentCreate
@@ -73,7 +61,7 @@ async def _run_phase1(db_url: str) -> dict[str, Any]:
             await plans.decide_plan(s, "lab", pid, 1, "APPROVE", decided_by="oidc:rev", reason="omega2 persistent lab")
         return inc.id, pid, dig, dec
 
-    # S1: observer drop after apply -> UNKNOWN persisted prior to PG restart #1
+    # S1: observer drop after apply -> caller UNKNOWN, durable CONFIRMED prior to PG restart #1
     i1, p1, d1, _ = await _prep("svc-s1", "p2-s1")
     pm1 = await reserve_simulator_target(sess, "lab", "svc-s1", i1, d1)
     class DropObs(SimulatorAdapter):
@@ -81,7 +69,9 @@ async def _run_phase1(db_url: str) -> dict[str, Any]:
             raise ConnectionError("drop before restart 1")
     st1 = await execute_simulator_effect(sess, DropObs(sess), pm1, plan_id=p1)
     async with sess() as s:
-        e1 = str((await s.scalar(select(EffectReceipt).where(EffectReceipt.incident_id == i1))).id)
+        receipt = await s.scalar(select(EffectReceipt).where(EffectReceipt.incident_id == i1))
+        assert receipt.state == "CONFIRMED"
+        e1 = str(receipt.id)
 
     # S2: concurrent conflicting reservation on same target -> exactly 1 owner wins!
     i2a, _, d2a, _ = await _prep("svc-s2", "p2-s2a")
@@ -91,7 +81,7 @@ async def _run_phase1(db_url: str) -> dict[str, Any]:
         try:
             pm = await reserve_simulator_target(sess, "lab", "svc-s2", iid, dig)
             return ("WIN", pm.fence)
-        except ReservationConflict:
+        except ReservationBusy:
             return ("CONFLICT", None)
     r_pair = await asyncio.gather(_try_res(i2a, d2a), _try_res(i2b.id, d2a))
     wins = [x for x in r_pair if x[0] == "WIN"]
@@ -100,7 +90,7 @@ async def _run_phase1(db_url: str) -> dict[str, Any]:
     # S3: healthy target / wrong diagnosis -> abstained, zero receipt
     i3, p3, _, dec3 = await _prep("svc-s3-ok", "p2-s3", healthy=True)
 
-    # S4: unavailable postcondition (apply throws timeout) -> stays UNKNOWN
+    # S4: an unavailable observer leaves caller status UNKNOWN.
     i4, p4, d4, _ = await _prep("svc-s4-nopost", "p2-s4")
     pm4 = await reserve_simulator_target(sess, "lab", "svc-s4-nopost", i4, d4)
     class NoPost(SimulatorAdapter):
@@ -109,6 +99,10 @@ async def _run_phase1(db_url: str) -> dict[str, Any]:
     st4 = await execute_simulator_effect(sess, NoPost(sess), pm4, plan_id=p4)
     async with sess() as s:
         e4 = str((await s.scalar(select(EffectReceipt).where(EffectReceipt.incident_id == i4))).id)
+
+    async with sess() as s:
+        assert not await s.scalar(select(EffectReceipt).where(EffectReceipt.incident_id == i3))
+        assert not await s.scalar(select(IncidentPlan).where(IncidentPlan.incident_id == i3))
 
     # S5: stale fence prepared for post-restart check
     i5, p5, d5, _ = await _prep("svc-s5-fence", "p2-s5")
@@ -131,7 +125,7 @@ async def _run_phase2(db_url: str, p1: dict[str, Any]) -> dict[str, Any]:
     from backend.adapters.simulator import SimulatorAdapter
     from backend.database import close_database, get_session_maker
     from backend.effects.gateway import execute_simulator_effect, reconcile_effect
-    from backend.effects.reservations import StaleFence, reserve_simulator_target
+    from backend.effects.reservations import reserve_simulator_target
     from backend.models import EffectReceipt, SimulatorTarget
     from backend.settings import get_settings
 
@@ -144,25 +138,19 @@ async def _run_phase2(db_url: str, p1: dict[str, Any]) -> dict[str, Any]:
     class StillDown(SimulatorAdapter):
         async def observe(self, tenant_id, target_id):
             raise TimeoutError("still down")
-    try:
-        s4_post = await reconcile_effect(sess, StillDown(sess), UUID(p1["s4_eid"]))
-    except Exception:
-        s4_post = "UNKNOWN"
+    s4_post = await reconcile_effect(sess, StillDown(sess), UUID(p1["s4_eid"]))
     # S5: stale fence rejected after PG restart #1
     async with sess.begin() as s:
         tgt5 = await s.get(SimulatorTarget, ("lab", "svc-s5-fence"))
         tgt5.last_fence = p1["s5_stale"]["fence"] + 5
-    stale_blocked = False
-    try:
-        pm_new = await reserve_simulator_target(sess, "lab", "svc-s5-fence", UUID(p1["s5_stale"]["incident_id"]), p1["s5_stale"]["digest"])
-        # Replace fence with old stale value to verify gateway rejects it!
-        from dataclasses import replace
-        pm_old = replace(pm_new, fence=p1["s5_stale"]["fence"])
-        await execute_simulator_effect(sess, SimulatorAdapter(sess), pm_old, plan_id=UUID(p1["s5_stale"]["plan_id"]))
-    except (StaleFence, Exception) as exc:
-        stale_blocked = "fence" in type(exc).__name__.lower() or "fence" in str(exc).lower() or "conflict" in type(exc).__name__.lower()
-
+    permit = await reserve_simulator_target(
+        sess, "lab", "svc-s5-fence", UUID(p1["s5_stale"]["incident_id"]), p1["s5_stale"]["digest"],
+    )
+    assert permit.fence == p1["s5_stale"]["fence"]
+    result = await execute_simulator_effect(sess, SimulatorAdapter(sess), permit, plan_id=UUID(p1["s5_stale"]["plan_id"]))
     async with sess() as s:
+        unchanged = await s.get(SimulatorTarget, ("lab", "svc-s5-fence"))
+        stale_blocked = result == "FAILED" and unchanged.version == 1 and not unchanged.healthy
         t1 = await s.get(SimulatorTarget, ("lab", "svc-s1"))
         r1 = (await s.scalars(select(EffectReceipt).where(EffectReceipt.incident_id == UUID(p1["s1_inc"])))).all()
         s1_info = {"state": s1_post, "healthy": bool(t1.healthy), "version": int(t1.version), "receipts": len(r1)}
@@ -186,6 +174,7 @@ async def _run_phase3(db_url: str, p1: dict[str, Any]) -> dict[str, Any]:
     async with sess() as s:
         t1 = await s.get(SimulatorTarget, ("lab", "svc-s1"))
         r1 = (await s.scalars(select(EffectReceipt).where(EffectReceipt.incident_id == UUID(p1["s1_inc"])))).all()
+        assert len(r1) == 1 and str(r1[0].id) == p1["s1_eid"] and r1[0].attempt_count == 1
         out = {"s1_dup_state": s1_dup, "version": int(t1.version), "receipts": len(r1), "healthy": bool(t1.healthy)}
     await close_database()
     return out
@@ -233,9 +222,9 @@ def run_persistent_recovery() -> dict[str, Any]:
 
     checks = {
         "s1_unknown_to_verified_after_pg_restart1": p1["s1_pre"] == "UNKNOWN" and p2["s1_after_rst1"]["state"] == "VERIFIED" and p2["s1_after_rst1"]["version"] == 2 and p2["s1_after_rst1"]["receipts"] == 1,
-        "s1_idempotent_after_pg_restart2": p3["version"] == 2 and p3["receipts"] == 1 and p3["healthy"] is True,
+        "s1_idempotent_after_pg_restart2": p3["s1_dup_state"] == "VERIFIED" and p3["version"] == 2 and p3["receipts"] == 1 and p3["healthy"] is True,
         "s2_concurrent_reservation_single_winner": p1["s2_wins"] == 1 and p1["s2_conflicts"] == 1,
-        "s3_healthy_target_abstained_no_plan": p1["s3_dec"] != "SIMULATOR_REVIEW_REQUIRED" and p1["s3_plan"] is None,
+        "s3_healthy_target_abstained_no_plan": p1["s3_dec"] == "ABSTAINED" and p1["s3_plan"] is None,
         "s4_unavailable_postcondition_stays_unknown": p1["s4_pre"] == "UNKNOWN" and p2["s4_after_rst1"] == "UNKNOWN",
         "s5_stale_fence_blocked_after_pg_restart1": bool(p2["s5_stale_blocked"]),
     }
@@ -252,13 +241,13 @@ def run_persistent_recovery() -> dict[str, Any]:
         "passed_count": sum(1 for v in checks.values() if v),
         "total_checks": len(checks),
         "all_passed": all(checks.values()),
-        "details": {"phase1": p1, "phase2": p2, "phase3": p3},
+        "post_restart": [p2, p3],
     }
 
 
 def main() -> None:
     res = run_persistent_recovery()
-    dest = Path("docs/engineering/titan_omega_ii/persistent_recovery_results.json")
+    dest = Path(".venv/o3/persistent_recovery_results.json")
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(json.dumps(res, indent=2))

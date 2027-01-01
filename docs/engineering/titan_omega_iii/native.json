@@ -1,0 +1,773 @@
+{
+  "matched_windows_pg16": {
+    "dfbae95": {
+      "post_incidents_unique_c1": {
+        "rps": 133.16,
+        "rps_stdev": 13.82,
+        "p95_ms": 8.0,
+        "cpu_s": 0.35,
+        "peak_rss_mb": 124.62,
+        "runs_rps_p95_statuses": [
+          [
+            119.91,
+            9.28,
+            {
+              "202": 64
+            }
+          ],
+          [
+            147.49,
+            6.98,
+            {
+              "202": 64
+            }
+          ],
+          [
+            132.09,
+            7.73,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "post_incidents_unique_c8": {
+        "rps": 139.72,
+        "rps_stdev": 7.1,
+        "p95_ms": 159.93,
+        "cpu_s": 0.42,
+        "peak_rss_mb": 124.62,
+        "runs_rps_p95_statuses": [
+          [
+            136.75,
+            162.31,
+            {
+              "202": 64
+            }
+          ],
+          [
+            134.59,
+            170.11,
+            {
+              "202": 64
+            }
+          ],
+          [
+            147.82,
+            147.37,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "post_incidents_unique_c32": {
+        "rps": 89.44,
+        "rps_stdev": 3.81,
+        "p95_ms": 556.55,
+        "cpu_s": 0.62,
+        "peak_rss_mb": 124.62,
+        "runs_rps_p95_statuses": [
+          [
+            85.07,
+            557.16,
+            {
+              "202": 64
+            }
+          ],
+          [
+            91.19,
+            554.86,
+            {
+              "202": 64
+            }
+          ],
+          [
+            92.07,
+            557.62,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "post_incidents_unique_c64": {
+        "rps": 143.12,
+        "rps_stdev": 3.92,
+        "p95_ms": 695.36,
+        "cpu_s": 0.79,
+        "peak_rss_mb": 124.62,
+        "runs_rps_p95_statuses": [
+          [
+            146.88,
+            693.8,
+            {
+              "202": 96,
+              "503:REQUEST_INTAKE_BUSY": 32
+            }
+          ],
+          [
+            139.05,
+            673.95,
+            {
+              "202": 96,
+              "503:REQUEST_INTAKE_BUSY": 32
+            }
+          ],
+          [
+            143.43,
+            718.32,
+            {
+              "202": 96,
+              "503:REQUEST_INTAKE_BUSY": 32
+            }
+          ]
+        ]
+      },
+      "post_incidents_idempotent_replay_c32": {
+        "rps": 157.67,
+        "rps_stdev": 13.61,
+        "p95_ms": 390.99,
+        "cpu_s": 0.4,
+        "peak_rss_mb": 124.62,
+        "runs_rps_p95_statuses": [
+          [
+            142.87,
+            433.49,
+            {
+              "202": 64
+            }
+          ],
+          [
+            160.48,
+            377.49,
+            {
+              "202": 64
+            }
+          ],
+          [
+            169.66,
+            361.99,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "get_incident_c16": {
+        "rps": 433.5,
+        "rps_stdev": 45.71,
+        "p95_ms": 54.59,
+        "cpu_s": 0.31,
+        "peak_rss_mb": 124.62,
+        "runs_rps_p95_statuses": [
+          [
+            449.08,
+            38.6,
+            {
+              "200": 128
+            }
+          ],
+          [
+            382.04,
+            88.16,
+            {
+              "200": 128
+            }
+          ],
+          [
+            469.38,
+            37.01,
+            {
+              "200": 128
+            }
+          ]
+        ]
+      },
+      "outbox_eps": {
+        "runs": [
+          669.04,
+          585.24,
+          627.78
+        ],
+        "mean": 627.35
+      }
+    },
+    "72674bc": {
+      "post_incidents_unique_c1": {
+        "rps": 120.85,
+        "rps_stdev": 25.05,
+        "p95_ms": 11.79,
+        "cpu_s": 0.33,
+        "peak_rss_mb": 125.12,
+        "runs_rps_p95_statuses": [
+          [
+            140.92,
+            11.6,
+            {
+              "202": 64
+            }
+          ],
+          [
+            128.85,
+            11.43,
+            {
+              "202": 64
+            }
+          ],
+          [
+            92.78,
+            12.33,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "post_incidents_unique_c8": {
+        "rps": 126.72,
+        "rps_stdev": 14.22,
+        "p95_ms": 214.15,
+        "cpu_s": 0.39,
+        "peak_rss_mb": 125.12,
+        "runs_rps_p95_statuses": [
+          [
+            131.75,
+            180.37,
+            {
+              "202": 64
+            }
+          ],
+          [
+            110.66,
+            262.25,
+            {
+              "202": 64
+            }
+          ],
+          [
+            137.74,
+            199.82,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "post_incidents_unique_c32": {
+        "rps": 62.19,
+        "rps_stdev": 11.92,
+        "p95_ms": 910.73,
+        "cpu_s": 0.79,
+        "peak_rss_mb": 125.12,
+        "runs_rps_p95_statuses": [
+          [
+            71.4,
+            774.27,
+            {
+              "202": 64
+            }
+          ],
+          [
+            48.73,
+            1123.47,
+            {
+              "202": 64
+            }
+          ],
+          [
+            66.44,
+            834.45,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "post_incidents_unique_c64": {
+        "rps": 110.09,
+        "rps_stdev": 11.64,
+        "p95_ms": 1052.5,
+        "cpu_s": 0.91,
+        "peak_rss_mb": 125.12,
+        "runs_rps_p95_statuses": [
+          [
+            123.52,
+            952.1,
+            {
+              "202": 96,
+              "503:REQUEST_INTAKE_BUSY": 32
+            }
+          ],
+          [
+            103.01,
+            1110.01,
+            {
+              "202": 96,
+              "503:REQUEST_INTAKE_BUSY": 32
+            }
+          ],
+          [
+            103.73,
+            1095.38,
+            {
+              "202": 96,
+              "503:REQUEST_INTAKE_BUSY": 32
+            }
+          ]
+        ]
+      },
+      "post_incidents_idempotent_replay_c32": {
+        "rps": 108.99,
+        "rps_stdev": 7.11,
+        "p95_ms": 548.09,
+        "cpu_s": 0.51,
+        "peak_rss_mb": 125.12,
+        "runs_rps_p95_statuses": [
+          [
+            100.94,
+            592.44,
+            {
+              "202": 64
+            }
+          ],
+          [
+            111.64,
+            528.9,
+            {
+              "202": 64
+            }
+          ],
+          [
+            114.4,
+            522.94,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "get_incident_c16": {
+        "rps": 384.05,
+        "rps_stdev": 81.29,
+        "p95_ms": 89.03,
+        "cpu_s": 0.35,
+        "peak_rss_mb": 125.12,
+        "runs_rps_p95_statuses": [
+          [
+            467.22,
+            36.54,
+            {
+              "200": 128
+            }
+          ],
+          [
+            304.79,
+            140.79,
+            {
+              "200": 128
+            }
+          ],
+          [
+            380.13,
+            89.77,
+            {
+              "200": 128
+            }
+          ]
+        ]
+      },
+      "outbox_eps": {
+        "runs": [
+          627.64,
+          547.95,
+          528.94
+        ],
+        "mean": 568.18
+      }
+    },
+    "new": {
+      "post_incidents_unique_c1": {
+        "rps": 124.11,
+        "rps_stdev": 21.02,
+        "p95_ms": 10.1,
+        "cpu_s": 0.35,
+        "peak_rss_mb": 122.32,
+        "runs_rps_p95_statuses": [
+          [
+            131.07,
+            7.41,
+            {
+              "202": 64
+            }
+          ],
+          [
+            140.76,
+            9.53,
+            {
+              "202": 64
+            }
+          ],
+          [
+            100.49,
+            13.36,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "post_incidents_unique_c8": {
+        "rps": 142.08,
+        "rps_stdev": 3.82,
+        "p95_ms": 176.05,
+        "cpu_s": 0.45,
+        "peak_rss_mb": 122.32,
+        "runs_rps_p95_statuses": [
+          [
+            143.33,
+            156.73,
+            {
+              "202": 64
+            }
+          ],
+          [
+            137.8,
+            205.07,
+            {
+              "202": 64
+            }
+          ],
+          [
+            145.12,
+            166.34,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "post_incidents_unique_c32": {
+        "rps": 97.09,
+        "rps_stdev": 3.39,
+        "p95_ms": 551.26,
+        "cpu_s": 0.63,
+        "peak_rss_mb": 122.32,
+        "runs_rps_p95_statuses": [
+          [
+            97.58,
+            548.01,
+            {
+              "202": 64
+            }
+          ],
+          [
+            100.2,
+            531.51,
+            {
+              "202": 64
+            }
+          ],
+          [
+            93.48,
+            574.26,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "post_incidents_unique_c64": {
+        "rps": 142.29,
+        "rps_stdev": 23.28,
+        "p95_ms": 780.53,
+        "cpu_s": 0.9,
+        "peak_rss_mb": 122.32,
+        "runs_rps_p95_statuses": [
+          [
+            164.65,
+            662.77,
+            {
+              "202": 96,
+              "503:REQUEST_INTAKE_BUSY": 32
+            }
+          ],
+          [
+            144.04,
+            737.12,
+            {
+              "202": 96,
+              "503:REQUEST_INTAKE_BUSY": 32
+            }
+          ],
+          [
+            118.18,
+            941.69,
+            {
+              "202": 96,
+              "503:REQUEST_INTAKE_BUSY": 32
+            }
+          ]
+        ]
+      },
+      "post_incidents_idempotent_replay_c32": {
+        "rps": 95.25,
+        "rps_stdev": 2.48,
+        "p95_ms": 414.21,
+        "cpu_s": 0.66,
+        "peak_rss_mb": 122.32,
+        "runs_rps_p95_statuses": [
+          [
+            94.26,
+            456.7,
+            {
+              "202": 64
+            }
+          ],
+          [
+            93.42,
+            389.83,
+            {
+              "202": 64
+            }
+          ],
+          [
+            98.08,
+            396.11,
+            {
+              "202": 64
+            }
+          ]
+        ]
+      },
+      "get_incident_c16": {
+        "rps": 382.93,
+        "rps_stdev": 44.31,
+        "p95_ms": 64.34,
+        "cpu_s": 0.35,
+        "peak_rss_mb": 122.32,
+        "runs_rps_p95_statuses": [
+          [
+            414.64,
+            51.35,
+            {
+              "200": 128
+            }
+          ],
+          [
+            332.3,
+            98.37,
+            {
+              "200": 128
+            }
+          ],
+          [
+            401.86,
+            43.3,
+            {
+              "200": 128
+            }
+          ]
+        ]
+      },
+      "outbox_eps": {
+        "runs": [
+          486.78,
+          507.51,
+          483.34
+        ],
+        "mean": 492.54
+      }
+    }
+  },
+  "admission_crash": {
+    "before_retry": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "hot": {
+      "requests": 128,
+      "successes": 100,
+      "distinct": 100,
+      "wall_s": 0.8037,
+      "successful_rps": 124.43
+    },
+    "mixed": {
+      "requests": 256,
+      "successes": 200,
+      "distinct": 200,
+      "wall_s": 0.6063,
+      "successful_rps": 329.85
+    },
+    "saturated": {
+      "requests": 32,
+      "successes": 0,
+      "distinct": 0,
+      "wall_s": 0.2516,
+      "successful_rps": 0.0
+    },
+    "replay": {
+      "requests": 64,
+      "successes": 64,
+      "distinct": 1,
+      "wall_s": 0.1165,
+      "successful_rps": 549.34
+    },
+    "final": [
+      300,
+      300,
+      300,
+      300,
+      300,
+      300,
+      300
+    ]
+  },
+  "multiprocess": {
+    "scope": "SINGLE_HOST_MULTI_PROCESS_LOOPBACK_PG_NOT_MULTI_NODE_HA",
+    "passed": true,
+    "wall_s": 40.61,
+    "pg_restart_ms": 3257.33,
+    "global_cap": 45,
+    "tenant_cap": 20,
+    "cross_process_idem_unique_ids": 1,
+    "successful_replay_requests_including_first": 24,
+    "err500_total": 0,
+    "after_wave1_3proc": {
+      "total_incidents": 45,
+      "noisy_incidents": 20,
+      "idem_incidents": 1,
+      "shard_active_sum": 45,
+      "total_outbox": 45,
+      "undelivered_outbox": 45
+    },
+    "after_restart_wave2_2proc": {
+      "total_incidents": 45,
+      "noisy_incidents": 20,
+      "idem_incidents": 1,
+      "shard_active_sum": 45,
+      "total_outbox": 45,
+      "undelivered_outbox": 45
+    },
+    "outbox_crash_unacked_count": 10,
+    "outbox_reclaimed_all": true,
+    "outbox_acked_total": 45,
+    "outbox_unique_acked": 45,
+    "final_db": {
+      "total_incidents": 45,
+      "noisy_incidents": 20,
+      "idem_incidents": 1,
+      "shard_active_sum": 45,
+      "total_outbox": 45,
+      "undelivered_outbox": 0
+    }
+  },
+  "persistent": {
+    "scope": "ISOLATED_LOCAL_DISPOSABLE_PG_SIMULATOR_ONLY_NOT_PRODUCTION_AUTHORIZATION",
+    "auto_execute": false,
+    "promotion_eligible": false,
+    "real_world_effect_authorized": false,
+    "pg_restarts": 2,
+    "pg_restart1_ms": 5793.13,
+    "pg_restart2_ms": 905.63,
+    "total_ms": 30435.17,
+    "checks": {
+      "s1_unknown_to_verified_after_pg_restart1": true,
+      "s1_idempotent_after_pg_restart2": true,
+      "s2_concurrent_reservation_single_winner": true,
+      "s3_healthy_target_abstained_no_plan": true,
+      "s4_unavailable_postcondition_stays_unknown": true,
+      "s5_stale_fence_blocked_after_pg_restart1": true
+    },
+    "passed_count": 6,
+    "total_checks": 6,
+    "all_passed": true,
+    "post_restart": [
+      {
+        "s1_after_rst1": {
+          "state": "VERIFIED",
+          "healthy": true,
+          "version": 2,
+          "receipts": 1
+        },
+        "s4_after_rst1": "UNKNOWN",
+        "s5_stale_blocked": true
+      },
+      {
+        "s1_dup_state": "VERIFIED",
+        "version": 2,
+        "receipts": 1,
+        "healthy": true
+      }
+    ]
+  },
+  "worker": {
+    "owner_release_worker_pin_enforced": true,
+    "recovered_after_kill": true,
+    "iterations": 250,
+    "handles_before": 212,
+    "handles_after": 212,
+    "median_acquire_release_ms": 3.1162999803200364,
+    "p95_ms": 3.941600036341697,
+    "calls": [
+      {
+        "timeout_s": 0.05,
+        "wall_ms": 67.703,
+        "status": "FALLBACK_TIMEOUT",
+        "compute_ms": 0.0,
+        "spawn_ms": 17.375,
+        "cleanup_ms": 3.401,
+        "total_caller_ms": 67.672,
+        "latency_ms": 67.672,
+        "lease_wait_ms": 3.47,
+        "resident": 0,
+        "active": 0
+      },
+      {
+        "timeout_s": 10,
+        "wall_ms": 2956.285,
+        "compute_ms": 37.13,
+        "status": "SHADOW_COMPLETE",
+        "spawn_ms": 14.944,
+        "cleanup_ms": 0.0,
+        "total_caller_ms": 2956.254,
+        "latency_ms": 2956.254,
+        "lease_wait_ms": 3.757,
+        "resident": 1,
+        "active": 0
+      },
+      {
+        "timeout_s": 2,
+        "wall_ms": 20.121,
+        "compute_ms": 14.731,
+        "status": "SHADOW_COMPLETE",
+        "spawn_ms": 0.0,
+        "cleanup_ms": 0.0,
+        "total_caller_ms": 20.093,
+        "latency_ms": 20.093,
+        "lease_wait_ms": 4.283,
+        "resident": 1,
+        "active": 0
+      },
+      {
+        "timeout_s": 2,
+        "wall_ms": 21.32,
+        "compute_ms": 16.525,
+        "status": "SHADOW_COMPLETE",
+        "spawn_ms": 0.0,
+        "cleanup_ms": 0.0,
+        "total_caller_ms": 21.295,
+        "latency_ms": 21.295,
+        "lease_wait_ms": 3.79,
+        "resident": 1,
+        "active": 0
+      }
+    ],
+    "children_after_shutdown": 0
+  }
+}

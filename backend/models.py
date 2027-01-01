@@ -41,7 +41,7 @@ class Incident(Base):
             "tenant_id",
             postgresql_where=text(
                 "status_projection IN ('DISPATCH_PENDING', 'INVESTIGATING', 'AWAITING_APPROVAL', "
-                "'CANCEL_REQUESTED', 'REVIEW_ACKNOWLEDGED')"
+                "'PLAN_DECIDED', 'EXECUTING', 'CANCEL_REQUESTED', 'REVIEW_ACKNOWLEDGED')"
             ),
         ),
     )
@@ -1278,10 +1278,12 @@ class AdmissionCapacityMeta(Base):
     __table_args__ = (
         CheckConstraint("id = 1", name="ck_admission_cap_meta_singleton"),
         CheckConstraint("global_limit >= 1", name="ck_admission_cap_meta_positive"),
+        CheckConstraint("tenant_limit >= 1", name="ck_admission_cap_tenant_positive"),
     )
 
     id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
     global_limit: Mapped[int] = mapped_column(Integer, nullable=False)
+    tenant_limit: Mapped[int] = mapped_column(Integer, nullable=False)
 
 
 class AdmissionCapacityShard(Base):

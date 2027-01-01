@@ -125,6 +125,10 @@ class SimulatorAdapter:
                 or target.version != reservation.expected_version
             ):
                 raise TargetVersionConflict("reserved target version changed")
+            # A restored epoch can lag the resource itself. Exact replays were
+            # resolved by identity above. A new mutation must advance its fence.
+            if target.last_fence >= permit.fence:
+                raise StaleFence("target already reached this fence")
             target.healthy = True
             target.version += 1
             target.last_fence = permit.fence

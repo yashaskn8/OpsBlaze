@@ -1,37 +1,13 @@
-"""Network-aware span decomposition and evidence-quality-aware multimodal RCA.
+"""Statistical span and modality rankings. No causal certificates.
 
-Pure, zero-dependency, domain-agnostic statistical localization module.
-Issues **ZERO causal certifications** — separates statistical node/edge ranking
-from causal identification and explicitly flags clock skew, missing spans,
-endpoint ambiguity, and insufficient evidence.
-
-Key mechanisms:
-1. Client/server span decomposition (`decompose_spans`):
-   - Matches `parent_id -> span_id` within the same `trace_id` (bounded memory).
-   - Computes **clock-skew-immune edge RTT** `parent.duration_us - child.duration_us`
-     on 1-to-1 cross-service calls (uses each node's own monotonic duration clock).
-   - Computes **one-way request/response deltas** (`child.start_ns - parent.start_ns`,
-     `parent.end_ns - child.end_ns`) and flags clock skew whenever either is `< -500 us`.
-   - Computes **self processing time** `span.duration_us - merged_children_union_us`
-     so downstream waits are not falsely blamed on upstream callers.
-2. Joint node-vs-edge network tomography (`score_trace_decomposition`):
-   - Separates `network_delay` (edge RTT spikes while callee self-time stays flat;
-     fanout consistency distinguishes delayed hub node vs single delayed edge) from
-     node processing delays (self-time spike with flat edge RTT) and early-return /
-     exception short-circuits (operation mix shift / span volume drop).
-   - Preserves competing edge hypotheses and marks single-caller leaf edges as
-     `endpoint_ambiguous=True` when ingress/egress telemetry cannot distinguish sides.
-3. Unsupervised evidence-quality-aware adaptive fusion (`fuse_modalities_adaptive`):
-   - Weights each modality dynamically per incident from its own signal strength,
-     peak-to-background contrast, and normalized concentration — zero fault labels,
-     zero system/service names, zero fixed brittle weights.
-   - Prevents flat/noisy modalities from diluting sharply localized signals
-     (e.g., noisy metrics diluting exception/return log templates or flat CPU
-     diluting edge-RTT spikes).
+The historical 'rtt' keys denote parent-minus-child duration residuals.
+They include application work, instrumentation and queueing. Even a paired
+RPC cannot separate those contributions from transport without more sensors.
 """
-
 from __future__ import annotations
 
+import hashlib
+import heapq
 import math
 from collections import Counter, defaultdict
 from collections.abc import Iterable, Mapping, Sequence
@@ -56,6 +32,9 @@ class SpanSample:
     end_ns: int
     duration_us: float
     is_error: bool = False
+    kind: str = ""
+    clock_id: str = ""
+    asynchronous: bool = False
 
 
 def _merged_union_us(intervals: list[tuple[int, int]]) -> float:
@@ -84,218 +63,183 @@ def _quantile(vals: list[float], q: float) -> float:
     return s[idx]
 
 
+def _priority(key: tuple[str, str]) -> int:
+    return int.from_bytes(hashlib.blake2b(repr(key).encode(), digest_size=8).digest(), "big")
+
+
+def _pool(rows, measures, limit):
+    """Merge sufficient statistics and deterministic bottom-k samples.
+
+    Windows must be disjoint. Old summaries cannot reconstruct pooled tails,
+    nor the denominators behind the historical one-way clock estimates.
+    """
+    result = {k: sum(r.get(k, 0) for r in rows) for k in ("count", "err", "skew_events", "rpc_pairs")}
+    for name in measures:
+        legacy = [r for r in rows if name + "_n" not in r]
+        values = [entry for r in rows for entry in r.get(name + "_sample", ())]
+        sample = heapq.nsmallest(limit, values)
+        n = sum(r.get(name + "_n", 0) for r in rows)
+        total = math.fsum(r.get(name + "_sum", 0) for r in rows)
+        if legacy and name not in ("req", "resp"):
+            for r in legacy:
+                size = r.get("rtt_pairs" if name == "rtt" else "count", 0)
+                total += r.get(name + "_mean", 0) * size
+                n += size
+        result[name + "_sample"] = sample
+        result[name + "_sum"] = total
+        result[name + "_n"] = n
+        result[name + "_mean"] = total / n if n else None
+        complete = not legacy and all(r.get(name + "_tail_supported", True) for r in rows)
+        result[name + "_tail_supported"] = complete
+        result[name + "_p90"] = _quantile([v for _, v in sample], .9) if sample and complete else None
+        if name == "rtt":
+            result["rtt_pairs"] = n
+    return result
+
+
 def summarize_spans(
-    spans: Iterable[SpanSample],
-    *,
-    max_spans: int = MAX_SPAN_MAP_DEFAULT,
-    max_samples_per_key: int = 256,
+    spans: Iterable[SpanSample], *, max_spans: int = MAX_SPAN_MAP_DEFAULT, max_samples_per_key: int = 256,
 ) -> dict[str, Any]:
-    """Decompose raw spans into compact, bounded node self-time & edge-RTT summaries."""
-    by_id: dict[tuple[str, str], SpanSample] = {}
-    children_of: defaultdict[tuple[str, str], list[SpanSample]] = defaultdict(list)
-    svc_cnt: Counter[str] = Counter()
-    svc_err: Counter[str] = Counter()
-    op_cnt: Counter[str] = Counter()
-    dropped_overflow = 0
-
+    """Index unique spans by hash priority. Incomplete coverage disables decomposition."""
+    if type(max_spans) is not int or type(max_samples_per_key) is not int or min(max_spans, max_samples_per_key) < 1:
+        raise ValueError("positive integer limits required")
+    indexed = {}
+    heap = []
+    meta = Counter(spans_indexed=0, orphan_parents=0, dropped_overflow=0, conflicts=0, invalid=0, cycles=0)
     for sp in spans:
-        if not sp.service or not sp.span_id:
+        if (not all(type(s) is str and 0 < len(s) <= 512 for s in (sp.trace_id, sp.span_id, sp.service))
+                or not isinstance(sp.parent_id, str) or not isinstance(sp.operation, str)
+                or "|" in sp.service or "->" in sp.service or type(sp.is_error) is not bool
+                or type(sp.duration_us) not in (int, float) or not 0 <= sp.duration_us <= 10**16
+                or type(sp.start_ns) is not int or type(sp.end_ns) is not int
+                or not 0 < sp.start_ns <= sp.end_ns <= 2**63-1):
+            meta["invalid"] += 1
             continue
-        if len(by_id) >= max_spans:
-            dropped_overflow += 1
+        key = sp.trace_id, sp.span_id
+        if key in indexed:
+            if indexed[key] is not None and indexed[key] != sp:
+                meta["conflicts"] += 1
+                indexed[key] = None
             continue
-        key = (sp.trace_id, sp.span_id)
-        by_id[key] = sp
-        svc_cnt[sp.service] += 1
-        if sp.is_error:
-            svc_err[sp.service] += 1
-        if sp.operation:
-            op_cnt[f"{sp.service}|{sp.operation[:80]}"] += 1
+        entry = (-_priority(key), key)
+        if len(heap) >= max_spans:
+            meta["dropped_overflow"] += 1
+            if entry <= heap[0]:
+                continue
+            del indexed[heapq.heapreplace(heap, entry)[1]]
+        else:
+            heapq.heappush(heap, entry)
+        indexed[key] = sp
 
-    orphan_parents = 0
-    for sp in by_id.values():
+    valid = {k: v for k, v in indexed.items() if v is not None}
+    done = set()
+    for key in indexed:
+        path = {}
+        while key in valid and key not in done:
+            if key in path:
+                for bad in list(path)[path[key]:]:
+                    del valid[bad]
+                    meta["cycles"] += 1
+                break
+            path[key] = len(path)
+            parent = valid[key].parent_id
+            if not parent or parent == "root":
+                break
+            key = key[0], parent
+        done.update(path)
+
+    children = defaultdict(list)
+    for sp in valid.values():
         if sp.parent_id and sp.parent_id != "root":
-            pkey = (sp.trace_id, sp.parent_id)
-            if pkey in by_id:
-                children_of[pkey].append(sp)
+            parent = sp.trace_id, sp.parent_id
+            if parent in valid:
+                children[parent].append(sp)
             else:
-                orphan_parents += 1
+                meta["orphan_parents"] += 1
+    meta["spans_indexed"] = len(valid)
+    meta["traces_indexed"] = len({tid for tid, _ in valid})
+    svc, edges, ops = defaultdict(Counter), defaultdict(Counter), Counter()
+    samples = defaultdict(list)
 
-    # Bounded reservoirs per key for robust quantiles (mean + P90 catch intermittent delay!).
-    svc_self_samples: defaultdict[str, list[float]] = defaultdict(list)
-    svc_tot_samples: defaultdict[str, list[float]] = defaultdict(list)
-    edge_rtt_samples: defaultdict[tuple[str, str], list[float]] = defaultdict(list)
-    edge_req_samples: defaultdict[tuple[str, str], list[float]] = defaultdict(list)
-    edge_resp_samples: defaultdict[tuple[str, str], list[float]] = defaultdict(list)
-    edge_cnt: Counter[tuple[str, str]] = Counter()
-    edge_skew: Counter[tuple[str, str]] = Counter()
-    edge_err: Counter[tuple[str, str]] = Counter()
+    def observe(row, metric, priority, value):
+        row[metric + "_n"] += 1
+        samples[id(row), metric].append((priority, value))
 
-    def _push_bounded(bucket: list[float], val: float, count_seen: int) -> None:
-        if not math.isfinite(val):
-            return
-        if len(bucket) < max_samples_per_key:
-            bucket.append(val)
-        else:
-            # Deterministic evenly-spaced replacement (no RNG needed, reproducible!).
-            idx = count_seen % max_samples_per_key
-            bucket[idx] = val
+    for key, sp in valid.items():
+        row = svc[sp.service]
+        row["count"] += 1
+        row["err"] += int(sp.is_error)
+        if sp.operation:
+            ops[f"{sp.service}|{sp.operation[:80]}"] += 1
+        priority = _priority(key)
+        observe(row, "tot", priority, sp.duration_us)
+        if meta["dropped_overflow"]:
+            continue
+        kids = children[key]
+        # Only subtract synchronous, nested intervals in a common clock domain.
+        if all(sp.clock_id and k.clock_id == sp.clock_id and not k.asynchronous
+               and sp.start_ns <= k.start_ns <= k.end_ns <= sp.end_ns for k in kids):
+            union = _merged_union_us([(k.start_ns, k.end_ns) for k in kids])
+            if union <= sp.duration_us:
+                observe(row, "self", priority, sp.duration_us - union)
+        for ch in kids:
+            if ch.service == sp.service:
+                continue
+            edge = edges[f"{sp.service}->{ch.service}"]
+            edge["count"] += 1
+            edge["err"] += int(ch.is_error or sp.is_error)
+            if len(kids) != 1 or ch.asynchronous or ch.duration_us > sp.duration_us:
+                continue
+            paired = (sp.kind, ch.kind) == ("client", "server")
+            if (sp.kind or ch.kind) and not paired:
+                continue
+            edge["rpc_pairs"] += int(paired)
+            observe(edge, "rtt", priority, sp.duration_us - ch.duration_us)
+            req = (ch.start_ns - sp.start_ns) / 1000
+            resp = (sp.end_ns - ch.end_ns) / 1000
+            if min(req, resp) < -CLOCK_SKEW_TOLERANCE_US:
+                edge["skew_events"] += 1
+            if sp.clock_id and sp.clock_id == ch.clock_id and min(req, resp) >= 0:
+                observe(edge, "req", priority, req)
+                observe(edge, "resp", priority, resp)
 
-    svc_seen: Counter[str] = Counter()
-    for pkey, sp in by_id.items():
-        dur = max(0.0, sp.duration_us) if math.isfinite(sp.duration_us) else 0.0
-        kids = children_of.get(pkey)
-        if not kids:
-            self_us = dur
-        else:
-            # Exclude invalid/zero timestamps from union calculation.
-            ivs = [
-                (k.start_ns, k.end_ns)
-                for k in kids
-                if k.end_ns >= k.start_ns and k.start_ns > 0
-            ]
-            if ivs:
-                child_union = _merged_union_us(ivs)
-            else:
-                child_union = max((max(0.0, k.duration_us) for k in kids), default=0.0)
-            self_us = max(0.0, dur - child_union)
+    def finish(group, measures):
+        output = {}
+        for k, row in group.items():
+            for name in measures:
+                values = samples[id(row), name]
+                row[name + "_n"] = len(values)
+                row[name + "_sum"] = math.fsum(v for _, v in values)
+                row[name + "_sample"] = values
+            output[k] = _pool([row], measures, max_samples_per_key)
+        return output
 
-            # Exact 1-to-1 cross-service RPC edge RTT decomposition:
-            # Only attribute `parent.dur - child.dur` to edge (parent->child) when `parent`
-            # has exactly ONE direct child span (avoids blaming fanout orchestration!).
-            if len(kids) == 1:
-                ch = kids[0]
-                if ch.service != sp.service:
-                    ek = (sp.service, ch.service)
-                    ec = edge_cnt[ek]
-                    edge_cnt[ek] = ec + 1
-                    if ch.is_error or sp.is_error:
-                        edge_err[ek] += 1
-                    rtt_us = max(0.0, dur - max(0.0, ch.duration_us))
-                    _push_bounded(edge_rtt_samples[ek], rtt_us, ec)
-                    if sp.start_ns > 0 and ch.start_ns > 0 and sp.end_ns >= sp.start_ns and ch.end_ns >= ch.start_ns:
-                        req_us = (ch.start_ns - sp.start_ns) / 1000.0
-                        resp_us = (sp.end_ns - ch.end_ns) / 1000.0
-                        if req_us < -CLOCK_SKEW_TOLERANCE_US or resp_us < -CLOCK_SKEW_TOLERANCE_US:
-                            edge_skew[ek] += 1
-                        else:
-                            _push_bounded(edge_req_samples[ek], max(0.0, req_us), ec)
-                            _push_bounded(edge_resp_samples[ek], max(0.0, resp_us), ec)
-            else:
-                # Track multi-child topology edges cleanly without polluting 1-to-1 RTT.
-                for ch in kids:
-                    if ch.service != sp.service:
-                        edge_cnt[(sp.service, ch.service)] += 1
-                        if ch.is_error:
-                            edge_err[(sp.service, ch.service)] += 1
-
-        sn = svc_seen[sp.service]
-        svc_seen[sp.service] = sn + 1
-        _push_bounded(svc_self_samples[sp.service], self_us, sn)
-        _push_bounded(svc_tot_samples[sp.service], dur, sn)
-
-    svc_stats: dict[str, dict[str, float]] = {}
-    for s, c in svc_cnt.items():
-        ss = svc_self_samples[s]
-        ts = svc_tot_samples[s]
-        svc_stats[s] = {
-            "count": float(c),
-            "err": float(svc_err[s]),
-            "self_mean": round(sum(ss) / len(ss), 2) if ss else 0.0,
-            "self_p90": round(_quantile(ss, 0.90), 2) if ss else 0.0,
-            "tot_mean": round(sum(ts) / len(ts), 2) if ts else 0.0,
-            "tot_p90": round(_quantile(ts, 0.90), 2) if ts else 0.0,
-        }
-
-    edge_stats: dict[str, dict[str, float]] = {}
-    for (u, v), c in edge_cnt.items():
-        ek_s = f"{u}->{v}"
-        rs = edge_rtt_samples[(u, v)]
-        rqs = edge_req_samples[(u, v)]
-        rps = edge_resp_samples[(u, v)]
-        edge_stats[ek_s] = {
-            "count": float(c),
-            "rtt_pairs": float(len(rs)),
-            "err": float(edge_err[(u, v)]),
-            "skew_events": float(edge_skew[(u, v)]),
-            "rtt_mean": round(sum(rs) / len(rs), 2) if rs else 0.0,
-            "rtt_p90": round(_quantile(rs, 0.90), 2) if rs else 0.0,
-            "req_mean": round(sum(rqs) / len(rqs), 2) if rqs else 0.0,
-            "resp_mean": round(sum(rps) / len(rps), 2) if rps else 0.0,
-        }
-
-    return {
-        "svc": svc_stats,
-        "edges": edge_stats,
-        "op_cnt": dict(op_cnt),
-        "meta": {
-            "spans_indexed": len(by_id),
-            "orphan_parents": orphan_parents,
-            "dropped_overflow": dropped_overflow,
-            "clock_skew_edges": sum(1 for v in edge_stats.values() if v["skew_events"] > 0),
-        },
-    }
+    meta["clock_skew_edges"] = sum(bool(edge["skew_events"]) for edge in edges.values())
+    meta["self_unavailable"] = len(valid) - sum(r["self_n"] for r in svc.values())
+    meta["sample_limit"] = max_samples_per_key
+    return {"svc": finish(svc, ("self", "tot")), "edges": finish(edges, ("rtt", "req", "resp")),
+            "op_cnt": dict(ops), "meta": dict(meta)}
 
 
 def merge_span_summaries(items: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
-    """Combine multiple per-minute bounded span summaries conservatively."""
-    svc_w: defaultdict[str, dict[str, float]] = defaultdict(lambda: {"count": 0.0, "err": 0.0, "self_num": 0.0, "self_p90": 0.0, "tot_num": 0.0, "tot_p90": 0.0})
-    edge_w: defaultdict[str, dict[str, float]] = defaultdict(lambda: {"count": 0.0, "rtt_pairs": 0.0, "err": 0.0, "skew_events": 0.0, "rtt_num": 0.0, "rtt_p90": 0.0, "req_num": 0.0, "resp_num": 0.0})
-    op_cnt: Counter[str] = Counter()
-    meta = {"spans_indexed": 0, "orphan_parents": 0, "dropped_overflow": 0, "clock_skew_edges": 0}
+    """Merge disjoint windows. Trace occurrences across windows are not unique trace IDs."""
+    limit = min((it["meta"].get("sample_limit", 256) for it in items if it.get("meta")), default=256)
+    out = {}
+    for group, measures in (("svc", ("self", "tot")), ("edges", ("rtt", "req", "resp"))):
+        grouped = defaultdict(list)
+        for it in items:
+            for name, row in it.get(group, {}).items():
+                grouped[name].append(row)
+        out[group] = {k: _pool(rs, measures, limit) for k, rs in grouped.items()}
+    ops, meta = Counter(), Counter()
     for it in items:
-        for s, st in (it.get("svc") or {}).items():
-            c = float(st.get("count", 0.0))
-            d = svc_w[s]
-            d["count"] += c
-            d["err"] += float(st.get("err", 0.0))
-            d["self_num"] += float(st.get("self_mean", 0.0)) * c
-            d["self_p90"] = max(d["self_p90"], float(st.get("self_p90", 0.0)))
-            d["tot_num"] += float(st.get("tot_mean", 0.0)) * c
-            d["tot_p90"] = max(d["tot_p90"], float(st.get("tot_p90", 0.0)))
-        for ek, et in (it.get("edges") or {}).items():
-            c = float(et.get("count", 0.0))
-            rp = float(et.get("rtt_pairs", 0.0))
-            d = edge_w[ek]
-            d["count"] += c
-            d["rtt_pairs"] += rp
-            d["err"] += float(et.get("err", 0.0))
-            d["skew_events"] += float(et.get("skew_events", 0.0))
-            d["rtt_num"] += float(et.get("rtt_mean", 0.0)) * rp
-            d["rtt_p90"] = max(d["rtt_p90"], float(et.get("rtt_p90", 0.0)))
-            d["req_num"] += float(et.get("req_mean", 0.0)) * rp
-            d["resp_num"] += float(et.get("resp_mean", 0.0)) * rp
-        op_cnt.update(it.get("op_cnt") or {})
-        m = it.get("meta") or {}
-        for k in ("spans_indexed", "orphan_parents", "dropped_overflow"):
-            meta[k] += int(m.get(k, 0))
-
-    svc_out = {
-        s: {
-            "count": d["count"],
-            "err": d["err"],
-            "self_mean": round(d["self_num"] / max(1.0, d["count"]), 2),
-            "self_p90": round(d["self_p90"], 2),
-            "tot_mean": round(d["tot_num"] / max(1.0, d["count"]), 2),
-            "tot_p90": round(d["tot_p90"], 2),
-        }
-        for s, d in svc_w.items()
-    }
-    edge_out = {
-        ek: {
-            "count": d["count"],
-            "rtt_pairs": d["rtt_pairs"],
-            "err": d["err"],
-            "skew_events": d["skew_events"],
-            "rtt_mean": round(d["rtt_num"] / max(1.0, d["rtt_pairs"]), 2),
-            "rtt_p90": round(d["rtt_p90"], 2),
-            "req_mean": round(d["req_num"] / max(1.0, d["rtt_pairs"]), 2),
-            "resp_mean": round(d["resp_num"] / max(1.0, d["rtt_pairs"]), 2),
-        }
-        for ek, d in edge_w.items()
-    }
-    meta["clock_skew_edges"] = sum(1 for v in edge_out.values() if v["skew_events"] > 0)
-    return {"svc": svc_out, "edges": edge_out, "op_cnt": dict(op_cnt), "meta": meta}
+        ops.update(it.get("op_cnt", {}))
+        meta.update(it.get("meta", {}))
+    meta["sample_limit"] = limit
+    meta["trace_window_occurrences"] += meta.pop("traces_indexed", 0)
+    meta["clock_skew_edges"] = sum(bool(e["skew_events"]) for e in out["edges"].values())
+    meta["legacy_windows"] += sum("sample_limit" not in it.get("meta", {}) for it in items)
+    return {**out, "op_cnt": dict(ops), "meta": dict(meta)}
 
 
 def score_trace_decomposition(
@@ -305,18 +249,7 @@ def score_trace_decomposition(
     n_base_windows: int = 1,
     n_inc_windows: int = 1,
 ) -> dict[str, Any]:
-    """Separate node self-time anomalies, network edge-RTT anomalies, and op shifts.
-
-    Network tomography rule (pure physics, zero hardcoded service names):
-    - When a pod experiences container network delay (`tc netem`), ALL attached edges
-      (outgoing `u -> w` AND incoming `p -> u`) jump in clock-skew-immune RTT
-      `parent.dur - child.dur`, while `u`'s internal self-time stays comparatively flat.
-    - When a single edge `(u -> v)` jumps and `u`'s other outgoing edges are quiet,
-      blame concentrates on the callee `v` (or remains explicitly endpoint-ambiguous
-      when `u` has only one callee and zero other edges).
-    - When `u` is a delayed hub node, MULTIPLE outgoing edges from `u` jump together
-      (clearing healthy callees `w` whose OTHER incoming edges stay flat!).
-    """
+    """Rank duration residuals, local observations, and operation mix changes."""
     n_b = max(1, n_base_windows)
     n_i = max(1, n_inc_windows)
     b_svc = base.get("svc") or {}
@@ -339,13 +272,13 @@ def score_trace_decomposition(
         ic = float(is_.get("count", 0.0))
         if bc >= 2.0 and ic >= 2.0:
             # Blend mean and P90 relative log-shift to detect both sustained & intermittent stalls.
-            bm = float(bs.get("self_mean", 0.0))
-            im = float(is_.get("self_mean", 0.0))
-            bp = float(bs.get("self_p90", 0.0))
-            ip = float(is_.get("self_p90", 0.0))
-            mean_j = math.log1p(max(0.0, (im - bm) / max(bm, 500.0)))
-            p90_j = math.log1p(max(0.0, (ip - bp) / max(bp, 1000.0)))
-            self_scores[s] = round(0.65 * mean_j + 0.35 * p90_j, 4)
+            bm, im = bs.get("self_mean"), is_.get("self_mean")
+            bp, ip = bs.get("self_p90"), is_.get("self_p90")
+            if min(bs.get("self_n", bc), is_.get("self_n", ic)) >= 2 and bm is not None and im is not None:
+                mean_j = math.log1p(max(0.0, (im - bm) / max(bm, 500.0)))
+                p90_j = (math.log1p(max(0.0, (ip - bp) / max(bp, 1000.0)))
+                         if bp is not None and ip is not None else mean_j)
+                self_scores[s] = round(0.65 * mean_j + 0.35 * p90_j, 4)
 
             btm = float(bs.get("tot_mean", 0.0))
             itm = float(is_.get("tot_mean", 0.0))
@@ -355,7 +288,6 @@ def score_trace_decomposition(
             ier = float(is_.get("err", 0.0)) / ic
             err_scores[s] = round(max(0.0, ier - ber) * 5.0, 4)
         else:
-            self_scores[s] = 0.0
             tot_scores[s] = 0.0
             err_scores[s] = 0.0
 
@@ -374,7 +306,7 @@ def score_trace_decomposition(
         vol_drop = max(0.0, (br_s - ir_s) / (br_s + 5.0))
         op_scores[s] = round((op_shift / max(1, op_n)) + 0.6 * vol_drop, 4)
 
-    # Edge RTT jumps (clock-skew immune!) + skew tracking.
+    # Duration residual jumps + skew tracking.
     edge_jump: dict[tuple[str, str], float] = {}
     edge_abs_jump_ms: dict[tuple[str, str], float] = {}
     out_edges: defaultdict[str, list[tuple[str, str]]] = defaultdict(list)
@@ -397,12 +329,11 @@ def score_trace_decomposition(
         in_edges[v].append((u, v))
         bm = float(be.get("rtt_mean", 0.0))
         im = float(ie.get("rtt_mean", 0.0))
-        bp = float(be.get("rtt_p90", 0.0))
-        ip = float(ie.get("rtt_p90", 0.0))
+        bp, ip = be.get("rtt_p90"), ie.get("rtt_p90")
         # Relative + absolute RTT jump (requires real millisecond shift, not sub-ms jitter!).
         delta_ms = max(0.0, (im - bm) / 1000.0)
         mean_j = math.log1p(max(0.0, (im - bm) / max(bm, 1000.0)))
-        p90_j = math.log1p(max(0.0, (ip - bp) / max(bp, 2000.0)))
+        p90_j = math.log1p(max(0.0, (ip - bp) / max(bp, 2000.0))) if bp is not None and ip is not None else mean_j
         # Mildly gate tiny sub-millisecond noise while preserving genuine >=2 ms delays.
         gate = min(1.0, delta_ms / 5.0)
         j = gate * (0.65 * mean_j + 0.35 * p90_j)
@@ -422,6 +353,8 @@ def score_trace_decomposition(
             "rtt_jump_score": round(j, 4),
             "rtt_delta_ms": edge_abs_jump_ms[(u, v)],
             "endpoint_ambiguous": ambiguous,
+            "mechanism_ambiguous": True,
+            "measurement": "duration_residual",
             "clock_skew_detected": f"{u}->{v}" in skew_flagged_edges,
         })
 
@@ -474,6 +407,7 @@ def score_trace_decomposition(
 
     return {
         "self_time": self_scores,
+        "causal_certifications": [],
         "edge_rtt": net_node_scores,
         "tot_adj": tot_adj,
         "op_shift": op_scores,

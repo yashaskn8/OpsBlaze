@@ -42,17 +42,9 @@ def request_fingerprint(payload: IncidentCreate) -> str:
 
 
 _ADMISSION_SHARD_COUNT = 8
-_ACTIVE_STATES_SQL = (
-    "'DISPATCH_PENDING', 'INVESTIGATING', 'AWAITING_APPROVAL', "
-    "'CANCEL_REQUESTED', 'REVIEW_ACKNOWLEDGED'"
-)
-
-# Single-round-trip PostgreSQL fast path: ZERO global advisory lock!
-# Lock order strictly matches `maintain_admission_capacity()` trigger:
-#   admission_tenant_active -> admission_capacity_shard -> admission_usage -> incident.
-# When a tenant row is missing, meta.global_limit changed, or the shard's escrowed quota
-# is full, returns `NEED_REBALANCE` so the caller executes exact cross-shard reconciliation.
-_PG_ADMIT_FAST_SQL = text(f"""
+# A shared configuration row lock fences the entire fast transaction. A missed
+# gate is rolled back before requesting exclusive redistribution (no upgrades).
+_PG_ADMIT_FAST_SQL = text("""
 WITH existing AS (
     SELECT id, request_sha256
     FROM incident
@@ -64,6 +56,8 @@ meta AS (
     SELECT global_limit
     FROM admission_capacity_meta
     WHERE id = 1 AND global_limit = CAST(:global_limit AS integer)
+      AND tenant_limit = CAST(:tenant_limit AS integer)
+    FOR SHARE
 ),
 t_lock AS (
     SELECT active_count
@@ -161,84 +155,45 @@ LEFT JOIN ins_inc i ON true
 """)
 
 
-_PG_REBALANCE_CHECK_SQL = text(f"""
-WITH shard_real AS (
-    SELECT public.admission_shard_id(id) AS shard_id, count(*)::int AS cnt
-    FROM incident
-    WHERE status_projection IN ({_ACTIVE_STATES_SQL})
-    GROUP BY 1
-)
-SELECT s.shard_id, COALESCE(r.cnt, 0) AS active_count
-FROM admission_capacity_shard s
-LEFT JOIN shard_real r ON r.shard_id = s.shard_id
-ORDER BY s.shard_id
-FOR UPDATE OF s
-""")
+class _Redistribute(Exception):
+    """Internal request to leave the fast transaction before taking any slow locks."""
 
 
 async def _pg_rebalance_and_init(
-    session: AsyncSession,
-    *,
-    tenant_id: str,
-    incident_id: UUID,
-    global_limit: int,
+    session: AsyncSession, *, tenant_id: str, incident_id: UUID, global_limit: int, tenant_limit: int,
 ) -> None:
-    """Reconcile exact counts across all 8 shards and redistribute unused quota.
+    """Lock configuration, tenant, then shards in order. Never replace live counts.
 
-    Called ONLY on cold start, new-tenant first admission, limit change, or when
-    an individual shard exhausts its escrowed quota (never on steady-state fast path).
-    Guarantees SUM(quota) == global_limit and exact headroom on the caller's shard.
+    The trigger owns counts. READ COMMITTED row locks follow committed versions
+    even if we had to wait. A scan of incidents in that statement would not.
     """
-    await session.execute(text("SELECT pg_advisory_xact_lock(817263)"))
-    # Ensure exact tenant row exists (lock order: tenant_active before capacity_shard).
-    await session.execute(
-        text(f"""
-            INSERT INTO admission_tenant_active (tenant_id, active_count)
-            SELECT CAST(:tenant_id AS varchar(64)), count(*)::int
-            FROM incident
-            WHERE tenant_id = CAST(:tenant_id AS varchar(64))
-              AND status_projection IN ({_ACTIVE_STATES_SQL})
-            ON CONFLICT (tenant_id) DO UPDATE
-                SET active_count = EXCLUDED.active_count
-        """),
-        {"tenant_id": tenant_id},
-    )
-    shard_rows = (await session.execute(_PG_REBALANCE_CHECK_SQL)).all()
-    counts = {int(r.shard_id): int(r.active_count) for r in shard_rows}
-    for sid in range(_ADMISSION_SHARD_COUNT):
-        counts.setdefault(sid, 0)
-    total_active = sum(counts.values())
-    avail = max(0, global_limit - total_active)
-    target_shard = (incident_id.int >> 112) & 7
-
-    # Distribute `avail` evenly across shards while guaranteeing target_shard gets >= 1 when avail > 0.
-    base_share = avail // _ADMISSION_SHARD_COUNT
-    rem = avail % _ADMISSION_SHARD_COUNT
-    new_quotas: dict[int, int] = {}
-    for sid in range(_ADMISSION_SHARD_COUNT):
-        offset = (sid - target_shard) % _ADMISSION_SHARD_COUNT
-        extra = 1 if offset < rem else 0
-        new_quotas[sid] = counts[sid] + base_share + extra
-
-    await session.execute(
-        text("""
-            INSERT INTO admission_capacity_meta (id, global_limit)
-            VALUES (1, CAST(:global_limit AS integer))
-            ON CONFLICT (id) DO UPDATE SET global_limit = EXCLUDED.global_limit
-        """),
-        {"global_limit": global_limit},
-    )
-    for sid in range(_ADMISSION_SHARD_COUNT):
-        await session.execute(
-            text("""
-                INSERT INTO admission_capacity_shard (shard_id, active_count, quota)
-                VALUES (CAST(:sid AS smallint), CAST(:active_count AS integer), CAST(:quota AS integer))
-                ON CONFLICT (shard_id) DO UPDATE
-                    SET active_count = EXCLUDED.active_count,
-                        quota = EXCLUDED.quota
-            """),
-            {"sid": sid, "active_count": counts[sid], "quota": new_quotas[sid]},
-        )
+    await session.execute(text("""
+        INSERT INTO admission_capacity_meta (id, global_limit, tenant_limit) VALUES (1, :limit, :tenant_limit)
+        ON CONFLICT (id) DO UPDATE SET global_limit = excluded.global_limit, tenant_limit = excluded.tenant_limit
+    """), {"limit": global_limit, "tenant_limit": tenant_limit})
+    await session.execute(text("""
+        INSERT INTO admission_tenant_active (tenant_id) VALUES (:tenant)
+        ON CONFLICT (tenant_id) DO NOTHING
+    """), {"tenant": tenant_id})
+    await session.execute(text("""
+        SELECT tenant_id FROM admission_tenant_active WHERE tenant_id = :tenant FOR UPDATE
+    """), {"tenant": tenant_id})
+    counts = (await session.scalars(text("""
+        SELECT active_count FROM admission_capacity_shard ORDER BY shard_id FOR UPDATE
+    """))).all()
+    if len(counts) != _ADMISSION_SHARD_COUNT:
+        raise RuntimeError("missing admission capacity shard")
+    # A reduction never evicts active work. If full, the retry rejects (or
+    # replays) without committing a quota below its existing commitments.
+    available = global_limit - sum(counts)
+    if available < 0:
+        raise RateLimited("global active-incident capacity exhausted")
+    share, remainder = divmod(available, _ADMISSION_SHARD_COUNT)
+    await session.execute(text("""
+        UPDATE admission_capacity_shard
+        SET quota = active_count + CAST(:share AS integer)
+          + CASE WHEN (shard_id - CAST(:target AS integer) + 8) % 8 < :extra THEN 1 ELSE 0 END
+    """), {"share": share, "target": (incident_id.int >> 112) & 7, "extra": remainder})
 
 
 async def admit_incident(
@@ -249,6 +204,17 @@ async def admit_incident(
 ) -> Incident:
     """Atomically persist the incident and a pending workflow-start intent."""
     settings = get_settings() if settings is None else settings
+    try:
+        return await _admit_once(session, tenant_id, client_key, payload, created_by, settings, stage_admission, False)
+    except _Redistribute:
+        return await _admit_once(session, tenant_id, client_key, payload, created_by, settings, stage_admission, True)
+
+
+async def _admit_once(
+    session: AsyncSession, tenant_id: str, client_key: str, payload: IncidentCreate,
+    created_by: str | None, settings: Settings, stage_admission: Callable[[Incident], None] | None,
+    redistribute: bool,
+) -> Incident:
     fingerprint = request_fingerprint(payload)
     incident = Incident(
         id=uuid4(),
@@ -268,7 +234,7 @@ async def admit_incident(
                 global_limit = settings.max_active_incidents_global
                 if tenant_limit < 1 or global_limit < 1:
                     raise ValueError("active incident limits must be positive")
-                if is_pg and stage_admission is None:
+                if is_pg:
                     limit = settings.admission_limit_per_minute
                     if limit < 1:
                         raise ValueError("admission limit must be positive")
@@ -288,21 +254,36 @@ async def admit_incident(
                         "channel": UI_EVENT_NOTIFY_CHANNEL,
                         "payload": f"{tenant_id}:{incident.id}",
                     }
-                    # Single-round-trip escrowed fast path (ZERO global advisory lock).
+                    if redistribute:
+                        await _pg_rebalance_and_init(
+                            session, tenant_id=tenant_id, incident_id=incident.id, global_limit=global_limit,
+                            tenant_limit=tenant_limit,
+                        )
                     row = (await session.execute(_PG_ADMIT_FAST_SQL, params)).mappings().one()
                     outcome = row["outcome"]
-                    if outcome in ("NEED_REBALANCE", "NEED_TENANT_INIT"):
-                        await _pg_rebalance_and_init(
-                            session,
-                            tenant_id=tenant_id,
-                            incident_id=incident.id,
-                            global_limit=global_limit,
-                        )
+                    if outcome == "NEED_TENANT_INIT" and not redistribute:
+                        # Configuration is already locked in shared mode. A new
+                        # tenant alone needs no redistribution or exclusive lock.
+                        await session.execute(text("""
+                            INSERT INTO admission_tenant_active (tenant_id) VALUES (:tenant)
+                            ON CONFLICT (tenant_id) DO NOTHING
+                        """), {"tenant": tenant_id})
                         row = (await session.execute(_PG_ADMIT_FAST_SQL, params)).mappings().one()
                         outcome = row["outcome"]
-                        if outcome == "NEED_REBALANCE":
-                            record_incident_admitted("rate_limited")
-                            raise RateLimited("global active-incident capacity exhausted")
+                    if outcome in ("NEED_REBALANCE", "NEED_TENANT_INIT"):
+                        if not redistribute:
+                            raise _Redistribute
+                        record_incident_admitted("rate_limited")
+                        raise RateLimited("global active-incident capacity exhausted")
+                    if outcome in ("RATE_LIMITED", "TENANT_FULL"):
+                        # The statement snapshot may predate a same-key winner
+                        # whose commit released our tenant lock.
+                        winner = await session.scalar(select(Incident.id).where(
+                            Incident.tenant_id == tenant_id, Incident.client_key == client_key,
+                        ))
+                        if winner is not None:
+                            row = {"existing_id": winner}
+                            outcome = "EXISTING"
                     if outcome == "EXISTING":
                         existing = await session.get(Incident, row["existing_id"])
                         if existing.request_sha256 != fingerprint:
@@ -324,9 +305,9 @@ async def admit_incident(
                         if k not in ("outcome", "existing_id", "_pa_cnt", "_ob_cnt", "_ui_cnt", "_ntf_cnt")
                     }
                     incident = Incident(**inc_cols)
+                    if stage_admission is not None:
+                        stage_admission(incident)
                 else:
-                    if is_pg:
-                        await session.execute(text("SELECT pg_advisory_xact_lock(817263)"))
                     existing_sq = (
                         select(Incident.id)
                         .where(

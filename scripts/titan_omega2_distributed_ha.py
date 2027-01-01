@@ -1,20 +1,8 @@
-"""Titan Omega II: Single-host multi-process distributed reliability lab (P1).
+"""Disposable single-host admission and outbox claim/ACK recovery.
 
-Extends Omega's 2+2 multi-process HA check against isolated loopback PostgreSQL 16:
-1. **3 independent OS admission processes** racing against `global_cap=45`,
-   `tenant_cap=20`, and shared idempotency key (verifies zero over-admission,
-   zero tenant-cap breach, exact `1` unique ID across 24 racing retries, zero 500s).
-2. **Sustained concurrent load + PG16 mid-workload restart recovery**:
-   admits wave 1 -> actually stops & restarts PG16 -> verifies wave 1 durable +
-   wave 2 resumes cleanly without losing capacity slots or exceeding `global_cap`!
-3. **Outbox worker SIGKILL mid-claim -> lease expiry reclaim -> zero loss, zero dup ack**:
-   process A claims a batch of outbox entries and terminates abruptly BEFORE ack;
-   after lease expiry, process B reclaims and delivers 100% of entries with exact
-   single-delivery semantics!
-4. **Connection-pool exhaustion / backpressure check**: tight `pool_size=5, overflow=0`
-   under 16 concurrent callers completes cleanly without silent corruption or leaked rows.
-
-Scope honesty: SINGLE_HOST_MULTI_PROCESS_LOOPBACK_PG_NOT_MULTI_NODE_HA.
+Three application processes race, the database restarts and two continue.
+Crash the claimant before acknowledgement and advance availability in the
+lab. No external delivery or multi-host availability is tested.
 """
 
 from __future__ import annotations
@@ -65,8 +53,8 @@ def _admit_burst_proc(db_url: str, token: str, proc_id: int, wave: str, n_req: i
                         json={"target_id": "svc-shared"},
                     )
                 for r in await asyncio.gather(*(_id() for _ in range(8))):
-                    if r.status_code == 202:
-                        idem_ids.add(r.json()["id"])
+                    assert r.status_code == 202, r.status_code
+                    idem_ids.add(r.json()["id"])
 
             async def _one(i: int):
                 tenant = "noisy" if i < 12 else f"t-{proc_id}-{i % 3}"
@@ -110,6 +98,8 @@ def _outbox_crash_proc(db_url: str, q: Any) -> None:
 
     claimed = asyncio.run(_claim_only())
     q.put(claimed)
+    q.close()
+    q.join_thread()  # Flush the observation only. Do not ACK the database claims.
     os._exit(0)  # simulated abrupt worker termination before ACK!
 
 
@@ -130,8 +120,8 @@ def _outbox_drain_proc(db_url: str, proc_id: int, q: Any) -> None:
             if not batch:
                 break
             n = await acknowledge_claims(sess, batch)
-            if n:
-                acked_ids.extend(c[0] for c in batch)
+            assert n == len(batch), "partial ACK"
+            acked_ids.extend(c[0] for c in batch)
         await close_database()
         return {"proc_id": proc_id, "acked_ids": acked_ids}
 
@@ -141,7 +131,7 @@ def _outbox_drain_proc(db_url: str, proc_id: int, q: Any) -> None:
 async def _db_summary_and_expire_leases(db_url: str, *, expire_outbox: bool = False) -> dict[str, int]:
     os.environ["OPSBLAZE_DATABASE_URL"] = db_url
     from backend.database import close_database, get_session_maker
-    from backend.models import AdmissionCapacityShard, Incident, OutboxEntry
+    from backend.models import AdmissionCapacityShard, AdmissionTenantActive, Incident, OutboxEntry
     from backend.settings import get_settings
 
     get_settings.cache_clear()
@@ -160,6 +150,11 @@ async def _db_summary_and_expire_leases(db_url: str, *, expire_outbox: bool = Fa
         noisy = int(await s.scalar(select(func.count(Incident.id)).where(Incident.tenant_id == "noisy")))
         idem = int(await s.scalar(select(func.count(Incident.id)).where(Incident.tenant_id == "mp-idem")))
         shard_sum = int(await s.scalar(select(func.sum(AdmissionCapacityShard.active_count))))
+        by_tenant = dict((await s.execute(select(Incident.tenant_id, func.count()).group_by(Incident.tenant_id))).all())
+        recorded = dict((await s.execute(select(AdmissionTenantActive.tenant_id, AdmissionTenantActive.active_count))).all())
+        assert by_tenant == {k:v for k,v in recorded.items() if v}
+        assert max(by_tenant.values(), default=0) <= 20
+        assert total == shard_sum <= 45
         ob_tot = int(await s.scalar(select(func.count(OutboxEntry.id))))
         ob_und = int(await s.scalar(select(func.count(OutboxEntry.id)).where(OutboxEntry.delivered_at.is_(None))))
     await close_database()
@@ -218,6 +213,7 @@ def run_distributed_reliability() -> dict[str, Any]:
             pc.start()
             crashed_claimed = qc.get(timeout=30)
             pc.join(timeout=10)
+            assert pc.exitcode == 0
             asyncio.run(_db_summary_and_expire_leases(db_url, expire_outbox=True))
             qd = ctx.Queue()
             pd = [ctx.Process(target=_outbox_drain_proc, args=(db_url, i, qd)) for i in range(2)]
@@ -237,6 +233,8 @@ def run_distributed_reliability() -> dict[str, Any]:
         and final_db["shard_active_sum"] == 45
         and final_db["noisy_incidents"] <= 20
         and len(all_idem) == 1
+        and all(p.exitcode == 0 for p in (*ps1, *ps2, *pd))
+        and final_db["total_outbox"] == final_db["total_incidents"]
         and err500 == 0
         and len(crashed_claimed) > 0
         and reclaimed_ok
@@ -252,6 +250,7 @@ def run_distributed_reliability() -> dict[str, Any]:
         "global_cap": 45,
         "tenant_cap": 20,
         "cross_process_idem_unique_ids": len(all_idem),
+        "successful_replay_requests_including_first": 8 * len(w1),
         "err500_total": err500,
         "after_wave1_3proc": after_w1,
         "after_restart_wave2_2proc": after_w2,
@@ -260,14 +259,12 @@ def run_distributed_reliability() -> dict[str, Any]:
         "outbox_acked_total": len(all_acked),
         "outbox_unique_acked": len(set(all_acked)),
         "final_db": final_db,
-        "wave1_workers": w1,
-        "wave2_workers": w2,
     }
 
 
 def main() -> None:
     res = run_distributed_reliability()
-    dest = Path("docs/engineering/titan_omega_ii/distributed_reliability_results.json")
+    dest = Path(".venv/o3/distributed_reliability_results.json")
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(json.dumps(res, indent=2), encoding="utf-8")
     print(json.dumps(res, indent=2))

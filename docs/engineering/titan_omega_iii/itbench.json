@@ -1,0 +1,172 @@
+{
+  "dataset": "IBM ITBench-Lite, exposed byte ranges",
+  "exposure_status": "EXPOSED",
+  "total_streamed_mb": 2136.98,
+  "raw_tsv_disk_bytes": 0,
+  "coverage": {
+    "scenarios_with_trace_spans": 35,
+    "scenarios_with_nonzero_trace_seek": 10,
+    "scenarios_with_log_deltas": 35,
+    "scenarios_with_k8s_ownership": 35,
+    "trace_cov_brackets_target": 30,
+    "trace_cov_reference_incident_same_start": 25,
+    "log_cov_brackets_target": 15,
+    "log_cov_reference_incident_same_start": 25,
+    "overlapping_ref_trace_times": 25,
+    "scenario_count": 35
+  },
+  "causal_certifications_issued": 0,
+  "strict_match": {
+    "loso_onset_tfidf": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 4.0,
+      "top1_rate_all": 0.129,
+      "top1_rate_with_alerts": 0.1333,
+      "top3_expected": 5.0,
+      "top3_rate_all": 0.1613,
+      "top5_expected": 10.0,
+      "top5_rate_all": 0.3226,
+      "mrr_all": 0.181
+    },
+    "k8s_ownership_alerts": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 4.0,
+      "top1_rate_all": 0.129,
+      "top1_rate_with_alerts": 0.1333,
+      "top3_expected": 5.0,
+      "top3_rate_all": 0.1613,
+      "top5_expected": 10.0,
+      "top5_rate_all": 0.3226,
+      "mrr_all": 0.181
+    },
+    "trace_decomposed_only": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 3.0,
+      "top1_rate_all": 0.0968,
+      "top1_rate_with_alerts": 0.1,
+      "top3_expected": 8.0,
+      "top3_rate_all": 0.2581,
+      "top5_expected": 11.0,
+      "top5_rate_all": 0.3548,
+      "mrr_all": 0.1815
+    },
+    "logs_onset_only": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 1.0,
+      "top1_rate_all": 0.0323,
+      "top1_rate_with_alerts": 0.0333,
+      "top3_expected": 1.0,
+      "top3_rate_all": 0.0323,
+      "top5_expected": 1.0,
+      "top5_rate_all": 0.0323,
+      "mrr_all": 0.0323
+    },
+    "omega2_adaptive_multimodal": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 1.0,
+      "top1_rate_all": 0.0323,
+      "top1_rate_with_alerts": 0.0333,
+      "top3_expected": 10.0,
+      "top3_rate_all": 0.3226,
+      "top5_expected": 13.0,
+      "top5_rate_all": 0.4194,
+      "mrr_all": 0.1774
+    }
+  },
+  "service_level_match": {
+    "loso_onset_tfidf": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 11.0,
+      "top1_rate_all": 0.3548,
+      "top1_rate_with_alerts": 0.3667,
+      "top3_expected": 15.0,
+      "top3_rate_all": 0.4839,
+      "top5_expected": 20.0,
+      "top5_rate_all": 0.6452,
+      "mrr_all": 0.4544
+    },
+    "k8s_ownership_alerts": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 12.0,
+      "top1_rate_all": 0.3871,
+      "top1_rate_with_alerts": 0.4,
+      "top3_expected": 15.0,
+      "top3_rate_all": 0.4839,
+      "top5_expected": 20.0,
+      "top5_rate_all": 0.6452,
+      "mrr_all": 0.4705
+    },
+    "trace_decomposed_only": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 3.0,
+      "top1_rate_all": 0.0968,
+      "top1_rate_with_alerts": 0.1,
+      "top3_expected": 9.0,
+      "top3_rate_all": 0.2903,
+      "top5_expected": 13.0,
+      "top5_rate_all": 0.4194,
+      "mrr_all": 0.2212
+    },
+    "logs_onset_only": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 1.0,
+      "top1_rate_all": 0.0323,
+      "top1_rate_with_alerts": 0.0333,
+      "top3_expected": 3.0,
+      "top3_rate_all": 0.0968,
+      "top5_expected": 3.0,
+      "top5_rate_all": 0.0968,
+      "mrr_all": 0.0484
+    },
+    "omega2_adaptive_multimodal": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 5.0,
+      "top1_rate_all": 0.1613,
+      "top1_rate_with_alerts": 0.1667,
+      "top3_expected": 18.0,
+      "top3_rate_all": 0.5806,
+      "top5_expected": 23.0,
+      "top5_rate_all": 0.7419,
+      "mrr_all": 0.3891
+    }
+  },
+  "paired_svc_top1_vs_loso": {
+    "k8s_ownership_alerts": {
+      "wins": 1,
+      "losses": 0
+    },
+    "trace_decomposed_only": {
+      "wins": 2,
+      "losses": 10
+    },
+    "logs_onset_only": {
+      "wins": 1,
+      "losses": 11
+    },
+    "omega2_adaptive_multimodal": {
+      "wins": 1,
+      "losses": 7
+    }
+  },
+  "source_revision": "d0916b08ba421ce5e672e9ad68aa947d938dfef0"
+}

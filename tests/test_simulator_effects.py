@@ -39,6 +39,19 @@ async def lab(sessions_fixture):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("advance", [0, 5])
+async def test_target_fence_survives_restore_skew(lab, advance):
+    sessions, incident_id, adapter = lab
+    permit = await reserve_simulator_target(sessions, "a", "checkout", incident_id, "a" * 64)
+    async with sessions.begin() as session:
+        target = await session.get(SimulatorTarget, ("a", "checkout"))
+        target.last_fence = permit.fence + advance
+    with pytest.raises(StaleFence):
+        await adapter.apply(uuid4(), permit)
+    assert await adapter.observe("a", "checkout") == (1, False)
+
+
+@pytest.mark.asyncio
 async def test_effect_receipt_and_independent_verification(lab):
     sessions, incident_id, adapter = lab
     permit = await reserve_simulator_target(sessions, "a", "checkout", incident_id, "a" * 64)

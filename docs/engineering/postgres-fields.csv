@@ -25,6 +25,14 @@ adapter_enablement,updated_by,personal,database
 adapter_enablement,revocation_reason,evidence,database
 adapter_enablement,version,operational,database
 adapter_enablement,updated_at,operational,database
+admission_capacity_meta,id,operational,database
+admission_capacity_meta,global_limit,operational,database
+admission_capacity_meta,tenant_limit,operational,database
+admission_capacity_shard,shard_id,operational,database
+admission_capacity_shard,active_count,derived,database
+admission_capacity_shard,quota,derived,database
+admission_tenant_active,tenant_id,personal,database
+admission_tenant_active,active_count,derived,database
 admission_usage,tenant_id,personal,budget_window
 admission_usage,window_start,operational,budget_window
 admission_usage,accepted,operational,budget_window
