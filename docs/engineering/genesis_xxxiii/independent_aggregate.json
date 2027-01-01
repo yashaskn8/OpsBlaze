@@ -1,0 +1,403 @@
+{
+  "scope": "Independent evaluator internal research-controlled only. No deployed or field-recovery metric replacement; no causally certified output. All denominators include unresolved eligible rows. These are source-constrained models; external design and calibration assertions are assumptions.",
+  "transfer": {
+    "source_sha256": "edd979cdf8dcc1e948f8c2d0d6b6f65bf7dfb9235ea06bc46757f14ab9f3464f",
+    "fixture_sha256": "195654a8b1d9174649c2034fba30a6359a7edf45d69f12de02cf9d0d1bb1544c",
+    "scope": "Presealed exact finite signed DAG full-rank input-monitored transfer. Matched integer oracle; each eligible design has 16 scalar input plus16 output readings, total stimulus squared energy64; coded simultaneous excitation is not a free measurement. Both designs recover all matched true assignments; no new field score.",
+    "eligible_per_arm": 20,
+    "guards_per_arm": 4,
+    "true_exclusions": 0,
+    "methods": {
+      "onehot": {
+        "exhaustive": {
+          "exact_graph": 20,
+          "exact_assignment": 20,
+          "Nassign": 20,
+          "Ngraph": 20,
+          "examined": 6288,
+          "total": 6288,
+          "reconstruction": 0,
+          "input_reads": 320,
+          "output_reads": 320,
+          "cpu": 0.13012535700000005
+        },
+        "prune": {
+          "exact_graph": 20,
+          "exact_assignment": 20,
+          "Nassign": 20,
+          "Ngraph": 20,
+          "examined": 30,
+          "total": 6288,
+          "reconstruction": 5,
+          "input_reads": 320,
+          "output_reads": 320,
+          "cpu": 0.015112745000000094
+        }
+      },
+      "coded": {
+        "exhaustive": {
+          "exact_graph": 20,
+          "exact_assignment": 20,
+          "Nassign": 20,
+          "Ngraph": 20,
+          "examined": 6288,
+          "total": 6288,
+          "reconstruction": 0,
+          "input_reads": 320,
+          "output_reads": 320,
+          "cpu": 0.11682458699999998
+        },
+        "prune": {
+          "exact_graph": 20,
+          "exact_assignment": 20,
+          "Nassign": 20,
+          "Ngraph": 20,
+          "examined": 22,
+          "total": 6288,
+          "reconstruction": 5,
+          "input_reads": 320,
+          "output_reads": 320,
+          "cpu": 0.017047332999999998
+        }
+      }
+    }
+  },
+  "resolution": {
+    "source_sha256": "9482980b132cfdf016d5546dda853f877a1cb5ac6c612186742ca9031f1b8b09",
+    "fixture_sha256": "3eac3772e41a28e485d30aad04f7843daca0b694b3a4960a79f25ee78ee71d58",
+    "scope": "Presealed finite controlled resource exposure/origin/effect sets. Exact independent unique full-observable-profile oracle and policy enumeration, profile-weight structural only (not probability). At most two supplied scalar reads, no action selected before candidate scoring based on truth, no reads executed externally. Four invalid control sources omitted.",
+    "eligible": 24,
+    "guards": 4,
+    "profile_count": 1580,
+    "before_exact": [
+      7,
+      15,
+      10
+    ],
+    "full_menu_ceiling": [
+      1055,
+      1464,
+      1392
+    ],
+    "incomplete": 0,
+    "truth_exclusions": 0,
+    "cpu": 2.8160455090000003,
+    "metrics_order": [
+      "effect",
+      "exposure",
+      "origin"
+    ],
+    "methods": {
+      "optimal": {
+        "resolved_profiles": [
+          903,
+          1331,
+          917
+        ],
+        "macro_structural_resolution_fraction": [
+          0.6116638167139101,
+          0.9151960261070405,
+          0.7822645899041625
+        ],
+        "residual_support_sum": [
+          3474,
+          1833,
+          2243
+        ],
+        "profile_path_read_sum": 2879,
+        "actual_exact": [
+          14,
+          21,
+          18
+        ],
+        "actual_reads": 31,
+        "actual_reference_reads": 9,
+        "worst_supports_sum": [
+          57,
+          29,
+          34
+        ]
+      },
+      "greedy": {
+        "resolved_profiles": [
+          855,
+          1327,
+          961
+        ],
+        "macro_structural_resolution_fraction": [
+          0.6012471500472435,
+          0.9130863214656905,
+          0.790571551929479
+        ],
+        "residual_support_sum": [
+          3042,
+          1837,
+          2199
+        ],
+        "profile_path_read_sum": 3002,
+        "actual_exact": [
+          14,
+          21,
+          18
+        ],
+        "actual_reads": 38,
+        "actual_reference_reads": 9,
+        "worst_supports_sum": [
+          53,
+          29,
+          33
+        ]
+      },
+      "worst_greedy": {
+        "resolved_profiles": [
+          619,
+          1418,
+          1064
+        ],
+        "macro_structural_resolution_fraction": [
+          0.5380604902068677,
+          0.9232786960796361,
+          0.796525536304136
+        ],
+        "residual_support_sum": [
+          3206,
+          1746,
+          2096
+        ],
+        "profile_path_read_sum": 3049,
+        "actual_exact": [
+          12,
+          21,
+          18
+        ],
+        "actual_reads": 40,
+        "actual_reference_reads": 8,
+        "worst_supports_sum": [
+          51,
+          28,
+          33
+        ]
+      },
+      "canonical_name_tie": {
+        "resolved_profiles": [
+          855,
+          1327,
+          961
+        ],
+        "macro_structural_resolution_fraction": [
+          0.6012471500472435,
+          0.9130863214656905,
+          0.790571551929479
+        ],
+        "residual_support_sum": [
+          3042,
+          1837,
+          2199
+        ],
+        "profile_path_read_sum": 3002,
+        "actual_exact": [
+          14,
+          21,
+          18
+        ],
+        "actual_reads": 38,
+        "actual_reference_reads": 9
+      }
+    }
+  },
+  "temporal": {
+    "source_sha256": "2865a3442c1d1a07624ddca73abfd43e547d3de4cdf3eaab9dbbd685dd57639c",
+    "manifest_sha256": "c3c9c7bf93924130acf41fecda68930881ad8a7942ecee13ff1d10c7e3027dd7",
+    "scope": "Presealed Gaussian paired-state synthetic cohort under explicit calibration and mechanism declarations. Point topology hypotheses only; six invalid designs exactly use unchanged E fallback. No vector fixed/adaptive disagreement on supported cases, so rank/predictive held switching condition unexercised. No causal or new field recovery claim.",
+    "eligible": 22,
+    "invalid": 6,
+    "invalid_rank_deficient": 2,
+    "actual_promotions": 0,
+    "held_scored_blocks": 0,
+    "methods": {
+      "1": {
+        "systems": 8,
+        "methods": {
+          "L": {
+            "exact": 8,
+            "tp": 23,
+            "fp": 0,
+            "fn": 0,
+            "cpu": 5.789013702000009
+          },
+          "E": {
+            "exact": 5,
+            "tp": 20,
+            "fp": 0,
+            "fn": 3,
+            "cpu": 1.7362302440000053
+          },
+          "dispatch": {
+            "exact": 8,
+            "tp": 23,
+            "fp": 0,
+            "fn": 0,
+            "cpu": 5.817519841000012
+          }
+        }
+      },
+      "2": {
+        "systems": 14,
+        "methods": {
+          "L": {
+            "exact": 10,
+            "tp": 41,
+            "fp": 4,
+            "fn": 0,
+            "cpu": 37.94068703099999
+          },
+          "E": {
+            "exact": 4,
+            "tp": 35,
+            "fp": 8,
+            "fn": 6,
+            "cpu": 4.080165165000001
+          },
+          "dispatch": {
+            "exact": 10,
+            "tp": 41,
+            "fp": 4,
+            "fn": 0,
+            "cpu": 19.67913507600001
+          },
+          "adaptive": {
+            "exact": 10,
+            "tp": 41,
+            "fp": 4,
+            "fn": 0,
+            "cpu": 19.766930493
+          },
+          "fused_dense": {
+            "exact": 5,
+            "tp": 37,
+            "fp": 6,
+            "fn": 4,
+            "cpu": 0
+          },
+          "smoothed_dense": {
+            "exact": 5,
+            "tp": 37,
+            "fp": 6,
+            "fn": 4,
+            "cpu": 0
+          },
+          "fused_innovations": {
+            "exact": 9,
+            "tp": 37,
+            "fp": 4,
+            "fn": 4,
+            "cpu": 0
+          }
+        }
+      }
+    }
+  },
+  "covariance": {
+    "source_sha256": "5bf6d945f0115801b16382e6b344379eb384bf71255dc6349b575d9b8b84ca3d",
+    "fixture_sha256": "0d80b1c5f1054a7f834ba9da088a25cff6f5f0cb6ba8200fb5d7ea387827ca3e",
+    "scope": "Pre-implementation independently sealed bounded covariance controlled cohort",
+    "eligible_systems": 20,
+    "coordinates": 60,
+    "true_signed_coordinates": 19,
+    "invalid_scope_withheld": 4,
+    "wrong_decisive": 0,
+    "true_graph_exclusions": 0,
+    "methods": {
+      "marginal": {
+        "decisive": 23,
+        "signed": 5,
+        "complete": 4,
+        "exact_graph": 0,
+        "feasible": 145,
+        "wrong": 0,
+        "examined": 360,
+        "retained": 145,
+        "cpu": 0.7083081919999974
+      },
+      "contract_only": {
+        "decisive": 23,
+        "signed": 5,
+        "complete": 4,
+        "exact_graph": 0,
+        "feasible": 145,
+        "wrong": 0,
+        "examined": 360,
+        "retained": 145,
+        "cpu": 1.2683261179999956
+      },
+      "identify": {
+        "decisive": 26,
+        "signed": 7,
+        "complete": 5,
+        "exact_graph": 0,
+        "feasible": 145,
+        "wrong": 0,
+        "examined": 4620,
+        "retained": 2212,
+        "cpu": 31.428430640999995
+      }
+    }
+  },
+  "coefficient": {
+    "source_sha256": "48ed797def8124ed1d15efde2b17213db7d8b1ffae788123554fe81d2e4e04ae",
+    "fixture_sha256": "0e595445e3dbc1a2e0dc6925d89062ae04478537f0ca6d054e58f7f2378a2492",
+    "scope": "Independent source-blind controlled diagnostic sealed after implementation freeze but before numerical candidate access; not a pre-implementation holdout.",
+    "eligible_systems": 10,
+    "coordinates": 30,
+    "true_signed_coordinates": 13,
+    "invalid_scope_withheld": 2,
+    "wrong_decisive": 0,
+    "true_graph_exclusions": 0,
+    "methods": {
+      "marginal": {
+        "decisive": 17,
+        "signed": 10,
+        "complete": 2,
+        "exact_graph": 0,
+        "feasible": 97,
+        "wrong": 0,
+        "examined": 250,
+        "retained": 97,
+        "cpu": 0.6680186620000041
+      },
+      "joint_polynomial": {
+        "decisive": 23,
+        "signed": 12,
+        "complete": 4,
+        "exact_graph": 0,
+        "feasible": 85,
+        "wrong": 0,
+        "examined": 4140,
+        "retained": 1946,
+        "cpu": 63.761762538
+      },
+      "regression_only": {
+        "decisive": 28,
+        "signed": 13,
+        "complete": 8,
+        "exact_graph": 1,
+        "feasible": 81,
+        "wrong": 0,
+        "examined": 285,
+        "retained": 81,
+        "cpu": 2.842336727000008
+      },
+      "identify": {
+        "decisive": 28,
+        "signed": 13,
+        "complete": 8,
+        "exact_graph": 1,
+        "feasible": 78,
+        "wrong": 0,
+        "examined": 285,
+        "retained": 78,
+        "cpu": 2.8204595539999993
+      }
+    }
+  }
+}

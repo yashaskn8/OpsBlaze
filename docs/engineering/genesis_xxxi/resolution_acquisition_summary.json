@@ -1,0 +1,14 @@
+{
+ "candidate_sha256":"9482980b132cfdf016d5546dda853f877a1cb5ac6c612186742ca9031f1b8b09",
+ "presealed_fixture_sha256":"3eac3772e41a28e485d30aad04f7843daca0b694b3a4960a79f25ee78ee71d58",
+ "scope":"independent fresh synthetic finite physically specified observation banks; normalized structural coverage is not probability or field accuracy",
+ "cases":24,"complete":24,"exact_profile_ceiling_and_policy_oracle_matches":24,"true_signature_exclusions":0,"invalid_reference_guard_panels":4,
+ "full_observable_profiles":1580,"ceiling":{"effect_profiles":1055,"exposure_profiles":1464,"origin_profiles":1392},
+ "target_only":{"exact_effect":7,"exact_exposure":15,"exact_origin":10},
+ "worst_greedy":{"actual_exact_effect":12,"actual_exact_exposure":21,"actual_exact_origin":18,"actual_reads":40,"actual_reference_reads":8,"resolved_effect_profiles":619,"resolved_exposure_profiles":1418,"resolved_origin_profiles":1064,"macro_effect_coverage":0.5380604902068679,"macro_exposure_coverage":0.9232786960796363,"macro_origin_coverage":0.796525536304136,"residual_effect_sum":3206,"residual_exposure_sum":1746,"residual_origin_sum":2096,"profile_read_sum":3049,"worst_effect_sum":51,"worst_exposure_sum":28,"worst_origin_sum":33},
+ "resolution_greedy":{"actual_exact_effect":14,"actual_exact_exposure":21,"actual_exact_origin":18,"actual_reads":38,"actual_reference_reads":9,"resolved_effect_profiles":855,"resolved_exposure_profiles":1327,"resolved_origin_profiles":961,"macro_effect_coverage":0.6012471500472435,"macro_exposure_coverage":0.9130863214656905,"macro_origin_coverage":0.7905715519294789,"residual_effect_sum":3042,"residual_exposure_sum":1837,"residual_origin_sum":2199,"profile_read_sum":3002,"worst_effect_sum":53,"worst_exposure_sum":29,"worst_origin_sum":33},
+ "exact_resolution":{"actual_exact_effect":14,"actual_exact_exposure":21,"actual_exact_origin":18,"actual_reads":31,"actual_reference_reads":9,"resolved_effect_profiles":903,"resolved_exposure_profiles":1331,"resolved_origin_profiles":917,"macro_effect_coverage":0.6116638167139101,"macro_exposure_coverage":0.9151960261070405,"macro_origin_coverage":0.7822645899041625,"residual_effect_sum":3474,"residual_exposure_sum":1833,"residual_origin_sum":2243,"profile_read_sum":2879,"worst_effect_sum":57,"worst_exposure_sum":29,"worst_origin_sum":34},
+ "cpu_seconds":2.816045509,
+ "disposition":"conditional structural coverage and acquisition-cost improvement against strongest same-objective comparator; actual exact resolution tie, origin-profile and worst-effect tradeoffs; reject universal superiority or real field claim",
+ "independent_result_receipt_sha256":"a25a8c14b8d43dcdfc993a281ad945f6da9d40b67fc9d45068151f2d6d5dab0b"
+}

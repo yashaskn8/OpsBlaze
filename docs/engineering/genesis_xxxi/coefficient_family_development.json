@@ -1,0 +1,74 @@
+{
+  "sparse": {
+    "regression": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 11,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "orthants_examined": 48,
+      "cpu": 0.39779434800000013
+    },
+    "all_markov": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 11,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "orthants_examined": 48,
+      "cpu": 0.3647946900000003
+    }
+  },
+  "stable": {
+    "regression": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 24,
+      "wrong": 0,
+      "complete": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "orthants_examined": 22,
+      "cpu": 0.42630803900000047
+    },
+    "all_markov": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 24,
+      "wrong": 0,
+      "complete": 8,
+      "graph": 8,
+      "exclusions": 0,
+      "orthants_examined": 22,
+      "cpu": 0.42743984000000057
+    }
+  },
+  "scaled": {
+    "regression": {
+      "panels": 8,
+      "coordinates": 16,
+      "correct": 8,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "orthants_examined": 16,
+      "cpu": 0.12564069300000025
+    },
+    "all_markov": {
+      "panels": 8,
+      "coordinates": 16,
+      "correct": 8,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "orthants_examined": 16,
+      "cpu": 0.12668658500000118
+    }
+  }
+}

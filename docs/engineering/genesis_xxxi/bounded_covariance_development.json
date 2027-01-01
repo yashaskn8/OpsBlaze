@@ -1,0 +1,107 @@
+{
+  "sparse": {
+    "marginal": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 11,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "boxes_examined": 32,
+      "cpu": 0.03569369399999989
+    },
+    "contract": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 11,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "boxes_examined": 32,
+      "cpu": 0.06026201199999959
+    },
+    "joint": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 11,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "boxes_examined": 752,
+      "cpu": 1.5190710669999996
+    }
+  },
+  "stable": {
+    "marginal": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 13,
+      "wrong": 0,
+      "complete": 1,
+      "graph": 1,
+      "exclusions": 0,
+      "boxes_examined": 48,
+      "cpu": 0.2072176069999987
+    },
+    "contract": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 13,
+      "wrong": 0,
+      "complete": 1,
+      "graph": 1,
+      "exclusions": 0,
+      "boxes_examined": 48,
+      "cpu": 0.8920034550000029
+    },
+    "joint": {
+      "panels": 8,
+      "coordinates": 24,
+      "correct": 14,
+      "wrong": 0,
+      "complete": 1,
+      "graph": 1,
+      "exclusions": 0,
+      "boxes_examined": 530,
+      "cpu": 16.496078345999997
+    }
+  },
+  "scaled": {
+    "marginal": {
+      "panels": 8,
+      "coordinates": 16,
+      "correct": 8,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "boxes_examined": 16,
+      "cpu": 0.015258751000004622
+    },
+    "contract": {
+      "panels": 8,
+      "coordinates": 16,
+      "correct": 8,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "boxes_examined": 16,
+      "cpu": 0.033347872000003775
+    },
+    "joint": {
+      "panels": 8,
+      "coordinates": 16,
+      "correct": 8,
+      "wrong": 0,
+      "complete": 0,
+      "graph": 0,
+      "exclusions": 0,
+      "boxes_examined": 496,
+      "cpu": 0.8294009100000075
+    }
+  }
+}
