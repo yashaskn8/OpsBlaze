@@ -41,10 +41,35 @@ def request_fingerprint(payload: IncidentCreate) -> str:
     return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
 
-_PG_ADMIT_INCIDENT_SQL = text("""
-WITH slot AS (
+_PG_ADMIT_CHECK_AND_INCIDENT_SQL = text("""
+WITH existing AS (
+    SELECT id, request_sha256
+    FROM incident
+    WHERE tenant_id = :tenant_id AND client_key = :client_key
+    LIMIT 1
+),
+counts AS (
+    SELECT
+        count(*) AS global_count,
+        count(CASE WHEN tenant_id = :tenant_id THEN 1 END) AS tenant_count
+    FROM incident
+    WHERE status_projection IN (
+        'DISPATCH_PENDING', 'INVESTIGATING', 'AWAITING_APPROVAL',
+        'CANCEL_REQUESTED', 'REVIEW_ACKNOWLEDGED'
+    )
+),
+gate AS (
+    SELECT
+        c.global_count,
+        c.tenant_count,
+        (SELECT count(*) FROM existing) AS has_existing
+    FROM counts c
+),
+slot AS (
     INSERT INTO admission_usage (tenant_id, window_start, accepted)
-    VALUES (:tenant_id, :window_start, 1)
+    SELECT :tenant_id, :window_start, 1
+    FROM gate
+    WHERE has_existing = 0 AND global_count < :global_limit AND tenant_count < :tenant_limit
     ON CONFLICT (tenant_id, window_start) DO UPDATE
         SET accepted = admission_usage.accepted + 1
         WHERE admission_usage.accepted < :limit
@@ -64,7 +89,18 @@ ins_inc AS (
         status_projection, status_version, created_at, probe_used,
         projector_lock_marker, phase_entered_at, operator_handoff_reason
 )
-SELECT * FROM ins_inc
+SELECT
+    CASE
+        WHEN EXISTS (SELECT 1 FROM ins_inc) THEN 'ADMITTED'
+        WHEN (SELECT has_existing FROM gate) > 0 THEN 'EXISTING'
+        WHEN (SELECT global_count FROM gate) >= :global_limit THEN 'GLOBAL_FULL'
+        WHEN (SELECT tenant_count FROM gate) >= :tenant_limit THEN 'TENANT_FULL'
+        ELSE 'RATE_LIMITED'
+    END AS outcome,
+    (SELECT id FROM existing) AS existing_id,
+    i.*
+FROM (SELECT 1) AS _one
+LEFT JOIN ins_inc i ON true
 """)
 
 _PG_ADMIT_CHILDREN_SQL = text("""
@@ -116,59 +152,35 @@ async def admit_incident(
     try:
         with trace_operation("opsblaze.incident.admit", incident_id=incident.id, parent=Context()) as span:
             async with session.begin():
-                # Serialize global admission-capacity reads across PostgreSQL
-                # processes. No lock is held over network or workflow calls.
                 is_pg = session.bind.dialect.name == "postgresql"
-                if is_pg:
-                    await session.execute(text("SELECT pg_advisory_xact_lock(817263)"))
                 tenant_limit = settings.max_active_incidents_per_tenant
                 global_limit = settings.max_active_incidents_global
                 if tenant_limit < 1 or global_limit < 1:
                     raise ValueError("active incident limits must be positive")
-                existing_sq = (
-                    select(Incident.id)
-                    .where(
-                        Incident.tenant_id == tenant_id,
-                        Incident.client_key == client_key,
-                    )
-                    .limit(1)
-                    .scalar_subquery()
-                )
-                existing_id, global_count, tenant_count = (
-                    await session.execute(
-                        select(
-                            existing_sq,
-                            func.count(),
-                            func.count(case((Incident.tenant_id == tenant_id, 1))),
-                        )
-                        .select_from(Incident)
-                        .where(Incident.status_projection.in_(ACTIVE_STATES))
-                    )
-                ).one()
-                if existing_id is not None:
-                    existing = await session.get(Incident, existing_id)
-                    if existing.request_sha256 != fingerprint:
-                        record_incident_admitted("conflict")
-                        raise IdempotencyConflict("idempotency key reused for different payload")
-                    record_incident_admitted("idempotent_replay")
-                    return existing
-                if (global_count or 0) >= global_limit:
-                    record_incident_admitted("rate_limited")
-                    raise RateLimited("global active-incident capacity exhausted")
-                if (tenant_count or 0) >= tenant_limit:
-                    record_incident_admitted("rate_limited")
-                    raise RateLimited("tenant active-incident capacity exhausted")
                 if is_pg and stage_admission is None:
-                    # Collapse quota upsert + incident insert + child rows + NOTIFY
-                    # into two FK-safe Core statements to shrink lock hold time and
-                    # eliminate ORM unit-of-work flush overhead under concurrency.
                     limit = settings.admission_limit_per_minute
                     if limit < 1:
                         raise ValueError("admission limit must be positive")
+                    # Fast lock-free idempotency replay check before contending on global lock.
+                    replay = await session.scalar(
+                        select(Incident).where(
+                            Incident.tenant_id == tenant_id,
+                            Incident.client_key == client_key,
+                        )
+                    )
+                    if replay is not None:
+                        if replay.request_sha256 != fingerprint:
+                            record_incident_admitted("conflict")
+                            raise IdempotencyConflict("idempotency key reused for different payload")
+                        record_incident_admitted("idempotent_replay")
+                        return replay
+                    # Serialize global admission-capacity reads across PostgreSQL processes,
+                    # then fuse existing+counts+quota+insert into ONE statement to minimize lock hold.
+                    await session.execute(text("SELECT pg_advisory_xact_lock(817263)"))
                     now_win = datetime.now(UTC).replace(second=0, microsecond=0)
                     row = (
                         await session.execute(
-                            _PG_ADMIT_INCIDENT_SQL,
+                            _PG_ADMIT_CHECK_AND_INCIDENT_SQL,
                             {
                                 "id": incident.id,
                                 "tenant_id": tenant_id,
@@ -178,10 +190,26 @@ async def admit_incident(
                                 "created_by": created_by,
                                 "window_start": now_win,
                                 "limit": limit,
+                                "global_limit": global_limit,
+                                "tenant_limit": tenant_limit,
                             },
                         )
-                    ).mappings().one_or_none()
-                    if row is None:
+                    ).mappings().one()
+                    outcome = row["outcome"]
+                    if outcome == "EXISTING":
+                        existing = await session.get(Incident, row["existing_id"])
+                        if existing.request_sha256 != fingerprint:
+                            record_incident_admitted("conflict")
+                            raise IdempotencyConflict("idempotency key reused for different payload")
+                        record_incident_admitted("idempotent_replay")
+                        return existing
+                    if outcome == "GLOBAL_FULL":
+                        record_incident_admitted("rate_limited")
+                        raise RateLimited("global active-incident capacity exhausted")
+                    if outcome == "TENANT_FULL":
+                        record_incident_admitted("rate_limited")
+                        raise RateLimited("tenant active-incident capacity exhausted")
+                    if outcome != "ADMITTED":
                         record_incident_admitted("rate_limited")
                         raise RateLimited("tenant admission limit reached")
                     await session.execute(
@@ -197,8 +225,44 @@ async def admit_incident(
                     span_ids = recorded_span_ids(span)
                     if span_ids is not None:
                         await store_trace_ref(session, tenant_id, incident.id, "incident", incident.id, span_ids)
-                    incident = Incident(**dict(row))
+                    inc_cols = {k: v for k, v in row.items() if k not in ("outcome", "existing_id")}
+                    incident = Incident(**inc_cols)
                 else:
+                    if is_pg:
+                        await session.execute(text("SELECT pg_advisory_xact_lock(817263)"))
+                    existing_sq = (
+                        select(Incident.id)
+                        .where(
+                            Incident.tenant_id == tenant_id,
+                            Incident.client_key == client_key,
+                        )
+                        .limit(1)
+                        .scalar_subquery()
+                    )
+                    existing_id, global_count, tenant_count = (
+                        await session.execute(
+                            select(
+                                existing_sq,
+                                func.count(),
+                                func.count(case((Incident.tenant_id == tenant_id, 1))),
+                            )
+                            .select_from(Incident)
+                            .where(Incident.status_projection.in_(ACTIVE_STATES))
+                        )
+                    ).one()
+                    if existing_id is not None:
+                        existing = await session.get(Incident, existing_id)
+                        if existing.request_sha256 != fingerprint:
+                            record_incident_admitted("conflict")
+                            raise IdempotencyConflict("idempotency key reused for different payload")
+                        record_incident_admitted("idempotent_replay")
+                        return existing
+                    if (global_count or 0) >= global_limit:
+                        record_incident_admitted("rate_limited")
+                        raise RateLimited("global active-incident capacity exhausted")
+                    if (tenant_count or 0) >= tenant_limit:
+                        record_incident_admitted("rate_limited")
+                        raise RateLimited("tenant active-incident capacity exhausted")
                     await reserve_admission_slot(
                         session, tenant_id, limit=settings.admission_limit_per_minute,
                     )

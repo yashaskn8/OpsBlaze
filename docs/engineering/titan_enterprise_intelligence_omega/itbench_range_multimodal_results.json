@@ -1,0 +1,92 @@
+{
+  "dataset": "ibm-research/ITBench-Lite (EXPOSED DIAGNOSTIC - NOT FRESH HOLDOUT)",
+  "exposure_status": "EXPOSED",
+  "total_streamed_mb": 419.99,
+  "raw_tsv_disk_bytes": 0,
+  "non_zero_seeks": 12,
+  "avg_edges": 19.09,
+  "causal_certifications_issued": 0,
+  "runtime_s": 124.12,
+  "strict_match": {
+    "loso_onset_tfidf": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 4.0,
+      "top1_rate_all": 0.129,
+      "top1_rate_with_alerts": 0.1333,
+      "top3_expected": 5.0,
+      "top3_rate_all": 0.1613,
+      "top5_expected": 10.0,
+      "top5_rate_all": 0.3226,
+      "mrr_all": 0.181
+    },
+    "range_aligned_trace_only": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 1.0,
+      "top1_rate_all": 0.0323,
+      "top1_rate_with_alerts": 0.0333,
+      "top3_expected": 2.0,
+      "top3_rate_all": 0.0645,
+      "top5_expected": 9.0,
+      "top5_rate_all": 0.2903,
+      "mrr_all": 0.117
+    },
+    "range_aligned_multimodal": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 3.0,
+      "top1_rate_all": 0.0968,
+      "top1_rate_with_alerts": 0.1,
+      "top3_expected": 5.0,
+      "top3_rate_all": 0.1613,
+      "top5_expected": 10.0,
+      "top5_rate_all": 0.3226,
+      "mrr_all": 0.1629
+    }
+  },
+  "service_level_match": {
+    "loso_onset_tfidf": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 11.0,
+      "top1_rate_all": 0.3548,
+      "top1_rate_with_alerts": 0.3667,
+      "top3_expected": 15.0,
+      "top3_rate_all": 0.4839,
+      "top5_expected": 20.0,
+      "top5_rate_all": 0.6452,
+      "mrr_all": 0.4544
+    },
+    "range_aligned_trace_only": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 2.0,
+      "top1_rate_all": 0.0645,
+      "top1_rate_with_alerts": 0.0667,
+      "top3_expected": 4.0,
+      "top3_rate_all": 0.129,
+      "top5_expected": 15.0,
+      "top5_rate_all": 0.4839,
+      "mrr_all": 0.194
+    },
+    "range_aligned_multimodal": {
+      "n_labeled_all": 31,
+      "n_labeled_with_alerts": 30,
+      "tied_top_group_cases": 0,
+      "top1_expected": 11.0,
+      "top1_rate_all": 0.3548,
+      "top1_rate_with_alerts": 0.3667,
+      "top3_expected": 14.0,
+      "top3_rate_all": 0.4516,
+      "top5_expected": 20.0,
+      "top5_rate_all": 0.6452,
+      "mrr_all": 0.4481
+    }
+  }
+}

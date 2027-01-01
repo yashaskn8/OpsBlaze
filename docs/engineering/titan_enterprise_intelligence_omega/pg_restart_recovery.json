@@ -1,0 +1,18 @@
+{
+  "scope": "ISOLATED_LOCAL_DISPOSABLE_PG_SIMULATOR_ONLY_NOT_PRODUCTION_AUTHORIZATION",
+  "auto_execute": false,
+  "promotion_eligible": false,
+  "real_world_effect_authorized": false,
+  "passed": true,
+  "pg_restart_ms": 2743.58,
+  "total_ms": 17897.33,
+  "incident_id": "86140ca7-c89f-44dd-9124-4b9cfb0aa691",
+  "effect_id": "959d40ba-2a67-51bf-a169-f758d626ff09",
+  "pre_restart_state": "UNKNOWN",
+  "pre_restart_receipt": "CONFIRMED",
+  "post_restart_state": "VERIFIED",
+  "target_healthy": true,
+  "target_version": 2,
+  "receipt_count": 1,
+  "receipt_state": "VERIFIED"
+}

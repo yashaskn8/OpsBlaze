@@ -1,0 +1,103 @@
+{
+  "campaign": "OPERATION_TITAN_ENTERPRISE_INTELLIGENCE_OMEGA",
+  "starting_commit": "f4ac0673d413c8d11e28a4d130fd3f8b5f04e075",
+  "execution_mode": "single_primary_agent_windows_native_cpu_only",
+  "qualification_independence": "internally_reproduced_not_externally_independent",
+  "safety_invariants": {
+    "auto_execute": false,
+    "promotion_eligible": false,
+    "default_scm_mode": "off",
+    "real_world_effect_authorized": false,
+    "frontend_modified": false
+  },
+  "dispositions": {
+    "p0_enterprise_rca_multimodal": "Improved (Nezha +73% top-1 overall, TS logs 8.3x; ITBench Range rejected)",
+    "p0_backblaze_q4_2025_forecasting": "Evaluated & rejected candidates vs simple baseline_raw_lr (22.2%, PR-AUC 0.0583)",
+    "p0_backend_scalability": "Established (2.07x write RPS at c=32, -43.4% P95, 608 eps outbox)",
+    "p0_tiered_runtime_red_team": "Established (end-to-end deadline, prewarm, grounded Tier 3 attestation)",
+    "p0_advanced_intelligence_integration": "Partially established (opt-in read-only shadow; live evidence contracts remain gated)",
+    "p1_multi_process_ha": "Established (single-host 2+2 OS processes; NOT multi-node HA)",
+    "p1_durable_pg_restart_recovery": "Established (disposable PG16 stop/restart, 1 receipt, 0 dup effects)",
+    "p1_commercial_competitiveness": "Partially established (architectural + open-benchmark only; no SaaS head-to-head)"
+  },
+  "p0_scalability_3rep": {
+    "artifact": "docs/engineering/titan_enterprise_intelligence_omega/load_lab_omega.json",
+    "post_c1_rps": "137.61 ± 15.99 (vs 72.67 Ascension)",
+    "post_c8_rps": "137.31 ± 4.29 (vs 66.25 Ascension, 2.07x)",
+    "post_c32_rps": "85.48 ± 12.58 (vs 41.34 Ascension, 2.07x)",
+    "post_c32_p95_ms": "626.68 ± 113.68 (vs 1106.81 Ascension, -43.4%)",
+    "post_c64_rps_total": "143.07 ± 14.64 (96x 202 + 32x 503:REQUEST_INTAKE_BUSY)",
+    "idempotent_replay_c32_rps": "156.15 ± 7.03 (vs 79.18 Ascension, 1.97x)",
+    "get_c16_rps": "429.64 ± 36.15 (vs 361.62 Ascension)",
+    "outbox_drain_eps": "608.13 ± 46.60 (vs 510.11 Ascension, 0 dup, 0 lost)"
+  },
+  "p0_nezha_multimodal": {
+    "artifact": "docs/engineering/titan_enterprise_intelligence_omega/nezha_multimodal_results.json",
+    "exposure_status": "EXPOSED_METRICS_PRIOR_FRESH_TRACES_LOGS",
+    "streamed_mb": 2582.18,
+    "raw_disk_bytes": 0,
+    "overall_metrics_only": "18.51/101 (18.3%, MRR 0.3127)",
+    "overall_traces_only": "27.00/101 (26.7%, MRR 0.3643)",
+    "overall_logs_only": "18.00/101 (17.8%, MRR 0.3490)",
+    "overall_multimodal_fused": "32.00/101 (31.7%, top3 50.5%, MRR 0.4552)",
+    "online_boutique_multimodal_fused": "26.00/56 (46.4%, top3 66.1%, MRR 0.6184; exception 57.1%)",
+    "trainticket_metrics_only": "1.20/45 (2.7%, MRR 0.0934)",
+    "trainticket_logs_only": "10.00/45 (22.2%, return 63.6%, MRR 0.3060)",
+    "causal_certifications_issued": 0
+  },
+  "p0_itbench_range": {
+    "artifact": "docs/engineering/titan_enterprise_intelligence_omega/itbench_range_multimodal_results.json",
+    "exposure_status": "EXPOSED_DIAGNOSTIC",
+    "streamed_mb": 419.99,
+    "raw_disk_bytes": 0,
+    "non_zero_seeks": "12/35",
+    "loso_onset_tfidf_service": "11.00/31 (35.5%, top3 48.4%, MRR 0.4544)",
+    "range_aligned_multimodal_service": "11.00/31 (35.5%, top3 45.2%, MRR 0.4481) - rejected"
+  },
+  "p0_backblaze_q4_2025_14d": {
+    "artifact": "docs/engineering/titan_enterprise_intelligence_omega/backblaze_q4_2025_results.json",
+    "exposure_status": "FRESH_UNTOUCHED_14D_SLICE_NOT_FULL_92D_Q4",
+    "total_rows": 4648068,
+    "parquet_mb": 102.15,
+    "raw_csv_disk_bytes": 0,
+    "baseline_raw_lr_1per1k": "10/45 (22.2%, prec 1.52%, real 0.99/1k, PR-AUC 0.0583, lead 1.5d)",
+    "baseline_raw_hgb_1per1k": "4/45 (8.9%, PR-AUC 0.0084)",
+    "candidate_hw_longitudinal_hgb_1per1k": "7/45 (15.6%, PR-AUC 0.0189) - rejected vs LR",
+    "candidate_survival_blend_1per1k": "7/45 (15.6%, PR-AUC 0.0308) - rejected vs LR"
+  },
+  "p1_multiprocess_ha": {
+    "artifact": "docs/engineering/titan_enterprise_intelligence_omega/multiprocess_ha_results.json",
+    "scope": "SINGLE_HOST_MULTI_PROCESS_LOOPBACK_PG_NOT_MULTI_NODE_HA",
+    "global_cap_40_actual": 40,
+    "tenant_cap_25_actual": 25,
+    "idem_unique_ids": 1,
+    "backpressure_503_body_limit": 16,
+    "outbox_2proc": "40/40 (0 duplicates, 0 undelivered)"
+  },
+  "p1_pg_restart_recovery": {
+    "artifact": "docs/engineering/titan_enterprise_intelligence_omega/pg_restart_recovery.json",
+    "passed": true,
+    "pg_restart_ms": 2743.58,
+    "pre_restart_state": "UNKNOWN",
+    "post_restart_state": "VERIFIED",
+    "receipt_count": 1,
+    "target_version": 2
+  },
+  "verification": {
+    "primary_backend_pytest": "5434 passed, 2 skipped, 82 deselected, 11 warnings, 785 subtests passed (574.46s)",
+    "omega_hardening_ascension_pytest": "20 passed (34.63s)",
+    "sklearn18_pytest": "5 passed (3.89s)",
+    "native_pg_temporal": "82 passed (162.47s)",
+    "compileall": "EXIT 0",
+    "ruff": "EXIT 0",
+    "bandit_ll": "EXIT 0",
+    "importlinter": "6 kept, 0 broken",
+    "python_import_cycles": "1,499 modules, 4,027 edges, 0 cycles",
+    "migrations": "64 migrations, head 0064_durable_agentic_defense",
+    "secrets": "3,066 tracked paths clean",
+    "frontend_diff": "0 lines changed",
+    "frontend_build": "EXIT 0 (1.65s)",
+    "frontend_node_tests": "72/72 passed",
+    "frontend_depcruise": "0 violations (37 modules, 85 deps)"
+  }
+}

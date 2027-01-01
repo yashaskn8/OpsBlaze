@@ -170,11 +170,24 @@ def test_tiered_runtime_rejects_cross_tenant_and_bare_tier3_booleans():
     assert bare["tier3_research"]["status"] == "BLOCKED_UNVERIFIED_ATTESTATION"
     assert bare["promotion_eligible"] is False
 
+    from datetime import timedelta
+
+    from backend.investigator.tiered_runtime import TIER3_SCHEMA_VERSION, canonical_evidence_digest
+
+    payload = {"audit": "ok"}
     attested = evaluate_tiered_investigation(
         [],
+        now=now,
         tier3_request="hardware_forecast",
         tier3_contracts_verified={"untouched_chronological_holdout": True, "precursor_signal_qualified": True},
-        tier3_attestation={"verifier_id": "offline-auditor-v1", "evidence_sha256": "a" * 64},
+        tier3_attestation={
+            "verifier_id": "offline-auditor-v1",
+            "evidence_sha256": canonical_evidence_digest(payload),
+            "schema_version": TIER3_SCHEMA_VERSION,
+            "expires_at": (now + timedelta(hours=1)).isoformat(),
+        },
+        tier3_trusted_verifiers=frozenset({"offline-auditor-v1"}),
+        tier3_evidence_payload=payload,
     )
     assert attested["tier3_research"]["status"] == "ELIGIBLE_FOR_OFFLINE_RESEARCH_ONLY"
     assert attested["tier3_research"]["promotion_eligible"] is False

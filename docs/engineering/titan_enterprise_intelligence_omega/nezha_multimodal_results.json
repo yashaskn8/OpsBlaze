@@ -1,0 +1,219 @@
+{
+  "dataset": "IntelligentDDS/Nezha rca_data (EXPOSED ON METRICS - MULTIMODAL DIAGNOSTIC)",
+  "exposure_status": "EXPOSED_METRICS_PRIOR_FRESH_TRACES_LOGS",
+  "trace_minutes_streamed": 303,
+  "log_minutes_streamed": 303,
+  "raw_trace_log_disk_bytes": 0,
+  "approx_streamed_mb": 2582.18,
+  "causal_certifications_issued": 0,
+  "total_incidents": 101,
+  "runtime_s": 197.89,
+  "overall": {
+    "metrics_only": {
+      "n": 101,
+      "top1": 18.51,
+      "top1_rate": 0.1833,
+      "top3": 34.53,
+      "top3_rate": 0.3419,
+      "top5": 47.55,
+      "top5_rate": 0.4708,
+      "mrr": 0.3127,
+      "by_fault_type_top1": {
+        "cpu_consumed": "1.00/10 (10.0%)",
+        "cpu_contention": "10.51/23 (45.7%)",
+        "exception": "1.00/20 (5.0%)",
+        "network_delay": "4.00/30 (13.3%)",
+        "return": "2.00/18 (11.1%)"
+      }
+    },
+    "traces_only": {
+      "n": 101,
+      "top1": 27.0,
+      "top1_rate": 0.2673,
+      "top3": 37.0,
+      "top3_rate": 0.3663,
+      "top5": 46.5,
+      "top5_rate": 0.4604,
+      "mrr": 0.3643,
+      "by_fault_type_top1": {
+        "cpu_consumed": "7.00/10 (70.0%)",
+        "cpu_contention": "15.00/23 (65.2%)",
+        "exception": "2.00/20 (10.0%)",
+        "network_delay": "1.00/30 (3.3%)",
+        "return": "2.00/18 (11.1%)"
+      }
+    },
+    "logs_only": {
+      "n": 101,
+      "top1": 18.0,
+      "top1_rate": 0.1782,
+      "top3": 43.0,
+      "top3_rate": 0.4257,
+      "top5": 54.0,
+      "top5_rate": 0.5347,
+      "mrr": 0.349,
+      "by_fault_type_top1": {
+        "cpu_consumed": "1.00/10 (10.0%)",
+        "cpu_contention": "3.00/23 (13.0%)",
+        "exception": "4.00/20 (20.0%)",
+        "network_delay": "0.00/30 (0.0%)",
+        "return": "10.00/18 (55.6%)"
+      }
+    },
+    "multimodal_fused": {
+      "n": 101,
+      "top1": 32.0,
+      "top1_rate": 0.3168,
+      "top3": 51.0,
+      "top3_rate": 0.505,
+      "top5": 63.0,
+      "top5_rate": 0.6238,
+      "mrr": 0.4552,
+      "by_fault_type_top1": {
+        "cpu_consumed": "5.00/10 (50.0%)",
+        "cpu_contention": "15.00/23 (65.2%)",
+        "exception": "4.00/20 (20.0%)",
+        "network_delay": "2.00/30 (6.7%)",
+        "return": "6.00/18 (33.3%)"
+      }
+    }
+  },
+  "by_system": {
+    "online_boutique": {
+      "metrics_only": {
+        "n": 56,
+        "top1": 17.31,
+        "top1_rate": 0.3091,
+        "top3": 30.43,
+        "top3_rate": 0.5434,
+        "top5": 41.71,
+        "top5_rate": 0.7449,
+        "mrr": 0.4889,
+        "by_fault_type_top1": {
+          "cpu_consumed": "1.00/10 (10.0%)",
+          "cpu_contention": "9.81/16 (61.3%)",
+          "exception": "1.00/7 (14.3%)",
+          "network_delay": "4.00/16 (25.0%)",
+          "return": "1.50/7 (21.4%)"
+        }
+      },
+      "traces_only": {
+        "n": 56,
+        "top1": 25.0,
+        "top1_rate": 0.4464,
+        "top3": 33.0,
+        "top3_rate": 0.5893,
+        "top5": 39.5,
+        "top5_rate": 0.7054,
+        "mrr": 0.5753,
+        "by_fault_type_top1": {
+          "cpu_consumed": "7.00/10 (70.0%)",
+          "cpu_contention": "13.00/16 (81.2%)",
+          "exception": "2.00/7 (28.6%)",
+          "network_delay": "1.00/16 (6.2%)",
+          "return": "2.00/7 (28.6%)"
+        }
+      },
+      "logs_only": {
+        "n": 56,
+        "top1": 8.0,
+        "top1_rate": 0.1429,
+        "top3": 29.0,
+        "top3_rate": 0.5179,
+        "top5": 35.0,
+        "top5_rate": 0.625,
+        "mrr": 0.3836,
+        "by_fault_type_top1": {
+          "cpu_consumed": "1.00/10 (10.0%)",
+          "cpu_contention": "2.00/16 (12.5%)",
+          "exception": "2.00/7 (28.6%)",
+          "network_delay": "0.00/16 (0.0%)",
+          "return": "3.00/7 (42.9%)"
+        }
+      },
+      "multimodal_fused": {
+        "n": 56,
+        "top1": 26.0,
+        "top1_rate": 0.4643,
+        "top3": 37.0,
+        "top3_rate": 0.6607,
+        "top5": 44.0,
+        "top5_rate": 0.7857,
+        "mrr": 0.6184,
+        "by_fault_type_top1": {
+          "cpu_consumed": "5.00/10 (50.0%)",
+          "cpu_contention": "12.00/16 (75.0%)",
+          "exception": "4.00/7 (57.1%)",
+          "network_delay": "2.00/16 (12.5%)",
+          "return": "3.00/7 (42.9%)"
+        }
+      }
+    },
+    "trainticket": {
+      "metrics_only": {
+        "n": 45,
+        "top1": 1.2,
+        "top1_rate": 0.0267,
+        "top3": 4.1,
+        "top3_rate": 0.0911,
+        "top5": 5.83,
+        "top5_rate": 0.1296,
+        "mrr": 0.0934,
+        "by_fault_type_top1": {
+          "cpu_contention": "0.70/7 (10.0%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "0.50/11 (4.5%)"
+        }
+      },
+      "traces_only": {
+        "n": 45,
+        "top1": 2.0,
+        "top1_rate": 0.0444,
+        "top3": 4.0,
+        "top3_rate": 0.0889,
+        "top5": 7.0,
+        "top5_rate": 0.1556,
+        "mrr": 0.1017,
+        "by_fault_type_top1": {
+          "cpu_contention": "2.00/7 (28.6%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "0.00/11 (0.0%)"
+        }
+      },
+      "logs_only": {
+        "n": 45,
+        "top1": 10.0,
+        "top1_rate": 0.2222,
+        "top3": 14.0,
+        "top3_rate": 0.3111,
+        "top5": 19.0,
+        "top5_rate": 0.4222,
+        "mrr": 0.306,
+        "by_fault_type_top1": {
+          "cpu_contention": "1.00/7 (14.3%)",
+          "exception": "2.00/13 (15.4%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "7.00/11 (63.6%)"
+        }
+      },
+      "multimodal_fused": {
+        "n": 45,
+        "top1": 6.0,
+        "top1_rate": 0.1333,
+        "top3": 14.0,
+        "top3_rate": 0.3111,
+        "top5": 19.0,
+        "top5_rate": 0.4222,
+        "mrr": 0.2521,
+        "by_fault_type_top1": {
+          "cpu_contention": "3.00/7 (42.9%)",
+          "exception": "0.00/13 (0.0%)",
+          "network_delay": "0.00/14 (0.0%)",
+          "return": "3.00/11 (27.3%)"
+        }
+      }
+    }
+  }
+}

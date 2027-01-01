@@ -14,8 +14,10 @@ from __future__ import annotations
 
 import asyncio
 import json
+import tempfile
 import time
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 from uuid import UUID
 
@@ -58,9 +60,21 @@ class ScenarioResult:
     detail: str
 
 
+_LAB_TMP: tempfile.TemporaryDirectory[str] | None = None
+_LAB_COUNTER = 0
+
+
 async def _setup_db():
-    engine = create_async_engine("sqlite+aiosqlite:///:memory:")
+    # File-backed WAL SQLite gives independent connections per session (avoiding `:memory:` StaticPool rollback races).
+    global _LAB_COUNTER
+    if _LAB_TMP is not None:
+        _LAB_COUNTER += 1
+        db_path = (Path(_LAB_TMP.name) / f"s{_LAB_COUNTER}.db").as_posix()
+        engine = create_async_engine(f"sqlite+aiosqlite:///{db_path}", connect_args={"timeout": 10})
+    else:
+        engine = create_async_engine("sqlite+aiosqlite:///:memory:")
     async with engine.begin() as conn:
+        await conn.exec_driver_sql("PRAGMA journal_mode=WAL")
         await conn.run_sync(Base.metadata.create_all)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     conformance = await execute_suite(sessions)
@@ -101,6 +115,18 @@ async def _rollback_simulator_state(sessions, tenant: str, target_id: str, resto
 
 
 async def run_recovery_lab() -> dict[str, Any]:
+    global _LAB_TMP, _LAB_COUNTER
+    with tempfile.TemporaryDirectory(prefix="opsblaze-rec-lab-") as _tmp_dir:
+        _LAB_TMP = tempfile.TemporaryDirectory(dir=_tmp_dir)
+        _LAB_COUNTER = 0
+        try:
+            return await _run_recovery_lab_inner()
+        finally:
+            _LAB_TMP.cleanup()
+            _LAB_TMP = None
+
+
+async def _run_recovery_lab_inner() -> dict[str, Any]:
     results: list[ScenarioResult] = []
 
     # 1. Single-target happy-path closed loop

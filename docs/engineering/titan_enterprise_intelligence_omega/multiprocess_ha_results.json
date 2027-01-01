@@ -1,0 +1,51 @@
+{
+  "scope": "SINGLE_HOST_MULTI_PROCESS_LOOPBACK_PG_NOT_MULTI_NODE_HA",
+  "admit_processes": 2,
+  "outbox_processes": 2,
+  "wall_s": 5.986,
+  "global_cap_configured": 40,
+  "tenant_cap_configured": 25,
+  "global_cap_respected": true,
+  "tenant_cap_respected": true,
+  "cross_process_idempotency_unique_ids": 1,
+  "other_errors": 16,
+  "outbox_claimed_total": 40,
+  "outbox_unique_claimed": 40,
+  "outbox_duplicates": 0,
+  "outbox_acked": 40,
+  "db_state": {
+    "total_incidents": 40,
+    "noisy_incidents": 25,
+    "idem_incidents": 1,
+    "total_outbox": 40,
+    "undelivered": 0
+  },
+  "admit_workers": [
+    {
+      "proc_id": 0,
+      "ok": 16,
+      "rate_limited_429": 16,
+      "other_errors": 8,
+      "other_codes": {
+        "503:REQUEST_INTAKE_BUSY": 8
+      },
+      "idem_ids": [
+        "2dbe98b1-e8dc-49c7-b99e-265d75659683"
+      ],
+      "wall_s": 1.543
+    },
+    {
+      "proc_id": 1,
+      "ok": 23,
+      "rate_limited_429": 9,
+      "other_errors": 8,
+      "other_codes": {
+        "503:REQUEST_INTAKE_BUSY": 8
+      },
+      "idem_ids": [
+        "2dbe98b1-e8dc-49c7-b99e-265d75659683"
+      ],
+      "wall_s": 1.566
+    }
+  ]
+}

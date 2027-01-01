@@ -73,9 +73,20 @@ class HardeningScenario:
     detail: str
 
 
-async def _setup_db(url: str = "sqlite+aiosqlite:///:memory:"):
-    engine = create_async_engine(url)
+_HLAB_DIR: str | None = None
+_HLAB_COUNTER = 0
+
+
+async def _setup_db(url: str | None = None):
+    global _HLAB_COUNTER
+    if url is None and _HLAB_DIR is not None:
+        _HLAB_COUNTER += 1
+        url = f"sqlite+aiosqlite:///{(Path(_HLAB_DIR) / f'h{_HLAB_COUNTER}.db').as_posix()}"
+    elif url is None:
+        url = "sqlite+aiosqlite:///:memory:"
+    engine = create_async_engine(url, connect_args={"timeout": 10})
     async with engine.begin() as conn:
+        await conn.exec_driver_sql("PRAGMA journal_mode=WAL")
         await conn.run_sync(Base.metadata.create_all)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     conformance = await execute_suite(sessions)
@@ -110,6 +121,17 @@ async def _get_plan(sessions, plan_id: UUID) -> IncidentPlan:
 
 
 async def run_hardening_recovery_lab() -> dict[str, Any]:
+    global _HLAB_DIR, _HLAB_COUNTER
+    with tempfile.TemporaryDirectory(prefix="opsblaze-hard-lab-") as tmp_dir:
+        _HLAB_DIR = tmp_dir
+        _HLAB_COUNTER = 0
+        try:
+            return await _run_hardening_recovery_lab_inner()
+        finally:
+            _HLAB_DIR = None
+
+
+async def _run_hardening_recovery_lab_inner() -> dict[str, Any]:
     out: list[HardeningScenario] = []
 
     # 1. Worker termination mid-execution -> stays UNKNOWN (never silently VERIFIED)

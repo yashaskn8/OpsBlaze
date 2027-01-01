@@ -175,14 +175,28 @@ def test_tiered_runtime_tier3_blocks_missing_contracts_and_never_promotes():
     assert bare["tier3_research"]["status"] == "BLOCKED_UNVERIFIED_ATTESTATION"
     assert bare["promotion_eligible"] is False
 
+    from datetime import timedelta
+
+    from backend.investigator.tiered_runtime import TIER3_SCHEMA_VERSION, canonical_evidence_digest
+
+    now = datetime(2027, 1, 1, 0, 0, 10, tzinfo=UTC)
+    payload = {"holdout": "verified"}
     attested = evaluate_tiered_investigation(
         [],
+        now=now,
         tier3_request="hardware_forecast",
         tier3_contracts_verified={
             "untouched_chronological_holdout": True,
             "precursor_signal_qualified": True,
         },
-        tier3_attestation={"verifier_id": "offline-auditor", "evidence_sha256": "b" * 64},
+        tier3_attestation={
+            "verifier_id": "offline-auditor",
+            "evidence_sha256": canonical_evidence_digest(payload),
+            "schema_version": TIER3_SCHEMA_VERSION,
+            "expires_at": (now + timedelta(hours=1)).isoformat(),
+        },
+        tier3_trusted_verifiers=frozenset({"offline-auditor"}),
+        tier3_evidence_payload=payload,
     )
     assert attested["tier3_research"]["status"] == "ELIGIBLE_FOR_OFFLINE_RESEARCH_ONLY"
     assert attested["tier3_research"]["promotion_eligible"] is False
