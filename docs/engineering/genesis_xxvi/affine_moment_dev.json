@@ -1,0 +1,200 @@
+{
+  "complete_development_record_sha256": "3f9305af7a4bdd5099017f0a4ea39468fe390db758880801767766c04f45f825",
+  "counts": {
+    "broad_passive": 8,
+    "broad_two_scalar_reads": 8,
+    "coherent_error_passive": 8,
+    "coherent_error_two_scalar_reads": 8,
+    "near_dependent_passive": 8,
+    "near_dependent_two_scalar_reads": 8,
+    "overlap_passive": 8,
+    "overlap_two_scalar_reads": 8
+  },
+  "scope_note": "Published aggregate/one example; full generated development record preserved privately.",
+  "totals": {
+    "broad_passive": {
+      "joint_affine_lp": {
+        "bounded": 18,
+        "correct": 1,
+        "excluded": 0,
+        "undetermined": 23,
+        "wrong": 0
+      },
+      "projected_orthant": {
+        "bounded": 18,
+        "correct": 1,
+        "excluded": 0,
+        "undetermined": 23,
+        "wrong": 0
+      },
+      "subdivision": {
+        "bounded": 24,
+        "correct": 9,
+        "excluded": 0,
+        "undetermined": 15,
+        "wrong": 0
+      }
+    },
+    "broad_two_scalar_reads": {
+      "joint_affine_lp": {
+        "bounded": 24,
+        "correct": 21,
+        "excluded": 0,
+        "undetermined": 3,
+        "wrong": 0
+      },
+      "projected_orthant": {
+        "bounded": 24,
+        "correct": 17,
+        "excluded": 0,
+        "undetermined": 7,
+        "wrong": 0
+      },
+      "subdivision": {
+        "bounded": 24,
+        "correct": 21,
+        "excluded": 0,
+        "undetermined": 3,
+        "wrong": 0
+      }
+    },
+    "coherent_error_passive": {
+      "joint_affine_lp": {
+        "bounded": 24,
+        "correct": 2,
+        "excluded": 0,
+        "undetermined": 22,
+        "wrong": 0
+      },
+      "projected_orthant": {
+        "bounded": 24,
+        "correct": 2,
+        "excluded": 0,
+        "undetermined": 22,
+        "wrong": 0
+      },
+      "subdivision": {
+        "bounded": 24,
+        "correct": 17,
+        "excluded": 0,
+        "undetermined": 7,
+        "wrong": 0
+      }
+    },
+    "coherent_error_two_scalar_reads": {
+      "joint_affine_lp": {
+        "bounded": 24,
+        "correct": 23,
+        "excluded": 0,
+        "undetermined": 1,
+        "wrong": 0
+      },
+      "projected_orthant": {
+        "bounded": 24,
+        "correct": 20,
+        "excluded": 0,
+        "undetermined": 4,
+        "wrong": 0
+      },
+      "subdivision": {
+        "bounded": 24,
+        "correct": 23,
+        "excluded": 0,
+        "undetermined": 1,
+        "wrong": 0
+      }
+    },
+    "near_dependent_passive": {
+      "joint_affine_lp": {
+        "bounded": 24,
+        "correct": 4,
+        "excluded": 0,
+        "undetermined": 20,
+        "wrong": 0
+      },
+      "projected_orthant": {
+        "bounded": 24,
+        "correct": 3,
+        "excluded": 0,
+        "undetermined": 21,
+        "wrong": 0
+      },
+      "subdivision": {
+        "bounded": 24,
+        "correct": 13,
+        "excluded": 0,
+        "undetermined": 11,
+        "wrong": 0
+      }
+    },
+    "near_dependent_two_scalar_reads": {
+      "joint_affine_lp": {
+        "bounded": 24,
+        "correct": 20,
+        "excluded": 0,
+        "undetermined": 4,
+        "wrong": 0
+      },
+      "projected_orthant": {
+        "bounded": 24,
+        "correct": 16,
+        "excluded": 0,
+        "undetermined": 8,
+        "wrong": 0
+      },
+      "subdivision": {
+        "bounded": 24,
+        "correct": 20,
+        "excluded": 0,
+        "undetermined": 4,
+        "wrong": 0
+      }
+    },
+    "overlap_passive": {
+      "joint_affine_lp": {
+        "bounded": 24,
+        "correct": 1,
+        "excluded": 0,
+        "undetermined": 23,
+        "wrong": 0
+      },
+      "projected_orthant": {
+        "bounded": 24,
+        "correct": 1,
+        "excluded": 0,
+        "undetermined": 23,
+        "wrong": 0
+      },
+      "subdivision": {
+        "bounded": 24,
+        "correct": 14,
+        "excluded": 0,
+        "undetermined": 10,
+        "wrong": 0
+      }
+    },
+    "overlap_two_scalar_reads": {
+      "joint_affine_lp": {
+        "bounded": 24,
+        "correct": 20,
+        "excluded": 0,
+        "undetermined": 4,
+        "wrong": 0
+      },
+      "projected_orthant": {
+        "bounded": 24,
+        "correct": 20,
+        "excluded": 0,
+        "undetermined": 4,
+        "wrong": 0
+      },
+      "subdivision": {
+        "bounded": 24,
+        "correct": 20,
+        "excluded": 0,
+        "undetermined": 4,
+        "wrong": 0
+      }
+    }
+  }
+}

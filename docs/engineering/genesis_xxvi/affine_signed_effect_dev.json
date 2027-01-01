@@ -1,0 +1,48 @@
+{
+  "complete_development_record_sha256": "bc43cbe98e6003269434feca9aa4ca74a4b057e56b0d81192c8b5f16c0b1e265",
+  "scope_note": "Published aggregate/one example; full generated development record preserved privately.",
+  "summary": {
+    "passive": {
+      "methods": {
+        "joint_affine_lp": {
+          "practical_null_correct": 0,
+          "signed_correct": 8,
+          "wrong": 0
+        },
+        "projected_orthant": {
+          "practical_null_correct": 0,
+          "signed_correct": 7,
+          "wrong": 0
+        },
+        "subdivision": {
+          "practical_null_correct": 1,
+          "signed_correct": 52,
+          "wrong": 0
+        }
+      },
+      "true_practical_null": 15,
+      "true_signed": 81
+    },
+    "two_scalar_reads": {
+      "methods": {
+        "joint_affine_lp": {
+          "practical_null_correct": 11,
+          "signed_correct": 73,
+          "wrong": 0
+        },
+        "projected_orthant": {
+          "practical_null_correct": 5,
+          "signed_correct": 68,
+          "wrong": 0
+        },
+        "subdivision": {
+          "practical_null_correct": 11,
+          "signed_correct": 73,
+          "wrong": 0
+        }
+      },
+      "true_practical_null": 15,
+      "true_signed": 81
+    }
+  }
+}

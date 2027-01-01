@@ -1,0 +1,177 @@
+{
+  "scope": "authored disclosed controlled excitation, not natural or fresh independent",
+  "n": 24,
+  "columns": [
+    "exact",
+    "tp",
+    "fp",
+    "fn"
+  ],
+  "groups": {
+    "all": {
+      "observation_only_different_info": [
+        8,
+        85,
+        25,
+        3
+      ],
+      "same_info_dense_IV": [
+        24,
+        88,
+        0,
+        0
+      ],
+      "same_info_dense_OLS": [
+        2,
+        88,
+        57,
+        0
+      ],
+      "full_moment_intervals": [
+        22,
+        88,
+        2,
+        0
+      ],
+      "I_point": [
+        23,
+        88,
+        1,
+        0
+      ],
+      "I_supported": [
+        24,
+        88,
+        0,
+        0
+      ]
+    },
+    "direct_hidden_colored": {
+      "observation_only_different_info": [
+        2,
+        24,
+        10,
+        0
+      ],
+      "same_info_dense_IV": [
+        8,
+        24,
+        0,
+        0
+      ],
+      "same_info_dense_OLS": [
+        0,
+        24,
+        20,
+        0
+      ],
+      "full_moment_intervals": [
+        7,
+        24,
+        1,
+        0
+      ],
+      "I_point": [
+        8,
+        24,
+        0,
+        0
+      ],
+      "I_supported": [
+        8,
+        24,
+        0,
+        0
+      ]
+    },
+    "stable_feedback": {
+      "observation_only_different_info": [
+        2,
+        38,
+        12,
+        2
+      ],
+      "same_info_dense_IV": [
+        8,
+        40,
+        0,
+        0
+      ],
+      "same_info_dense_OLS": [
+        0,
+        40,
+        28,
+        0
+      ],
+      "full_moment_intervals": [
+        8,
+        40,
+        0,
+        0
+      ],
+      "I_point": [
+        8,
+        40,
+        0,
+        0
+      ],
+      "I_supported": [
+        8,
+        40,
+        0,
+        0
+      ]
+    },
+    "masked_filter": {
+      "observation_only_different_info": [
+        4,
+        23,
+        3,
+        1
+      ],
+      "same_info_dense_IV": [
+        8,
+        24,
+        0,
+        0
+      ],
+      "same_info_dense_OLS": [
+        2,
+        24,
+        9,
+        0
+      ],
+      "full_moment_intervals": [
+        7,
+        24,
+        1,
+        0
+      ],
+      "I_point": [
+        7,
+        24,
+        1,
+        0
+      ],
+      "I_supported": [
+        8,
+        24,
+        0,
+        0
+      ]
+    }
+  },
+  "statuses": {
+    "conditional_excitation_lag_hypotheses_only": 24
+  },
+  "input_sha256": "a8c9cb770c8e485767e8ac61793acd64b69600299e24ab4c9868f3fc95692bf3",
+  "prediction_sha256": {
+    "observation_only_different_info": "95cdbb2fc98b0dde51df3e9c1a039d97c778b81d6cb37909ada89466fa1d9e53",
+    "same_info_dense_IV": "a880118fffa1122ee771e8377a68550cfecabdeb8657e9833f7762ed4b028fca",
+    "same_info_dense_OLS": "f38218ec1e1ff603635fd48f8f55b5ee423b965fb2365d5f225d95890349d438",
+    "full_moment_intervals": "2958e0eb62d5e10d7f4f917683df95513c6b290abee74bb9cac4fab76fb32128",
+    "I_point": "61cabbbca938ccb676bb858388f8b8beae72020b0c4328efd3d0d9d22bfc0a02",
+    "I_supported": "a880118fffa1122ee771e8377a68550cfecabdeb8657e9833f7762ed4b028fca"
+  },
+  "candidate_sha256": "827f47746c05af9a18efd18b80af2a695c4f8938ab9db9190b123d0760797c05"
+}

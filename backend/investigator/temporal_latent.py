@@ -113,10 +113,21 @@ def _robust_standardize_masked(data: np.ndarray) -> tuple[np.ndarray, int]:
             out[:, j] = np.nan
             continue
         vals = col[ok]
+        floor = 1e-6
+        amplitude = float(np.max(np.abs(vals)))
+        # Even finite telemetry can overflow the median's averaging or the
+        # squared-deviation accumulation. Keep the ordinary arithmetic path
+        # bit-for-bit; only rescale amplitudes outside a conservative safe
+        # sum-of-squares range, and transform the existing units-aware floor
+        # by the same factor.
+        safe_amplitude = math.sqrt(np.finfo(np.float64).max / (16.0 * len(vals)))
+        if amplitude > safe_amplitude:
+            vals = vals / amplitude
+            floor /= amplitude
         med = float(np.median(vals))
         mad = float(np.median(np.abs(vals - med))) * 1.4826
         sd = float(np.std(vals))
-        scale = max(min(sd, 1.4 * mad) if mad > 1e-6 else sd, 1e-6)
+        scale = max(min(sd, 1.4 * mad) if mad > floor else sd, floor)
         out[ok, j] = np.clip((vals - med) / scale, -4.5, 4.5)
         out[~ok, j] = np.nan
     return out, n_masked

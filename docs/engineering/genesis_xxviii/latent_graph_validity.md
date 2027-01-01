@@ -1,0 +1,10 @@
+# Static latent graph: significance and orientation integrity
+
+Two defects reproduced against main 3680012, without changing the statistical model to optimize benchmark scores.
+
+1. The previous two-sided Fisher transformation silently used only three critical values regardless of requested alpha. Exact synthetic correlations with z=3 at alpha .001 and z=2.15 at .02 were incorrectly retained; z=1.5 at alpha .2 was incorrectly treated as independent. The implementation now validates alpha and compares the actual two-sided standard-normal approximation via erfc. The cache's near-boundary fallback uses the matching quantile, not a different coarse threshold. A failure to reject uncorrelatedness is still not a proof of causal independence.
+2. Static contemporaneous latent graph orientation could emit a directed cycle: on a sealed developer reproduction using seed1936, n=50, d=7 finite Gaussian covariance, the former output included v3→v5→v6→v3. This is not a delayed feedback representation. The correction preserves the skeleton, withholds inconsistent initial cycle orientations, uses deterministic snapshot-based Meek R1 proposals, and withholds contradictory or newly cycle-closing proposals as ambiguous edges. This does not select arbitrary directions merely to make an acyclic graph.
+
+Source SHA256 8504d1426ea61d0f3b03c62c214c35a334dc993f70c0a015e40694f53d1c054e; 40 focused local tests passed (including earlier latent alias/rank/conditional-separation tests). No migration, public API schema change, or operational safety setting changed. Further independent results separately recorded.
+
+Independent frozen-source qualification: exact nonstandard alpha decisions 228/352 → 352/352, standard alpha parity 180/180, six invalid inputs rejected. Among 200 controlled histories, all skeletons and separating-set outputs matched the alpha-only reference. The single previously cyclic directed graph became acyclic by preserving ambiguity; the other 199 whole outputs remain identical. This is a consistent statistical/orientation contract, not proof that an observed relationship is physically causal.

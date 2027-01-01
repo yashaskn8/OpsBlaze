@@ -1,0 +1,642 @@
+{
+  "affine": {
+    "N": 36,
+    "by_observation_count": {
+      "0": {
+        "N": 36,
+        "methods": {
+          "entrywise": {
+            "cpu": 0.8247358870000006,
+            "decisive": 19,
+            "excluded": 0,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 2.173709432,
+            "decisive": 26,
+            "excluded": 0,
+            "wrong": 0
+          },
+          "subdivide": {
+            "cpu": 2.597661083000003,
+            "decisive": 26,
+            "excluded": 0,
+            "wrong": 0
+          }
+        }
+      },
+      "1": {
+        "N": 24,
+        "methods": {
+          "entrywise": {
+            "cpu": 0.533270144000001,
+            "decisive": 13,
+            "excluded": 0,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 1.3904609010000024,
+            "decisive": 14,
+            "excluded": 0,
+            "wrong": 0
+          },
+          "subdivide": {
+            "cpu": 2.048825532000002,
+            "decisive": 14,
+            "excluded": 0,
+            "wrong": 0
+          }
+        }
+      },
+      "2": {
+        "N": 24,
+        "methods": {
+          "entrywise": {
+            "cpu": 0.5434479629999991,
+            "decisive": 9,
+            "excluded": 0,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 1.0437694499999994,
+            "decisive": 9,
+            "excluded": 0,
+            "wrong": 0
+          },
+          "subdivide": {
+            "cpu": 6.909471127000002,
+            "decisive": 9,
+            "excluded": 0,
+            "wrong": 0
+          }
+        }
+      }
+    },
+    "components": 84,
+    "exact_vertices": 185,
+    "methods": {
+      "entrywise": {
+        "cpu": 1.9014539940000006,
+        "decisive": 41,
+        "excluded": 0,
+        "wrong": 0
+      },
+      "joint": {
+        "cpu": 4.607939783000002,
+        "decisive": 49,
+        "excluded": 0,
+        "wrong": 0
+      },
+      "subdivide": {
+        "cpu": 11.555957742000007,
+        "decisive": 49,
+        "excluded": 0,
+        "wrong": 0
+      }
+    },
+    "source": "e8909aa561f9f68411bdf6289d2762598974ab509270a96578e8b75ad34f9442"
+  },
+  "latent": {
+    "counts": {
+      "graph_skeleton_parity": 200,
+      "invalid_reject": 6,
+      "new_cycles": 0,
+      "no_cycle_full_parity": 199,
+      "no_cycle_n": 199,
+      "nonstandard_new": 352,
+      "nonstandard_old": 228,
+      "prior_cycles": 1,
+      "standard_parity": 180
+    },
+    "source": "8504d1426ea61d0f3b03c62c214c35a334dc993f70c0a015e40694f53d1c054e"
+  },
+  "overflow": {
+    "counts": {
+      "actual_new_finite": 20,
+      "actual_scaled_graph": 20,
+      "extreme_oracle": 60,
+      "extreme_previous_finite": 40,
+      "mask_parity": 60,
+      "ordinary_bitwise": 60
+    },
+    "source": "1d80770719c3e6e9c9607809d2bec2aef8978de88238dca4dffbec44e8bcd018"
+  },
+  "resource": {
+    "N": 48,
+    "actual_methods": {
+      "optimal": {
+        "cost": 80,
+        "exact_exposure": 40,
+        "exact_origin": 42,
+        "maxcost": 83,
+        "physical_signals": 103,
+        "remaining": 58,
+        "worst_exposure": 75,
+        "worst_origins": 57
+      },
+      "receding_two": {
+        "cost": 80,
+        "exact_exposure": 40,
+        "exact_origin": 42,
+        "maxcost": 85,
+        "physical_signals": 102,
+        "remaining": 58,
+        "worst_exposure": 76,
+        "worst_origins": 58
+      },
+      "width": {
+        "cost": 105,
+        "exact_exposure": 40,
+        "exact_origin": 40,
+        "maxcost": 118,
+        "physical_signals": 137,
+        "remaining": 62,
+        "worst_exposure": 99,
+        "worst_origins": 70
+      }
+    },
+    "all_oracle_bounds_match": true,
+    "before_exact_exposure": 9,
+    "before_exact_origin": 11,
+    "candidate_cpu": 2.852402031,
+    "complete": 48,
+    "source": "a72713a346d95591b04abd7692fadc36f5381c31ce07f0861da1d27e1a09e59c",
+    "true_world_exclusions": 0
+  },
+  "scope": "Internally separate evaluator, construction-disjoint synthetic fixture panels sealed before candidate inspection; not external/field benchmark. Conditional shared calibration, known mechanism restoration, finite graph/gain grids, known stimulus or one-to-one exogenous excitation require independently established provenance and scope; no causal certification or historical passive metric replacement. Resource exposure is not causal harm. Invalid and abstentions retained; negative results preserved. Production bug metrics do not replace benchmark outcomes. March forecast separate.",
+  "stimulus": {
+    "N": 24,
+    "additional_stimulus_regimes_per_panel": 2,
+    "counts": {
+      "before": 4,
+      "before_graph": 3,
+      "before_n": 131,
+      "cpu": 1.7662874689999946,
+      "relaxed": 5,
+      "relaxed_graph": 20,
+      "relaxed_n": 125,
+      "shared": 5,
+      "shared_graph": 21,
+      "shared_n": 108,
+      "witnesses": 43
+    },
+    "false_causal_certification": 0,
+    "independent_projection_and_witness_replay": true,
+    "source": "94ac7c62dca4425678cddf0404e5d7e1ede7bf0dc71b325faa2f3e90f9ac09c1"
+  },
+  "structural": {
+    "N": 60,
+    "counts": {
+      "cpu": 8.549833547999995,
+      "family": 60,
+      "relaxed_count": 298,
+      "relaxed_exact": 3,
+      "relaxed_graph": 110,
+      "shared_count": 267,
+      "shared_exact": 5,
+      "shared_graph": 109,
+      "witnesses": 115
+    },
+    "false_causal_certification": 0,
+    "independent_projection_and_witness_replay": true,
+    "source": "32ec0c46e8211a62910fdf18e638ffb4e15548190ad99c14c5a298f18b65c62e"
+  },
+  "temporal": {
+    "I_paired_vs_IVdense": {
+      "broken": 10,
+      "fixed": 11
+    },
+    "N": 60,
+    "by_family": {
+      "0": {
+        "N": 8,
+        "methods": {
+          "E": {
+            "cpu": 1.0339463900000023,
+            "exact": 8,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 0,
+            "tp": 16
+          },
+          "HAC_IV": {
+            "cpu": 0.08272967700000022,
+            "exact": 8,
+            "fn": 0,
+            "fp": 0,
+            "tp": 16
+          },
+          "HAC_OLS": {
+            "cpu": 0.05319047100000007,
+            "exact": 8,
+            "fn": 0,
+            "fp": 0,
+            "tp": 16
+          },
+          "I": {
+            "cpu": 2.6105467289999993,
+            "exact": 7,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 1,
+            "tp": 16
+          },
+          "IVdense": {
+            "cpu": 0.16707302600000662,
+            "exact": 8,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 0,
+            "tp": 16
+          },
+          "response_dense": {
+            "cpu": 0.1511274139999983,
+            "exact": 7,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 1,
+            "tp": 16
+          },
+          "supported": {
+            "exact": 8,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 0,
+            "tp": 16
+          }
+        }
+      },
+      "1": {
+        "N": 8,
+        "methods": {
+          "E": {
+            "cpu": 2.102012113000009,
+            "exact": 6,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 2,
+            "tp": 32
+          },
+          "HAC_IV": {
+            "cpu": 0.02423155800000054,
+            "exact": 0,
+            "fn": 32,
+            "fp": 0,
+            "tp": 0
+          },
+          "HAC_OLS": {
+            "cpu": 0.02290679599999934,
+            "exact": 0,
+            "fn": 32,
+            "fp": 0,
+            "tp": 0
+          },
+          "I": {
+            "cpu": 4.675327008000008,
+            "exact": 7,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 1,
+            "tp": 32
+          },
+          "IVdense": {
+            "cpu": 0.1307069759999977,
+            "exact": 1,
+            "fitted": 7,
+            "fn": 13,
+            "fp": 0,
+            "tp": 19
+          },
+          "response_dense": {
+            "cpu": 0.24586568500000316,
+            "exact": 4,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 7,
+            "tp": 32
+          },
+          "supported": {
+            "exact": 5,
+            "fitted": 8,
+            "fn": 3,
+            "fp": 1,
+            "tp": 29
+          }
+        }
+      },
+      "2": {
+        "N": 8,
+        "methods": {
+          "E": {
+            "cpu": 5.6218133659999925,
+            "exact": 1,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 19,
+            "tp": 24
+          },
+          "HAC_IV": {
+            "cpu": 0.08966392999999973,
+            "exact": 7,
+            "fn": 1,
+            "fp": 0,
+            "tp": 23
+          },
+          "HAC_OLS": {
+            "cpu": 0.057448718000000065,
+            "exact": 0,
+            "fn": 0,
+            "fp": 36,
+            "tp": 24
+          },
+          "I": {
+            "cpu": 7.826864942,
+            "exact": 5,
+            "fitted": 8,
+            "fn": 2,
+            "fp": 1,
+            "tp": 22
+          },
+          "IVdense": {
+            "cpu": 0.24394081999999973,
+            "exact": 8,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 0,
+            "tp": 24
+          },
+          "response_dense": {
+            "cpu": 0.22685946599999252,
+            "exact": 4,
+            "fitted": 8,
+            "fn": 2,
+            "fp": 2,
+            "tp": 22
+          },
+          "supported": {
+            "exact": 5,
+            "fitted": 8,
+            "fn": 3,
+            "fp": 0,
+            "tp": 21
+          }
+        }
+      },
+      "3": {
+        "N": 8,
+        "methods": {
+          "E": {
+            "cpu": 3.0020713169999977,
+            "exact": 2,
+            "fitted": 8,
+            "fn": 5,
+            "fp": 8,
+            "tp": 19
+          },
+          "HAC_IV": {
+            "cpu": 0.02274651599999955,
+            "exact": 0,
+            "fn": 24,
+            "fp": 0,
+            "tp": 0
+          },
+          "HAC_OLS": {
+            "cpu": 0.021718647999999785,
+            "exact": 0,
+            "fn": 24,
+            "fp": 0,
+            "tp": 0
+          },
+          "I": {
+            "cpu": 5.536658122999993,
+            "exact": 6,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 6,
+            "tp": 24
+          },
+          "IVdense": {
+            "cpu": 0.13403928500000095,
+            "exact": 4,
+            "fitted": 7,
+            "fn": 5,
+            "fp": 3,
+            "tp": 19
+          },
+          "response_dense": {
+            "cpu": 0.24865618300000403,
+            "exact": 6,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 3,
+            "tp": 24
+          },
+          "supported": {
+            "exact": 6,
+            "fitted": 8,
+            "fn": 1,
+            "fp": 1,
+            "tp": 23
+          }
+        }
+      },
+      "4": {
+        "N": 8,
+        "methods": {
+          "E": {
+            "cpu": 2.6796195899999997,
+            "exact": 4,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 4,
+            "tp": 24
+          },
+          "HAC_IV": {
+            "cpu": 0.05555608799999945,
+            "exact": 3,
+            "fn": 7,
+            "fp": 1,
+            "tp": 17
+          },
+          "HAC_OLS": {
+            "cpu": 0.03719498200000082,
+            "exact": 2,
+            "fn": 1,
+            "fp": 10,
+            "tp": 23
+          },
+          "I": {
+            "cpu": 5.8968265100000075,
+            "exact": 5,
+            "fitted": 8,
+            "fn": 3,
+            "fp": 0,
+            "tp": 21
+          },
+          "IVdense": {
+            "cpu": 0.12140437500001244,
+            "exact": 6,
+            "fitted": 8,
+            "fn": 1,
+            "fp": 3,
+            "tp": 23
+          },
+          "response_dense": {
+            "cpu": 0.16081343000000725,
+            "exact": 5,
+            "fitted": 8,
+            "fn": 2,
+            "fp": 2,
+            "tp": 22
+          },
+          "supported": {
+            "exact": 5,
+            "fitted": 8,
+            "fn": 3,
+            "fp": 0,
+            "tp": 21
+          }
+        }
+      },
+      "5": {
+        "N": 8,
+        "methods": {
+          "E": {
+            "cpu": 1.8127375510000014,
+            "exact": 7,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 1,
+            "tp": 32
+          },
+          "HAC_IV": {
+            "cpu": 0.03559408800000052,
+            "exact": 1,
+            "fn": 28,
+            "fp": 0,
+            "tp": 4
+          },
+          "HAC_OLS": {
+            "cpu": 0.030784879999998127,
+            "exact": 1,
+            "fn": 28,
+            "fp": 0,
+            "tp": 4
+          },
+          "I": {
+            "cpu": 4.20899837199999,
+            "exact": 5,
+            "fitted": 8,
+            "fn": 1,
+            "fp": 2,
+            "tp": 31
+          },
+          "IVdense": {
+            "cpu": 0.14358185999999584,
+            "exact": 7,
+            "fitted": 8,
+            "fn": 2,
+            "fp": 0,
+            "tp": 30
+          },
+          "response_dense": {
+            "cpu": 0.24303974999999678,
+            "exact": 4,
+            "fitted": 8,
+            "fn": 0,
+            "fp": 6,
+            "tp": 32
+          },
+          "supported": {
+            "exact": 6,
+            "fitted": 8,
+            "fn": 1,
+            "fp": 1,
+            "tp": 31
+          }
+        }
+      }
+    },
+    "eligible": 48,
+    "invalid": 12,
+    "invalid_exact_E_fallback": 12,
+    "methods": {
+      "E": {
+        "cpu": 16.252200327000004,
+        "exact": 28,
+        "fitted": 48,
+        "fn": 5,
+        "fp": 34,
+        "tp": 147
+      },
+      "HAC_IV": {
+        "cpu": 0.310521857,
+        "exact": 19,
+        "fn": 92,
+        "fp": 1,
+        "tp": 60
+      },
+      "HAC_OLS": {
+        "cpu": 0.2232444949999982,
+        "exact": 11,
+        "fn": 85,
+        "fp": 46,
+        "tp": 67
+      },
+      "I": {
+        "cpu": 30.755221684,
+        "exact": 35,
+        "fitted": 48,
+        "fn": 6,
+        "fp": 11,
+        "tp": 146
+      },
+      "IVdense": {
+        "cpu": 0.9407463420000133,
+        "exact": 34,
+        "fitted": 46,
+        "fn": 21,
+        "fp": 6,
+        "tp": 131
+      },
+      "response_dense": {
+        "cpu": 1.276361928000002,
+        "exact": 30,
+        "fitted": 48,
+        "fn": 4,
+        "fp": 21,
+        "tp": 148
+      },
+      "supported": {
+        "exact": 35,
+        "fitted": 48,
+        "fn": 11,
+        "fp": 3,
+        "tp": 141
+      }
+    },
+    "source": "827f47746c05af9a18efd18b80af2a695c4f8938ab9db9190b123d0760797c05",
+    "statuses": {
+      "conditional_excitation_lag_hypotheses_only": 48,
+      "excitation_or_state_contract_missing": 9,
+      "unresolved_calibrated_state": 3
+    },
+    "supported_paired_vs_IVdense": {
+      "broken": 8,
+      "fixed": 9
+    }
+  },
+  "topology": {
+    "counts": {
+      "actual_known_new_ambiguous": 1,
+      "actual_known_old_collider": 1,
+      "fresh_invalid_mixtures": 0,
+      "fresh_updated_ambiguous": 0,
+      "invalid_fisher": 120,
+      "nonphysical_old": 120,
+      "nonphysical_withheld": 120,
+      "psd_parity": 320
+    },
+    "source": "6ee57b37e1d40e66f2257e27878fdfe9c969e2717be07d9691b0eadbfb9b7a6e"
+  }
+}

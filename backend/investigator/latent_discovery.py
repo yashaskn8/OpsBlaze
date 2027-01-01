@@ -18,6 +18,7 @@ import itertools
 import math
 from dataclasses import dataclass
 from functools import lru_cache
+from statistics import NormalDist
 from typing import Any
 
 import numpy as np
@@ -55,15 +56,31 @@ def _partial_corr(corr: np.ndarray, i: int, j: int, cond: tuple[int, ...]) -> fl
     return float(np.clip(-prec[0, 1] / denom, -0.999999, 0.999999))
 
 
+def _validated_alpha(alpha: float) -> float:
+    """Validate the actual requested significance level, not a nearby bucket."""
+    try:
+        value = float(alpha)
+    except (TypeError, ValueError, OverflowError) as exc:
+        raise ValueError("alpha must be finite and in (0, 1)") from exc
+    if not math.isfinite(value) or not 0.0 < value < 1.0:
+        raise ValueError("alpha must be finite and in (0, 1)")
+    return value
+
+
 def _fisher_z_independent(r: float, n: int, cond_size: int, alpha: float) -> bool:
-    """Two-sided Fisher-z conditional independence test (normal approximation)."""
+    """Two-sided Fisher-z test, with the actual normal-approximation tail.
+
+    Failure to reject zero correlation is statistical evidence only, not
+    proof of causal independence.
+    """
+    alpha = _validated_alpha(alpha)
     df = n - cond_size - 3
-    if df <= 3:
+    if df <= 3 or not math.isfinite(r) or not -1.0 < r < 1.0:
         return False
-    z = 0.5 * math.log((1.0 + r) / (1.0 - r)) * math.sqrt(df)
-    # Critical values for common alpha levels (exact normal quantiles, zero scipy dep).
-    crit = 2.575829 if alpha <= 0.01 else (1.959964 if alpha <= 0.05 else 1.644854)
-    return abs(z) <= crit
+    z = abs(math.atanh(r)) * math.sqrt(df)
+    # erfc is the exact two-sided standard-normal survival expression and
+    # remains well-conditioned for small alpha.
+    return math.erfc(z / math.sqrt(2.0)) >= alpha
 
 
 def _spearman_matrix(data: np.ndarray) -> np.ndarray:
@@ -96,6 +113,9 @@ def discover_latent_pag(
     names = tuple(variables) if variables is not None else tuple(f"v{i}" for i in range(d))
     if len(names) != d:
         raise ValueError("variables length must match columns")
+    alpha = _validated_alpha(alpha)
+    half_alpha = alpha * 0.5
+    critical_z = -NormalDist().inv_cdf(half_alpha) if half_alpha > 0.0 else math.inf
 
     stds = data.std(axis=0)
     if np.any(stds < 1e-8):
@@ -177,8 +197,7 @@ def discover_latent_pag(
                         # Near the threshold preserve the original full-rank
                         # pairwise precision computation.
                         df = n - k - 3
-                        crit = 2.575829 if alpha <= 0.01 else (1.959964 if alpha <= 0.05 else 1.644854)
-                        boundary = math.tanh(crit / math.sqrt(df)) if df > 3 else 1.0
+                        boundary = math.tanh(critical_z / math.sqrt(df)) if df > 3 else 1.0
                         if full_rank and abs(abs(r) - boundary) <= 1e-7:
                             r = _partial_corr(corr, i, j, cond)
                     else:
@@ -293,19 +312,58 @@ def discover_latent_pag(
             else:
                 undirected.append((names[i], names[j]))
 
-    # Propagate simple Meek R1 rule (a -> b - c with a!~c => b -> c) for one extra clean pass.
+    # Simultaneous finite-sample collider evidence can be inconsistent with
+    # an acyclic contemporaneous graph. Preserve the skeleton and ambiguity
+    # instead of emitting cyclic arrows or choosing the first iteration order.
+    def cycle_edges(edges: set[tuple[int, int]]) -> set[tuple[int, int]]:
+        successors = {i: set() for i in range(d)}
+        for u, v in edges:
+            successors[u].add(v)
+        cyclic = set()
+        for u, v in edges:
+            seen = {v}
+            pending = [v]
+            while pending:
+                node = pending.pop()
+                if node == u:
+                    cyclic.add((u, v))
+                    break
+                for nxt in successors[node] - seen:
+                    seen.add(nxt)
+                    pending.append(nxt)
+        return cyclic
+
+    def pair(u: int, v: int) -> tuple[int, int]:
+        return min(u, v), max(u, v)
+
     und_set = {(names.index(u), names.index(v)) for u, v in undirected}
-    changed = True
-    while changed:
-        changed = False
-        for a, b in list(directed):
-            for u, v in list(und_set):
+    initial_cycles = cycle_edges(directed)
+    blocked = {pair(u, v) for u, v in initial_cycles}
+    directed -= initial_cycles
+    und_set.update(blocked)
+
+    # Meek R1 proposals use a stable graph snapshot; contradictory directions
+    # or new cycle-closing proposals remain unresolved. Accepted orientations
+    # are acyclic before each round, so no supported earlier arrow is removed
+    # merely to make a later proposal fit.
+    while True:
+        proposals: dict[tuple[int, int], set[tuple[int, int]]] = {}
+        for a, b in sorted(directed):
+            for u, v in sorted(und_set - blocked):
                 c = v if u == b else (u if v == b else -1)
                 if c < 0 or c == a or c in adj[a]:
                     continue
-                und_set.discard((u, v))
-                directed.add((b, c))
-                changed = True
+                proposals.setdefault(pair(b, c), set()).add((b, c))
+        conflicting = {key for key, opts in proposals.items() if len(opts) != 1}
+        blocked.update(conflicting)
+        proposed = {next(iter(opts)) for key, opts in proposals.items() if key not in blocked}
+        cyclic_new = cycle_edges(directed | proposed) & proposed
+        blocked.update(pair(u, v) for u, v in cyclic_new)
+        accepted = proposed - cyclic_new
+        if not accepted:
+            break
+        directed.update(accepted)
+        und_set.difference_update(pair(u, v) for u, v in accepted)
 
     # Intervention targets: endpoints of unresolved undirected or bidirected edges.
     targets = sorted({

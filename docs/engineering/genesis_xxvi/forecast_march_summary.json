@@ -1,0 +1,15 @@
+{
+  "scope": "Untouched later-than-training chronological historical March 2026 panel; earlier than previously exposed later-month panels. Independent complete raw ledger reconciliation; private source and model metadata omitted.",
+  "matched_realized_warnings_per_arm": 2395,
+  "target_failures": 147,
+  "survival_baseline_hits": 45,
+  "competing_observation_hits": 46,
+  "baseline_recall": 0.30612244897959184,
+  "candidate_recall": 0.3129251700680272,
+  "paired_gained": 1,
+  "paired_lost": 0,
+  "paired_95_percent_interval_percentage_points": [0.0, 2.04],
+  "independent_ledger_reconciliation": true,
+  "general_improvement_established": false,
+  "production_promotion": false
+}

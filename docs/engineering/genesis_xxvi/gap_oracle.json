@@ -1,0 +1,10 @@
+{
+  "panels": 160,
+  "exact_risksets": 160,
+  "exact_gap_truth": 160,
+  "exact_unresolved_link": 160,
+  "oracle_periods": 31135,
+  "oracle_first_gaps": 8052,
+  "oracle_eval_origins": 13104,
+  "dated_positive_with_gap": 260
+}

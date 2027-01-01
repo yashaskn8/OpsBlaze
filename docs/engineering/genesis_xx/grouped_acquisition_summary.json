@@ -1,0 +1,14 @@
+{
+  "candidate_sha256":"a72713a346d95591b04abd7692fadc36f5381c31ce07f0861da1d27e1a09e59c",
+  "scope":"independent synthetic finite resource worlds; oracle-delivered genuine hypothetical grouped observations, not passive real deployment inference",
+  "cases":48,
+  "complete":48,
+  "oracle_policy_objective_matches":48,
+  "true_world_exclusions":0,
+  "initial_exact_exposure":9,
+  "initial_exact_origins":11,
+  "width_per_cost":{"exact_exposure":40,"exact_origins":40,"observed_cost_units":105},
+  "exact_two_action_receding":{"exact_exposure":40,"exact_origins":42,"observed_cost_units":80,"worst_exposure_count_sum":76,"worst_origin_count_sum":58},
+  "full_horizon_exact":{"exact_exposure":40,"exact_origins":42,"observed_cost_units":80,"worst_exposure_count_sum":75,"worst_origin_count_sum":57},
+  "independent_result_receipt_sha256":"e6b662b22b6c88f43f12377efd665306065e2951780c3771deb767710df15b83"
+}
