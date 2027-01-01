@@ -1,0 +1,25 @@
+{
+  "candidate_sha": "f6fc3074961eb520c03ffb9145090e5f4386248646ad117b017f513dbe589a1b",
+  "results": {
+    "total": 120,
+    "exact_sets": 120,
+    "total_supports": 374,
+    "singletons": 41,
+    "true_generating_support_contained": 120,
+    "full_budget": 120,
+    "atomic_incomplete": 120
+  },
+  "postfreeze_controls": {
+    "inconsistent": "withheld",
+    "alias": "three possible explanations",
+    "joint": "unique simultaneous pair"
+  },
+  "latency_ms": [
+    0.16176199994788476,
+    0.3725359999862121,
+    0.48646900017956796
+  ],
+  "all_work_cpu_s": 0.33009106599999993,
+  "maxrss_kib": 24520,
+  "scope": "Synthetic integer interval systems, not authentic placement or fault detection."
+}

@@ -1,0 +1,44 @@
+# Enterprise diagnosis: which resource sets fit the observations?
+
+**Decision:** keep operational ranking unchanged. Qualify the finite path-consistency calculation only as an offline research helper. Reject the alternative ranking of archived OpenRCA incidents. No authentic enterprise root-localization gain, fresh field qualification, external intervention or deployment was established.
+
+## An exact, limited result
+
+If we know which resources a path traversed, measured timing intervals and explicit bounds on service disturbances, can we rule out some candidate resource sets? The [pure Python helper](../../../scripts/genesis19_enterprise_route.py) inverts these observations. For each path, the predicted excess is a common offset plus the sum of active resource effects on the path. The offset and effects are unknown integers within caller-declared bounds. Null, single and simultaneous pair supports compete. It returns **all feasible alternatives**, not a single best fit. If the finite budget cannot cover all supports it returns `incomplete` and no partial result; if none fit it reports `inconsistent`, not “healthy.”
+
+Given a support, rows with the same binary path mask must describe the same underlying value: intersect their timing intervals first. For each integer strength of the first source in a pair, split the resulting bands into those with and without the last source. Test whether the intersection permits a common integer offset and permitted last strength. Repeated rows cannot create independent evidence. Missing paths are omitted, never replaced with zero. Identical columns retain alternative explanations. The computational size is bounded by 32 candidate resources, 256 observations and 2 sources. Conditional on the stated finite model, this is exact enumeration with interval elimination, not a statistical causal test. No production call site, model download, external service or new dependency.
+
+This follows the [additive network tomography identifiability problem](https://research.ibm.com/publications/inferring-link-metrics-from-end-to-end-path-measurements-identifiability-and-monitor-placement), not an assumption that arbitrary latency or contention is additive. Queue interaction, changing routes, invalid error bounds, omitted resources, nonintegral effects and three or more simultaneous faults can exclude the truth and can even induce a misleading unique in-model solution. Do not convert this into a certificate of field causation. A service co-located with a stressed host is not necessarily the origin or even measurably degraded. Evidence needed for application: independently observed incident-time placements or paths, an operationally justified uncertainty envelope and ground truth for the actual endpoint.
+
+### Matched measurements
+
+On [216 generated development cases](enterprise_route_development.json) (three layouts, equal numbers of null, single and paired faults), the helper contained the simulated true support on 216/216; **82/216 had exactly one admissible support and it was correct; 134/216 remained ambiguous**. These are conditional simulation results, not 100% localization. The same-model least-squared-error point estimator correctly selected 122/216, and therefore selected the wrong support on 94/216. Under the sufficient-evidence contract, neither more guesses nor fewer guesses is automatically preferable. XVIII's 90%-of-maximum profile group happened to equal the simultaneous true set on 56/216; its native purpose is ranking *alternative single causes*, so that number is not an apples-to-apples multi-fault qualification. It ranked the true resource first on 56/72 one-source cases. The JSON retains all nine panel outcomes, latency quantiles, seed, construction digest and protocol. Timings are Linux CPU-host wall times for the helper alone; not Windows or whole-pipeline timing.
+
+Worker 6 independently compared the frozen helper (SHA-256 `f6fc3074961eb520c03ffb9145090e5f4386248646ad117b017f513dbe589a1b`) with a separately implemented exhaustive integer oracle on 120 procedurally held fixtures. All 120 full alternative sets matched (374 feasible supports across the fixtures), 41/120 were unique, every truth was retained, and insufficient budget withheld each of 120 conclusions. Procedural separation inside one team is not external validation. The experiment makes no default behavior change and does not certify cause or authorize action.
+
+## Authentic observations: what we could actually replay
+
+On the cloud runner the original Hotel roster/metric archive, pinned OpenRCA feature cache, RCAEval feature tables and native evaluation seeds were not found in the project workspace/expected caches. We did not download new raw telemetry or guess missing host placements. We independently checked eight repository inputs, including the four case-level ranking receipts, against the Git blob IDs in commit `089b70b7f22f976e984bafcd33697d25130aa318`. The [archived-receipt replay](../../../scripts/genesis19_enterprise_rank.py) uses all 43 five-date and all 19 distinct later-date cases in the cited historical receipts; these are **exposed subsets**, not XVIII's 136 Banking and 51 Telecom raw replays. Inference receives only three ordered top-three candidate lists (native metric, incumbent and peer contrasts); no expected component, rank, date or fault class. Identical lists cast only one vote. Minimize worst truncated rank, then total truncated rank, then incumbent order. Preserve incumbent abstentions for actionable metrics. Rank views share telemetry and need not be independent.
+
+| Exposed archived panel | Forced top 1: incumbent → challenger | Strongest archived top 1 | Top 3: incumbent → challenger |
+|---|---:|---:|---:|
+| Five dates: Banking | 8 → 6 / 27 | 15/27 | 20 → 17 / 27 |
+| Five dates: Telecom | 3 → 2 / 16 | 4/16 | 6 → 4 / 16 |
+| Two later dates: Banking | 7 → 6 / 16 | 9/16 | 14 → 13 / 16 |
+| Two later dates: Telecom | 1 → 1 / 3 | 1/3 | 2 → 2 / 3 |
+
+Across both domains, actionable top-one fell from 8 to 7 on the first panel and from 6 to 4 on the later panel. The [result table](enterprise_ranks.json) preserves every comparator and paired changes vs v4. The best comparator shown per slice is **descriptive**, not a routing policy. W6 independently reproduced the totals. **Reject:** correlated shortlist views lose useful incumbent rankings; do not tune against these exposed incidents. This is not a re-execution of feature extraction or a fix for cross-domain transfer.
+
+## Hotel, RCAEval and remaining information gaps
+
+In the [published Hotel harness](../../../scripts/genesis18_hotel.py), scoring compares predicted IDs to `target_services`, not an independently established injection origin, root resource or recovered causal graph. Twenty-two distinct service labels, 20 unique target layouts, 140 one-target and 60 two-target stress windows are represented; 21 healthy checks are separate. Repeated layouts are not independent architectures. [XVIII's receipt](../genesis_xviii/hotel.json) gives exactly 1/140 single sets, 0/60 pair sets, 3/140 and 4/60 top-one hits respectively. All-target top-three is 0/60 for pairs. The 7/200 is **any victim at top one**, not “root causal accuracy.” A single uniformly random service among 22 would hit any victim an expected 11.82 times over this known mix (expectation, not a sampled baseline). The only exact set is in the pipe family; counts grouped by stressor can overlap. Do not infer per-window root identities from aggregate totals. Matched case-level failure analysis and resource-level causation need timestamps, independent placement and resource observations, not the folder name or the grader's stressor label.
+
+For [RCAEval](../genesis_xviii/enterprise_rcaeval.json), the 675/735 standalone and 676/735 trace-augmented outcomes are prior observations, **not freshly rerun here**. Joint multimodal improved three and lost three, again 675/735. The historical 683/735 is an aggregate without the case-level predictions needed to explain the eight-case difference. Preserve both records. The untouched, timestamped, architecture-disjoint external cohort required for promotion is missing. The next defensible experiment is to collect actual independent route/resource measurements and compare against metrics alone on the *same* held incident IDs, including unobservable roots and all missing reads. No host telemetry or baseline raw score was fabricated.
+
+Reproduce from checkout root (read-only to data, Python 3.11+; numerical dependencies for the XVIII profile comparison only):
+
+    python -B -m unittest discover -s tests -p test_genesis19_enterprise_route.py
+    python -B -m scripts.genesis19_enterprise_rank
+    python -B -m scripts.genesis19_enterprise_route_eval
+
+Portable pure-Python logic; only the cloud Linux execution was observed here. Native Windows and external enterprise qualification are not implied.

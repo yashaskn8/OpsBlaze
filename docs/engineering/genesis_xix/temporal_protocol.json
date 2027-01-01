@@ -1,0 +1,48 @@
+{
+  "baseline": "089b70b7f22f976e984bafcd33697d25130aa318",
+  "status": "EXPOSED_REGRESSION_ONLY; no tuning on final cohorts",
+  "inputs": {
+    "guard": {
+      "seed": "b7847705b34a068665a798f4f39bf385",
+      "utc": "2027-01-01T04:40:28.520600+00:00",
+      "purpose": "Falsify single-delay direct-effect explanations using residual dependence on neighboring lags and upstream innovations. Compare raw direct, observed-fork separator and diagnostic withholding using identical observations, then separate proxy comparison. No true parents supplied. No tuning on 64 or 96. New 80 each of direct-only, delayed common-only, direct plus common cause, matched persistence and downstream-memory systems with random lags, permutations, coefficients, heavy tails. Include equal-observable Gaussian twins. Count every withheld true edge as a miss and score exact lag sets on all cases. No default promotion."
+    },
+    "sparse": {
+      "seed": "8e7a3ac069a317eabd8272d445592bb6",
+      "utc": "2027-01-01T04:32:30.675658+00:00",
+      "protocol": "Independent follow-up. Reuse original 480 systems as exposed development only. New 480 randomly permuted ten-variable layered systems, six families, 80 each. Two roots and multiple children, observed and hidden common driver, serial innovations, MCAR and contiguous dropout, nonlinear delayed effects. Score only observed direct directed lag tuples. All methods regular times, six lags. Compare sparse target-only conditioning with XVII, aligned fork correction, dense six-lag VAR, and complete-row VAR with target-specific missing rows. No promotion without benefit over strongest reference and no subgroup losses."
+    }
+  },
+  "comparators": [
+    "scripts.genesis18_innovation.innovations",
+    "scripts.genesis18_sparse_delay.local_var",
+    "scripts.genesis18_delay.full_var"
+  ],
+  "scores": [
+    "exact entire visible lag triple set (self-memory excluded)",
+    "TP FP FN",
+    "precision recall F1",
+    "correct to wrong and wrong to correct",
+    "CPU time"
+  ],
+  "panels": [
+    "downstream_memory: observed sensor filter",
+    "state_before_children",
+    "state_white",
+    "direct",
+    "common",
+    "both",
+    "matched",
+    "sparse.serial"
+  ],
+  "physical_state": "genesis18_redteam.reconstruct(fixture,memory='state')",
+  "white_state": "... memory='state',white=True",
+  "safety": "Observational hypotheses only, no certified causal claims or actions; no inference from ground-truth coefficients.",
+  "files": {
+    "scripts/genesis18_hidden_guard.py": "418505f47733298f071524c14891f0cafcf9aab8c92672140cefc2da7e3b600e",
+    "scripts/genesis18_redteam.py": "41f2220ed68191283cf81ba84428a21699b26d508d4700090104044a27debf1c",
+    "scripts/genesis18_innovation.py": "1a2a7779086e50648a1e596675471fbe639ab092c32f1e61a2e32178ce3a46e7",
+    "scripts/genesis18_sparse_delay.py": "ab20a9e31fd11471153e14dc3e6633eb3a930718a268612044d7514f8c9527e5",
+    "scripts/genesis18_delay.py": "c1495e9c936d253dc993915492b58c1247865b626c590ea40e6f7cbce50cd8df"
+  }
+}

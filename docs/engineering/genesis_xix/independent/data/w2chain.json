@@ -1,0 +1,49 @@
+{
+  "sha": "55d3c1f97ed2454e1705ffb327f830cde9227ba290a12179918910cd7870a398",
+  "families": {
+    "state": {
+      "n": 20,
+      "physical_state": 16,
+      "correct_nonabstaining": 16,
+      "wrong_nonabstaining": 0,
+      "unresolved": 4
+    },
+    "filtered": {
+      "n": 20,
+      "observation_filter": 16,
+      "correct_nonabstaining": 16,
+      "wrong_nonabstaining": 0,
+      "unresolved": 4
+    },
+    "white": {
+      "n": 20,
+      "unresolved": 19,
+      "correct_nonabstaining": 0,
+      "wrong_nonabstaining": 1,
+      "physical_state": 1
+    },
+    "weak_link": {
+      "n": 20,
+      "unresolved": 20,
+      "correct_nonabstaining": 0,
+      "wrong_nonabstaining": 0
+    },
+    "invalid_scope": {
+      "n": 20,
+      "unresolved": 20,
+      "correct_nonabstaining": 0,
+      "wrong_nonabstaining": 0
+    }
+  },
+  "reasons": {
+    "conditional_tail_comparison": 63,
+    "weak_or_missing_impulse": 17,
+    "scope_not_established": 20
+  },
+  "latency_ms": [
+    6.713161999982731,
+    7.522567900059585,
+    11.541266670149087
+  ],
+  "scope": "Preference only. Failure to reject equality is not an equivalence proof. Weaker signal panel analyzed separately; missing readings do not prove no propagation."
+}

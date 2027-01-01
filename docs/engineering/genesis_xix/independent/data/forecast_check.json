@@ -1,0 +1,45 @@
+{
+  "freeze_sha256": "2574962246a80f11247cba8521891f55163f51a2e1c6629492c9ca4ed6d520c6",
+  "quantification": "independent_alternative_calendar_and_episode_oracle",
+  "rows_checked": 4719894,
+  "origins_checked": 3708529,
+  "verified_negative": 3703479,
+  "censored": 4796,
+  "positive": 254,
+  "eligible_events": 108,
+  "observed_first_events": 134,
+  "methods": {
+    "hgb": {
+      "row_alerts": 7063,
+      "known_false_rows": 6852,
+      "episode_alerts": 2268,
+      "known_false_episodes": 2207,
+      "unresolved_episodes": 42,
+      "episode_hits": 19
+    },
+    "logistic": {
+      "row_alerts": 6887,
+      "known_false_rows": 6732,
+      "episode_alerts": 1246,
+      "known_false_episodes": 1202,
+      "unresolved_episodes": 33,
+      "episode_hits": 11
+    },
+    "growth": {
+      "row_alerts": 5316,
+      "known_false_rows": 5156,
+      "episode_alerts": 1184,
+      "known_false_episodes": 1131,
+      "unresolved_episodes": 44,
+      "episode_hits": 9
+    },
+    "state_hgb": {
+      "row_alerts": 6717,
+      "known_false_rows": 6499,
+      "episode_alerts": 2310,
+      "known_false_episodes": 2245,
+      "unresolved_episodes": 46,
+      "episode_hits": 19
+    }
+  }
+}

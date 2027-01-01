@@ -1,0 +1,40 @@
+{
+  "r": 0.48,
+  "a": 0.8,
+  "compatible_intervention_effect_interval": [
+    -0.6896913173046035,
+    1.6496913173046035
+  ],
+  "conditional_assumptions": "standardized scalar Gaussian, independent white innovations, one lag, known a, free c, nonnegative residual variance",
+  "distinct_mechanisms": [
+    {
+      "direct_per_unit_intervention": -0.2,
+      "latent_loading": 0.8499999999999999,
+      "innovation_variance": 0.5095000000000001,
+      "observational_lag_covariance": 0.4799999999999999,
+      "observational_target_variance": 0.9999999999999999
+    },
+    {
+      "direct_per_unit_intervention": 0.0,
+      "latent_loading": 0.6,
+      "innovation_variance": 0.64,
+      "observational_lag_covariance": 0.48,
+      "observational_target_variance": 1.0
+    },
+    {
+      "direct_per_unit_intervention": 0.2,
+      "latent_loading": 0.3499999999999999,
+      "innovation_variance": 0.7255,
+      "observational_lag_covariance": 0.48,
+      "observational_target_variance": 1.0
+    },
+    {
+      "direct_per_unit_intervention": 0.48,
+      "latent_loading": 0.0,
+      "innovation_variance": 0.7696000000000001,
+      "observational_lag_covariance": 0.48,
+      "observational_target_variance": 1.0
+    }
+  ],
+  "universal_identification": false
+}

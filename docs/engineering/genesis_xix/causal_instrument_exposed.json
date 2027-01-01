@@ -1,0 +1,184 @@
+{
+  "baseline": "089b70b7f22f976e984bafcd33697d25130aa318",
+  "decision_sha256": "274d1a0210d50893dd3ccbc7d50e16a2539042eeae194a099be9e56c83b05513",
+  "graph": {
+    "both": [
+      80,
+      27,
+      11,
+      69,
+      6
+    ],
+    "common": [
+      80,
+      10,
+      61,
+      99,
+      0
+    ],
+    "direct": [
+      80,
+      80,
+      80,
+      0,
+      0
+    ],
+    "downstream_memory": [
+      80,
+      11,
+      0,
+      136,
+      7
+    ],
+    "historical": [
+      64,
+      8,
+      38,
+      85,
+      0
+    ],
+    "matched": [
+      80,
+      12,
+      49,
+      72,
+      0
+    ]
+  },
+  "graph_columns": [
+    "n",
+    "xviii_exact",
+    "rejected_deletion_exact",
+    "xviii_extra",
+    "xviii_missing"
+  ],
+  "graph_predictions_changed": 0,
+  "instrument_query": {
+    "both": {
+      "iv": {
+        "correct": 77,
+        "estimated_points": 80,
+        "interval_includes_truth": 80,
+        "mean_absolute_error": 0.07812962066341926,
+        "unresolved": 3,
+        "wrong": 0
+      },
+      "ols": {
+        "correct": 75,
+        "estimated_points": 80,
+        "interval_includes_truth": 3,
+        "mean_absolute_error": 0.24350239827602693,
+        "unresolved": 5,
+        "wrong": 0
+      },
+      "paired_unconditional_delta_ci95": [
+        -0.0375,
+        0.0875
+      ],
+      "source_residual_dependence_flags": 54
+    },
+    "common": {
+      "iv": {
+        "correct": 1,
+        "estimated_points": 80,
+        "interval_includes_truth": 80,
+        "mean_absolute_error": 0.0717179545455873,
+        "unresolved": 79,
+        "wrong": 0
+      },
+      "ols": {
+        "correct": 1,
+        "estimated_points": 80,
+        "interval_includes_truth": 2,
+        "mean_absolute_error": 0.25027026566023364,
+        "unresolved": 44,
+        "wrong": 35
+      },
+      "paired_unconditional_delta_ci95": [
+        -0.0375,
+        0.0375
+      ],
+      "source_residual_dependence_flags": 54
+    },
+    "direct": {
+      "iv": {
+        "correct": 78,
+        "estimated_points": 80,
+        "interval_includes_truth": 79,
+        "mean_absolute_error": 0.06657410142527076,
+        "unresolved": 2,
+        "wrong": 0
+      },
+      "ols": {
+        "correct": 80,
+        "estimated_points": 80,
+        "interval_includes_truth": 78,
+        "mean_absolute_error": 0.03479522224124049,
+        "unresolved": 0,
+        "wrong": 0
+      },
+      "paired_unconditional_delta_ci95": [
+        -0.0625,
+        0.0
+      ],
+      "source_residual_dependence_flags": 3
+    },
+    "downstream_memory": {
+      "iv": {
+        "correct": 0,
+        "estimated_points": 0,
+        "interval_includes_truth": 80,
+        "mean_absolute_error": null,
+        "unresolved": 80,
+        "wrong": 0
+      },
+      "ols": {
+        "correct": 80,
+        "estimated_points": 80,
+        "interval_includes_truth": 47,
+        "mean_absolute_error": 0.14342953145231116,
+        "unresolved": 0,
+        "wrong": 0
+      },
+      "paired_unconditional_delta_ci95": [
+        -1.0,
+        -1.0
+      ],
+      "source_residual_dependence_flags": 0
+    },
+    "matched": {
+      "iv": {
+        "correct": 3,
+        "estimated_points": 80,
+        "interval_includes_truth": 79,
+        "mean_absolute_error": 0.07623137861148804,
+        "unresolved": 77,
+        "wrong": 0
+      },
+      "ols": {
+        "correct": 0,
+        "estimated_points": 80,
+        "interval_includes_truth": 1,
+        "mean_absolute_error": 0.25145411285686714,
+        "unresolved": 51,
+        "wrong": 29
+      },
+      "paired_unconditional_delta_ci95": [
+        0.0,
+        0.0875
+      ],
+      "source_residual_dependence_flags": 55
+    }
+  },
+  "latency_ms": {
+    "p50": 0.7241835,
+    "p95": 1.0383497999999998,
+    "p99": 2.1786493799999938
+  },
+  "scope": "EXPOSED_REGRESSION_ONLY",
+  "twin_different_responses": [
+    0.48,
+    0.0
+  ],
+  "twin_max_numeric_difference": 4.440892098500626e-16
+}

@@ -1,0 +1,2446 @@
+{
+  "exposed_batch_cold_r4_c10": {
+    "counts": {
+      "g17": {
+        "abstained": 28,
+        "any_incorrect": 0,
+        "correct": 95,
+        "cost": 1984,
+        "feasible": 163,
+        "incorrect_roots": 0,
+        "issued_any": 192,
+        "n": 256,
+        "observed_roots": 287,
+        "reads": 990,
+        "reused": 0
+      },
+      "joint": {
+        "abstained": 26,
+        "any_incorrect": 0,
+        "correct": 98,
+        "cost": 1911,
+        "feasible": 163,
+        "incorrect_roots": 0,
+        "issued_any": 196,
+        "n": 256,
+        "observed_roots": 292,
+        "reads": 942,
+        "reused": 0
+      },
+      "soft_menu": {
+        "abstained": 24,
+        "any_incorrect": 0,
+        "correct": 99,
+        "cost": 1996,
+        "feasible": 163,
+        "incorrect_roots": 0,
+        "issued_any": 197,
+        "n": 256,
+        "observed_roots": 294,
+        "reads": 982,
+        "reused": 0
+      }
+    },
+    "families": {
+      "batch": {
+        "g17": {
+          "abstained": 28,
+          "any_incorrect": 0,
+          "correct": 95,
+          "cost": 1984,
+          "feasible": 163,
+          "incorrect_roots": 0,
+          "issued_any": 192,
+          "n": 256,
+          "observed_roots": 287,
+          "reads": 990,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 26,
+          "any_incorrect": 0,
+          "correct": 98,
+          "cost": 1911,
+          "feasible": 163,
+          "incorrect_roots": 0,
+          "issued_any": 196,
+          "n": 256,
+          "observed_roots": 292,
+          "reads": 942,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 24,
+          "any_incorrect": 0,
+          "correct": 99,
+          "cost": 1996,
+          "feasible": 163,
+          "incorrect_roots": 0,
+          "issued_any": 197,
+          "n": 256,
+          "observed_roots": 294,
+          "reads": 982,
+          "reused": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        4.196428999875934,
+        6.683437250046609,
+        7.814767550075884
+      ],
+      "joint": [
+        5.628224500128454,
+        15.479852499936442,
+        19.715835050021724
+      ],
+      "soft_menu": [
+        3.378916499968909,
+        4.618804250071662,
+        6.699517150047995
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      0.0,
+      0.01171875
+    ],
+    "receipts_sha256": "56dd154f231b01ef4a69a82ba7e0fb6d2c63a7f6bda3a1773332dcc512ed3744"
+  },
+  "exposed_batch_cold_r5_c10": {
+    "counts": {
+      "g17": {
+        "abstained": 20,
+        "any_incorrect": 0,
+        "correct": 113,
+        "cost": 2179,
+        "feasible": 167,
+        "incorrect_roots": 0,
+        "issued_any": 201,
+        "n": 256,
+        "observed_roots": 320,
+        "reads": 1080,
+        "reused": 0
+      },
+      "joint": {
+        "abstained": 18,
+        "any_incorrect": 0,
+        "correct": 114,
+        "cost": 2018,
+        "feasible": 167,
+        "incorrect_roots": 0,
+        "issued_any": 205,
+        "n": 256,
+        "observed_roots": 325,
+        "reads": 990,
+        "reused": 0
+      },
+      "soft_menu": {
+        "abstained": 16,
+        "any_incorrect": 0,
+        "correct": 115,
+        "cost": 2192,
+        "feasible": 167,
+        "incorrect_roots": 0,
+        "issued_any": 206,
+        "n": 256,
+        "observed_roots": 326,
+        "reads": 1066,
+        "reused": 0
+      }
+    },
+    "families": {
+      "batch": {
+        "g17": {
+          "abstained": 20,
+          "any_incorrect": 0,
+          "correct": 113,
+          "cost": 2179,
+          "feasible": 167,
+          "incorrect_roots": 0,
+          "issued_any": 201,
+          "n": 256,
+          "observed_roots": 320,
+          "reads": 1080,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 18,
+          "any_incorrect": 0,
+          "correct": 114,
+          "cost": 2018,
+          "feasible": 167,
+          "incorrect_roots": 0,
+          "issued_any": 205,
+          "n": 256,
+          "observed_roots": 325,
+          "reads": 990,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 16,
+          "any_incorrect": 0,
+          "correct": 115,
+          "cost": 2192,
+          "feasible": 167,
+          "incorrect_roots": 0,
+          "issued_any": 206,
+          "n": 256,
+          "observed_roots": 326,
+          "reads": 1066,
+          "reused": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        4.9975800001220705,
+        9.384806750119878,
+        10.711219900031207
+      ],
+      "joint": [
+        6.004541500033156,
+        23.920036499930575,
+        29.065439950034015
+      ],
+      "soft_menu": [
+        4.048673000056624,
+        6.015110249904865,
+        8.638021900128447
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      -0.0078125,
+      0.015625
+    ],
+    "receipts_sha256": "44076b46a5f353360b8316502bbc911478f775d369cb709bc14091b58d447881"
+  },
+  "exposed_batch_cold_r5_c14": {
+    "counts": {
+      "g17": {
+        "abstained": 6,
+        "any_incorrect": 0,
+        "correct": 155,
+        "cost": 2820,
+        "feasible": 221,
+        "incorrect_roots": 0,
+        "issued_any": 231,
+        "n": 256,
+        "observed_roots": 397,
+        "reads": 1229,
+        "reused": 0
+      },
+      "joint": {
+        "abstained": 6,
+        "any_incorrect": 0,
+        "correct": 157,
+        "cost": 2449,
+        "feasible": 221,
+        "incorrect_roots": 0,
+        "issued_any": 232,
+        "n": 256,
+        "observed_roots": 399,
+        "reads": 1096,
+        "reused": 0
+      },
+      "soft_menu": {
+        "abstained": 6,
+        "any_incorrect": 0,
+        "correct": 153,
+        "cost": 2817,
+        "feasible": 221,
+        "incorrect_roots": 0,
+        "issued_any": 232,
+        "n": 256,
+        "observed_roots": 395,
+        "reads": 1226,
+        "reused": 0
+      }
+    },
+    "families": {
+      "batch": {
+        "g17": {
+          "abstained": 6,
+          "any_incorrect": 0,
+          "correct": 155,
+          "cost": 2820,
+          "feasible": 221,
+          "incorrect_roots": 0,
+          "issued_any": 231,
+          "n": 256,
+          "observed_roots": 397,
+          "reads": 1229,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 6,
+          "any_incorrect": 0,
+          "correct": 157,
+          "cost": 2449,
+          "feasible": 221,
+          "incorrect_roots": 0,
+          "issued_any": 232,
+          "n": 256,
+          "observed_roots": 399,
+          "reads": 1096,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 6,
+          "any_incorrect": 0,
+          "correct": 153,
+          "cost": 2817,
+          "feasible": 221,
+          "incorrect_roots": 0,
+          "issued_any": 232,
+          "n": 256,
+          "observed_roots": 395,
+          "reads": 1226,
+          "reused": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        5.929113500201311,
+        10.129768999831867,
+        21.171326799924326
+      ],
+      "joint": [
+        8.100236000018413,
+        27.940897999940262,
+        41.766377650014846
+      ],
+      "soft_menu": [
+        4.057893499975762,
+        6.137495750067501,
+        7.739001799973242
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      -0.03125,
+      -0.00390625
+    ],
+    "receipts_sha256": "ba33f8bc5cb5a3776865383af474f1e5f882f07c791ff629a4c609be5981d976"
+  },
+  "exposed_batch_cold_r6_c28": {
+    "counts": {
+      "g17": {
+        "abstained": 0,
+        "any_incorrect": 0,
+        "correct": 232,
+        "cost": 4292,
+        "feasible": 232,
+        "incorrect_roots": 0,
+        "issued_any": 253,
+        "n": 256,
+        "observed_roots": 490,
+        "reads": 1536,
+        "reused": 0
+      },
+      "joint": {
+        "abstained": 0,
+        "any_incorrect": 0,
+        "correct": 232,
+        "cost": 3017,
+        "feasible": 232,
+        "incorrect_roots": 0,
+        "issued_any": 253,
+        "n": 256,
+        "observed_roots": 490,
+        "reads": 1216,
+        "reused": 0
+      },
+      "soft_menu": {
+        "abstained": 0,
+        "any_incorrect": 0,
+        "correct": 232,
+        "cost": 4292,
+        "feasible": 232,
+        "incorrect_roots": 0,
+        "issued_any": 253,
+        "n": 256,
+        "observed_roots": 490,
+        "reads": 1536,
+        "reused": 0
+      }
+    },
+    "families": {
+      "batch": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 232,
+          "cost": 4292,
+          "feasible": 232,
+          "incorrect_roots": 0,
+          "issued_any": 253,
+          "n": 256,
+          "observed_roots": 490,
+          "reads": 1536,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 232,
+          "cost": 3017,
+          "feasible": 232,
+          "incorrect_roots": 0,
+          "issued_any": 253,
+          "n": 256,
+          "observed_roots": 490,
+          "reads": 1216,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 232,
+          "cost": 4292,
+          "feasible": 232,
+          "incorrect_roots": 0,
+          "issued_any": 253,
+          "n": 256,
+          "observed_roots": 490,
+          "reads": 1536,
+          "reused": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        8.47443799989378,
+        13.863268749958024,
+        19.397205399980052
+      ],
+      "joint": [
+        11.052574999894205,
+        35.7843152499413,
+        38.01895924999597
+      ],
+      "soft_menu": [
+        6.127172000105929,
+        8.46835100003318,
+        18.30423549995429
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      0.0,
+      0.0
+    ],
+    "receipts_sha256": "73734c8b301be141b2e8aaaf3ed42ffe5f5c01cb33953ea54b7a5e0fa7682480"
+  },
+  "exposed_batch_pooled_r4_c10": {
+    "counts": {
+      "g17": {
+        "abstained": 12,
+        "any_incorrect": 0,
+        "correct": 123,
+        "cost": 2064,
+        "feasible": 190,
+        "incorrect_roots": 0,
+        "issued_any": 215,
+        "n": 256,
+        "observed_roots": 344,
+        "reads": 944,
+        "reused": 176
+      },
+      "joint": {
+        "abstained": 10,
+        "any_incorrect": 0,
+        "correct": 124,
+        "cost": 1825,
+        "feasible": 190,
+        "incorrect_roots": 0,
+        "issued_any": 216,
+        "n": 256,
+        "observed_roots": 348,
+        "reads": 843,
+        "reused": 176
+      },
+      "soft_menu": {
+        "abstained": 10,
+        "any_incorrect": 0,
+        "correct": 123,
+        "cost": 2060,
+        "feasible": 190,
+        "incorrect_roots": 0,
+        "issued_any": 215,
+        "n": 256,
+        "observed_roots": 345,
+        "reads": 930,
+        "reused": 176
+      }
+    },
+    "families": {
+      "batch": {
+        "g17": {
+          "abstained": 12,
+          "any_incorrect": 0,
+          "correct": 123,
+          "cost": 2064,
+          "feasible": 190,
+          "incorrect_roots": 0,
+          "issued_any": 215,
+          "n": 256,
+          "observed_roots": 344,
+          "reads": 944,
+          "reused": 176
+        },
+        "joint": {
+          "abstained": 10,
+          "any_incorrect": 0,
+          "correct": 124,
+          "cost": 1825,
+          "feasible": 190,
+          "incorrect_roots": 0,
+          "issued_any": 216,
+          "n": 256,
+          "observed_roots": 348,
+          "reads": 843,
+          "reused": 176
+        },
+        "soft_menu": {
+          "abstained": 10,
+          "any_incorrect": 0,
+          "correct": 123,
+          "cost": 2060,
+          "feasible": 190,
+          "incorrect_roots": 0,
+          "issued_any": 215,
+          "n": 256,
+          "observed_roots": 345,
+          "reads": 930,
+          "reused": 176
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        4.956416500021987,
+        11.083244750068388,
+        20.16324425003404
+      ],
+      "joint": [
+        6.447365499980151,
+        26.430978250004955,
+        45.071444849895535
+      ],
+      "soft_menu": [
+        3.805792499974814,
+        8.340152749951812,
+        27.34824920001961
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      -0.01171875,
+      0.0
+    ],
+    "receipts_sha256": "ef3a1762601e40638f68847686cc5e14b0d2060c3b7d189694b6ca3262a0b0fa"
+  },
+  "exposed_batch_pooled_r5_c10": {
+    "counts": {
+      "g17": {
+        "abstained": 9,
+        "any_incorrect": 0,
+        "correct": 135,
+        "cost": 2165,
+        "feasible": 190,
+        "incorrect_roots": 0,
+        "issued_any": 222,
+        "n": 256,
+        "observed_roots": 363,
+        "reads": 987,
+        "reused": 176
+      },
+      "joint": {
+        "abstained": 7,
+        "any_incorrect": 0,
+        "correct": 133,
+        "cost": 1871,
+        "feasible": 190,
+        "incorrect_roots": 0,
+        "issued_any": 221,
+        "n": 256,
+        "observed_roots": 362,
+        "reads": 861,
+        "reused": 176
+      },
+      "soft_menu": {
+        "abstained": 7,
+        "any_incorrect": 0,
+        "correct": 132,
+        "cost": 2161,
+        "feasible": 190,
+        "incorrect_roots": 0,
+        "issued_any": 220,
+        "n": 256,
+        "observed_roots": 359,
+        "reads": 971,
+        "reused": 176
+      }
+    },
+    "families": {
+      "batch": {
+        "g17": {
+          "abstained": 9,
+          "any_incorrect": 0,
+          "correct": 135,
+          "cost": 2165,
+          "feasible": 190,
+          "incorrect_roots": 0,
+          "issued_any": 222,
+          "n": 256,
+          "observed_roots": 363,
+          "reads": 987,
+          "reused": 176
+        },
+        "joint": {
+          "abstained": 7,
+          "any_incorrect": 0,
+          "correct": 133,
+          "cost": 1871,
+          "feasible": 190,
+          "incorrect_roots": 0,
+          "issued_any": 221,
+          "n": 256,
+          "observed_roots": 362,
+          "reads": 861,
+          "reused": 176
+        },
+        "soft_menu": {
+          "abstained": 7,
+          "any_incorrect": 0,
+          "correct": 132,
+          "cost": 2161,
+          "feasible": 190,
+          "incorrect_roots": 0,
+          "issued_any": 220,
+          "n": 256,
+          "observed_roots": 359,
+          "reads": 971,
+          "reused": 176
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        4.8957370000835,
+        10.91758825003808,
+        20.99558419993171
+      ],
+      "joint": [
+        5.748689500023829,
+        24.152068750026956,
+        31.272938700101317
+      ],
+      "soft_menu": [
+        3.78418499997224,
+        6.433847250036706,
+        11.527674949991237
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      -0.01171875,
+      0.0
+    ],
+    "receipts_sha256": "a1327e0124131afa02340bde7076a5b5fb488fd8635791043511731bb742fed8"
+  },
+  "exposed_batch_pooled_r5_c14": {
+    "counts": {
+      "g17": {
+        "abstained": 4,
+        "any_incorrect": 0,
+        "correct": 184,
+        "cost": 2925,
+        "feasible": 223,
+        "incorrect_roots": 0,
+        "issued_any": 240,
+        "n": 256,
+        "observed_roots": 429,
+        "reads": 1154,
+        "reused": 176
+      },
+      "joint": {
+        "abstained": 3,
+        "any_incorrect": 0,
+        "correct": 187,
+        "cost": 2321,
+        "feasible": 223,
+        "incorrect_roots": 0,
+        "issued_any": 242,
+        "n": 256,
+        "observed_roots": 436,
+        "reads": 967,
+        "reused": 176
+      },
+      "soft_menu": {
+        "abstained": 2,
+        "any_incorrect": 0,
+        "correct": 183,
+        "cost": 2921,
+        "feasible": 223,
+        "incorrect_roots": 0,
+        "issued_any": 243,
+        "n": 256,
+        "observed_roots": 434,
+        "reads": 1152,
+        "reused": 176
+      }
+    },
+    "families": {
+      "batch": {
+        "g17": {
+          "abstained": 4,
+          "any_incorrect": 0,
+          "correct": 184,
+          "cost": 2925,
+          "feasible": 223,
+          "incorrect_roots": 0,
+          "issued_any": 240,
+          "n": 256,
+          "observed_roots": 429,
+          "reads": 1154,
+          "reused": 176
+        },
+        "joint": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 187,
+          "cost": 2321,
+          "feasible": 223,
+          "incorrect_roots": 0,
+          "issued_any": 242,
+          "n": 256,
+          "observed_roots": 436,
+          "reads": 967,
+          "reused": 176
+        },
+        "soft_menu": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 183,
+          "cost": 2921,
+          "feasible": 223,
+          "incorrect_roots": 0,
+          "issued_any": 243,
+          "n": 256,
+          "observed_roots": 434,
+          "reads": 1152,
+          "reused": 176
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        6.834182999909899,
+        12.277395499950217,
+        14.149614200039172
+      ],
+      "joint": [
+        9.173974999953316,
+        30.405681249874306,
+        35.338447849926496
+      ],
+      "soft_menu": [
+        5.061751500079481,
+        7.735852749988226,
+        10.072226099941853
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      -0.03125,
+      -0.00390625
+    ],
+    "receipts_sha256": "c8e84c7b72abb74aebb46dba1e24b281fc26266da6cbadf2824a7edc0404e115"
+  },
+  "exposed_batch_pooled_r6_c28": {
+    "counts": {
+      "g17": {
+        "abstained": 0,
+        "any_incorrect": 0,
+        "correct": 232,
+        "cost": 3963,
+        "feasible": 232,
+        "incorrect_roots": 0,
+        "issued_any": 253,
+        "n": 256,
+        "observed_roots": 490,
+        "reads": 1360,
+        "reused": 176
+      },
+      "joint": {
+        "abstained": 0,
+        "any_incorrect": 0,
+        "correct": 232,
+        "cost": 2688,
+        "feasible": 232,
+        "incorrect_roots": 0,
+        "issued_any": 253,
+        "n": 256,
+        "observed_roots": 490,
+        "reads": 1040,
+        "reused": 176
+      },
+      "soft_menu": {
+        "abstained": 0,
+        "any_incorrect": 0,
+        "correct": 232,
+        "cost": 3963,
+        "feasible": 232,
+        "incorrect_roots": 0,
+        "issued_any": 253,
+        "n": 256,
+        "observed_roots": 490,
+        "reads": 1360,
+        "reused": 176
+      }
+    },
+    "families": {
+      "batch": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 232,
+          "cost": 3963,
+          "feasible": 232,
+          "incorrect_roots": 0,
+          "issued_any": 253,
+          "n": 256,
+          "observed_roots": 490,
+          "reads": 1360,
+          "reused": 176
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 232,
+          "cost": 2688,
+          "feasible": 232,
+          "incorrect_roots": 0,
+          "issued_any": 253,
+          "n": 256,
+          "observed_roots": 490,
+          "reads": 1040,
+          "reused": 176
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 232,
+          "cost": 3963,
+          "feasible": 232,
+          "incorrect_roots": 0,
+          "issued_any": 253,
+          "n": 256,
+          "observed_roots": 490,
+          "reads": 1360,
+          "reused": 176
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        7.8135365000662205,
+        13.022084999875005,
+        13.633552199917176
+      ],
+      "joint": [
+        9.63585299996339,
+        33.331346250008664,
+        56.579623099969076
+      ],
+      "soft_menu": [
+        5.684760999997707,
+        8.428419750146077,
+        10.360378849975401
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      0.0,
+      0.0
+    ],
+    "receipts_sha256": "03922225924aff2d3d2f72011efc288c10ca4f5a5bd714ae957ae6b005659a79"
+  },
+  "same_generator_new_seed_r4_c10": {
+    "counts": {
+      "g17": {
+        "abstained": 38,
+        "any_incorrect": 0,
+        "correct": 83,
+        "cost": 2022,
+        "feasible": 137,
+        "incorrect_roots": 0,
+        "issued_any": 204,
+        "n": 256,
+        "observed_roots": 351,
+        "reads": 992,
+        "reused": 0
+      },
+      "joint": {
+        "abstained": 36,
+        "any_incorrect": 0,
+        "correct": 86,
+        "cost": 2021,
+        "feasible": 137,
+        "incorrect_roots": 0,
+        "issued_any": 204,
+        "n": 256,
+        "observed_roots": 355,
+        "reads": 977,
+        "reused": 0
+      },
+      "soft_menu": {
+        "abstained": 35,
+        "any_incorrect": 0,
+        "correct": 85,
+        "cost": 2041,
+        "feasible": 137,
+        "incorrect_roots": 0,
+        "issued_any": 205,
+        "n": 256,
+        "observed_roots": 355,
+        "reads": 990,
+        "reused": 0
+      }
+    },
+    "families": {
+      "absent_edge": {
+        "g17": {
+          "abstained": 6,
+          "any_incorrect": 0,
+          "correct": 18,
+          "cost": 262,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 25,
+          "n": 32,
+          "observed_roots": 43,
+          "reads": 123,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 5,
+          "any_incorrect": 0,
+          "correct": 19,
+          "cost": 262,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 26,
+          "n": 32,
+          "observed_roots": 45,
+          "reads": 123,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 5,
+          "any_incorrect": 0,
+          "correct": 19,
+          "cost": 262,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 26,
+          "n": 32,
+          "observed_roots": 45,
+          "reads": 123,
+          "reused": 0
+        }
+      },
+      "conflict": {
+        "g17": {
+          "abstained": 1,
+          "any_incorrect": 0,
+          "correct": 3,
+          "cost": 256,
+          "feasible": 21,
+          "incorrect_roots": 0,
+          "issued_any": 22,
+          "n": 32,
+          "observed_roots": 25,
+          "reads": 126,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 5,
+          "cost": 267,
+          "feasible": 21,
+          "incorrect_roots": 0,
+          "issued_any": 21,
+          "n": 32,
+          "observed_roots": 26,
+          "reads": 125,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 5,
+          "cost": 268,
+          "feasible": 21,
+          "incorrect_roots": 0,
+          "issued_any": 21,
+          "n": 32,
+          "observed_roots": 26,
+          "reads": 126,
+          "reused": 0
+        }
+      },
+      "correlated": {
+        "g17": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 17,
+          "cost": 252,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 75,
+          "reads": 122,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 17,
+          "cost": 239,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 75,
+          "reads": 115,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 17,
+          "cost": 254,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 76,
+          "reads": 122,
+          "reused": 0
+        }
+      },
+      "deceptive": {
+        "g17": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 8,
+          "cost": 245,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 28,
+          "n": 32,
+          "observed_roots": 36,
+          "reads": 122,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 9,
+          "cost": 250,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 27,
+          "n": 32,
+          "observed_roots": 36,
+          "reads": 120,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 8,
+          "cost": 246,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 27,
+          "n": 32,
+          "observed_roots": 35,
+          "reads": 120,
+          "reused": 0
+        }
+      },
+      "no_clues": {
+        "g17": {
+          "abstained": 10,
+          "any_incorrect": 0,
+          "correct": 6,
+          "cost": 234,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 22,
+          "n": 32,
+          "observed_roots": 28,
+          "reads": 124,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 9,
+          "any_incorrect": 0,
+          "correct": 6,
+          "cost": 233,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 23,
+          "n": 32,
+          "observed_roots": 29,
+          "reads": 123,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 9,
+          "any_incorrect": 0,
+          "correct": 6,
+          "cost": 234,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 23,
+          "n": 32,
+          "observed_roots": 29,
+          "reads": 124,
+          "reused": 0
+        }
+      },
+      "overlap": {
+        "g17": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 10,
+          "cost": 257,
+          "feasible": 13,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 63,
+          "reads": 124,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 10,
+          "cost": 254,
+          "feasible": 13,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 63,
+          "reads": 120,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 10,
+          "cost": 261,
+          "feasible": 13,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 62,
+          "reads": 124,
+          "reused": 0
+        }
+      },
+      "reversal": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 21,
+          "cost": 257,
+          "feasible": 23,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 51,
+          "reads": 126,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 20,
+          "cost": 257,
+          "feasible": 23,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 50,
+          "reads": 126,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 20,
+          "cost": 257,
+          "feasible": 23,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 50,
+          "reads": 126,
+          "reused": 0
+        }
+      },
+      "sensor_outage": {
+        "g17": {
+          "abstained": 14,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 259,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 18,
+          "n": 32,
+          "observed_roots": 30,
+          "reads": 125,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 14,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 259,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 18,
+          "n": 32,
+          "observed_roots": 31,
+          "reads": 125,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 13,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 259,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 19,
+          "n": 32,
+          "observed_roots": 32,
+          "reads": 125,
+          "reused": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        4.012661999922784,
+        5.898602750107784,
+        8.452769749965217
+      ],
+      "joint": [
+        6.706930500058661,
+        15.513589500073977,
+        23.22127084997873
+      ],
+      "soft_menu": [
+        3.1584060000113823,
+        4.663750999952754,
+        6.204965950064432
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      -0.015625,
+      0.0078125
+    ],
+    "receipts_sha256": "65304f06208318f7324fd558d13e7e7283cedd260bb1796c8857b3037b2477c6"
+  },
+  "same_generator_new_seed_r5_c10": {
+    "counts": {
+      "g17": {
+        "abstained": 30,
+        "any_incorrect": 0,
+        "correct": 91,
+        "cost": 2186,
+        "feasible": 137,
+        "incorrect_roots": 0,
+        "issued_any": 210,
+        "n": 256,
+        "observed_roots": 369,
+        "reads": 1069,
+        "reused": 0
+      },
+      "joint": {
+        "abstained": 29,
+        "any_incorrect": 0,
+        "correct": 95,
+        "cost": 2134,
+        "feasible": 137,
+        "incorrect_roots": 0,
+        "issued_any": 212,
+        "n": 256,
+        "observed_roots": 376,
+        "reads": 1029,
+        "reused": 0
+      },
+      "soft_menu": {
+        "abstained": 27,
+        "any_incorrect": 0,
+        "correct": 95,
+        "cost": 2192,
+        "feasible": 137,
+        "incorrect_roots": 0,
+        "issued_any": 213,
+        "n": 256,
+        "observed_roots": 378,
+        "reads": 1064,
+        "reused": 0
+      }
+    },
+    "families": {
+      "absent_edge": {
+        "g17": {
+          "abstained": 5,
+          "any_incorrect": 0,
+          "correct": 19,
+          "cost": 283,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 26,
+          "n": 32,
+          "observed_roots": 45,
+          "reads": 132,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 5,
+          "any_incorrect": 0,
+          "correct": 19,
+          "cost": 283,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 26,
+          "n": 32,
+          "observed_roots": 45,
+          "reads": 132,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 5,
+          "any_incorrect": 0,
+          "correct": 19,
+          "cost": 283,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 26,
+          "n": 32,
+          "observed_roots": 45,
+          "reads": 132,
+          "reused": 0
+        }
+      },
+      "conflict": {
+        "g17": {
+          "abstained": 1,
+          "any_incorrect": 0,
+          "correct": 6,
+          "cost": 277,
+          "feasible": 21,
+          "incorrect_roots": 0,
+          "issued_any": 22,
+          "n": 32,
+          "observed_roots": 28,
+          "reads": 134,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 8,
+          "cost": 277,
+          "feasible": 21,
+          "incorrect_roots": 0,
+          "issued_any": 22,
+          "n": 32,
+          "observed_roots": 30,
+          "reads": 131,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 8,
+          "cost": 281,
+          "feasible": 21,
+          "incorrect_roots": 0,
+          "issued_any": 21,
+          "n": 32,
+          "observed_roots": 29,
+          "reads": 134,
+          "reused": 0
+        }
+      },
+      "correlated": {
+        "g17": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 17,
+          "cost": 273,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 75,
+          "reads": 131,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 17,
+          "cost": 241,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 75,
+          "reads": 116,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 17,
+          "cost": 275,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 76,
+          "reads": 131,
+          "reused": 0
+        }
+      },
+      "deceptive": {
+        "g17": {
+          "abstained": 1,
+          "any_incorrect": 0,
+          "correct": 12,
+          "cost": 269,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 41,
+          "reads": 134,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 12,
+          "cost": 266,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 27,
+          "n": 32,
+          "observed_roots": 39,
+          "reads": 128,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 12,
+          "cost": 267,
+          "feasible": 22,
+          "incorrect_roots": 0,
+          "issued_any": 28,
+          "n": 32,
+          "observed_roots": 40,
+          "reads": 132,
+          "reused": 0
+        }
+      },
+      "no_clues": {
+        "g17": {
+          "abstained": 7,
+          "any_incorrect": 0,
+          "correct": 8,
+          "cost": 269,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 25,
+          "n": 32,
+          "observed_roots": 33,
+          "reads": 135,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 5,
+          "any_incorrect": 0,
+          "correct": 8,
+          "cost": 260,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 27,
+          "n": 32,
+          "observed_roots": 35,
+          "reads": 131,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 5,
+          "any_incorrect": 0,
+          "correct": 8,
+          "cost": 269,
+          "feasible": 18,
+          "incorrect_roots": 0,
+          "issued_any": 27,
+          "n": 32,
+          "observed_roots": 35,
+          "reads": 135,
+          "reused": 0
+        }
+      },
+      "overlap": {
+        "g17": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 10,
+          "cost": 266,
+          "feasible": 13,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 63,
+          "reads": 129,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 10,
+          "cost": 255,
+          "feasible": 13,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 63,
+          "reads": 121,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 10,
+          "cost": 266,
+          "feasible": 13,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 63,
+          "reads": 129,
+          "reused": 0
+        }
+      },
+      "reversal": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 19,
+          "cost": 275,
+          "feasible": 23,
+          "incorrect_roots": 0,
+          "issued_any": 28,
+          "n": 32,
+          "observed_roots": 47,
+          "reads": 137,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 21,
+          "cost": 274,
+          "feasible": 23,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 51,
+          "reads": 135,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 21,
+          "cost": 274,
+          "feasible": 23,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 51,
+          "reads": 135,
+          "reused": 0
+        }
+      },
+      "sensor_outage": {
+        "g17": {
+          "abstained": 11,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 274,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 21,
+          "n": 32,
+          "observed_roots": 37,
+          "reads": 137,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 11,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 278,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 21,
+          "n": 32,
+          "observed_roots": 38,
+          "reads": 135,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 10,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 277,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 22,
+          "n": 32,
+          "observed_roots": 39,
+          "reads": 136,
+          "reused": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        5.304550500000005,
+        8.682203499915886,
+        10.073901199928049
+      ],
+      "joint": [
+        8.635282000000188,
+        21.322165749950273,
+        26.364465850099332
+      ],
+      "soft_menu": [
+        4.126033500028825,
+        5.8100644999399265,
+        6.7728548999752896
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      -0.015625,
+      0.015625
+    ],
+    "receipts_sha256": "8e8ce113cf695016a5c9123b6c32719cb1077e3990fc074f726e625fa32da0f6"
+  },
+  "same_generator_new_seed_r5_c14": {
+    "counts": {
+      "g17": {
+        "abstained": 15,
+        "any_incorrect": 0,
+        "correct": 146,
+        "cost": 2889,
+        "feasible": 211,
+        "incorrect_roots": 0,
+        "issued_any": 237,
+        "n": 256,
+        "observed_roots": 469,
+        "reads": 1229,
+        "reused": 0
+      },
+      "joint": {
+        "abstained": 14,
+        "any_incorrect": 0,
+        "correct": 151,
+        "cost": 2718,
+        "feasible": 211,
+        "incorrect_roots": 0,
+        "issued_any": 238,
+        "n": 256,
+        "observed_roots": 476,
+        "reads": 1164,
+        "reused": 0
+      },
+      "soft_menu": {
+        "abstained": 14,
+        "any_incorrect": 0,
+        "correct": 152,
+        "cost": 2879,
+        "feasible": 211,
+        "incorrect_roots": 0,
+        "issued_any": 238,
+        "n": 256,
+        "observed_roots": 477,
+        "reads": 1224,
+        "reused": 0
+      }
+    },
+    "families": {
+      "absent_edge": {
+        "g17": {
+          "abstained": 4,
+          "any_incorrect": 0,
+          "correct": 23,
+          "cost": 357,
+          "feasible": 31,
+          "incorrect_roots": 0,
+          "issued_any": 28,
+          "n": 32,
+          "observed_roots": 51,
+          "reads": 152,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 4,
+          "any_incorrect": 0,
+          "correct": 24,
+          "cost": 353,
+          "feasible": 31,
+          "incorrect_roots": 0,
+          "issued_any": 28,
+          "n": 32,
+          "observed_roots": 52,
+          "reads": 150,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 4,
+          "any_incorrect": 0,
+          "correct": 24,
+          "cost": 353,
+          "feasible": 31,
+          "incorrect_roots": 0,
+          "issued_any": 28,
+          "n": 32,
+          "observed_roots": 52,
+          "reads": 150,
+          "reused": 0
+        }
+      },
+      "conflict": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 17,
+          "cost": 377,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 46,
+          "reads": 154,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 21,
+          "cost": 357,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 51,
+          "reads": 148,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 22,
+          "cost": 374,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 52,
+          "reads": 153,
+          "reused": 0
+        }
+      },
+      "correlated": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 28,
+          "cost": 363,
+          "feasible": 31,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 91,
+          "reads": 152,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 28,
+          "cost": 288,
+          "feasible": 31,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 92,
+          "reads": 123,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 28,
+          "cost": 360,
+          "feasible": 31,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 92,
+          "reads": 151,
+          "reused": 0
+        }
+      },
+      "deceptive": {
+        "g17": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 17,
+          "cost": 340,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 46,
+          "reads": 151,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 16,
+          "cost": 325,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 27,
+          "n": 32,
+          "observed_roots": 43,
+          "reads": 147,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 16,
+          "cost": 340,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 27,
+          "n": 32,
+          "observed_roots": 43,
+          "reads": 151,
+          "reused": 0
+        }
+      },
+      "no_clues": {
+        "g17": {
+          "abstained": 3,
+          "any_incorrect": 0,
+          "correct": 12,
+          "cost": 353,
+          "feasible": 31,
+          "incorrect_roots": 0,
+          "issued_any": 29,
+          "n": 32,
+          "observed_roots": 41,
+          "reads": 153,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 1,
+          "any_incorrect": 0,
+          "correct": 14,
+          "cost": 339,
+          "feasible": 31,
+          "incorrect_roots": 0,
+          "issued_any": 31,
+          "n": 32,
+          "observed_roots": 45,
+          "reads": 148,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 1,
+          "any_incorrect": 0,
+          "correct": 14,
+          "cost": 353,
+          "feasible": 31,
+          "incorrect_roots": 0,
+          "issued_any": 31,
+          "n": 32,
+          "observed_roots": 45,
+          "reads": 153,
+          "reused": 0
+        }
+      },
+      "overlap": {
+        "g17": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 23,
+          "cost": 377,
+          "feasible": 25,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 83,
+          "reads": 154,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 23,
+          "cost": 336,
+          "feasible": 25,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 83,
+          "reads": 136,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 2,
+          "any_incorrect": 0,
+          "correct": 23,
+          "cost": 379,
+          "feasible": 25,
+          "incorrect_roots": 0,
+          "issued_any": 30,
+          "n": 32,
+          "observed_roots": 83,
+          "reads": 154,
+          "reused": 0
+        }
+      },
+      "reversal": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 26,
+          "cost": 365,
+          "feasible": 29,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 58,
+          "reads": 156,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 25,
+          "cost": 365,
+          "feasible": 29,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 57,
+          "reads": 156,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 25,
+          "cost": 365,
+          "feasible": 29,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 57,
+          "reads": 156,
+          "reused": 0
+        }
+      },
+      "sensor_outage": {
+        "g17": {
+          "abstained": 4,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 357,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 28,
+          "n": 32,
+          "observed_roots": 53,
+          "reads": 157,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 4,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 355,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 28,
+          "n": 32,
+          "observed_roots": 53,
+          "reads": 156,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 4,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 355,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 28,
+          "n": 32,
+          "observed_roots": 53,
+          "reads": 156,
+          "reused": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        6.394902000124603,
+        9.726331500019114,
+        11.228443650020381
+      ],
+      "joint": [
+        13.227894000010565,
+        26.45288599990181,
+        42.22626929998776
+      ],
+      "soft_menu": [
+        4.261276000079306,
+        5.5518545000268205,
+        6.648443650033187
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      -0.0078125,
+      0.01953125
+    ],
+    "receipts_sha256": "303d5b4dd3612718447d6d1245f14e8ed294479ebca82c4a1afa8432b1c76215"
+  },
+  "same_generator_new_seed_r6_c28": {
+    "counts": {
+      "g17": {
+        "abstained": 0,
+        "any_incorrect": 0,
+        "correct": 224,
+        "cost": 4393,
+        "feasible": 224,
+        "incorrect_roots": 0,
+        "issued_any": 256,
+        "n": 256,
+        "observed_roots": 576,
+        "reads": 1536,
+        "reused": 0
+      },
+      "joint": {
+        "abstained": 0,
+        "any_incorrect": 0,
+        "correct": 224,
+        "cost": 3632,
+        "feasible": 224,
+        "incorrect_roots": 0,
+        "issued_any": 256,
+        "n": 256,
+        "observed_roots": 576,
+        "reads": 1351,
+        "reused": 0
+      },
+      "soft_menu": {
+        "abstained": 0,
+        "any_incorrect": 0,
+        "correct": 224,
+        "cost": 4393,
+        "feasible": 224,
+        "incorrect_roots": 0,
+        "issued_any": 256,
+        "n": 256,
+        "observed_roots": 576,
+        "reads": 1536,
+        "reused": 0
+      }
+    },
+    "families": {
+      "absent_edge": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 570,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 570,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 570,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        }
+      },
+      "conflict": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 550,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 425,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 164,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 550,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        }
+      },
+      "correlated": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 566,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 96,
+          "reads": 192,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 316,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 96,
+          "reads": 129,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 566,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 96,
+          "reads": 192,
+          "reused": 0
+        }
+      },
+      "deceptive": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 539,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 430,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 168,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 539,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        }
+      },
+      "no_clues": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 555,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 449,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 169,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 555,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        }
+      },
+      "overlap": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 559,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 96,
+          "reads": 192,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 388,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 96,
+          "reads": 145,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 559,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 96,
+          "reads": 192,
+          "reused": 0
+        }
+      },
+      "reversal": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 539,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 539,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 32,
+          "cost": 539,
+          "feasible": 32,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        }
+      },
+      "sensor_outage": {
+        "g17": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 515,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        },
+        "joint": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 515,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        },
+        "soft_menu": {
+          "abstained": 0,
+          "any_incorrect": 0,
+          "correct": 0,
+          "cost": 515,
+          "feasible": 0,
+          "incorrect_roots": 0,
+          "issued_any": 32,
+          "n": 32,
+          "observed_roots": 64,
+          "reads": 192,
+          "reused": 0
+        }
+      }
+    },
+    "latency_ms": {
+      "g17": [
+        8.600470000033056,
+        13.141472250140396,
+        28.611867300048573
+      ],
+      "joint": [
+        19.483919499862168,
+        33.913352749948444,
+        39.51719469995392
+      ],
+      "soft_menu": [
+        5.326539999941815,
+        7.523738250029055,
+        13.251118449898055
+      ]
+    },
+    "paired_delta_vs_joint_ci95": [
+      0.0,
+      0.0
+    ],
+    "receipts_sha256": "9d3052b88db0361b7983184cc40e0998330c61f6d8d0c7c035cacd4b99de7c27"
+  }
+}

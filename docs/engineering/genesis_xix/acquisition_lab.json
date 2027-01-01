@@ -1,0 +1,8722 @@
+{
+  "equal_cost/reads=2/budget=4/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.6171074999999999,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=2/budget=4/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 1.3773185,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=2/budget=4/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.699632,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=2/budget=4/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.5786615,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=3/budget=5/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.7025375,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 54,
+      "n": 18,
+      "reads": 54,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=3/budget=5/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 4.061914,
+    "overall": {
+      "abstained": 8,
+      "correct": 10,
+      "cost": 54,
+      "n": 18,
+      "reads": 54,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=3/budget=5/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.8922175,
+    "overall": {
+      "abstained": 8,
+      "correct": 10,
+      "cost": 52,
+      "n": 18,
+      "reads": 52,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=3/budget=5/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.6171525,
+    "overall": {
+      "abstained": 8,
+      "correct": 10,
+      "cost": 52,
+      "n": 18,
+      "reads": 52,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=4/budget=7/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.9323319999999999,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 66,
+      "n": 18,
+      "reads": 66,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=4/budget=7/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 6.600321,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 66,
+      "n": 18,
+      "reads": 66,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=4/budget=7/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.9640409999999999,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 60,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=4/budget=7/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.817688,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 60,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=7/budget=32/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.8962545,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 66,
+      "n": 18,
+      "reads": 66,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=7/budget=32/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 7.2958110000000005,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 66,
+      "n": 18,
+      "reads": 66,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=7/budget=32/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.924953,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 60,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "equal_cost/reads=7/budget=32/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.8411965,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 60,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=2/budget=4/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.6496835000000001,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=2/budget=4/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 1.2691210000000002,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 48,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=2/budget=4/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.809202,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 42,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=2/budget=4/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.600958,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 48,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=3/budget=5/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.929651,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 52,
+      "n": 18,
+      "reads": 52,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=3/budget=5/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 2.9821020000000003,
+    "overall": {
+      "abstained": 8,
+      "correct": 10,
+      "cost": 90,
+      "n": 18,
+      "reads": 54,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=3/budget=5/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 7,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.9034230000000001,
+    "overall": {
+      "abstained": 8,
+      "correct": 10,
+      "cost": 74,
+      "n": 18,
+      "reads": 52,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=3/budget=5/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 7,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.8796029999999999,
+    "overall": {
+      "abstained": 8,
+      "correct": 10,
+      "cost": 74,
+      "n": 18,
+      "reads": 52,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=4/budget=7/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 7,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 1.0863745,
+    "overall": {
+      "abstained": 14,
+      "correct": 4,
+      "cost": 84,
+      "n": 18,
+      "reads": 68,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=4/budget=7/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 5.8477605,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 114,
+      "n": 18,
+      "reads": 66,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=4/budget=7/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 11,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 1.0125215,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 90,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=4/budget=7/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 11,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.8803300000000001,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 90,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=7/budget=32/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 9,
+        "n": 1,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 9,
+        "n": 1,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 16,
+        "n": 2,
+        "reads": 11,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 11,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 1.346195,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 120,
+      "n": 18,
+      "reads": 86,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=7/budget=32/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 8.055234,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 114,
+      "n": 18,
+      "reads": 66,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=7/budget=32/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 11,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 1.0127325,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 90,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "model_with_archived_contrasts/reads=7/budget=32/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 11,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 2.294813,
+    "overall": {
+      "abstained": 0,
+      "correct": 18,
+      "cost": 90,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=2/budget=4/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.2191395,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=2/budget=4/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.14410450000000002,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 18,
+      "n": 18,
+      "reads": 18,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=2/budget=4/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.2335015,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=2/budget=4/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.13317400000000001,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 18,
+      "n": 18,
+      "reads": 18,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=3/budget=5/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.225882,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=3/budget=5/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.143989,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 18,
+      "n": 18,
+      "reads": 18,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=3/budget=5/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.23655700000000002,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=3/budget=5/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.1377875,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 18,
+      "n": 18,
+      "reads": 18,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=4/budget=7/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.22743,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=4/budget=7/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.154288,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 18,
+      "n": 18,
+      "reads": 18,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=4/budget=7/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.22998449999999998,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=4/budget=7/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.13038850000000002,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 18,
+      "n": 18,
+      "reads": 18,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=7/budget=32/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.2336415,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=7/budget=32/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.13929000000000002,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 18,
+      "n": 18,
+      "reads": 18,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=7/budget=32/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.220422,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "natural_export_only/reads=7/budget=32/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 1,
+        "n": 1,
+        "reads": 1,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 2,
+        "n": 2,
+        "reads": 2,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.12788850000000002,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 18,
+      "n": 18,
+      "reads": 18,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=2/budget=4/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.46540499999999996,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=2/budget=4/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.6255685,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 54,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=2/budget=4/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.49786050000000004,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 54,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=2/budget=4/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.44193099999999996,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 54,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=3/budget=5/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.609704,
+    "overall": {
+      "abstained": 18,
+      "correct": 0,
+      "cost": 72,
+      "n": 18,
+      "reads": 54,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=3/budget=5/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 1.1684135,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 90,
+      "n": 18,
+      "reads": 54,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=3/budget=5/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.56192,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 82,
+      "n": 18,
+      "reads": 52,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=3/budget=5/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.5564895000000001,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 78,
+      "n": 18,
+      "reads": 48,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=4/budget=7/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.40774699999999997,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 108,
+      "n": 18,
+      "reads": 72,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=4/budget=7/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 1.0100324999999999,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 90,
+      "n": 18,
+      "reads": 54,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=4/budget=7/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.441961,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 98,
+      "n": 18,
+      "reads": 64,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=4/budget=7/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.290583,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 78,
+      "n": 18,
+      "reads": 48,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=7/budget=32/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 9,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 9,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 18,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 18,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 9,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 9,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 18,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 12,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 18,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.683101,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 144,
+      "n": 18,
+      "reads": 84,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=7/budget=32/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.8827389999999999,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 90,
+      "n": 18,
+      "reads": 54,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=7/budget=32/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 9,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 9,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 18,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 18,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 9,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 9,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 18,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 18,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.8696245,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 134,
+      "n": 18,
+      "reads": 76,
+      "wrong": 0
+    }
+  },
+  "no_raw_reference/reads=7/budget=32/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 8,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.384869,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 78,
+      "n": 18,
+      "reads": 48,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=2/budget=4/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.6769400000000001,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 36,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=2/budget=4/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.9037485000000001,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 48,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=2/budget=4/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 4,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 2,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.648066,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 42,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=2/budget=4/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 2,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 4,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.4094545,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 48,
+      "n": 18,
+      "reads": 36,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=3/budget=5/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 3,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 6,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 5,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.762214,
+    "overall": {
+      "abstained": 16,
+      "correct": 2,
+      "cost": 52,
+      "n": 18,
+      "reads": 52,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=3/budget=5/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 2.4918199999999997,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 90,
+      "n": 18,
+      "reads": 54,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=3/budget=5/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 7,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.7528815,
+    "overall": {
+      "abstained": 8,
+      "correct": 10,
+      "cost": 74,
+      "n": 18,
+      "reads": 52,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=3/budget=5/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 8,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 7,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.664396,
+    "overall": {
+      "abstained": 8,
+      "correct": 10,
+      "cost": 74,
+      "n": 18,
+      "reads": 52,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=4/budget=7/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 10,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 7,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.560282,
+    "overall": {
+      "abstained": 14,
+      "correct": 4,
+      "cost": 84,
+      "n": 18,
+      "reads": 68,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=4/budget=7/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 2,
+        "correct": 0,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      }
+    },
+    "median_ms": 5.2828195000000004,
+    "overall": {
+      "abstained": 12,
+      "correct": 6,
+      "cost": 114,
+      "n": 18,
+      "reads": 66,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=4/budget=7/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 11,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.5381454999999999,
+    "overall": {
+      "abstained": 4,
+      "correct": 14,
+      "cost": 90,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=4/budget=7/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 11,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.4879665,
+    "overall": {
+      "abstained": 4,
+      "correct": 14,
+      "cost": 90,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=7/budget=32/cheapest": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 12,
+        "n": 1,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 12,
+        "n": 1,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 7,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 19,
+        "n": 2,
+        "reads": 12,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 14,
+        "n": 2,
+        "reads": 9,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.7855125000000001,
+    "overall": {
+      "abstained": 4,
+      "correct": 14,
+      "cost": 132,
+      "n": 18,
+      "reads": 90,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=7/budget=32/exact": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 8,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 8,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 16,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 14,
+        "n": 2,
+        "reads": 8,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 8,
+        "n": 1,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 16,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 15,
+        "n": 2,
+        "reads": 9,
+        "wrong": 0
+      }
+    },
+    "median_ms": 8.0762735,
+    "overall": {
+      "abstained": 4,
+      "correct": 14,
+      "cost": 122,
+      "n": 18,
+      "reads": 74,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=7/budget=32/information_per_cost": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 12,
+        "n": 1,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 12,
+        "n": 1,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 16,
+        "n": 2,
+        "reads": 10,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 14,
+        "n": 2,
+        "reads": 9,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.528753,
+    "overall": {
+      "abstained": 4,
+      "correct": 14,
+      "cost": 110,
+      "n": 18,
+      "reads": 72,
+      "wrong": 0
+    }
+  },
+  "raw_read_unavailable/reads=7/budget=32/one_step": {
+    "by_mechanism": {
+      "direct=0 shared=0 filter": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 5,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=0 shared=0 physical": {
+        "abstained": 1,
+        "correct": 0,
+        "cost": 7,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=0 shared=1 filter": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 10,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=0 shared=1 physical": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 6,
+        "n": 2,
+        "reads": 5,
+        "wrong": 0
+      },
+      "direct=1 shared=0 filter": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 none": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 6,
+        "n": 1,
+        "reads": 4,
+        "wrong": 0
+      },
+      "direct=1 shared=0 physical": {
+        "abstained": 0,
+        "correct": 1,
+        "cost": 4,
+        "n": 1,
+        "reads": 3,
+        "wrong": 0
+      },
+      "direct=1 shared=1 filter": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 11,
+        "n": 2,
+        "reads": 7,
+        "wrong": 0
+      },
+      "direct=1 shared=1 none": {
+        "abstained": 0,
+        "correct": 2,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      },
+      "direct=1 shared=1 physical": {
+        "abstained": 1,
+        "correct": 1,
+        "cost": 9,
+        "n": 2,
+        "reads": 6,
+        "wrong": 0
+      }
+    },
+    "median_ms": 0.603127,
+    "overall": {
+      "abstained": 4,
+      "correct": 14,
+      "cost": 90,
+      "n": 18,
+      "reads": 60,
+      "wrong": 0
+    }
+  }
+}

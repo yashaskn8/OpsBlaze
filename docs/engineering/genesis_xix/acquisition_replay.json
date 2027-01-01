@@ -1,0 +1,87 @@
+{
+  "p4_c10_joint_cold": {
+    "n": 256,
+    "reported_correct": 98,
+    "matched": true,
+    "actual": {
+      "n": 256,
+      "correct": 98,
+      "calls": 942,
+      "cost": 1911,
+      "abstain": 26
+    },
+    "sha256": "255a9f56c30118633391dca75b62afc5dba6d4be52167f331a4288a5a1a07867",
+    "cpu_s": 1.994801809
+  },
+  "p4_c10_joint_pooled": {
+    "n": 256,
+    "reported_correct": 124,
+    "matched": true,
+    "actual": {
+      "n": 256,
+      "correct": 124,
+      "calls": 843,
+      "cost": 1825,
+      "reused": 176,
+      "abstain": 10
+    },
+    "sha256": "516c96e678a67b139d4f09ae0bf9277abce185a50ed956fc9f25c0c8e600ca29",
+    "cpu_s": 2.64138033
+  },
+  "p5_c14_joint_cold": {
+    "n": 256,
+    "reported_correct": 157,
+    "matched": true,
+    "actual": {
+      "n": 256,
+      "correct": 157,
+      "calls": 1096,
+      "cost": 2449,
+      "abstain": 6
+    },
+    "sha256": "2fa7002c4e6e1be93522b10c54a9e247ec92fb0031c5e314633d5a807529170e",
+    "cpu_s": 3.114604666999999
+  },
+  "p5_c14_joint_pooled": {
+    "n": 256,
+    "reported_correct": 187,
+    "matched": true,
+    "actual": {
+      "n": 256,
+      "correct": 187,
+      "calls": 967,
+      "cost": 2321,
+      "reused": 176,
+      "abstain": 3
+    },
+    "sha256": "ce08bcf373d30306eb71b1bde6a08b9f5e1e76cda3486cecbcba3fcc139cfe41",
+    "cpu_s": 3.5234139659999997
+  },
+  "p6_c28_joint_cold": {
+    "n": 256,
+    "reported_correct": 232,
+    "matched": true,
+    "actual": {
+      "n": 256,
+      "correct": 232,
+      "calls": 1216,
+      "cost": 3017
+    },
+    "sha256": "19c46b854b341ef887224d0f0142f14ec21dfd868bb334ea3e70cc808f7e2b67",
+    "cpu_s": 3.764853779000001
+  },
+  "p6_c28_joint_pooled": {
+    "n": 256,
+    "reported_correct": 232,
+    "matched": true,
+    "actual": {
+      "n": 256,
+      "correct": 232,
+      "calls": 1040,
+      "cost": 2688,
+      "reused": 176
+    },
+    "sha256": "8319f9f8aae50709fa2e4181f69960a0f37e57674950ecb5423bac5c3a1ded0a",
+    "cpu_s": 3.3132997319999973
+  }
+}

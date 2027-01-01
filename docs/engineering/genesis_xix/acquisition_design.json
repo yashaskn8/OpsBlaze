@@ -1,0 +1,55 @@
+{
+  "revision": "089b70b7f22f976e984bafcd33697d25130aa318",
+  "population_class": "EXPOSED_REGRESSION_ONLY",
+  "sha256": {
+    "scripts/genesis18_policy.py": "99f48c04e1d7726c6079a379cf95bfdb6b3d994f655de8db8b4622f0563cae46",
+    "scripts/genesis18_policy_eval.py": "b09a86f54693e885f52677dedfa4ec063a752004a46fc45487c21c776ac12144",
+    "scripts/genesis18_batch.py": "ef2d22127eb89fc1af979e20b829a77569821fb8653ae4cc9a997b126546de47",
+    "docs/engineering/genesis_xviii/adaptive_fresh.json": "247f1a83be5783037cbd8c6c337cc0f4a6935a8192395b6bdf0e046df0997198",
+    "docs/engineering/genesis_xviii/adaptive_historical.json": "8f4a9aef6a2a0adcde6bdf778b0b84e1e99ed05c653f9f9ed3e329535ff41664",
+    "docs/engineering/genesis_xviii/batch.json": "87cd34d28be25b1facdf262839571774fcd095681f1258daf90011204943aa2f",
+    "docs/engineering/genesis_xviii/scm_fresh.json": "63a3c0f0d67c42be28bb0e2b256addb5333e60a66b069dac19ac7368c68dfb1f",
+    "docs/engineering/genesis_xviii/hidden.json": "1af1283843920264fb601c59d1c598ad2fda958c7f35d2ff27d97bd0bbafbe12",
+    "docs/engineering/genesis_xviii/hidden_guard.json": "dc93b5e6d64fe158bb3178fd257694476746f6a2126aa70c7999dfd94e7fccfb",
+    "docs/engineering/genesis_xviii/README.md": "73497fdf3b7a33f40a25c6deb1412ff89e1b22f120af779f08060f3b637b000d",
+    "docs/engineering/genesis_xviii/redteam.md": "56e7d4452081da3119efd08ada87fc7a3e32780e246c4570688b48403aed138b",
+    "docs/engineering/genesis_xviii/redteam.json": "ab666b5d2bffd15e45b6ad66993619136d367f76b9b39fedfd40ecd5f727d18e",
+    "docs/engineering/genesis_xviii/enterprise.md": "ca978317c09706c95f2326c03f6f2df147d6d44fdd234f4e56dfdaa4af952c11",
+    "docs/engineering/genesis_xviii/backblaze.md": "c28d05d1e82992229d1270867c9cd16b9db658e5d5f6c63869b945a24a63dfce",
+    "docs/engineering/genesis_xviii/scm.md": "0427b554e0238cd3e73518a8c3d8a63ad98b023075c3acc9ea7d9017ef286a81"
+  },
+  "predeclared_comparators": [
+    "same finite support menus with one-step worst decision ambiguity and no lookahead",
+    "cheapest distinct read",
+    "uniform-prior one-step world information gain per cost",
+    "unbounded full read oracle only for feasibility"
+  ],
+  "reporting": "Pooled case accuracy is exploratory; stratify equal-cost, variable-cost, missing, overlapped, equivalent and multi-step. Unconditional, conditional, ambiguous and inconsistent separate. No production certificate or global causal-coverage gain. A relative comparison on explicit decision support menus is not an improvement on the historical service-fault or graph scores. Geometric material dynamics or probabilities do not narrow support without verified design.",
+  "operational_development_contrast": {
+    "candidate": "soft graph obligations + exact feasible sensor menu under a product prior, replanned after a charge; direct witness certifier and compulsory H/D unchanged. No label-based weight fitting. Test once and retain rejection if it loses.",
+    "comparators": [
+      "XVIII joint",
+      "XVII belief",
+      "full information with actual unavailable sensors"
+    ],
+    "inputs": [
+      "exposed public XVIII batch: all 256 windows in 64 clusters",
+      "same-construction replay under explicit new public seed 6315d6a1e4578b32 for generator stress"
+    ],
+    "budgets": [
+      [
+        4,
+        10
+      ],
+      [
+        5,
+        14
+      ],
+      [
+        6,
+        28
+      ]
+    ],
+    "claim": "No untouched or production status for this contrast."
+  }
+}

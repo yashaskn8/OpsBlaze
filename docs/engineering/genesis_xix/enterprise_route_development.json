@@ -1,0 +1,113 @@
+{
+  "candidate": "exhaustive admissible integer supports; no runtime integration, no certification",
+  "cases_sha256": "424acf4fb4cd32956540c148a5089b9464d822475e4a7ed243de23fe1a461801",
+  "legacy_group_caution": "Threshold alternatives scored as a set-proposal comparator; original XVIII profile assumes single origin, does not estimate simultaneous roots.",
+  "median_ms": 0.4501,
+  "p95_ms": 1.034,
+  "p99_ms": 1.7548,
+  "panels": {
+    "aliases:0": {
+      "abstained": 16,
+      "covered": 24,
+      "empty_model": 0,
+      "exact_unique": 8,
+      "legacy_90pct_exact": 0,
+      "legacy_single_top1": 0,
+      "min_squared_error_exact": 15,
+      "n": 24,
+      "wrong_unique": 0
+    },
+    "aliases:1": {
+      "abstained": 16,
+      "covered": 24,
+      "empty_model": 0,
+      "exact_unique": 8,
+      "legacy_90pct_exact": 13,
+      "legacy_single_top1": 17,
+      "min_squared_error_exact": 9,
+      "n": 24,
+      "wrong_unique": 0
+    },
+    "aliases:2": {
+      "abstained": 17,
+      "covered": 24,
+      "empty_model": 0,
+      "exact_unique": 7,
+      "legacy_90pct_exact": 2,
+      "legacy_single_top1": 0,
+      "min_squared_error_exact": 15,
+      "n": 24,
+      "wrong_unique": 0
+    },
+    "instrumented:0": {
+      "abstained": 14,
+      "covered": 24,
+      "empty_model": 0,
+      "exact_unique": 10,
+      "legacy_90pct_exact": 0,
+      "legacy_single_top1": 0,
+      "min_squared_error_exact": 15,
+      "n": 24,
+      "wrong_unique": 0
+    },
+    "instrumented:1": {
+      "abstained": 9,
+      "covered": 24,
+      "empty_model": 0,
+      "exact_unique": 15,
+      "legacy_90pct_exact": 20,
+      "legacy_single_top1": 22,
+      "min_squared_error_exact": 17,
+      "n": 24,
+      "wrong_unique": 0
+    },
+    "instrumented:2": {
+      "abstained": 4,
+      "covered": 24,
+      "empty_model": 0,
+      "exact_unique": 20,
+      "legacy_90pct_exact": 2,
+      "legacy_single_top1": 0,
+      "min_squared_error_exact": 21,
+      "n": 24,
+      "wrong_unique": 0
+    },
+    "sparse:0": {
+      "abstained": 24,
+      "covered": 24,
+      "empty_model": 0,
+      "exact_unique": 0,
+      "legacy_90pct_exact": 1,
+      "legacy_single_top1": 0,
+      "min_squared_error_exact": 7,
+      "n": 24,
+      "wrong_unique": 0
+    },
+    "sparse:1": {
+      "abstained": 24,
+      "covered": 24,
+      "empty_model": 0,
+      "exact_unique": 0,
+      "legacy_90pct_exact": 16,
+      "legacy_single_top1": 17,
+      "min_squared_error_exact": 3,
+      "n": 24,
+      "wrong_unique": 0
+    },
+    "sparse:2": {
+      "abstained": 10,
+      "covered": 24,
+      "empty_model": 0,
+      "exact_unique": 14,
+      "legacy_90pct_exact": 2,
+      "legacy_single_top1": 0,
+      "min_squared_error_exact": 20,
+      "n": 24,
+      "wrong_unique": 0
+    }
+  },
+  "protocol_sha256": "97460511bc5362b4c18606103dc1f546c2cc9842ae6b893e6555f238ee96f925",
+  "realized_error": "Each measured time differs from simulated noiseless time by <=1 tick.",
+  "scope": "EXPOSED_GENERATED_CONTROLS_NOT_ENTERPRISE_VALIDATION",
+  "seed": 720317
+}

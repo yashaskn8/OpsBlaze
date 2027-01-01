@@ -1,0 +1,13 @@
+test_duplicate_candidate_invalid (test_genesis19_enterprise_route.TestConsensus.test_duplicate_candidate_invalid) ... ok
+test_identical_views_add_no_vote (test_genesis19_enterprise_route.TestConsensus.test_identical_views_add_no_vote) ... ok
+test_development_oracle_and_monotonicity (test_genesis19_enterprise_route.TestRouteInverse.test_development_oracle_and_monotonicity) ... ok
+test_empty_and_malformed_input_not_zero_routed (test_genesis19_enterprise_route.TestRouteInverse.test_empty_and_malformed_input_not_zero_routed) ... ok
+test_equivalent_columns_keep_both_origins (test_genesis19_enterprise_route.TestRouteInverse.test_equivalent_columns_keep_both_origins) ... ok
+test_no_fault_outside_model_and_incomplete_are_distinct (test_genesis19_enterprise_route.TestRouteInverse.test_no_fault_outside_model_and_incomplete_are_distinct) ... ok
+test_optical_alias_with_common_drift (test_genesis19_enterprise_route.TestRouteInverse.test_optical_alias_with_common_drift) ... ok
+test_pair_not_identity_of_two_alternatives (test_genesis19_enterprise_route.TestRouteInverse.test_pair_not_identity_of_two_alternatives) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.144s
+
+OK

@@ -1,0 +1,20 @@
+{
+  "sha256": "c6a6587d13a99ecfb65d0ebb71979f1d0a97a3a3ee957f27c06f67da40512b03",
+  "fixtures": "0bb92965b8fc372c706204802d562d47d8ddbf7550ab5d20f1b3a1b6c9cb1ce1",
+  "counts": {
+    "menus": 48,
+    "possibility_sets": 48,
+    "marginal_bins": 246,
+    "outage_conditional_labels": 0,
+    "charged_without_elimination": 20,
+    "budget_refusals": 48,
+    "scope_refusals": 48,
+    "inconsistent": 48
+  },
+  "latency_ms": [
+    0.6508305000352266,
+    1.7670400000042719,
+    1.9255060001341917
+  ],
+  "scope": "Supplied finite path and error model, marginal prospective read supports with common nuisance parameters. Refit actual reads jointly. No service diagnosis or operational auth."
+}

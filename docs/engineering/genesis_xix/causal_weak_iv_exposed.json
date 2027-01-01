@@ -1,0 +1,568 @@
+{
+  "candidate_sha256": "006de3725de586c3bad28bec6c5b4631e7df5744443acbe0bac0b316f5373f98",
+  "cells": [
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 0,
+        "unbounded_or_noninterval": 125,
+        "wrong": 0
+      },
+      "first_stage": 0.0,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 128,
+        "issued": 0,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 0,
+        "unbounded_or_noninterval": 121,
+        "wrong": 0
+      },
+      "first_stage": 0.0,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 120,
+        "issued": 2,
+        "unbounded_or_noninterval": 0,
+        "wrong": 2
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 1,
+        "unbounded_or_noninterval": 126,
+        "wrong": 1
+      },
+      "first_stage": 0.0,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 94,
+        "issued": 21,
+        "unbounded_or_noninterval": 0,
+        "wrong": 21
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 128,
+        "issued": 0,
+        "unbounded_or_noninterval": 127,
+        "wrong": 0
+      },
+      "first_stage": 0.025,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 128,
+        "issued": 0,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 125,
+        "issued": 0,
+        "unbounded_or_noninterval": 126,
+        "wrong": 0
+      },
+      "first_stage": 0.025,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 121,
+        "issued": 1,
+        "unbounded_or_noninterval": 0,
+        "wrong": 1
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 1,
+        "unbounded_or_noninterval": 127,
+        "wrong": 1
+      },
+      "first_stage": 0.025,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 94,
+        "issued": 20,
+        "unbounded_or_noninterval": 0,
+        "wrong": 20
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 125,
+        "issued": 0,
+        "unbounded_or_noninterval": 109,
+        "wrong": 0
+      },
+      "first_stage": 0.1,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 128,
+        "issued": 0,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 125,
+        "issued": 0,
+        "unbounded_or_noninterval": 113,
+        "wrong": 0
+      },
+      "first_stage": 0.1,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 126,
+        "issued": 1,
+        "unbounded_or_noninterval": 0,
+        "wrong": 1
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 128,
+        "issued": 0,
+        "unbounded_or_noninterval": 112,
+        "wrong": 0
+      },
+      "first_stage": 0.1,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 118,
+        "issued": 3,
+        "unbounded_or_noninterval": 0,
+        "wrong": 3
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 124,
+        "issued": 18,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 0.4,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 126,
+        "issued": 23,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 125,
+        "issued": 33,
+        "unbounded_or_noninterval": 1,
+        "wrong": 0
+      },
+      "first_stage": 0.4,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 126,
+        "issued": 14,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 45,
+        "unbounded_or_noninterval": 0,
+        "wrong": 1
+      },
+      "first_stage": 0.4,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 119,
+        "issued": 6,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 128,
+        "issued": 71,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 1.2,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 128,
+        "issued": 74,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 127,
+        "issued": 68,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 1.2,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 127,
+        "issued": 70,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 125,
+        "issued": 66,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 1.2,
+      "members": 128,
+      "n_samples": 256,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 126,
+        "issued": 71,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 0,
+        "unbounded_or_noninterval": 128,
+        "wrong": 0
+      },
+      "first_stage": 0.0,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 128,
+        "issued": 0,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 0,
+        "unbounded_or_noninterval": 126,
+        "wrong": 0
+      },
+      "first_stage": 0.0,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 126,
+        "issued": 1,
+        "unbounded_or_noninterval": 0,
+        "wrong": 1
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 127,
+        "issued": 1,
+        "unbounded_or_noninterval": 127,
+        "wrong": 1
+      },
+      "first_stage": 0.0,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 93,
+        "issued": 16,
+        "unbounded_or_noninterval": 0,
+        "wrong": 16
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 0,
+        "unbounded_or_noninterval": 120,
+        "wrong": 0
+      },
+      "first_stage": 0.025,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 128,
+        "issued": 0,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 0,
+        "unbounded_or_noninterval": 125,
+        "wrong": 0
+      },
+      "first_stage": 0.025,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 125,
+        "issued": 2,
+        "unbounded_or_noninterval": 0,
+        "wrong": 2
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 125,
+        "issued": 0,
+        "unbounded_or_noninterval": 123,
+        "wrong": 0
+      },
+      "first_stage": 0.025,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 104,
+        "issued": 8,
+        "unbounded_or_noninterval": 0,
+        "wrong": 8
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 127,
+        "issued": 6,
+        "unbounded_or_noninterval": 42,
+        "wrong": 0
+      },
+      "first_stage": 0.1,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 128,
+        "issued": 6,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 127,
+        "issued": 1,
+        "unbounded_or_noninterval": 58,
+        "wrong": 0
+      },
+      "first_stage": 0.1,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 123,
+        "issued": 1,
+        "unbounded_or_noninterval": 0,
+        "wrong": 1
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 127,
+        "issued": 1,
+        "unbounded_or_noninterval": 57,
+        "wrong": 0
+      },
+      "first_stage": 0.1,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 122,
+        "issued": 1,
+        "unbounded_or_noninterval": 0,
+        "wrong": 1
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 127,
+        "issued": 54,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 0.4,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 127,
+        "issued": 58,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 127,
+        "issued": 63,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 0.4,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 128,
+        "issued": 63,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 125,
+        "issued": 64,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 0.4,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 123,
+        "issued": 63,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 127,
+        "issued": 127,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 1.2,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.0,
+      "wald": {
+        "contains_true": 126,
+        "issued": 127,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 126,
+        "issued": 126,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 1.2,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.7,
+      "wald": {
+        "contains_true": 125,
+        "issued": 126,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    },
+    {
+      "ar": {
+        "contains_true": 127,
+        "issued": 126,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      },
+      "first_stage": 1.2,
+      "members": 128,
+      "n_samples": 1024,
+      "rho": 0.95,
+      "wald": {
+        "contains_true": 126,
+        "issued": 126,
+        "unbounded_or_noninterval": 0,
+        "wrong": 0
+      }
+    }
+  ],
+  "design_sha256": "fc3f3ee85e21881cc1a840e39c7572b63e0fcea0029b432ea85f6078a44c6524",
+  "score_delta_ci95_by_first_stage": {
+    "0.0": [
+      0.06770833333333333,
+      0.11067708333333333
+    ],
+    "0.025": [
+      0.0546875,
+      0.09244791666666667
+    ],
+    "0.1": [
+      0.005208333333333333,
+      0.032552083333333336
+    ],
+    "0.4": [
+      -0.005208333333333333,
+      0.01953125
+    ],
+    "1.2": [
+      -0.00390625,
+      0.009114583333333334
+    ]
+  }
+}

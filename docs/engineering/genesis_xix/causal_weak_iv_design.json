@@ -1,0 +1,14 @@
+{
+  "scope": "PREDECLARED_DEVELOPMENT_STRESS_NOT_INDEPENDENT_FINAL",
+  "seed": 19010203,
+  "sample_sizes": [256, 1024],
+  "first_stage_loadings": [0.0, 0.025, 0.1, 0.4, 1.2],
+  "endogeneity_correlations": [0.0, 0.7, 0.95],
+  "repetitions_per_cell": 128,
+  "direct_effects_alternating": [0.0, -0.5],
+  "disturbance": "Stationary AR(.4) t7 process independently driving instrument, exposure shock, and target innovation. Discard 64 warmup.",
+  "coverage": "unconditional inclusion of true beta in nominal 99% AR and robust Wald sets; retain unbounded sets, report them explicitly",
+  "comparators": ["identical signed instrument, HAC Wald t-ratio CI","HAC Anderson-Rubin inverted confidence set"],
+  "edge_query": "X=pi*Z+U; Y=beta*X+rho*U+sqrt(1-rho^2)*V; beta in {-0.5,0}; margin 0.15",
+  "interpretation": "No promoted causal certification. Every issued wrong decision counts; zero-loading cases are not instrument-identifiable."
+}

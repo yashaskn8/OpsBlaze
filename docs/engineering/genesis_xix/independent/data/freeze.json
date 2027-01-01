@@ -1,0 +1,14 @@
+{
+  "base": "089b70b7f22f976e984bafcd33697d25130aa318",
+  "qualification": "internally_procedurally_separated_not_external",
+  "temporal_n": 112,
+  "temporal_x": "8b8b299dd7a1e17f8a081db1078d4b8c981487f3d7e1b9847a92154bec4a5591",
+  "temporal_gold": "4506ab35b3ca4a5f16f8b5e83ed3633025c4887f027a3cb663f7fadbc855985a",
+  "causal_n": 100,
+  "causal_x": "b8ad581032660fcc82e3b805b9063a2c0a7e0166cdc9bf3917cdc83d95f04c00",
+  "causal_gold": "dc18ff7449497ea40fb4138368a8b45ba8ea463a7660ce339a06790d30d76213",
+  "acq_n": 120,
+  "acq_worlds": "86fa5dc3f8cde44e2d1bd31d0d5884e9f7eba5cf561f35140c26ad4b1911f05b",
+  "seed_sha256": "bc0f8f2b0cb3784336add0f8cb7aed79de1b3b9dc5a9f06e53e19e5cd6f96213",
+  "program_sha256": "776f2f806453df601c7e18f200cb97749e8fdd2a47e3b9db07af200c75b0d8db"
+}

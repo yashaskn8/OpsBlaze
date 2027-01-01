@@ -1,0 +1,20 @@
+{
+  "sha256": "c52f02fd2d1e6f3571227402dddaf237190a7cc24d868e8b970b247c3ec70e05",
+  "default_protocol_compatibility": 120,
+  "results": {
+    "n": 100,
+    "exact_bounds": 100,
+    "realized_bound_correct": 100,
+    "better_worst_than_default": 4,
+    "guaranteed_default": 9,
+    "guaranteed_candidate": 9,
+    "worse_worst_than_default": 0,
+    "reachable_states": 3573,
+    "false_labels": 0
+  },
+  "candidate_latency_ms": [
+    0.2857890001450869,
+    2.191866499970274,
+    5.462411589962815
+  ]
+}

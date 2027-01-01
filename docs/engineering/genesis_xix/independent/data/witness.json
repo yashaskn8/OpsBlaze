@@ -1,0 +1,102 @@
+{
+  "candidate_sha": "e3c2a1b3c6650ee1bbddd5689952484557fb145cd52061600bab89836c0bfb52",
+  "scope": "Fresh seed within the published generator only; not construction-disjoint; read all genuine menus; no production change.",
+  "budgets": {
+    "4_10": {
+      "methods": {
+        "xviii": {
+          "n": 256,
+          "right": 95,
+          "wrong_roots": 0,
+          "paid": 2023,
+          "reads": 971,
+          "issued_any": 214,
+          "cpu": 1.8627412360000022
+        },
+        "xix": {
+          "n": 256,
+          "right": 92,
+          "wrong_roots": 0,
+          "paid": 2071,
+          "reads": 992,
+          "issued_any": 216,
+          "cpu": 0.6927938040000001
+        }
+      },
+      "fixed": 0,
+      "broken": 3
+    },
+    "5_10": {
+      "methods": {
+        "xviii": {
+          "n": 256,
+          "right": 112,
+          "wrong_roots": 0,
+          "paid": 2160,
+          "reads": 1026,
+          "issued_any": 218,
+          "cpu": 2.0974630529999994
+        },
+        "xix": {
+          "n": 256,
+          "right": 109,
+          "wrong_roots": 0,
+          "paid": 2242,
+          "reads": 1065,
+          "issued_any": 221,
+          "cpu": 0.8750653670000048
+        }
+      },
+      "fixed": 0,
+      "broken": 3
+    },
+    "5_14": {
+      "methods": {
+        "xviii": {
+          "n": 256,
+          "right": 167,
+          "wrong_roots": 0,
+          "paid": 2713,
+          "reads": 1153,
+          "issued_any": 235,
+          "cpu": 3.5223261880000125
+        },
+        "xix": {
+          "n": 256,
+          "right": 167,
+          "wrong_roots": 0,
+          "paid": 2920,
+          "reads": 1222,
+          "issued_any": 237,
+          "cpu": 1.0552802069999974
+        }
+      },
+      "fixed": 1,
+      "broken": 1
+    },
+    "6_28": {
+      "methods": {
+        "xviii": {
+          "n": 256,
+          "right": 224,
+          "wrong_roots": 0,
+          "paid": 3527,
+          "reads": 1320,
+          "issued_any": 256,
+          "cpu": 4.793498457000041
+        },
+        "xix": {
+          "n": 256,
+          "right": 224,
+          "wrong_roots": 0,
+          "paid": 4374,
+          "reads": 1536,
+          "issued_any": 256,
+          "cpu": 1.3577739210000068
+        }
+      },
+      "fixed": 0,
+      "broken": 0
+    }
+  }
+}

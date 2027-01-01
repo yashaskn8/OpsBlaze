@@ -1,0 +1,69 @@
+{
+  "scope": "fresh.seed.same_generator.nonindependent.replication; not historical seed, not unseen construction",
+  "seed": "7e8226466211ca79b47dfd3346c6714c",
+  "generator": "scripts.genesis17_eval_suite.run_multilag_preserv_xvii1",
+  "baseline": "089b70b7f22f976e984bafcd33697d25130aa318",
+  "cpu_s": 2.6318241590000007,
+  "results": {
+    "lag1": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 0,
+      "fp": 0
+    },
+    "lag2": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 0,
+      "fp": 0
+    },
+    "lag3": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 0,
+      "fp": 0
+    },
+    "lag5": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 0,
+      "fp": 0
+    },
+    "mixed_1_2_4": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 0,
+      "fp": 0
+    },
+    "feedback": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 24,
+      "fp": 0
+    },
+    "lag2_missing_10pct": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 0,
+      "fp": 0
+    },
+    "lag2_nonlinear_sq": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 0,
+      "fp": 0
+    },
+    "lag2_irregular_ts": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 0,
+      "fp": 0
+    },
+    "null_iid": {
+      "n": 24,
+      "hit": 24,
+      "fb_ok": 0,
+      "fp": 0
+    }
+  }
+}

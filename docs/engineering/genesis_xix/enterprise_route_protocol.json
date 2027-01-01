@@ -1,0 +1,10 @@
+{
+  "scope": "Research only; not evidence of enterprise field transfer or causal certification.",
+  "comparator": "Genesis XVIII route-only profile, predicted group = 90 percent of best displayed profile (empty if profile absent); forced first candidate also reported separately only for single-root panels.",
+  "candidate": "Exhaustive inversion of additive integer timing intervals with common bounded clock/queue shift. Root count 0..2, independent integer excess in 1..8 ticks, unknown common intercept 0..8 ticks.",
+  "input": "Independently supplied route membership and timing intervals; no root identities, host metadata, layout name, injected values or true fault count.",
+  "development_seed": 720317,
+  "design": "For three simulated observation layouts, 24 repetitions each for zero, one and two sources (216 total). Six resources. Healthy negative-control route plus singleton probes in instrumented panel, random composite paths; other panels only sparse composite routes or duplicated columns. Per-row symmetric known measurement error <=1 tick. No inference from absent observations.",
+  "outputs": "Matched exact support, coverage of all admissible supports, unconditional correct unique support, wrong singleton, mismatch, abstention. Separate null/single/double. Does not measure real performance. W6 independent guards separate.",
+  "promotion": "No production integration from constructed controls. Accessible held data must include contemporaneous independent path membership, timing bounds and authentic root ground truth."
+}

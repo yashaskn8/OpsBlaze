@@ -1,0 +1,27 @@
+{
+  "artifact_sha": "01ee20bcddddc1937379110bb23e19a75b439d34b314aaad4eca781fa77d827c",
+  "results": {
+    "systems": 120,
+    "optimal_worst": 120,
+    "conditional_labels_wrong": 0,
+    "history_nodes": 575,
+    "cost_mismatch": 0,
+    "survivors_mismatch": 0,
+    "unsupported_status": 0,
+    "unavailable_checks": 181,
+    "contradiction_checks": 181,
+    "malformed_checks": 480,
+    "unsupported_zero_budget": 0,
+    "exact_certifiable": 24,
+    "greedy_certifiable": 23,
+    "better_than_greedy": 1,
+    "worse_than_greedy": 0
+  },
+  "runtime_process_s_with_oracle": 0.14263553299999998,
+  "latency_ms_candidate": [
+    0.105607500017868,
+    0.6204242499507018,
+    1.057208190031816
+  ],
+  "maxrss_kib_process": 25924
+}

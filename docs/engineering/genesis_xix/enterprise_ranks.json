@@ -1,0 +1,593 @@
+{
+  "five_dates": {
+    "groups": {
+      "Bank": {
+        "baro_guarded": {
+          "actionable_top1": 10,
+          "answered": 21,
+          "gained_vs_v4": 7,
+          "lost_vs_v4": 2,
+          "n": 27,
+          "top1": 13,
+          "top3": 20
+        },
+        "baro_style": {
+          "actionable_top1": 4,
+          "answered": 27,
+          "gained_vs_v4": 2,
+          "lost_vs_v4": 6,
+          "n": 27,
+          "top1": 4,
+          "top3": 13
+        },
+        "deduplicated_minimax": {
+          "actionable_top1": 5,
+          "answered": 21,
+          "gained_vs_v4": 2,
+          "lost_vs_v4": 4,
+          "n": 27,
+          "top1": 6,
+          "top3": 17
+        },
+        "official_baro": {
+          "actionable_top1": 15,
+          "answered": 27,
+          "gained_vs_v4": 10,
+          "lost_vs_v4": 3,
+          "n": 27,
+          "top1": 15,
+          "top3": 19
+        },
+        "v4": {
+          "actionable_top1": 6,
+          "answered": 21,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 27,
+          "top1": 8,
+          "top3": 20
+        },
+        "v5": {
+          "actionable_top1": 7,
+          "answered": 24,
+          "gained_vs_v4": 3,
+          "lost_vs_v4": 3,
+          "n": 27,
+          "top1": 8,
+          "top3": 21
+        },
+        "v6_directional_peers": {
+          "actionable_top1": 6,
+          "answered": 21,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 1,
+          "n": 27,
+          "top1": 7,
+          "top3": 20
+        },
+        "v7_guarded_shortlist": {
+          "actionable_top1": 7,
+          "answered": 21,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 0,
+          "n": 27,
+          "top1": 9,
+          "top3": 20
+        },
+        "v7_pairwise_date_crossfit": {
+          "actionable_top1": 9,
+          "answered": 26,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 0,
+          "n": 27,
+          "top1": 9,
+          "top3": 18
+        },
+        "v8_capacity_witness": {
+          "actionable_top1": 6,
+          "answered": 21,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 27,
+          "top1": 8,
+          "top3": 20
+        }
+      },
+      "Telecom": {
+        "baro_guarded": {
+          "actionable_top1": 2,
+          "answered": 10,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 4,
+          "top3": 6
+        },
+        "baro_style": {
+          "actionable_top1": 3,
+          "answered": 16,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 1,
+          "n": 16,
+          "top1": 3,
+          "top3": 3
+        },
+        "deduplicated_minimax": {
+          "actionable_top1": 2,
+          "answered": 10,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 1,
+          "n": 16,
+          "top1": 2,
+          "top3": 4
+        },
+        "official_baro": {
+          "actionable_top1": 2,
+          "answered": 16,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 2,
+          "n": 16,
+          "top1": 2,
+          "top3": 3
+        },
+        "v4": {
+          "actionable_top1": 2,
+          "answered": 10,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 3,
+          "top3": 6
+        },
+        "v5": {
+          "actionable_top1": 3,
+          "answered": 14,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 3,
+          "top3": 4
+        },
+        "v6_directional_peers": {
+          "actionable_top1": 2,
+          "answered": 10,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 3,
+          "top3": 6
+        },
+        "v7_guarded_shortlist": {
+          "actionable_top1": 2,
+          "answered": 10,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 3,
+          "top3": 6
+        },
+        "v7_pairwise_date_crossfit": {
+          "actionable_top1": 3,
+          "answered": 16,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 3,
+          "top3": 5
+        },
+        "v8_capacity_witness": {
+          "actionable_top1": 2,
+          "answered": 10,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 3,
+          "top3": 6
+        }
+      },
+      "both": {
+        "baro_guarded": {
+          "actionable_top1": 12,
+          "answered": 31,
+          "gained_vs_v4": 8,
+          "lost_vs_v4": 2,
+          "n": 43,
+          "top1": 17,
+          "top3": 26
+        },
+        "baro_style": {
+          "actionable_top1": 7,
+          "answered": 43,
+          "gained_vs_v4": 3,
+          "lost_vs_v4": 7,
+          "n": 43,
+          "top1": 7,
+          "top3": 16
+        },
+        "deduplicated_minimax": {
+          "actionable_top1": 7,
+          "answered": 31,
+          "gained_vs_v4": 2,
+          "lost_vs_v4": 5,
+          "n": 43,
+          "top1": 8,
+          "top3": 21
+        },
+        "official_baro": {
+          "actionable_top1": 17,
+          "answered": 43,
+          "gained_vs_v4": 11,
+          "lost_vs_v4": 5,
+          "n": 43,
+          "top1": 17,
+          "top3": 22
+        },
+        "v4": {
+          "actionable_top1": 8,
+          "answered": 31,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 43,
+          "top1": 11,
+          "top3": 26
+        },
+        "v5": {
+          "actionable_top1": 10,
+          "answered": 38,
+          "gained_vs_v4": 3,
+          "lost_vs_v4": 3,
+          "n": 43,
+          "top1": 11,
+          "top3": 25
+        },
+        "v6_directional_peers": {
+          "actionable_top1": 8,
+          "answered": 31,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 1,
+          "n": 43,
+          "top1": 10,
+          "top3": 26
+        },
+        "v7_guarded_shortlist": {
+          "actionable_top1": 9,
+          "answered": 31,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 0,
+          "n": 43,
+          "top1": 12,
+          "top3": 26
+        },
+        "v7_pairwise_date_crossfit": {
+          "actionable_top1": 12,
+          "answered": 42,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 0,
+          "n": 43,
+          "top1": 12,
+          "top3": 23
+        },
+        "v8_capacity_witness": {
+          "actionable_top1": 8,
+          "answered": 31,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 43,
+          "top1": 11,
+          "top3": 26
+        }
+      }
+    },
+    "prediction_sha256": "e41dc3b347fafbf7f4b89cce0bafea332411448c23fe9f2886f8c948e6a48f36",
+    "scope": "EXPOSED archived shortlist reranking, no raw-telemetry replay"
+  },
+  "two_later_dates": {
+    "groups": {
+      "Bank": {
+        "baro_guarded": {
+          "actionable_top1": 8,
+          "answered": 12,
+          "gained_vs_v4": 2,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 9,
+          "top3": 14
+        },
+        "baro_style": {
+          "actionable_top1": 2,
+          "answered": 16,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 5,
+          "n": 16,
+          "top1": 2,
+          "top3": 8
+        },
+        "deduplicated_minimax": {
+          "actionable_top1": 4,
+          "answered": 12,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 2,
+          "n": 16,
+          "top1": 6,
+          "top3": 13
+        },
+        "deployment_witness": {
+          "actionable_top1": 6,
+          "answered": 12,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 7,
+          "top3": 14
+        },
+        "official_baro": {
+          "actionable_top1": 6,
+          "answered": 16,
+          "gained_vs_v4": 2,
+          "lost_vs_v4": 3,
+          "n": 16,
+          "top1": 6,
+          "top3": 10
+        },
+        "v4": {
+          "actionable_top1": 6,
+          "answered": 12,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 7,
+          "top3": 14
+        },
+        "v5": {
+          "actionable_top1": 8,
+          "answered": 14,
+          "gained_vs_v4": 2,
+          "lost_vs_v4": 1,
+          "n": 16,
+          "top1": 8,
+          "top3": 13
+        },
+        "v6_directional_peers": {
+          "actionable_top1": 6,
+          "answered": 12,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 7,
+          "top3": 14
+        },
+        "v7_forward_fit": {
+          "actionable_top1": 7,
+          "answered": 15,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 7,
+          "top3": 14
+        },
+        "v7_forward_guarded": {
+          "actionable_top1": 6,
+          "answered": 12,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 7,
+          "top3": 14
+        },
+        "v8_capacity_witness": {
+          "actionable_top1": 6,
+          "answered": 12,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 16,
+          "top1": 7,
+          "top3": 14
+        }
+      },
+      "Telecom": {
+        "baro_guarded": {
+          "actionable_top1": 0,
+          "answered": 2,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 3,
+          "top1": 1,
+          "top3": 2
+        },
+        "baro_style": {
+          "actionable_top1": 1,
+          "answered": 3,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 1,
+          "n": 3,
+          "top1": 1,
+          "top3": 1
+        },
+        "deduplicated_minimax": {
+          "actionable_top1": 0,
+          "answered": 2,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 3,
+          "top1": 1,
+          "top3": 2
+        },
+        "deployment_witness": {
+          "actionable_top1": 0,
+          "answered": 2,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 3,
+          "top1": 1,
+          "top3": 2
+        },
+        "official_baro": {
+          "actionable_top1": 0,
+          "answered": 3,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 1,
+          "n": 3,
+          "top1": 0,
+          "top3": 0
+        },
+        "v4": {
+          "actionable_top1": 0,
+          "answered": 2,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 3,
+          "top1": 1,
+          "top3": 2
+        },
+        "v5": {
+          "actionable_top1": 0,
+          "answered": 2,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 1,
+          "n": 3,
+          "top1": 0,
+          "top3": 1
+        },
+        "v6_directional_peers": {
+          "actionable_top1": 0,
+          "answered": 2,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 3,
+          "top1": 1,
+          "top3": 1
+        },
+        "v7_forward_fit": {
+          "actionable_top1": 1,
+          "answered": 3,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 3,
+          "top1": 1,
+          "top3": 1
+        },
+        "v7_forward_guarded": {
+          "actionable_top1": 0,
+          "answered": 2,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 3,
+          "top1": 1,
+          "top3": 2
+        },
+        "v8_capacity_witness": {
+          "actionable_top1": 0,
+          "answered": 2,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 3,
+          "top1": 1,
+          "top3": 2
+        }
+      },
+      "both": {
+        "baro_guarded": {
+          "actionable_top1": 8,
+          "answered": 14,
+          "gained_vs_v4": 2,
+          "lost_vs_v4": 0,
+          "n": 19,
+          "top1": 10,
+          "top3": 16
+        },
+        "baro_style": {
+          "actionable_top1": 3,
+          "answered": 19,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 6,
+          "n": 19,
+          "top1": 3,
+          "top3": 9
+        },
+        "deduplicated_minimax": {
+          "actionable_top1": 4,
+          "answered": 14,
+          "gained_vs_v4": 1,
+          "lost_vs_v4": 2,
+          "n": 19,
+          "top1": 7,
+          "top3": 15
+        },
+        "deployment_witness": {
+          "actionable_top1": 6,
+          "answered": 14,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 19,
+          "top1": 8,
+          "top3": 16
+        },
+        "official_baro": {
+          "actionable_top1": 6,
+          "answered": 19,
+          "gained_vs_v4": 2,
+          "lost_vs_v4": 4,
+          "n": 19,
+          "top1": 6,
+          "top3": 10
+        },
+        "v4": {
+          "actionable_top1": 6,
+          "answered": 14,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 19,
+          "top1": 8,
+          "top3": 16
+        },
+        "v5": {
+          "actionable_top1": 8,
+          "answered": 16,
+          "gained_vs_v4": 2,
+          "lost_vs_v4": 2,
+          "n": 19,
+          "top1": 8,
+          "top3": 14
+        },
+        "v6_directional_peers": {
+          "actionable_top1": 6,
+          "answered": 14,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 19,
+          "top1": 8,
+          "top3": 15
+        },
+        "v7_forward_fit": {
+          "actionable_top1": 8,
+          "answered": 18,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 19,
+          "top1": 8,
+          "top3": 15
+        },
+        "v7_forward_guarded": {
+          "actionable_top1": 6,
+          "answered": 14,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 19,
+          "top1": 8,
+          "top3": 16
+        },
+        "v8_capacity_witness": {
+          "actionable_top1": 6,
+          "answered": 14,
+          "gained_vs_v4": 0,
+          "lost_vs_v4": 0,
+          "n": 19,
+          "top1": 8,
+          "top3": 16
+        }
+      }
+    },
+    "prediction_sha256": "ae0742eda999883436a9d6aa1c0bc273d39a8f4a51dd9b6dbdf1b08852e5d870",
+    "scope": "EXPOSED archived shortlist reranking, no raw-telemetry replay"
+  }
+}

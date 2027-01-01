@@ -1,0 +1,302 @@
+{
+  "outage=False/reads=1/budget=3/available_model": {
+    "counts": {
+      "correct": 68,
+      "cost": 159,
+      "inconclusive": 60,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 103,
+      "total_surviving": 334,
+      "unique": 68,
+      "wrong": 0
+    },
+    "median_ms": 3.3931474999917555
+  },
+  "outage=False/reads=1/budget=3/cheapest": {
+    "counts": {
+      "correct": 50,
+      "cost": 115,
+      "inconclusive": 78,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 104,
+      "total_surviving": 382,
+      "unique": 50,
+      "wrong": 0
+    },
+    "median_ms": 3.374758499944619
+  },
+  "outage=False/reads=1/budget=3/myopic": {
+    "counts": {
+      "correct": 68,
+      "cost": 159,
+      "inconclusive": 60,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 103,
+      "total_surviving": 334,
+      "unique": 68,
+      "wrong": 0
+    },
+    "median_ms": 3.2308844998851782
+  },
+  "outage=False/reads=1/budget=3/no_read": {
+    "counts": {
+      "correct": 24,
+      "cost": 0,
+      "inconclusive": 104,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 0,
+      "total_surviving": 501,
+      "unique": 24,
+      "wrong": 0
+    },
+    "median_ms": 0.0979779999852326
+  },
+  "outage=False/reads=1/budget=3/one_future_outage": {
+    "counts": {
+      "correct": 69,
+      "cost": 164,
+      "inconclusive": 59,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 103,
+      "total_surviving": 335,
+      "unique": 69,
+      "wrong": 0
+    },
+    "median_ms": 3.382367000085651
+  },
+  "outage=False/reads=2/budget=4/available_model": {
+    "counts": {
+      "correct": 95,
+      "cost": 239,
+      "inconclusive": 33,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 157,
+      "total_surviving": 276,
+      "unique": 95,
+      "wrong": 0
+    },
+    "median_ms": 5.483301500021298
+  },
+  "outage=False/reads=2/budget=4/cheapest": {
+    "counts": {
+      "correct": 76,
+      "cost": 224,
+      "inconclusive": 52,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 181,
+      "total_surviving": 300,
+      "unique": 76,
+      "wrong": 0
+    },
+    "median_ms": 5.704910499957805
+  },
+  "outage=False/reads=2/budget=4/myopic": {
+    "counts": {
+      "correct": 93,
+      "cost": 238,
+      "inconclusive": 35,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 153,
+      "total_surviving": 287,
+      "unique": 93,
+      "wrong": 0
+    },
+    "median_ms": 5.1177790001020185
+  },
+  "outage=False/reads=2/budget=4/no_read": {
+    "counts": {
+      "correct": 24,
+      "cost": 0,
+      "inconclusive": 104,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 0,
+      "total_surviving": 501,
+      "unique": 24,
+      "wrong": 0
+    },
+    "median_ms": 0.08845549996294721
+  },
+  "outage=False/reads=2/budget=4/one_future_outage": {
+    "counts": {
+      "correct": 95,
+      "cost": 256,
+      "inconclusive": 33,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 156,
+      "total_surviving": 277,
+      "unique": 95,
+      "wrong": 0
+    },
+    "median_ms": 5.4566315000101895
+  },
+  "outage=True/reads=1/budget=3/available_model": {
+    "counts": {
+      "correct": 54,
+      "cost": 159,
+      "inconclusive": 74,
+      "lost_true": 0,
+      "missing": 26,
+      "n": 128,
+      "reads": 103,
+      "total_surviving": 372,
+      "unique": 54,
+      "wrong": 0
+    },
+    "median_ms": 3.298325499940802
+  },
+  "outage=True/reads=1/budget=3/cheapest": {
+    "counts": {
+      "correct": 42,
+      "cost": 115,
+      "inconclusive": 86,
+      "lost_true": 0,
+      "missing": 22,
+      "n": 128,
+      "reads": 104,
+      "total_surviving": 410,
+      "unique": 42,
+      "wrong": 0
+    },
+    "median_ms": 3.265513999963332
+  },
+  "outage=True/reads=1/budget=3/myopic": {
+    "counts": {
+      "correct": 54,
+      "cost": 159,
+      "inconclusive": 74,
+      "lost_true": 0,
+      "missing": 26,
+      "n": 128,
+      "reads": 103,
+      "total_surviving": 372,
+      "unique": 54,
+      "wrong": 0
+    },
+    "median_ms": 3.5982004999368655
+  },
+  "outage=True/reads=1/budget=3/no_read": {
+    "counts": {
+      "correct": 24,
+      "cost": 0,
+      "inconclusive": 104,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 0,
+      "total_surviving": 501,
+      "unique": 24,
+      "wrong": 0
+    },
+    "median_ms": 0.09347449997676449
+  },
+  "outage=True/reads=1/budget=3/one_future_outage": {
+    "counts": {
+      "correct": 56,
+      "cost": 164,
+      "inconclusive": 72,
+      "lost_true": 0,
+      "missing": 25,
+      "n": 128,
+      "reads": 103,
+      "total_surviving": 374,
+      "unique": 56,
+      "wrong": 0
+    },
+    "median_ms": 3.4364279999863356
+  },
+  "outage=True/reads=2/budget=4/available_model": {
+    "counts": {
+      "correct": 81,
+      "cost": 257,
+      "inconclusive": 47,
+      "lost_true": 0,
+      "missing": 36,
+      "n": 128,
+      "reads": 169,
+      "total_surviving": 302,
+      "unique": 81,
+      "wrong": 0
+    },
+    "median_ms": 5.741815500073244
+  },
+  "outage=True/reads=2/budget=4/cheapest": {
+    "counts": {
+      "correct": 63,
+      "cost": 235,
+      "inconclusive": 65,
+      "lost_true": 0,
+      "missing": 41,
+      "n": 128,
+      "reads": 189,
+      "total_surviving": 338,
+      "unique": 63,
+      "wrong": 0
+    },
+    "median_ms": 5.845613499900537
+  },
+  "outage=True/reads=2/budget=4/myopic": {
+    "counts": {
+      "correct": 79,
+      "cost": 255,
+      "inconclusive": 49,
+      "lost_true": 0,
+      "missing": 38,
+      "n": 128,
+      "reads": 165,
+      "total_surviving": 310,
+      "unique": 79,
+      "wrong": 0
+    },
+    "median_ms": 5.766626000081487
+  },
+  "outage=True/reads=2/budget=4/no_read": {
+    "counts": {
+      "correct": 24,
+      "cost": 0,
+      "inconclusive": 104,
+      "lost_true": 0,
+      "missing": 0,
+      "n": 128,
+      "reads": 0,
+      "total_surviving": 501,
+      "unique": 24,
+      "wrong": 0
+    },
+    "median_ms": 0.07705449991135538
+  },
+  "outage=True/reads=2/budget=4/one_future_outage": {
+    "counts": {
+      "correct": 80,
+      "cost": 277,
+      "inconclusive": 48,
+      "lost_true": 0,
+      "missing": 41,
+      "n": 128,
+      "reads": 172,
+      "total_surviving": 298,
+      "unique": 80,
+      "wrong": 0
+    },
+    "median_ms": 5.343650499980868
+  }
+}

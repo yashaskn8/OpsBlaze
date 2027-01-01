@@ -1,0 +1,158 @@
+{
+  "artifact_sha": "006de3725de586c3bad28bec6c5b4631e7df5744443acbe0bac0b316f5373f98",
+  "by_family": {
+    "direct": {
+      "ols": {
+        "n": 20,
+        "right": 20,
+        "wrong": 0,
+        "abstain": 0,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.014442785951579995
+      },
+      "same_evidence_wald": {
+        "n": 20,
+        "right": 20,
+        "wrong": 0,
+        "abstain": 0,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.01793891910264279
+      },
+      "candidate": {
+        "n": 20,
+        "right": 20,
+        "wrong": 0,
+        "abstain": 0,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.01793891910264258
+      }
+    },
+    "shared": {
+      "ols": {
+        "n": 20,
+        "right": 0,
+        "wrong": 20,
+        "abstain": 0,
+        "coverage": 0,
+        "certified": 0,
+        "mae": 0.4099602754356577
+      },
+      "same_evidence_wald": {
+        "n": 20,
+        "right": 10,
+        "wrong": 0,
+        "abstain": 10,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.026511583470937766
+      },
+      "candidate": {
+        "n": 20,
+        "right": 8,
+        "wrong": 0,
+        "abstain": 12,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.026511583470937784
+      }
+    },
+    "mixed": {
+      "ols": {
+        "n": 20,
+        "right": 16,
+        "wrong": 0,
+        "abstain": 4,
+        "coverage": 0,
+        "certified": 0,
+        "mae": 0.4014306214261228
+      },
+      "same_evidence_wald": {
+        "n": 20,
+        "right": 20,
+        "wrong": 0,
+        "abstain": 0,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.03573519720144143
+      },
+      "candidate": {
+        "n": 20,
+        "right": 20,
+        "wrong": 0,
+        "abstain": 0,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.035735197201441575
+      }
+    },
+    "none": {
+      "ols": {
+        "n": 20,
+        "right": 20,
+        "wrong": 0,
+        "abstain": 0,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.012136310171839772
+      },
+      "same_evidence_wald": {
+        "n": 20,
+        "right": 20,
+        "wrong": 0,
+        "abstain": 0,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.022881910801812077
+      },
+      "candidate": {
+        "n": 20,
+        "right": 20,
+        "wrong": 0,
+        "abstain": 0,
+        "coverage": 20,
+        "certified": 0,
+        "mae": 0.022881910801812077
+      }
+    },
+    "equivalence": {
+      "ols": {
+        "n": 20,
+        "right": 0,
+        "wrong": 0,
+        "abstain": 20,
+        "coverage": 0,
+        "certified": 0,
+        "mae": null
+      },
+      "same_evidence_wald": {
+        "n": 20,
+        "right": 0,
+        "wrong": 0,
+        "abstain": 20,
+        "coverage": 0,
+        "certified": 0,
+        "mae": null
+      },
+      "candidate": {
+        "n": 20,
+        "right": 0,
+        "wrong": 0,
+        "abstain": 20,
+        "coverage": 0,
+        "certified": 0,
+        "mae": null
+      }
+    }
+  },
+  "runtime_process_s_all_comparators": 0.13199264,
+  "latency_ms_candidate": [
+    0.5378304999794636,
+    1.7830405499694277,
+    1.9808803199657639
+  ],
+  "maxrss_kib_process": 27788,
+  "notes": "Same-evidence regular Wald and AR point estimator coincide here; no full graph, no independent external evidence. Coverage only for identified 80 systems. Equivalent panel has no observed valid instrument or causal target; no definitive direct claim permitted."
+}

@@ -1,0 +1,60 @@
+--- a/scripts/genesis19_acquisition.py
++++ b/scripts/genesis19_acquisition.py
+@@ -50,7 +50,6 @@
+     reads: int,
+     budget: int,
+     history: tuple[tuple[str, str | None], ...] = (),
+-    additional_outages: int = 0,
+ ) -> Decision:
+     """Solve a bounded AND/OR decision tree, or return an explicit incomplete state.
+ 
+@@ -58,16 +57,13 @@
+     estimand count, then recursive uniform-branch mean ambiguity (only a tie
+     convention), then worst total cost, then probe name. Unavailability is not a
+     negative measurement: it consumes the read and preserves every live world.
+-    Reported lookahead allows up to additional_outages future reads to fail without
+-    narrowing support. This is a remaining allowance, not a lifetime count; it
+-    defaults to zero (available-read model). No unbounded availability guarantee. History must be ingressed from authorized,
++    Reported lookahead assumes future probes actually return modeled observations;
++    it is not an availability guarantee. History must be ingressed from authorized,
+     fresh, same-scope observations by the caller; this pure function is NOT that
+     admission boundary. No priors and no default action or automatic promotion.
+     """
+     if type(reads) is not int or not 0 <= reads <= _MAX_PROBES:
+         raise ValueError("invalid read cap")
+-    if type(additional_outages) is not int or not 0 <= additional_outages <= _MAX_PROBES:
+-        raise ValueError("invalid additional outage cap")
+     if type(budget) is not int or budget < 0:
+         raise ValueError("invalid cost cap")
+     if not isinstance(decisions, tuple) or not 0 < len(decisions) <= _MAX_WORLDS:
+@@ -128,7 +124,7 @@
+     states = 0
+ 
+     @lru_cache(maxsize=None)
+-    def solve(worlds: int, todo: int, left: int, money: int, outage: int):
++    def solve(worlds: int, todo: int, left: int, money: int):
+         nonlocal states
+         states += 1
+         if states > _MAX_STATES:
+@@ -145,10 +141,7 @@
+             groups = tuple(m & worlds for m in masks[i].values() if m & worlds)
+             if all(group == worlds for group in groups):
+                 continue
+-            after = [solve(g, todo ^ bit, left - 1, money - p.cost, outage) for g in groups]
+-            if outage:
+-                # One paid read failed; every still-admissible world survives.
+-                after.append(solve(worlds, todo ^ bit, left - 1, money - p.cost, outage - 1))
++            after = [solve(g, todo ^ bit, left - 1, money - p.cost) for g in groups]
+             score = (
+                 max(x[0] for x in after),
+                 sum(sorted(x[1] for x in after)) / len(after),
+@@ -160,8 +153,7 @@
+ 
+     try:
+         worst, _, _, key = solve(
+-            live, ((1 << len(probes)) - 1) ^ seen, reads - len(history), budget - spent,
+-            min(additional_outages, reads - len(history)),
++            live, ((1 << len(probes)) - 1) ^ seen, reads - len(history), budget - spent
+         )
+     except _SearchLimit:
+         return record("SEARCH_INCOMPLETE")
