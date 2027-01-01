@@ -1,0 +1,53 @@
+{
+  "scope": "disclosed authored prior mixed-source controls; timing only J",
+  "n": 12,
+  "columns": [
+    "exact",
+    "tp",
+    "fp",
+    "fn",
+    "J_cpu_s_only"
+  ],
+  "scores": {
+    "E": [
+      2,
+      54,
+      18,
+      0,
+      0.0
+    ],
+    "mean_proxy": [
+      0,
+      54,
+      37,
+      0,
+      0.0
+    ],
+    "dense_mean_proxy": [
+      4,
+      54,
+      14,
+      0,
+      0.0
+    ],
+    "J": [
+      7,
+      54,
+      5,
+      0,
+      48.97232960400001
+    ]
+  },
+  "statuses": {
+    "conditional_joint_sparse_hypotheses_only": 12
+  },
+  "unknown_physical_entries": 4667,
+  "source_sha256": "38d07e4fb6466c926576defadd5f314c32302e452a0d723d0a82565c814a793b",
+  "input_sha256": "365bdb4748c3f3d289460a1f526169057b58da8a3c8b43aab0e505fde1077c78",
+  "prediction_sha256": {
+    "E": "6da2a188fb4fd963bb780c3d6767fa7358bb5f3711b050af172249557e184d1b",
+    "mean_proxy": "dde172eb26d365c296bbac3dd42049ceb757525fa73525ddf0af1304444f044c",
+    "dense_mean_proxy": "40dd1e42fd3cc04d105cafe94a5e6de3a9d919e9d5443d3af8ecf2d184989fc1",
+    "J": "e5a8a145409d40a56d0ad3cba2a1826b3c5b0165a89d6657e11909acaa400799"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "candidate_sha256": "46be9d5ba2ecc88ae62c182d9792310c3fa5a71b6f46c88b89c0c8d6590e5485",
+  "scope": "fresh controlled finite paired operational observations under explicit causal contract; not real deployment harm or fault detection",
+  "independent_cases": 48,
+  "complete": 48,
+  "exact_joint_and_factorized_triple_oracle_match": 48,
+  "truth_exclusions": 0,
+  "factorized": {"exact_effect":20,"exact_exposure":22,"exact_origin":18,"exact_joint_signature":9,"effect_set_alternatives_sum":130,"joint_triples_sum":346},
+  "joint": {"exact_effect":24,"exact_exposure":23,"exact_origin":20,"exact_joint_signature":11,"effect_set_alternatives_sum":102,"joint_triples_sum":267},
+  "multi_effect_support_after_joint":24,
+  "spill_beyond_exposure":11,
+  "exposed_below_effect_threshold":22,
+  "empty_true_effect":23,
+  "zero_pressure_shams":16,
+  "independently_measured_cpu_seconds":0.262,
+  "independent_result_receipt_sha256": "fde43ed0d83081c653100c8f94f7f126e0ea368350ba82d6fd8c48d1d9bd329b"
+}

@@ -1,0 +1,4453 @@
+{
+  "counts": {
+    "strong_non_gaussian": 8,
+    "mixed_kurtosis": 8,
+    "bounded_fourth": 8,
+    "gaussian": 8,
+    "bounded_shift": 8,
+    "latent_unresolved": 8,
+    "incomplete_family": 8
+  },
+  "totals": {
+    "strong_non_gaussian": {
+      "covariance": {
+        "coords": 28,
+        "correct": 12,
+        "wrong": 0,
+        "undetermined": 16,
+        "signed_correct": 12,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "marginal": {
+        "coords": 28,
+        "correct": 28,
+        "wrong": 0,
+        "undetermined": 0,
+        "signed_correct": 12,
+        "full_correct": 8,
+        "full_wrong": 0,
+        "graph_exact": 8,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "joint": {
+        "coords": 28,
+        "correct": 28,
+        "wrong": 0,
+        "undetermined": 0,
+        "signed_correct": 12,
+        "full_correct": 8,
+        "full_wrong": 0,
+        "graph_exact": 8,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      }
+    },
+    "mixed_kurtosis": {
+      "covariance": {
+        "coords": 28,
+        "correct": 11,
+        "wrong": 0,
+        "undetermined": 17,
+        "signed_correct": 11,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "marginal": {
+        "coords": 28,
+        "correct": 27,
+        "wrong": 0,
+        "undetermined": 1,
+        "signed_correct": 12,
+        "full_correct": 7,
+        "full_wrong": 0,
+        "graph_exact": 7,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "joint": {
+        "coords": 28,
+        "correct": 27,
+        "wrong": 0,
+        "undetermined": 1,
+        "signed_correct": 12,
+        "full_correct": 7,
+        "full_wrong": 0,
+        "graph_exact": 7,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      }
+    },
+    "bounded_fourth": {
+      "covariance": {
+        "coords": 28,
+        "correct": 10,
+        "wrong": 0,
+        "undetermined": 18,
+        "signed_correct": 10,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "marginal": {
+        "coords": 28,
+        "correct": 11,
+        "wrong": 0,
+        "undetermined": 17,
+        "signed_correct": 10,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "joint": {
+        "coords": 28,
+        "correct": 24,
+        "wrong": 0,
+        "undetermined": 4,
+        "signed_correct": 12,
+        "full_correct": 4,
+        "full_wrong": 0,
+        "graph_exact": 2,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 52
+      }
+    },
+    "gaussian": {
+      "covariance": {
+        "coords": 28,
+        "correct": 12,
+        "wrong": 0,
+        "undetermined": 16,
+        "signed_correct": 12,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "marginal": {
+        "coords": 28,
+        "correct": 12,
+        "wrong": 0,
+        "undetermined": 16,
+        "signed_correct": 12,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "joint": {
+        "coords": 28,
+        "correct": 12,
+        "wrong": 0,
+        "undetermined": 16,
+        "signed_correct": 12,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      }
+    },
+    "bounded_shift": {
+      "covariance": {
+        "coords": 28,
+        "correct": 11,
+        "wrong": 0,
+        "undetermined": 17,
+        "signed_correct": 11,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "marginal": {
+        "coords": 28,
+        "correct": 28,
+        "wrong": 0,
+        "undetermined": 0,
+        "signed_correct": 12,
+        "full_correct": 8,
+        "full_wrong": 0,
+        "graph_exact": 8,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      },
+      "joint": {
+        "coords": 28,
+        "correct": 28,
+        "wrong": 0,
+        "undetermined": 0,
+        "signed_correct": 12,
+        "full_correct": 8,
+        "full_wrong": 0,
+        "graph_exact": 8,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 120,
+        "joint_rejected": 0
+      }
+    },
+    "latent_unresolved": {
+      "covariance": {
+        "coords": 28,
+        "correct": 0,
+        "wrong": 0,
+        "undetermined": 28,
+        "signed_correct": 0,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 0,
+        "joint_rejected": 0
+      },
+      "marginal": {
+        "coords": 28,
+        "correct": 0,
+        "wrong": 0,
+        "undetermined": 28,
+        "signed_correct": 0,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 0,
+        "joint_rejected": 0
+      },
+      "joint": {
+        "coords": 28,
+        "correct": 0,
+        "wrong": 0,
+        "undetermined": 28,
+        "signed_correct": 0,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 0,
+        "joint_rejected": 0
+      }
+    },
+    "incomplete_family": {
+      "covariance": {
+        "coords": 28,
+        "correct": 0,
+        "wrong": 0,
+        "undetermined": 28,
+        "signed_correct": 0,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 0,
+        "joint_rejected": 0
+      },
+      "marginal": {
+        "coords": 28,
+        "correct": 0,
+        "wrong": 0,
+        "undetermined": 28,
+        "signed_correct": 0,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 0,
+        "joint_rejected": 0
+      },
+      "joint": {
+        "coords": 28,
+        "correct": 0,
+        "wrong": 0,
+        "undetermined": 28,
+        "signed_correct": 0,
+        "full_correct": 0,
+        "full_wrong": 0,
+        "graph_exact": 0,
+        "graph_excluded": 0,
+        "wrong_certificate": 0,
+        "covariance_feasible": 0,
+        "joint_rejected": 0
+      }
+    }
+  },
+  "rows": {
+    "strong_non_gaussian": [
+      {
+        "input_and_oracle_sha256": "655ee889ddd59b4a7c1fc46df59dc85fee625d2d2d5082521e03c60a75a2055e",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.002996704000000072
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.015213326999999888
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.07572093099999999
+        }
+      },
+      {
+        "input_and_oracle_sha256": "792ba64e731045dea23257aa94864615af47556cd91b257cd0a96b4c41a4bfd6",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.033890898000000114
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.2746635850000001
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.260218415
+        }
+      },
+      {
+        "input_and_oracle_sha256": "dd8acb97858175a542ce8c529e41c557f1b4447d575f186277f3c48fd307b6c0",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.003877928000000086
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.027386318000000243
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.04324750299999991
+        }
+      },
+      {
+        "input_and_oracle_sha256": "fa52727136b4709f090c4409a405a9696fc4e30eb8229bbb85b95dd83ba3e419",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.039382699000000354
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "negative",
+            "within_margin",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.258232177
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "negative",
+            "within_margin",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.13173075
+        }
+      },
+      {
+        "input_and_oracle_sha256": "925fb3d49300886fd767a6730270db2179f47a3f63b0255b300b70f99eda6ca8",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.005261040000000161
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.060381322999999654
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.07177562100000001
+        }
+      },
+      {
+        "input_and_oracle_sha256": "89eed46e73ce9e05bf48ce724279fa878b4183985414acf0b8a6e21316ec67a3",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "negative",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.040720464999999706
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "negative",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.2784274870000001
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "negative",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.29307835000000004
+        }
+      },
+      {
+        "input_and_oracle_sha256": "3a4278e1777ffec9075b5ec1b27d12e84b37b24105344f23d084233cb9513f10",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0026812249999998983
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "positive",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.013299654999999966
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "positive",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.017657648999999775
+        }
+      },
+      {
+        "input_and_oracle_sha256": "a422ddef52349ee85a759298ee7f47ce697659b75a5723034a5c5fbd7e6c9aac",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "negative",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.01865036100000017
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "negative",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.23258401500000003
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "negative",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.39026012199999993
+        }
+      }
+    ],
+    "mixed_kurtosis": [
+      {
+        "input_and_oracle_sha256": "ea6fbddf6d2187b4d25e35710f5c61b4fe822301cc3ae85d57142c7953fbf592",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.007005465999999849
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.032547451000000116
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.035778321000000446
+        }
+      },
+      {
+        "input_and_oracle_sha256": "b7a4e8614616e163ca2ded0e4a6c7a427024587b5ed5b98c5d2e9a7afcea0ee5",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive",
+            "negative"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.04412604300000034
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "positive",
+            "negative"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.3168091010000005
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "positive",
+            "negative"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.39423521500000014
+        }
+      },
+      {
+        "input_and_oracle_sha256": "19b93ff1afacf623078ba4e50988ea2d483fc65a31b1b2362e0c17f621952d07",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.010187967000000242
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "negative",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.06660149499999957
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "negative",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.05827566299999987
+        }
+      },
+      {
+        "input_and_oracle_sha256": "68919d5ef098115589caefbf4e10fa6d07888e3a4b9733c80abe892fe66ffb4a",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.04941369299999998
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 1,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "positive",
+            "within_margin",
+            "undetermined"
+          ],
+          "feasible_count": 2,
+          "cpu_s": 0.4167134799999994
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 1,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "positive",
+            "within_margin",
+            "undetermined"
+          ],
+          "feasible_count": 2,
+          "cpu_s": 0.7735118749999996
+        }
+      },
+      {
+        "input_and_oracle_sha256": "9b176bbf0f4d12a1be13b43a64fe980e1a422014e90b4a0516d19655b71b3a3f",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "negative"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0024624559999999462
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "negative"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.027726723000000675
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "negative"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.047575480999999975
+        }
+      },
+      {
+        "input_and_oracle_sha256": "a2a0337496b572a597f4f2017b3ff9783dd9ecfa32b9c1001e2e9ac49ab6e1dd",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.03186164900000055
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.20193901499999978
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.36812533999999975
+        }
+      },
+      {
+        "input_and_oracle_sha256": "a093e4b3cec84407c1b0d04cffcdad605955e39ab05073c988f032d25ce3b4cf",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.010080504999999462
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.03173930200000008
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.061166279000000046
+        }
+      },
+      {
+        "input_and_oracle_sha256": "ab0e3f08c0cc062944952988e8c946346fe268e262c61948b20f2ecab82331fa",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.04791310099999979
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "negative",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.4350895269999997
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "negative",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.26738320099999946
+        }
+      }
+    ],
+    "bounded_fourth": [
+      {
+        "input_and_oracle_sha256": "8e035d048f0e9f6eedbeee79d9c85e53fd093d8fefe39a00333d92492c2e5a17",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.004642815000000411
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "undetermined"
+          ],
+          "feasible_count": 5,
+          "cpu_s": 0.07521764500000039
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 1,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 3
+          },
+          "statuses": [
+            "within_margin",
+            "positive",
+            "undetermined"
+          ],
+          "feasible_count": 2,
+          "cpu_s": 0.10047362800000048
+        }
+      },
+      {
+        "input_and_oracle_sha256": "bbf9f9a1c052dd6026a8438a8b2e47f04ad9ce843c886a9357bf62317be9e256",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.025680374000000228
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 13,
+          "cpu_s": 1.0827325099999996
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 1,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 10
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "positive",
+            "within_margin"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 1.896434665000001
+        }
+      },
+      {
+        "input_and_oracle_sha256": "b87658b5e95f160fbc94fb698baa25c71f3f582d78a6326e76416b28326a08a1",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0037891719999993967
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 1,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.019288913000000463
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 2
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.05258323800000042
+        }
+      },
+      {
+        "input_and_oracle_sha256": "7a6bd36fe1fa4dde1d70c11f363eb4b04a1af5ee636478c10dd9a2b45288a560",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.01859487900000012
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.9375780079999991
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 22
+          },
+          "statuses": [
+            "within_margin",
+            "negative",
+            "negative",
+            "within_margin"
+          ],
+          "feasible_count": 2,
+          "cpu_s": 1.6685032240000002
+        }
+      },
+      {
+        "input_and_oracle_sha256": "f0d2f1acce53bbecb21ae819e9ebff5cf531260697e635b2323f2dacbd0ec6f1",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "negative"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0030735880000012372
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "negative"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.016610232999999752
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 1,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 1
+          },
+          "statuses": [
+            "within_margin",
+            "undetermined",
+            "negative"
+          ],
+          "feasible_count": 2,
+          "cpu_s": 0.03491228499999899
+        }
+      },
+      {
+        "input_and_oracle_sha256": "1f4fefb644b4d445dc63a5fff10cf57c66b4e7e6e8d8d95242e0891c9cc2eb3c",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "negative",
+            "negative"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.015205561000000145
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "negative",
+            "negative"
+          ],
+          "feasible_count": 5,
+          "cpu_s": 0.3096243439999995
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 4
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "negative",
+            "negative"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.4176796989999989
+        }
+      },
+      {
+        "input_and_oracle_sha256": "ad27613f211dca3bfda6f5b7c354ef573957674754061020bb703f2b630e3253",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0021871820000001208
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.019158019000000692
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 1,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 1
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "within_margin"
+          ],
+          "feasible_count": 2,
+          "cpu_s": 0.03576936400000008
+        }
+      },
+      {
+        "input_and_oracle_sha256": "f33774001272b4a433fdc6abae5df312f6f33ad05d1292e6535573e9be9ebf27",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive",
+            "negative"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.016780129999999005
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive",
+            "negative"
+          ],
+          "feasible_count": 11,
+          "cpu_s": 0.537352113999999
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 9
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "positive",
+            "negative"
+          ],
+          "feasible_count": 2,
+          "cpu_s": 0.7806859169999996
+        }
+      }
+    ],
+    "gaussian": [
+      {
+        "input_and_oracle_sha256": "d4ec7e5a43522dab7532afeae6d9f5731016da1245a09f7fe261e6f507374e54",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0022060980000002672
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.019544830999999263
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.041784703000001144
+        }
+      },
+      {
+        "input_and_oracle_sha256": "0e18eefa965f8472b93afaeb6c1042efaa28a1257d57750228fb553ea97a8cf2",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.016590538000000876
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.5402336830000003
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.7907500490000032
+        }
+      },
+      {
+        "input_and_oracle_sha256": "7d1ef6d25ea3f764fede90404bbf8554e15d3e018c423c53de776a7ffae66420",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.002014679999998492
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.03097551900000184
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.05649252499999946
+        }
+      },
+      {
+        "input_and_oracle_sha256": "79877e37a3d1c0f5486307c0568ba887e776ea8017fa891f8b6340262c0e1dd4",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.05396407499999967
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.5908029020000001
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 1.2696207840000007
+        }
+      },
+      {
+        "input_and_oracle_sha256": "2492404d7dbd32c893aa4eda12c053f2277d681500684c55ce0013041be540ef",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.003582907999998497
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.02963509399999964
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "negative",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.05357460800000169
+        }
+      },
+      {
+        "input_and_oracle_sha256": "0a183ad10b9daf45c40f819c6161bbe486ef1594b9ae0cff90554d57e876fa90",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "negative",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.026891293000002037
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "negative",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.9312815960000016
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "negative",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.8733165430000014
+        }
+      },
+      {
+        "input_and_oracle_sha256": "d5040b0860572a7b4a4b9bba3437e98dcec156e135784c9a516df3bf60798816",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.002632692999998909
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.02864757099999693
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.05653184800000233
+        }
+      },
+      {
+        "input_and_oracle_sha256": "1de5ec0e461c9a86f0168c7f7287b4409710d4ee00b5881cd55fb53d5685f7eb",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "undetermined",
+            "negative"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.019709488999996694
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "undetermined",
+            "negative"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.716924702
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "undetermined",
+            "negative"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.8111877160000027
+        }
+      }
+    ],
+    "bounded_shift": [
+      {
+        "input_and_oracle_sha256": "879159640ea727e53c4321edd97863c633937c8d2a522854d893ffccfe412fb8",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.002707083000000665
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.013476624000002602
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "within_margin",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.017926299999999173
+        }
+      },
+      {
+        "input_and_oracle_sha256": "e2d84a183815ffbf2eb0e55fb900db7e8775591a3bdadb261b8320b9887bde2a",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "negative",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.019531165000000072
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "negative",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.10426539499999876
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "negative",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.13142596999999867
+        }
+      },
+      {
+        "input_and_oracle_sha256": "ae84aef714632cd7bd932d8347504fc784f1261765985c2422d596d4e136982f",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0026250100000027032
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.014462415000000561
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.018941534999999732
+        }
+      },
+      {
+        "input_and_oracle_sha256": "ce1a8475bc766c3bdeeeb040bf3d561e00312c8d24912d4fc8be3bd7fa6a7331",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.019748101000001128
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.10407988800000112
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "positive",
+            "positive",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.1394825070000003
+        }
+      },
+      {
+        "input_and_oracle_sha256": "52d253accc9d19a311512df5ddb84ce377591e7439c01972bbbccf982092ba35",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0027565759999994555
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.015490382999999497
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.01932660499999983
+        }
+      },
+      {
+        "input_and_oracle_sha256": "66e97de7ffa65efd3d5455881f039a6833376e6bab5e52a90cc7b3519b59f132",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "negative",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.02004289099999923
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "positive",
+            "negative",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.11371867900000154
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "positive",
+            "negative",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.1781430989999997
+        }
+      },
+      {
+        "input_and_oracle_sha256": "23edfe8a1fb24012fcbfab75fb9fd059df87dd7443f6a0bab89aabf0a16b0624",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 1,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 1,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "positive",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.002899141000000327
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "positive",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.014527256000000932
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 3,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 1,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 6,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "within_margin",
+            "positive",
+            "within_margin"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.029065651999999886
+        }
+      },
+      {
+        "input_and_oracle_sha256": "bdc59d91dce88a617b68a410ad838902e344c7e9952aa4c7a69ff7789b4c86c6",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 2,
+            "wrong": 0,
+            "undetermined": 2,
+            "signed_correct": 2,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "undetermined",
+            "undetermined",
+            "positive"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.019743872000002938
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.1469094009999985
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 4,
+            "wrong": 0,
+            "undetermined": 0,
+            "signed_correct": 2,
+            "full_correct": 1,
+            "full_wrong": 0,
+            "graph_exact": 1,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 24,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "negative",
+            "within_margin",
+            "within_margin",
+            "positive"
+          ],
+          "feasible_count": 1,
+          "cpu_s": 0.11873440000000102
+        }
+      }
+    ],
+    "latent_unresolved": [
+      {
+        "input_and_oracle_sha256": "6a3a1095b65669b4a3ca534221c201176c49bd11e803532beee3c4cae6821bdb",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.00022743399999924918
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0001701470000021743
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.00015537999999892804
+        }
+      },
+      {
+        "input_and_oracle_sha256": "fd859fa7e527bcdc91089a22bd8fe4d021706fcfe3f5738eb4b5762ee39f7809",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0006059809999996446
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0004978890000018055
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0005369520000009231
+        }
+      },
+      {
+        "input_and_oracle_sha256": "e5d65fdf972a1d0297b41003f5fc7673198dccdfb8db6727bbcc1b69335296e7",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.00021882799999772828
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.00016675099999829968
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0001540380000015773
+        }
+      },
+      {
+        "input_and_oracle_sha256": "a6ae602db73c22281b6567947a0a09f50f5cd07e75f58a7085133757daeada04",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0006160890000010966
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0004729430000018908
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.00054653999999843
+        }
+      },
+      {
+        "input_and_oracle_sha256": "a84c9f44415b4d92ecc3796eae29684fe9923b48ef642571c361c015da2ddc02",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.00021531200000168838
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0005757240000008323
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.00018129799999755392
+        }
+      },
+      {
+        "input_and_oracle_sha256": "506e02ab6e1a0e34253fec95135b8ddb8104800f266ed653be86db276a95c368",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0022260349999996265
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0005621990000008736
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0004781129999997802
+        }
+      },
+      {
+        "input_and_oracle_sha256": "d9d6674cd3578ea7dfaed339ddd297528c8b67c37052afd31a12e505757bedba",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.0002290669999993611
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.00014868699999937007
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 6,
+          "cpu_s": 0.00015845600000119475
+        }
+      },
+      {
+        "input_and_oracle_sha256": "63cf4cce27905437d0364b2682a16b8e18708f9dbc8bacc0c5e22b7232942a0f",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.000574342000000172
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0005538839999985612
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 24,
+          "cpu_s": 0.0005784999999995932
+        }
+      }
+    ],
+    "incomplete_family": [
+      {
+        "input_and_oracle_sha256": "475a0df646e53f5eab8d69035d9d852b3916370066c33f6635a3d003136d97b9",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.000249485000001215
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.0001407429999993326
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.00012566399999869304
+        }
+      },
+      {
+        "input_and_oracle_sha256": "a29e97f4d9e8325d638a438762cfc6b6234e67081c921b02857306eb2270fd67",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.00037098199999974213
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.0004428569999994636
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.0004192029999998681
+        }
+      },
+      {
+        "input_and_oracle_sha256": "b53b785d091308cc4580bc4b1e035b494be9f2f835c6f682ee681d55a486a2e5",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.0001956560000024865
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.0004045950000026721
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.0001362839999998755
+        }
+      },
+      {
+        "input_and_oracle_sha256": "7674583079dcc2985dc8119b876eddedb90f40798efc729ae9c9f3ca2395fa8a",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.00044392899999934343
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.0003339840000009531
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.0003123829999971406
+        }
+      },
+      {
+        "input_and_oracle_sha256": "3917cba7e55f7b5a8146f11e952bba2f92e876bedc9f182760b2c369b49030c2",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.00018728899999942428
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.00012004499999918039
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.00011444399999760435
+        }
+      },
+      {
+        "input_and_oracle_sha256": "f5c203d82c359c30acc540fe42cf6ae619f742d517f15ae2fb10f4debece77c4",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.00038534900000186667
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.0003366880000008621
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.0003862609999991662
+        }
+      },
+      {
+        "input_and_oracle_sha256": "22399f450fee31362161065b9ce46f41f3e5c45e8f232b1f7dca6e90f6e014aa",
+        "covariance": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.00019095599999729984
+        },
+        "marginal": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.0001409329999972897
+        },
+        "joint": {
+          "score": {
+            "coords": 3,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 3,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 3,
+          "cpu_s": 0.00012352000000248609
+        }
+      },
+      {
+        "input_and_oracle_sha256": "6d0f3384b72bcae2fc7d68c9c7b7a46e305effcc34be1599f4e4662de1ad02fa",
+        "covariance": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.00035318899999836617
+        },
+        "marginal": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.00031528799999946955
+        },
+        "joint": {
+          "score": {
+            "coords": 4,
+            "correct": 0,
+            "wrong": 0,
+            "undetermined": 4,
+            "signed_correct": 0,
+            "full_correct": 0,
+            "full_wrong": 0,
+            "graph_exact": 0,
+            "graph_excluded": 0,
+            "wrong_certificate": 0,
+            "covariance_feasible": 0,
+            "joint_rejected": 0
+          },
+          "statuses": [
+            "undetermined",
+            "undetermined",
+            "undetermined",
+            "undetermined"
+          ],
+          "feasible_count": 12,
+          "cpu_s": 0.0003746890000009273
+        }
+      }
+    ]
+  }
+}

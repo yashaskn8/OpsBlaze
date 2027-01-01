@@ -1,0 +1,145 @@
+{
+  "scope": "fresh independently frozen within-team controlled Gaussian lag systems, same calibrated observations; not natural incidents or historical H 0/36",
+  "evaluated_cases": 44,
+  "eligible_scored": 36,
+  "invalid_controls": 8,
+  "family_counts": [
+    6,
+    6,
+    6,
+    6,
+    6,
+    6
+  ],
+  "candidate_frozen_sha256": "38d07e4fb6466c926576defadd5f314c32302e452a0d723d0a82565c814a793b",
+  "maintained_ast_equivalent_sha256": "e89480f983d1885f40454f86c489e0e530633934c1084e094a6da2d08015ce5a",
+  "frozen_input_manifest_sha256": "adbbd484db74d827b69e0a6c040746d6058270be6261ae53fd1f25640fb3c1ba",
+  "independent_raw_results_sha256": "cb715f26362976ca5f3ae31453695a9d72f3731fa887adcc33d982f0bf107b9e",
+  "method_scores": {
+    "E": {
+      "exact": 0,
+      "tp": 85,
+      "fp": 134,
+      "fn": 23,
+      "cpu": 13.958706631999984,
+      "f1": 0.5198776758409785,
+      "family_exact": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "J": {
+      "exact": 27,
+      "tp": 101,
+      "fp": 5,
+      "fn": 7,
+      "cpu": 48.251028464,
+      "f1": 0.9439252336448598,
+      "family_exact": [
+        4,
+        6,
+        4,
+        4,
+        4,
+        5
+      ]
+    },
+    "H": {
+      "exact": 18,
+      "tp": 95,
+      "fp": 10,
+      "fn": 13,
+      "cpu": 41.515787842000066,
+      "f1": 0.892018779342723,
+      "family_exact": [
+        2,
+        6,
+        1,
+        4,
+        2,
+        3
+      ]
+    },
+    "G": {
+      "exact": 18,
+      "tp": 92,
+      "fp": 8,
+      "fn": 16,
+      "cpu": 26.95071649599999,
+      "f1": 0.8846153846153846,
+      "family_exact": [
+        4,
+        6,
+        1,
+        4,
+        1,
+        2
+      ]
+    },
+    "mean": {
+      "exact": 9,
+      "tp": 80,
+      "fp": 11,
+      "fn": 28,
+      "cpu": 0.7874682349999913,
+      "f1": 0.8040201005025126,
+      "family_exact": [
+        0,
+        3,
+        1,
+        4,
+        1,
+        0
+      ]
+    },
+    "dense": {
+      "exact": 15,
+      "tp": 90,
+      "fp": 8,
+      "fn": 18,
+      "cpu": 0.10526893099997592,
+      "f1": 0.8737864077669902,
+      "family_exact": [
+        3,
+        6,
+        1,
+        2,
+        2,
+        1
+      ]
+    }
+  },
+  "paired_exact_delta_vs": {
+    "H": {
+      "fixed": 9,
+      "broken": 0
+    },
+    "G": {
+      "fixed": 9,
+      "broken": 0
+    },
+    "dense": {
+      "fixed": 13,
+      "broken": 1
+    }
+  },
+  "eligible_candidate_status_counts": {
+    "joint_driver_calibration_unresolved": 8,
+    "conditional_joint_sparse_hypotheses_only": 28
+  },
+  "invalid_candidate_status_counts": {
+    "unresolved_calibrated_state": 3,
+    "joint_gaussian_scope_not_established": 5
+  },
+  "invalid_exact_E_fallback": 8,
+  "notes": [
+    "Same calibrated physical/export and replicate nuisance observations for all eligible estimators.",
+    "28 joint fits; 8 calibration fallbacks remain in the eligible denominator.",
+    "Raw independent inputs and per-case annotations are not published.",
+    "No causal certificates or default promotion. Runtime figures are actual observed process CPU totals, not a matched production latency guarantee or historical H 0/36."
+  ]
+}

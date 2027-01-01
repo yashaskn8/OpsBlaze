@@ -1,0 +1,9 @@
+{
+  "original_sha256": "38d07e4fb6466c926576defadd5f314c32302e452a0d723d0a82565c814a793b",
+  "maintained_sha256": "e89480f983d1885f40454f86c489e0e530633934c1084e094a6da2d08015ce5a",
+  "identical_executable_ast": true,
+  "ast_sha256": "92c744a95b81fe65cece9f7c5310a846a0ac084d1146702d444349cb616e6d7d",
+  "matched_full_receipt": true,
+  "maintained_focused_tests_pass": 5,
+  "enhanced_ruff_pass": true
+}

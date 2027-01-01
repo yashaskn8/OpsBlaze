@@ -1,0 +1,869 @@
+{
+  "cumulants": {
+    "N": 48,
+    "by_family": {
+      "0": {
+        "N": 7,
+        "coordinates": 21,
+        "methods": {
+          "covariance": {
+            "cpu": 0.01820525199999823,
+            "decisive": 21,
+            "exact_graph": 0,
+            "exact_support": 7,
+            "graphs": 42,
+            "signed": 0,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 0.6860858129999978,
+            "decisive": 21,
+            "exact_graph": 0,
+            "exact_support": 7,
+            "graphs": 42,
+            "signed": 0,
+            "wrong": 0
+          },
+          "marginal": {
+            "cpu": 0.22251468300000177,
+            "decisive": 21,
+            "exact_graph": 0,
+            "exact_support": 7,
+            "graphs": 42,
+            "signed": 0,
+            "wrong": 0
+          }
+        }
+      },
+      "1": {
+        "N": 7,
+        "coordinates": 28,
+        "methods": {
+          "covariance": {
+            "cpu": 0.1373158440000004,
+            "decisive": 4,
+            "exact_graph": 0,
+            "exact_support": 0,
+            "graphs": 168,
+            "signed": 4,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 0.9716975239999943,
+            "decisive": 28,
+            "exact_graph": 7,
+            "exact_support": 7,
+            "graphs": 7,
+            "signed": 7,
+            "wrong": 0
+          },
+          "marginal": {
+            "cpu": 0.9105041310000026,
+            "decisive": 28,
+            "exact_graph": 7,
+            "exact_support": 7,
+            "graphs": 7,
+            "signed": 7,
+            "wrong": 0
+          }
+        }
+      },
+      "2": {
+        "N": 7,
+        "coordinates": 21,
+        "methods": {
+          "covariance": {
+            "cpu": 0.019927876000001454,
+            "decisive": 9,
+            "exact_graph": 0,
+            "exact_support": 0,
+            "graphs": 42,
+            "signed": 9,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 0.14532749900000264,
+            "decisive": 21,
+            "exact_graph": 7,
+            "exact_support": 7,
+            "graphs": 7,
+            "signed": 14,
+            "wrong": 0
+          },
+          "marginal": {
+            "cpu": 0.10848964000000372,
+            "decisive": 21,
+            "exact_graph": 7,
+            "exact_support": 7,
+            "graphs": 7,
+            "signed": 14,
+            "wrong": 0
+          }
+        }
+      },
+      "3": {
+        "N": 7,
+        "coordinates": 28,
+        "methods": {
+          "covariance": {
+            "cpu": 0.14369748600000065,
+            "decisive": 28,
+            "exact_graph": 0,
+            "exact_support": 7,
+            "graphs": 168,
+            "signed": 0,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 1.0351714689999962,
+            "decisive": 28,
+            "exact_graph": 7,
+            "exact_support": 7,
+            "graphs": 7,
+            "signed": 0,
+            "wrong": 0
+          },
+          "marginal": {
+            "cpu": 1.050870021999998,
+            "decisive": 28,
+            "exact_graph": 7,
+            "exact_support": 7,
+            "graphs": 7,
+            "signed": 0,
+            "wrong": 0
+          }
+        }
+      },
+      "4": {
+        "N": 6,
+        "coordinates": 18,
+        "methods": {
+          "covariance": {
+            "cpu": 0.014932061999999746,
+            "decisive": 6,
+            "exact_graph": 0,
+            "exact_support": 0,
+            "graphs": 36,
+            "signed": 6,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 0.33456063700000094,
+            "decisive": 18,
+            "exact_graph": 5,
+            "exact_support": 6,
+            "graphs": 7,
+            "signed": 6,
+            "wrong": 0
+          },
+          "marginal": {
+            "cpu": 0.13087071399999717,
+            "decisive": 11,
+            "exact_graph": 0,
+            "exact_support": 1,
+            "graphs": 17,
+            "signed": 6,
+            "wrong": 0
+          }
+        }
+      },
+      "5": {
+        "N": 6,
+        "coordinates": 24,
+        "methods": {
+          "covariance": {
+            "cpu": 0.12446325199999597,
+            "decisive": 6,
+            "exact_graph": 0,
+            "exact_support": 0,
+            "graphs": 144,
+            "signed": 6,
+            "wrong": 0
+          },
+          "joint": {
+            "cpu": 5.641658094999995,
+            "decisive": 21,
+            "exact_graph": 3,
+            "exact_support": 4,
+            "graphs": 10,
+            "signed": 11,
+            "wrong": 0
+          },
+          "marginal": {
+            "cpu": 2.5521494900000015,
+            "decisive": 7,
+            "exact_graph": 0,
+            "exact_support": 0,
+            "graphs": 88,
+            "signed": 7,
+            "wrong": 0
+          }
+        }
+      }
+    },
+    "coordinates": 140,
+    "eligible": 40,
+    "invalid": 8,
+    "methods": {
+      "covariance": {
+        "cpu": 0.45854177199999646,
+        "decisive": 74,
+        "exact_graph": 0,
+        "exact_support": 14,
+        "graphs": 600,
+        "signed": 25,
+        "wrong": 0
+      },
+      "joint": {
+        "cpu": 8.814501036999987,
+        "decisive": 137,
+        "exact_graph": 29,
+        "exact_support": 38,
+        "graphs": 80,
+        "signed": 38,
+        "wrong": 0
+      },
+      "marginal": {
+        "cpu": 4.975398680000005,
+        "decisive": 116,
+        "exact_graph": 21,
+        "exact_support": 29,
+        "graphs": 168,
+        "signed": 34,
+        "wrong": 0
+      }
+    },
+    "same_info_joint_graph_oracle_disagreements": 0,
+    "scope": "Exact population integer covariances and bounded fourth cumulants, externally declared exhaustive observed linear independent-noise model. Gaussian family seven only null true support; all graph ambiguous. Not noisy raw field.",
+    "signed_truth": 39,
+    "source": "10398c16615d2abf3e47c0b1af127da101cdff4a1e7206851ff301ccf00c3183"
+  },
+  "effects": {
+    "N": 48,
+    "complete": 48,
+    "cpu": 0.26172260899999966,
+    "empty_effect_truth": 23,
+    "exact_projection_oracle_match": true,
+    "methods": {
+      "factorized": {
+        "Nsig": 346,
+        "effect_sets": 130,
+        "exact_effect": 20,
+        "exact_exposure": 22,
+        "exact_origin": 18,
+        "exact_signature": 9,
+        "exposure_sets": 100,
+        "origin_sets": 105
+      },
+      "joint": {
+        "Nsig": 267,
+        "effect_sets": 102,
+        "exact_effect": 24,
+        "exact_exposure": 23,
+        "exact_origin": 20,
+        "exact_signature": 11,
+        "exposure_sets": 94,
+        "origin_sets": 101
+      }
+    },
+    "scope": "Finite conditional counterfactual effect under externally declared susceptibility, spill, demand and noise bounds, not victim field harm.",
+    "shams_zero_pressure": 16,
+    "source": "46be9d5ba2ecc88ae62c182d9792310c3fa5a71b6f46c88b89c0c8d6590e5485",
+    "true_exclusions": 0,
+    "truth_effect_beyond_exposure": 11,
+    "truth_exposure_without_effect": 22
+  },
+  "identifiability": {
+    "N": 40,
+    "scope": "Differing-label signatures sharing at least one possible outcome for EVERY available read are adversarial indistinguishability witnesses, not proof of impossibility under actual successful outcomes. Label-normalized mass is a deterministic design weight, not empirical probability. Full-menu actual ceiling separately measured.",
+    "source": "070a00f3242242cd29921e4baeec37e88a4901184bb918eaa38e2c67697e3bce",
+    "targets": {
+      "graph": {
+        "methods": {
+          "minimax": {
+            "actual_remaining": 103,
+            "actual_unique": 3,
+            "cpu": 0.41150679100000015,
+            "guaranteed_mass": 4.0502136752136755,
+            "possible_mass": 9.358882783882784,
+            "spent": 38,
+            "worst": 105
+          },
+          "resolution": {
+            "actual_remaining": 103,
+            "actual_unique": 3,
+            "cpu": 0.36360841100000085,
+            "guaranteed_mass": 4.0502136752136755,
+            "possible_mass": 9.558882783882783,
+            "spent": 24,
+            "worst": 105
+          }
+        },
+        "structural": {
+          "full_menu_actual_unique": 3,
+          "initial_unique": 2,
+          "labels": 106,
+          "signature_count": 2406,
+          "unavoidable": 2350
+        }
+      },
+      "support": {
+        "methods": {
+          "minimax": {
+            "actual_remaining": 182,
+            "actual_unique": 3,
+            "cpu": 0.3375331929999994,
+            "guaranteed_mass": 1.7307692307692308,
+            "possible_mass": 17.085470085470085,
+            "spent": 75,
+            "worst": 206
+          },
+          "resolution": {
+            "actual_remaining": 196,
+            "actual_unique": 4,
+            "cpu": 0.366453328999999,
+            "guaranteed_mass": 2.564102564102564,
+            "possible_mass": 18.418803418803417,
+            "spent": 34,
+            "worst": 212
+          }
+        },
+        "structural": {
+          "full_menu_actual_unique": 6,
+          "initial_unique": 0,
+          "labels": 232,
+          "signature_count": 1804,
+          "unavoidable": 1736
+        }
+      }
+    }
+  },
+  "persistent": {
+    "N": 24,
+    "scope": "Same observation intervals, stronger independently verified persistent linear response and finite coefficient grids, not a same-assumption improvement. Planning one incomplete in each target, counted as unavailable; projections all exact.",
+    "source": "496ba88c2dbc84ad2cd51ee0e8dcf2106a7a9869d315332f2e7206f57d7867a6",
+    "targets": {
+      "graph": {
+        "complete": 23,
+        "incomplete": 1,
+        "methods": {
+          "broad": {
+            "actual_labels": 67,
+            "actual_unique": 1,
+            "cpu": 0,
+            "full_menu_unique": 1,
+            "initial": 0,
+            "initial_labels": 69,
+            "spent": 29,
+            "worst": 69
+          },
+          "persistent": {
+            "actual_labels": 66,
+            "actual_unique": 1,
+            "cpu": 5.2149020460000015,
+            "full_menu_unique": 1,
+            "initial": 0,
+            "initial_labels": 69,
+            "spent": 40,
+            "worst": 68
+          }
+        },
+        "signed_unsigned": {
+          "False": {
+            "N": 11,
+            "methods": {
+              "broad": {
+                "actual_labels": 33,
+                "actual_unique": 0,
+                "cpu": 0,
+                "full_menu_unique": 0,
+                "initial": 0,
+                "initial_labels": 33,
+                "spent": 13,
+                "worst": 33
+              },
+              "persistent": {
+                "actual_labels": 32,
+                "actual_unique": 0,
+                "cpu": 3.9240182589999986,
+                "full_menu_unique": 0,
+                "initial": 0,
+                "initial_labels": 33,
+                "spent": 20,
+                "worst": 32
+              }
+            }
+          },
+          "True": {
+            "N": 12,
+            "methods": {
+              "broad": {
+                "actual_labels": 34,
+                "actual_unique": 1,
+                "cpu": 0,
+                "full_menu_unique": 1,
+                "initial": 0,
+                "initial_labels": 36,
+                "spent": 16,
+                "worst": 36
+              },
+              "persistent": {
+                "actual_labels": 34,
+                "actual_unique": 1,
+                "cpu": 1.2908837870000027,
+                "full_menu_unique": 1,
+                "initial": 0,
+                "initial_labels": 36,
+                "spent": 20,
+                "worst": 36
+              }
+            }
+          }
+        }
+      },
+      "support": {
+        "complete": 23,
+        "incomplete": 1,
+        "methods": {
+          "broad": {
+            "actual_labels": 92,
+            "actual_unique": 1,
+            "cpu": 0,
+            "full_menu_unique": 2,
+            "initial": 0,
+            "initial_labels": 145,
+            "spent": 45,
+            "worst": 123
+          },
+          "persistent": {
+            "actual_labels": 78,
+            "actual_unique": 2,
+            "cpu": 5.341129927999997,
+            "full_menu_unique": 4,
+            "initial": 0,
+            "initial_labels": 138,
+            "spent": 46,
+            "worst": 101
+          }
+        },
+        "signed_unsigned": {
+          "False": {
+            "N": 11,
+            "methods": {
+              "broad": {
+                "actual_labels": 60,
+                "actual_unique": 0,
+                "cpu": 0,
+                "full_menu_unique": 0,
+                "initial": 0,
+                "initial_labels": 69,
+                "spent": 21,
+                "worst": 69
+              },
+              "persistent": {
+                "actual_labels": 44,
+                "actual_unique": 1,
+                "cpu": 3.965935328999997,
+                "full_menu_unique": 2,
+                "initial": 0,
+                "initial_labels": 65,
+                "spent": 22,
+                "worst": 54
+              }
+            }
+          },
+          "True": {
+            "N": 12,
+            "methods": {
+              "broad": {
+                "actual_labels": 32,
+                "actual_unique": 1,
+                "cpu": 0,
+                "full_menu_unique": 2,
+                "initial": 0,
+                "initial_labels": 76,
+                "spent": 24,
+                "worst": 54
+              },
+              "persistent": {
+                "actual_labels": 34,
+                "actual_unique": 1,
+                "cpu": 1.3751945990000003,
+                "full_menu_unique": 2,
+                "initial": 0,
+                "initial_labels": 73,
+                "spent": 24,
+                "worst": 47
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "scope": "Independent worker inside same team, synthetic construction-disjoint held cohorts, not independent external institution or actual field incident test. Exact source digests and scoped results. No production default or real-world benchmark claim. July forecast separate, not yet scored.",
+  "temporal": {
+    "J_paired": {
+      "E": {
+        "broken": 0,
+        "fixed": 27
+      },
+      "G": {
+        "broken": 0,
+        "fixed": 9
+      },
+      "H": {
+        "broken": 0,
+        "fixed": 9
+      },
+      "dense": {
+        "broken": 1,
+        "fixed": 13
+      },
+      "mean": {
+        "broken": 1,
+        "fixed": 19
+      }
+    },
+    "N": 44,
+    "eligible": 36,
+    "invalid": 8,
+    "invalid_exact_E_fallback": 8,
+    "methods": {
+      "E": {
+        "cpu": 13.958706631999984,
+        "exact": 0,
+        "fn": 23,
+        "fp": 134,
+        "tp": 85
+      },
+      "G": {
+        "cpu": 26.95071649599999,
+        "exact": 18,
+        "fn": 16,
+        "fp": 8,
+        "tp": 92
+      },
+      "H": {
+        "cpu": 41.515787842000066,
+        "exact": 18,
+        "fn": 13,
+        "fp": 10,
+        "tp": 95
+      },
+      "J": {
+        "cpu": 48.251028464,
+        "exact": 27,
+        "fn": 7,
+        "fp": 5,
+        "tp": 101
+      },
+      "dense": {
+        "cpu": 0.10526893099997592,
+        "exact": 15,
+        "fn": 18,
+        "fp": 8,
+        "tp": 90
+      },
+      "mean": {
+        "cpu": 0.7874682349999913,
+        "exact": 9,
+        "fn": 28,
+        "fp": 11,
+        "tp": 80
+      }
+    },
+    "per_family": {
+      "0": {
+        "N": 6,
+        "methods": {
+          "E": {
+            "cpu": 0.7125397330000118,
+            "exact": 0,
+            "fn": 6,
+            "fp": 14,
+            "tp": 6
+          },
+          "G": {
+            "cpu": 1.799447894999998,
+            "exact": 4,
+            "fn": 2,
+            "fp": 3,
+            "tp": 10
+          },
+          "H": {
+            "cpu": 3.78497018100001,
+            "exact": 2,
+            "fn": 2,
+            "fp": 5,
+            "tp": 10
+          },
+          "J": {
+            "cpu": 3.322730689999989,
+            "exact": 4,
+            "fn": 2,
+            "fp": 3,
+            "tp": 10
+          },
+          "dense": {
+            "cpu": 0.014388887999994271,
+            "exact": 3,
+            "fn": 0,
+            "fp": 3,
+            "tp": 12
+          },
+          "mean": {
+            "cpu": 0.07787768299998432,
+            "exact": 0,
+            "fn": 6,
+            "fp": 3,
+            "tp": 6
+          }
+        }
+      },
+      "1": {
+        "N": 6,
+        "methods": {
+          "E": {
+            "cpu": 2.8020100759999957,
+            "exact": 0,
+            "fn": 1,
+            "fp": 31,
+            "tp": 17
+          },
+          "G": {
+            "cpu": 6.348916345000008,
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 18
+          },
+          "H": {
+            "cpu": 8.031870834000006,
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 18
+          },
+          "J": {
+            "cpu": 11.820620055999989,
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 18
+          },
+          "dense": {
+            "cpu": 0.022297062999995454,
+            "exact": 6,
+            "fn": 0,
+            "fp": 0,
+            "tp": 18
+          },
+          "mean": {
+            "cpu": 0.16056267399999413,
+            "exact": 3,
+            "fn": 3,
+            "fp": 1,
+            "tp": 15
+          }
+        }
+      },
+      "2": {
+        "N": 6,
+        "methods": {
+          "E": {
+            "cpu": 3.1199626170000077,
+            "exact": 0,
+            "fn": 2,
+            "fp": 21,
+            "tp": 16
+          },
+          "G": {
+            "cpu": 5.880027300999998,
+            "exact": 1,
+            "fn": 3,
+            "fp": 3,
+            "tp": 15
+          },
+          "H": {
+            "cpu": 6.2715171409999995,
+            "exact": 1,
+            "fn": 3,
+            "fp": 3,
+            "tp": 15
+          },
+          "J": {
+            "cpu": 8.648248046000012,
+            "exact": 4,
+            "fn": 1,
+            "fp": 1,
+            "tp": 17
+          },
+          "dense": {
+            "cpu": 0.014780286999984682,
+            "exact": 1,
+            "fn": 4,
+            "fp": 3,
+            "tp": 14
+          },
+          "mean": {
+            "cpu": 0.13257516400000569,
+            "exact": 1,
+            "fn": 3,
+            "fp": 3,
+            "tp": 15
+          }
+        }
+      },
+      "3": {
+        "N": 6,
+        "methods": {
+          "E": {
+            "cpu": 2.697498210999999,
+            "exact": 0,
+            "fn": 7,
+            "fp": 22,
+            "tp": 11
+          },
+          "G": {
+            "cpu": 4.003424666999992,
+            "exact": 4,
+            "fn": 1,
+            "fp": 1,
+            "tp": 17
+          },
+          "H": {
+            "cpu": 5.349806101999999,
+            "exact": 4,
+            "fn": 1,
+            "fp": 1,
+            "tp": 17
+          },
+          "J": {
+            "cpu": 6.365472794999977,
+            "exact": 4,
+            "fn": 1,
+            "fp": 1,
+            "tp": 17
+          },
+          "dense": {
+            "cpu": 0.02066520199999644,
+            "exact": 2,
+            "fn": 5,
+            "fp": 0,
+            "tp": 13
+          },
+          "mean": {
+            "cpu": 0.1680973010000013,
+            "exact": 4,
+            "fn": 1,
+            "fp": 1,
+            "tp": 17
+          }
+        }
+      },
+      "4": {
+        "N": 6,
+        "methods": {
+          "E": {
+            "cpu": 1.817868386999983,
+            "exact": 0,
+            "fn": 5,
+            "fp": 21,
+            "tp": 13
+          },
+          "G": {
+            "cpu": 3.2460354239999916,
+            "exact": 1,
+            "fn": 6,
+            "fp": 0,
+            "tp": 12
+          },
+          "H": {
+            "cpu": 7.658205528000003,
+            "exact": 2,
+            "fn": 4,
+            "fp": 1,
+            "tp": 14
+          },
+          "J": {
+            "cpu": 7.933516049000021,
+            "exact": 4,
+            "fn": 2,
+            "fp": 0,
+            "tp": 16
+          },
+          "dense": {
+            "cpu": 0.013401523000009519,
+            "exact": 2,
+            "fn": 4,
+            "fp": 1,
+            "tp": 14
+          },
+          "mean": {
+            "cpu": 0.12366201999999049,
+            "exact": 1,
+            "fn": 9,
+            "fp": 2,
+            "tp": 9
+          }
+        }
+      },
+      "5": {
+        "N": 6,
+        "methods": {
+          "E": {
+            "cpu": 2.808827607999987,
+            "exact": 0,
+            "fn": 2,
+            "fp": 25,
+            "tp": 22
+          },
+          "G": {
+            "cpu": 5.672864864000005,
+            "exact": 2,
+            "fn": 4,
+            "fp": 1,
+            "tp": 20
+          },
+          "H": {
+            "cpu": 10.419418056000048,
+            "exact": 3,
+            "fn": 3,
+            "fp": 0,
+            "tp": 21
+          },
+          "J": {
+            "cpu": 10.160440828000016,
+            "exact": 5,
+            "fn": 1,
+            "fp": 0,
+            "tp": 23
+          },
+          "dense": {
+            "cpu": 0.019735967999995552,
+            "exact": 1,
+            "fn": 5,
+            "fp": 1,
+            "tp": 19
+          },
+          "mean": {
+            "cpu": 0.12469339300001536,
+            "exact": 0,
+            "fn": 6,
+            "fp": 1,
+            "tp": 18
+          }
+        }
+      }
+    },
+    "scope": "Single shared Gaussian AR driver, known calibration, independent white replicate errors and exogenous stationary linear dynamics and noninformative dropout externally declared. Joint latent physical samples are unknown random variables, not fabricated sensor observations. No causal cert, historical exposed zero not overwritten.",
+    "source": "38d07e4fb6466c926576defadd5f314c32302e452a0d723d0a82565c814a793b",
+    "statuses": {
+      "conditional_joint_sparse_hypotheses_only": 28,
+      "joint_driver_calibration_unresolved": 8,
+      "joint_gaussian_scope_not_established": 5,
+      "unresolved_calibrated_state": 3
+    }
+  }
+}
