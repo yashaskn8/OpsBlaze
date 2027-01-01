@@ -1,0 +1,56 @@
+{
+  "clock": {
+    "counts": {
+      "aware_fold": 32,
+      "negative_zone": 4,
+      "old_errors": 24,
+      "old_large_fraction_accepted": 2,
+      "receipt_late": 32,
+      "receipt_match": 32,
+      "unaligned": 15,
+      "utc_same": 5
+    },
+    "scope": "Clock conversion/IANA fall-back exact arithmetic. Existing nonzero timezone offset prohibition preserved.",
+    "source": "a5e04224b22f7d8a3cfdfe413bc36ba67f7ed44d3914b2cc740f4e3858886ecc"
+  },
+  "irregular": {
+    "counts": {
+      "declined": 0,
+      "duplicates": 1,
+      "huge_precision": 3,
+      "large_gap_safe": 80,
+      "old_large_gap_collision": 80,
+      "pairs_preserved": 35976,
+      "regular": 80
+    },
+    "scope": "Preservation of all rounded physical lag pair distances, no topology or field accuracy claim.",
+    "source": "935a0fde8dcc8720aa8db43b099c3252ac076286c6b8b03dc4986b4bc10ae347"
+  },
+  "quality_root": {
+    "counts": {
+      "AP_tied_new": 400,
+      "AP_tied_old": 0,
+      "AP_unique": 100,
+      "malformed_rejection": 10,
+      "new": 360,
+      "old": 259,
+      "persistence_AP": 30,
+      "valid_schema": 120
+    },
+    "scope": "Independent exact rational monotone partition/attainable threshold metric oracles, no forecast skill score claim.",
+    "source_ap": "14d025e6afce8c0c591d37ecc00869a49abaf9f7adcdf8b61791d9da31044ecc",
+    "source_ml": "6b7e6d0146925e6c7c2490e2fb09c76e8365fe7b57836acac5abf44a227da23b"
+  },
+  "scm_cache": {
+    "counts": {
+      "current_discovery_refits": 4,
+      "default_no_cache_parity": 8,
+      "permuted_layout_parity": 8,
+      "same_copy_parity": 8,
+      "stale_accepted_old": 16,
+      "stale_rejected_new": 16
+    },
+    "scope": "Supplied cached fitted history digest check; no new root-accuracy claim.",
+    "source": "3d51db177f4227b9d9ac73687bbcee3df42700e1228f4e44767d4d2cede7f689"
+  }
+}

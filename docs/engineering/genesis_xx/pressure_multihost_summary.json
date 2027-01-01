@@ -1,0 +1,121 @@
+{
+  "eligible": {
+    "methods": {
+      "interval": {
+        "exact": 25,
+        "false_active": 9,
+        "unresolved": 22,
+        "wrong_nonempty": 12
+      },
+      "multi_guard": {
+        "exact": 25,
+        "false_active": 0,
+        "unresolved": 35,
+        "wrong_nonempty": 0
+      },
+      "multi_point": {
+        "exact": 40,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 1
+      },
+      "single": {
+        "exact": 24,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 17
+      }
+    },
+    "n": 60
+  },
+  "fixture": "7116af1e8e65227383dc219a5ce778cba828d33ecbba45e077ca0390f1f0c086",
+  "healthy": {
+    "methods": {
+      "interval": {
+        "exact": 13,
+        "false_active": 9,
+        "unresolved": 2,
+        "wrong_nonempty": 9
+      },
+      "multi_guard": {
+        "exact": 9,
+        "false_active": 0,
+        "unresolved": 15,
+        "wrong_nonempty": 0
+      },
+      "multi_point": {
+        "exact": 24,
+        "false_active": 0,
+        "unresolved": 0,
+        "wrong_nonempty": 0
+      },
+      "single": {
+        "exact": 24,
+        "false_active": 0,
+        "unresolved": 0,
+        "wrong_nonempty": 0
+      }
+    },
+    "n": 24
+  },
+  "independent_receipt_sha256": "cb71cc0d83008f4494476164fc34c1238535c682e1321d15361f70cfe4eeaaca",
+  "invalid_reference_guards": {
+    "methods": {
+      "interval": {
+        "exact": 0,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 0
+      },
+      "multi_guard": {
+        "exact": 0,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 0
+      },
+      "multi_point": {
+        "exact": 0,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 0
+      },
+      "single": {
+        "exact": 0,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 0
+      }
+    },
+    "n": 12
+  },
+  "pairs": {
+    "methods": {
+      "interval": {
+        "exact": 12,
+        "false_active": 0,
+        "unresolved": 20,
+        "wrong_nonempty": 3
+      },
+      "multi_guard": {
+        "exact": 16,
+        "false_active": 0,
+        "unresolved": 20,
+        "wrong_nonempty": 0
+      },
+      "multi_point": {
+        "exact": 16,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 1
+      },
+      "single": {
+        "exact": 0,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 17
+      }
+    },
+    "n": 36
+  },
+  "source": "4b70191133f1d7d071b216bcbba5e9466ddb7d8af4ce8f980e0e110d311bc817"
+}

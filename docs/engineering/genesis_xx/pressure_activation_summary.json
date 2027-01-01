@@ -1,0 +1,196 @@
+{
+  "eligible": {
+    "methods": {
+      "interval": {
+        "abstain": 49,
+        "correct_activity": 31,
+        "exact": 31,
+        "false_active": 3,
+        "top1": 30,
+        "wrong_nonempty": 0
+      },
+      "joint": {
+        "abstain": 16,
+        "correct_activity": 72,
+        "exact": 64,
+        "false_active": 0,
+        "top1": 40,
+        "wrong_nonempty": 8
+      },
+      "node": {
+        "abstain": 16,
+        "correct_activity": 66,
+        "exact": 50,
+        "false_active": 14,
+        "top1": 48,
+        "wrong_nonempty": 30
+      },
+      "raw": {
+        "abstain": 16,
+        "correct_activity": 32,
+        "exact": 16,
+        "false_active": 32,
+        "top1": 32,
+        "wrong_nonempty": 48
+      }
+    },
+    "n": 96
+  },
+  "held_active": {
+    "methods": {
+      "interval": {
+        "abstain": 18,
+        "correct_activity": 30,
+        "exact": 30,
+        "false_active": 0,
+        "top1": 30,
+        "wrong_nonempty": 0
+      },
+      "joint": {
+        "abstain": 16,
+        "correct_activity": 40,
+        "exact": 32,
+        "false_active": 0,
+        "top1": 40,
+        "wrong_nonempty": 8
+      },
+      "node": {
+        "abstain": 16,
+        "correct_activity": 48,
+        "exact": 32,
+        "false_active": 0,
+        "top1": 48,
+        "wrong_nonempty": 16
+      },
+      "raw": {
+        "abstain": 16,
+        "correct_activity": 32,
+        "exact": 16,
+        "false_active": 0,
+        "top1": 32,
+        "wrong_nonempty": 16
+      }
+    },
+    "n": 64
+  },
+  "held_healthy": {
+    "methods": {
+      "interval": {
+        "abstain": 31,
+        "correct_activity": 1,
+        "exact": 1,
+        "false_active": 3,
+        "top1": 0,
+        "wrong_nonempty": 0
+      },
+      "joint": {
+        "abstain": 0,
+        "correct_activity": 32,
+        "exact": 32,
+        "false_active": 0,
+        "top1": 0,
+        "wrong_nonempty": 0
+      },
+      "node": {
+        "abstain": 0,
+        "correct_activity": 18,
+        "exact": 18,
+        "false_active": 14,
+        "top1": 0,
+        "wrong_nonempty": 14
+      },
+      "raw": {
+        "abstain": 0,
+        "correct_activity": 0,
+        "exact": 0,
+        "false_active": 32,
+        "top1": 0,
+        "wrong_nonempty": 32
+      }
+    },
+    "n": 32
+  },
+  "held_pairs": {
+    "methods": {
+      "interval": {
+        "abstain": 0,
+        "correct_activity": 16,
+        "exact": 16,
+        "false_active": 0,
+        "top1": 16,
+        "wrong_nonempty": 0
+      },
+      "joint": {
+        "abstain": 0,
+        "correct_activity": 8,
+        "exact": 0,
+        "false_active": 0,
+        "top1": 8,
+        "wrong_nonempty": 8
+      },
+      "node": {
+        "abstain": 0,
+        "correct_activity": 16,
+        "exact": 0,
+        "false_active": 0,
+        "top1": 16,
+        "wrong_nonempty": 16
+      },
+      "raw": {
+        "abstain": 0,
+        "correct_activity": 16,
+        "exact": 0,
+        "false_active": 0,
+        "top1": 16,
+        "wrong_nonempty": 16
+      }
+    },
+    "n": 16
+  },
+  "independent_receipt_sha256": "0578fa3f077c90428fcc292f1142c9f4682b1ecaca59a7646914bbd1c9faf1f2",
+  "interval_cut": 11.009035194389774,
+  "invalid_reference_guards": {
+    "methods": {
+      "interval": {
+        "abstain": 16,
+        "correct_activity": 0,
+        "exact": 0,
+        "false_active": 0,
+        "top1": 0,
+        "wrong_nonempty": 0
+      },
+      "joint": {
+        "abstain": 16,
+        "correct_activity": 0,
+        "exact": 0,
+        "false_active": 0,
+        "top1": 0,
+        "wrong_nonempty": 0
+      },
+      "node": {
+        "abstain": 16,
+        "correct_activity": 0,
+        "exact": 0,
+        "false_active": 0,
+        "top1": 0,
+        "wrong_nonempty": 0
+      },
+      "raw": {
+        "abstain": 16,
+        "correct_activity": 0,
+        "exact": 0,
+        "false_active": 0,
+        "top1": 0,
+        "wrong_nonempty": 0
+      }
+    },
+    "n": 16
+  },
+  "limits": {
+    "calibration_n": 12,
+    "node_cut": 2.5490985064287823,
+    "service_cut": 0.25
+  },
+  "raw_cut": 9.358118333056819,
+  "source": "4e162f76f4594a9d927ee690617ec682e42daba62da4b3011a496a946f9ae7ab"
+}

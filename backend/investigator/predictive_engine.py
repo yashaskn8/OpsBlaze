@@ -553,11 +553,7 @@ def _evaluate_regime_stream(
             if c:
                 ece += (c / n) * abs(float(y_arr[mask].mean()) - float(p_arr[mask].mean()))
         pos = int(y_arr.sum())
-        pr_auc = None
-        if pos > 0:
-            order = np.argsort(-p_arr, kind="mergesort")
-            ys = y_arr[order]
-            pr_auc = float(np.sum((np.cumsum(ys) / np.arange(1, n + 1, dtype=float)) * ys) / pos)
+        pr_auc = _threshold_average_precision(y_arr, p_arr)
 
         def _thr_stats(thr_val: float) -> dict[str, Any]:
             pred = (p_arr >= thr_val).astype(int)
@@ -657,13 +653,24 @@ def _evaluate_regime_stream(
     }
 
 
-def _subset_pr_auc(y_sub: np.ndarray, p_sub: np.ndarray) -> float | None:
-    pos = int(y_sub.sum())
-    if pos == 0 or len(y_sub) == 0:
+def _threshold_average_precision(y: np.ndarray, p: np.ndarray) -> float | None:
+    """Non-interpolated AP; tied scores form one attainable threshold."""
+    pos = int(y.sum())
+    if pos == 0 or len(y) == 0:
         return None
-    order = np.argsort(-p_sub, kind="mergesort")
-    ys = y_sub[order]
-    return round(float(np.sum((np.cumsum(ys) / np.arange(1, len(ys) + 1, dtype=float)) * ys) / pos), 4)
+    order = np.argsort(-p, kind="mergesort")
+    ys, ps = y[order], p[order]
+    # Evaluate precision/recall only after admitting every observation with
+    # the same score. Timestamp ordering of ties provides no ranking evidence.
+    ends = np.r_[np.flatnonzero(ps[1:] != ps[:-1]), len(ps) - 1]
+    cumulative_tp = np.cumsum(ys)[ends]
+    new_tp = np.diff(np.r_[0, cumulative_tp])
+    return float(np.sum(cumulative_tp / (ends + 1) * new_tp) / pos)
+
+
+def _subset_pr_auc(y_sub: np.ndarray, p_sub: np.ndarray) -> float | None:
+    ap = _threshold_average_precision(y_sub, p_sub)
+    return round(ap, 4) if ap is not None else None
 
 
 def predict_incident_risks(

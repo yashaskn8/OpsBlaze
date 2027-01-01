@@ -1,0 +1,24 @@
+{
+  "N": 100,
+  "fixture_sha": "5833fed18e7dd22ae79c244245a3e1deb4383bc36c9feba03820fe5f79113407",
+  "independent_receipt_sha256": "a380aa5414adfc72bb4df2492d33fc3d7d37313a912a1551d4fb2368334bcffa",
+  "one_read": {
+    "fixed": {
+      "exact": 20,
+      "orig": 18,
+      "worst": 749
+    },
+    "greedy": {
+      "exact": 26,
+      "orig": 24,
+      "worst": 625
+    },
+    "planned": {
+      "exact": 28,
+      "orig": 26,
+      "worst": 520
+    }
+  },
+  "original_exact_count": 10,
+  "source": "e13f0f9cb458df98261e49674d57f2a82f5e75b63d91547031ff1023863eddc3"
+}

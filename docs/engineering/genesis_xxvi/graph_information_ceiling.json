@@ -1,0 +1,22 @@
+{
+  "n": 96,
+  "old_additional_reads": 192,
+  "old_correct": 3,
+  "old_graph_ambiguous": 3,
+  "old_hindsight_ceiling": 15,
+  "old_lost_truth": 0,
+  "old_wrong": 0,
+  "precise_additional_reads": 192,
+  "precise_correct": 30,
+  "precise_graph_ambiguous": 23,
+  "precise_hindsight_ceiling": 73,
+  "precise_lost_truth": 0,
+  "precise_reference_additional_reads": 192,
+  "precise_reference_correct": 41,
+  "precise_reference_graph_ambiguous": 31,
+  "precise_reference_hindsight_ceiling": 75,
+  "precise_reference_lost_truth": 0,
+  "precise_reference_wrong": 0,
+  "precise_wrong": 0,
+  "reference_observations": 96
+}

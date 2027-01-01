@@ -122,26 +122,55 @@ def _robust_standardize_masked(data: np.ndarray) -> tuple[np.ndarray, int]:
     return out, n_masked
 
 
-def _bin_irregular_series(data: np.ndarray, timestamps: np.ndarray) -> np.ndarray:
-    """Resample irregularly timestamped series onto median-step grid with linear fill where adjacent."""
+def _bin_irregular_series(
+    data: np.ndarray, timestamps: np.ndarray, *, max_lag: int = 6,
+) -> np.ndarray:
+    """Median-step bins, with bounded gaps isolated beyond the lag horizon.
+
+    If the full grid exceeds the existing allocation budget, shorten only
+    gaps whose rounded distance exceeds max_lag. Every distinct occupied
+    bin retains a distinct position, and all pairwise distances at or below
+    max_lag are unchanged. Return no temporal rows if a safe bounded grid
+    is impossible; never collapse distant measurements into the last bin.
+    """
     ts = np.asarray(timestamps, dtype=np.float64)
     if len(ts) < 4 or not np.all(np.isfinite(ts)):
         return data
     order = np.argsort(ts, kind="mergesort")
     ts = ts[order]
     arr = data[order]
-    diffs = np.diff(ts)
+    with np.errstate(over="ignore", invalid="ignore"):
+        diffs = np.diff(ts)
+    if not np.isfinite(diffs).all():
+        return arr[:0].copy()
     pos_diffs = diffs[diffs > 1e-9]
     if len(pos_diffs) == 0:
-        return arr
+        return arr[:0].copy()
     step = float(np.median(pos_diffs))
-    t0, t1 = float(ts[0]), float(ts[-1])
-    n_bins = min(max(int(round((t1 - t0) / step)) + 1, 8), max(arr.shape[0] * 3, 64))
-    grid_t = t0 + np.arange(n_bins, dtype=np.float64) * step
+    if not math.isfinite(step) or step <= 0.0:
+        return arr[:0].copy()
+    with np.errstate(over="ignore", invalid="ignore", divide="ignore"):
+        positions = np.rint((ts - ts[0]) / step)
+    # Above the exact-integer range, float tick coordinates no longer
+    # distinguish neighboring slots reliably.
+    if not np.isfinite(positions).all() or positions[-1] > 2**53 - 1:
+        return arr[:0].copy()
+    idx = positions.astype(np.int64)
+    budget = max(arr.shape[0] * 3, 64)
+    n_bins = max(int(idx[-1]) + 1, 8)
+    if n_bins > budget:
+        # A shortened gap is still greater than every admissible lag.
+        # Any pair spanning such a gap was, and remains, outside the lag
+        # horizon. Pairs within the horizon cross only unchanged gaps.
+        separator = min(max(1, int(max_lag)) + 1, budget + 1)
+        bounded_diffs = np.minimum(np.diff(idx), separator)
+        idx = np.r_[0, np.cumsum(bounded_diffs, dtype=np.int64)]
+        n_bins = max(int(idx[-1]) + 1, 8)
+        if n_bins > budget:
+            return arr[:0].copy()
     bins = np.full((n_bins, arr.shape[1]), np.nan, dtype=np.float64)
     counts = np.zeros((n_bins, arr.shape[1]), dtype=np.float64)
     sums = np.zeros((n_bins, arr.shape[1]), dtype=np.float64)
-    idx = np.clip(np.rint((ts - t0) / step).astype(np.int64), 0, n_bins - 1)
     for r_i, b_i in enumerate(idx):
         row = arr[r_i]
         ok = np.isfinite(row)
@@ -149,8 +178,6 @@ def _bin_irregular_series(data: np.ndarray, timestamps: np.ndarray) -> np.ndarra
         counts[b_i, ok] += 1.0
     has = counts > 0.0
     bins[has] = sums[has] / counts[has]
-    # Note: bins left empty stay NaN so pairwise lag masking NEVER fabricates observations!
-    _ = grid_t
     return bins
 
 
@@ -256,11 +283,25 @@ def discover_multilag_edges(
     used_bin = False
     if timestamps is not None:
         ts = np.asarray(timestamps, dtype=np.float64)
-        if len(ts) == arr.shape[0] and len(ts) >= 8:
-            diffs = np.diff(np.sort(ts[np.isfinite(ts)]))
-            if len(diffs) > 0 and float(np.std(diffs)) > 0.15 * max(float(np.median(diffs)), 1e-9):
-                arr = _bin_irregular_series(arr, ts)
+        original_rows = arr.shape[0]
+        if ts.shape != (original_rows,) or not np.isfinite(ts).all():
+            return MultiLagResult(0, ((0, 0.0),), (), {}, (), (), arr[:0].copy(),
+                                  0.0, True, original_rows)
+        if len(ts) >= 8:
+            with np.errstate(over="ignore", invalid="ignore"):
+                chronological = np.diff(ts)
+                diffs = np.diff(np.sort(ts))
+                irregular = (
+                    not np.isfinite(diffs).all()
+                    or np.any(chronological <= 0.0)
+                    or float(np.std(diffs)) > 0.15 * max(float(np.median(diffs)), 1e-9)
+                )
+            if irregular:
+                arr = _bin_irregular_series(arr, ts, max_lag=max_lag)
                 used_bin = True
+                if len(arr) == 0:
+                    return MultiLagResult(0, ((0, 0.0),), (), {}, (), (), arr,
+                                          0.0, used_bin, original_rows)
 
     zw, n_masked = _robust_standardize_masked(arr)
     n, d = zw.shape

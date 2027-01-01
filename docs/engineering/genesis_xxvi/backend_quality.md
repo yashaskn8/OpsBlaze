@@ -1,0 +1,11 @@
+# Scoped backend numerical and evidence correctness repairs
+
+All changes were reproduced against the previous main (7356b87), with exact independently verified source identities. They do not change operational permissions, diagnosis thresholds, production safety defaults, or earlier historical results.
+
+- **Offline isotonic fit:** complete identical score groups are aggregated before adjacent-violator pooling. Previously, ordering tied observations could collapse distinct monotone score groups (e.g. true 0.4/0.8 fitted as 0.6/0.6). Independent exact partition oracle: 259/360 → 360/360 correct. 120 valid legacy step-model predictions preserved; ten malformed serialized model variants rejected.
+- **Empirical forecast average precision:** equal scores now admit a single attainable threshold rather than arbitrary timestamp order. Independent threshold oracle: 400/400 tied cases matched (previous formulation 0/400 on selected tie-sensitive controls); 100 no-tie comparisons and 30 persistence reports match expected AP. This is a reporting correctness fix, not improved forecasting skill, and does not revise prior historical scores.
+- **Physical time grids:** cap long empty time gaps only beyond the maximum evaluated lag and refuse unrepresentable grids. Independent 80/80 large-gap grids preserve all 35,976 pairwise in-horizon relationships; prior clipping collided in 80/80. Ordinary 80/80 grid outputs bit-exact; identical clock and unrepresentable coordinate guards decline.
+- **Resource window clock:** fixed UTC normalization before arithmetic, exact five-minute cadence, and guarded underflow. All 32 valid variable-offset/fold cases match independent UTC oracle vs 24 prior errors; 32 receipt normalizations and 32 late receipts correctly accounted. Existing nonzero and naive offset prohibition retained.
+- **SCM fitted history:** same median is not sufficient to reuse a fitted partial-identification model. Bind explicit fitted cache to exact normal-history digest, preserving no-cache path and discovery refit behavior. All 16 same-median stale histories accepted by the old method were refused after the fix; exact-copy 8/8, Fortran-layout 8/8, discovery refit 4/4, unchanged default 8/8 all match.
+
+The independently measured source digests and counts are included in the aggregate receipt.

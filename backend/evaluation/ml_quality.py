@@ -4,6 +4,7 @@ import json
 import math
 from bisect import bisect_left
 from collections import Counter, defaultdict
+from itertools import groupby
 
 
 def feature_diagnostics(splits):
@@ -291,15 +292,16 @@ def fit_isotonic_calibration(scores, outcomes) -> dict[str, list[float]]:
             raise ValueError("outcomes must be binary ints 0 or 1")
         paired.append((float(s), y))
 
-    # Merge ties at identical scores before PAVA so ties never violate monotonicity.
+    # Pool complete score groups. Pooling a partial tie can irreversibly merge
+    # an otherwise monotone neighboring group and makes the fit order-dependent.
     paired.sort(key=lambda item: item[0])
     blocks: list[list[float]] = []  # [sum_y, count, min_x, max_x]
-    for x, y in paired:
-        if blocks and blocks[-1][3] == x:
-            blocks[-1][0] += y
-            blocks[-1][1] += 1.0
-        else:
-            blocks.append([float(y), 1.0, x, x])
+    for x, group in groupby(paired, key=lambda item: item[0]):
+        total = count = 0
+        for _, label in group:
+            total += label
+            count += 1
+        blocks.append([float(total), float(count), x, x])
         while len(blocks) >= 2 and (blocks[-2][0] / blocks[-2][1]) > (blocks[-1][0] / blocks[-1][1]):
             right = blocks.pop()
             left = blocks[-1]
@@ -316,7 +318,16 @@ def fit_isotonic_calibration(scores, outcomes) -> dict[str, list[float]]:
 def apply_isotonic_calibration(scores, model: dict[str, list[float]]) -> list[float]:
     thresholds = model.get("thresholds") if isinstance(model, dict) else None
     values = model.get("values") if isinstance(model, dict) else None
-    if not thresholds or not values or len(thresholds) != len(values):
+    if (
+        not isinstance(thresholds, (list, tuple))
+        or not isinstance(values, (list, tuple))
+        or not thresholds or len(thresholds) != len(values)
+        or any(type(v) is bool or not isinstance(v, (int, float)) or not math.isfinite(v)
+               for v in (*thresholds, *values))
+        or any(a >= b for a, b in zip(thresholds, thresholds[1:]))
+        or any(not 0.0 <= v <= 1.0 for v in values)
+        or any(a > b for a, b in zip(values, values[1:]))
+    ):
         raise ValueError("invalid isotonic calibration model")
     out: list[float] = []
     for raw in scores:

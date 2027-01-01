@@ -1,0 +1,684 @@
+{
+  "activation": {
+    "eligible": 96,
+    "eligible_matched": {
+      "interval": {
+        "abstain": 49,
+        "correct_activity": 31,
+        "exact": 31,
+        "false_active": 3,
+        "top1": 30,
+        "wrong_nonempty": 0
+      },
+      "joint": {
+        "abstain": 16,
+        "correct_activity": 72,
+        "exact": 64,
+        "false_active": 0,
+        "top1": 40,
+        "wrong_nonempty": 8
+      },
+      "node": {
+        "abstain": 16,
+        "correct_activity": 66,
+        "exact": 50,
+        "false_active": 14,
+        "top1": 48,
+        "wrong_nonempty": 30
+      },
+      "raw": {
+        "abstain": 16,
+        "correct_activity": 32,
+        "exact": 16,
+        "false_active": 32,
+        "top1": 32,
+        "wrong_nonempty": 48
+      }
+    },
+    "full_denominator_matched": {
+      "interval": {
+        "abstain": 65,
+        "correct_activity": 31,
+        "exact": 31,
+        "false_active": 3,
+        "top1": 30,
+        "wrong_nonempty": 0
+      },
+      "joint": {
+        "abstain": 32,
+        "correct_activity": 72,
+        "exact": 64,
+        "false_active": 0,
+        "top1": 40,
+        "wrong_nonempty": 8
+      },
+      "node": {
+        "abstain": 32,
+        "correct_activity": 66,
+        "exact": 50,
+        "false_active": 14,
+        "top1": 48,
+        "wrong_nonempty": 30
+      },
+      "raw": {
+        "abstain": 32,
+        "correct_activity": 32,
+        "exact": 16,
+        "false_active": 32,
+        "top1": 32,
+        "wrong_nonempty": 48
+      }
+    },
+    "healthy": {
+      "N": 32,
+      "methods": {
+        "interval": {
+          "abstain": 31,
+          "correct_activity": 1,
+          "exact": 1,
+          "false_active": 3,
+          "top1": 0,
+          "wrong_nonempty": 0
+        },
+        "joint": {
+          "abstain": 0,
+          "correct_activity": 32,
+          "exact": 32,
+          "false_active": 0,
+          "top1": 0,
+          "wrong_nonempty": 0
+        },
+        "node": {
+          "abstain": 0,
+          "correct_activity": 18,
+          "exact": 18,
+          "false_active": 14,
+          "top1": 0,
+          "wrong_nonempty": 14
+        },
+        "raw": {
+          "abstain": 0,
+          "correct_activity": 0,
+          "exact": 0,
+          "false_active": 32,
+          "top1": 0,
+          "wrong_nonempty": 32
+        }
+      }
+    },
+    "interval_cut": 11.009035194389774,
+    "invalid": 16,
+    "limits": {
+      "calibration_n": 12,
+      "node_cut": 2.5490985064287823,
+      "service_cut": 0.25
+    },
+    "pair": {
+      "N": 16,
+      "methods": {
+        "interval": {
+          "abstain": 0,
+          "correct_activity": 16,
+          "exact": 16,
+          "false_active": 0,
+          "top1": 16,
+          "wrong_nonempty": 0
+        },
+        "joint": {
+          "abstain": 0,
+          "correct_activity": 8,
+          "exact": 0,
+          "false_active": 0,
+          "top1": 8,
+          "wrong_nonempty": 8
+        },
+        "node": {
+          "abstain": 0,
+          "correct_activity": 16,
+          "exact": 0,
+          "false_active": 0,
+          "top1": 16,
+          "wrong_nonempty": 16
+        },
+        "raw": {
+          "abstain": 0,
+          "correct_activity": 16,
+          "exact": 0,
+          "false_active": 0,
+          "top1": 16,
+          "wrong_nonempty": 16
+        }
+      }
+    },
+    "panels": 112,
+    "raw_cut": 9.358118333056819,
+    "source": "4e162f76f4594a9d927ee690617ec682e42daba62da4b3011a496a946f9ae7ab"
+  },
+  "causal": {
+    "N": 96,
+    "guard_rejections": 96,
+    "oracle_comparisons": 768,
+    "signed": {
+      "candidate_cpu": 3.165450325999998,
+      "matched": {
+        "fixed": {
+          "point": 5,
+          "worst": 634
+        },
+        "greedy": {
+          "point": 9,
+          "worst": 633
+        },
+        "selected": {
+          "point": 9,
+          "worst": 633
+        }
+      },
+      "no_read_graph": 6,
+      "no_read_support": 3
+    },
+    "source": "2774d8f2b749210cd746b5327d394a3ed6b73a721d1d5b5de2224f3f8e2e3c1e",
+    "uninformed": {
+      "candidate_cpu": 4.968162389000007,
+      "matched": {
+        "fixed": {
+          "point": 3,
+          "worst": 1108
+        },
+        "greedy": {
+          "point": 4,
+          "worst": 1108
+        },
+        "selected": {
+          "point": 4,
+          "worst": 1108
+        }
+      },
+      "no_read_graph": 4,
+      "no_read_support": 2
+    }
+  },
+  "clock": {
+    "counts": {
+      "aware_fold": 32,
+      "negative_zone": 4,
+      "old_errors": 24,
+      "old_large_fraction_accepted": 2,
+      "receipt_late": 32,
+      "receipt_match": 32,
+      "unaligned": 15,
+      "utc_same": 5
+    },
+    "scope": "Clock conversion/IANA fall-back exact arithmetic. Existing nonzero timezone offset prohibition preserved.",
+    "source": "a5e04224b22f7d8a3cfdfe413bc36ba67f7ed44d3914b2cc740f4e3858886ecc"
+  },
+  "irregular": {
+    "counts": {
+      "declined": 0,
+      "duplicates": 1,
+      "huge_precision": 3,
+      "large_gap_safe": 80,
+      "old_large_gap_collision": 80,
+      "pairs_preserved": 35976,
+      "regular": 80
+    },
+    "scope": "Preservation of all rounded physical lag pair distances, no topology or field accuracy claim.",
+    "source": "935a0fde8dcc8720aa8db43b099c3252ac076286c6b8b03dc4986b4bc10ae347"
+  },
+  "joint": {
+    "matched": {
+      "component": {
+        "N": 126,
+        "cpu": 0.048444360999996716,
+        "decisive": 2,
+        "excluded": 0,
+        "finite": 24,
+        "wall": 0.048817667000093934,
+        "wrong": 0
+      },
+      "joint": {
+        "N": 126,
+        "cpu": 8.389300382999995,
+        "decisive": 2,
+        "excluded": 0,
+        "finite": 24,
+        "wall": 8.431470757000227,
+        "wrong": 0
+      },
+      "orthant": {
+        "N": 126,
+        "cpu": 6.402878558999993,
+        "decisive": 2,
+        "excluded": 0,
+        "finite": 24,
+        "wall": 6.387476199000105,
+        "wrong": 0
+      }
+    },
+    "panels": 36,
+    "rss": 84088,
+    "source": "92ddbc3191a0d0dc6c0bb7095aecbb64b8c37daa8c527d4be173be1ebabac293"
+  },
+  "moment": {
+    "matched": {
+      "component": {
+        "N": 315,
+        "cpu": 0.14879443600001996,
+        "decisive": 107,
+        "excluded": 0,
+        "finite": 202,
+        "wall": 0.15045507199999975,
+        "wrong": 0
+      },
+      "orthant": {
+        "N": 315,
+        "cpu": 15.312042908000002,
+        "decisive": 126,
+        "excluded": 0,
+        "finite": 202,
+        "wall": 15.299888789999954,
+        "wrong": 0
+      },
+      "symmetric": {
+        "N": 315,
+        "cpu": 75.04445576300002,
+        "decisive": 129,
+        "excluded": 0,
+        "finite": 202,
+        "wall": 75.15678472700029,
+        "wrong": 0
+      }
+    },
+    "panels": 80,
+    "rss": 84608,
+    "source": "d86a16ee578056e2abf78aa2bdcf22fdc5f3a4639c38222edd0a2a6a8511deb0"
+  },
+  "multi": {
+    "eligible": 60,
+    "eligible_matched": {
+      "interval": {
+        "exact": 25,
+        "false_active": 9,
+        "unresolved": 22,
+        "wrong_nonempty": 12
+      },
+      "multi_guard": {
+        "exact": 25,
+        "false_active": 0,
+        "unresolved": 35,
+        "wrong_nonempty": 0
+      },
+      "multi_point": {
+        "exact": 40,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 1
+      },
+      "single": {
+        "exact": 24,
+        "false_active": 0,
+        "unresolved": 12,
+        "wrong_nonempty": 17
+      }
+    },
+    "fixture": "7116af1e8e65227383dc219a5ce778cba828d33ecbba45e077ca0390f1f0c086",
+    "full_denominator_matched": {
+      "interval": {
+        "exact": 25,
+        "false_active": 9,
+        "unresolved": 34,
+        "wrong_nonempty": 12
+      },
+      "multi_guard": {
+        "exact": 25,
+        "false_active": 0,
+        "unresolved": 47,
+        "wrong_nonempty": 0
+      },
+      "multi_point": {
+        "exact": 40,
+        "false_active": 0,
+        "unresolved": 24,
+        "wrong_nonempty": 1
+      },
+      "single": {
+        "exact": 24,
+        "false_active": 0,
+        "unresolved": 24,
+        "wrong_nonempty": 17
+      }
+    },
+    "healthy": {
+      "N": 24,
+      "methods": {
+        "interval": {
+          "exact": 13,
+          "false_active": 9,
+          "unresolved": 2,
+          "wrong_nonempty": 9
+        },
+        "multi_guard": {
+          "exact": 9,
+          "false_active": 0,
+          "unresolved": 15,
+          "wrong_nonempty": 0
+        },
+        "multi_point": {
+          "exact": 24,
+          "false_active": 0,
+          "unresolved": 0,
+          "wrong_nonempty": 0
+        },
+        "single": {
+          "exact": 24,
+          "false_active": 0,
+          "unresolved": 0,
+          "wrong_nonempty": 0
+        }
+      }
+    },
+    "invalid": 12,
+    "pair": {
+      "N": 36,
+      "methods": {
+        "interval": {
+          "exact": 12,
+          "false_active": 0,
+          "unresolved": 20,
+          "wrong_nonempty": 3
+        },
+        "multi_guard": {
+          "exact": 16,
+          "false_active": 0,
+          "unresolved": 20,
+          "wrong_nonempty": 0
+        },
+        "multi_point": {
+          "exact": 16,
+          "false_active": 0,
+          "unresolved": 12,
+          "wrong_nonempty": 1
+        },
+        "single": {
+          "exact": 0,
+          "false_active": 0,
+          "unresolved": 12,
+          "wrong_nonempty": 17
+        }
+      }
+    },
+    "panels": 72,
+    "source": "4b70191133f1d7d071b216bcbba5e9466ddb7d8af4ce8f980e0e110d311bc817"
+  },
+  "optimizer": {
+    "all_bit_exact": true,
+    "delay_dependent": 48,
+    "hazard_probabilities": 1752,
+    "models": 8,
+    "rows": 584,
+    "source": "65fcf402710366497252d4dad289680a659b7ee3b251521b80c07c25d8fb3940",
+    "version": "1.8.0"
+  },
+  "quality_root": {
+    "counts": {
+      "AP_tied_new": 400,
+      "AP_tied_old": 0,
+      "AP_unique": 100,
+      "malformed_rejection": 10,
+      "new": 360,
+      "old": 259,
+      "persistence_AP": 30,
+      "valid_schema": 120
+    },
+    "scope": "Independent exact rational monotone partition/attainable threshold metric oracles, no forecast skill score claim.",
+    "source_ap": "14d025e6afce8c0c591d37ecc00869a49abaf9f7adcdf8b61791d9da31044ecc",
+    "source_ml": "6b7e6d0146925e6c7c2490e2fb09c76e8365fe7b57836acac5abf44a227da23b"
+  },
+  "resource": {
+    "N": 100,
+    "fixture_sha": "5833fed18e7dd22ae79c244245a3e1deb4383bc36c9feba03820fe5f79113407",
+    "matched": {
+      "fixed": {
+        "exact": 20,
+        "orig": 18,
+        "worst": 749
+      },
+      "greedy": {
+        "exact": 26,
+        "orig": 24,
+        "worst": 625
+      },
+      "planned": {
+        "exact": 28,
+        "orig": 26,
+        "worst": 520
+      }
+    },
+    "no_read_exact": 10,
+    "source": "e13f0f9cb458df98261e49674d57f2a82f5e75b63d91547031ff1023863eddc3"
+  },
+  "scm_cache": {
+    "counts": {
+      "current_discovery_refits": 4,
+      "default_no_cache_parity": 8,
+      "permuted_layout_parity": 8,
+      "same_copy_parity": 8,
+      "stale_accepted_old": 16,
+      "stale_rejected_new": 16
+    },
+    "scope": "Supplied cached fitted history digest check; no new root-accuracy claim.",
+    "source": "3d51db177f4227b9d9ac73687bbcee3df42700e1228f4e44767d4d2cede7f689"
+  },
+  "scope": "Internally separate evaluator. Synthetic construction-disjoint cases are not externally collected benchmark populations. All experimental graphs/rankings conditional; no causal certification or existing metric overwrite. Forecast forthcoming separately. Hotel authentic topology replay not possible due missing verified topology artifact; no new field metric. CPU where measured is one process, not wall performance. Abstentions remain misses for exact recovery.",
+  "temp": {
+    "eligible": 48,
+    "eligible_G_breaks_vs_mean_proxy": 0,
+    "eligible_G_fixes_vs_mean_proxy": 8,
+    "eligible_family_counts": {
+      "0": {
+        "N": 12,
+        "methods": {
+          "E": {
+            "cpu": 7.993959075999987,
+            "exact": 0,
+            "fn": 0,
+            "fp": 29,
+            "tp": 56
+          },
+          "F": {
+            "cpu": 19.52822357600001,
+            "exact": 3,
+            "fn": 0,
+            "fp": 17,
+            "tp": 56
+          },
+          "G": {
+            "cpu": 12.363674140999965,
+            "exact": 11,
+            "fn": 1,
+            "fp": 0,
+            "tp": 55
+          },
+          "mean_proxy": {
+            "exact": 11,
+            "fn": 1,
+            "fp": 0,
+            "tp": 55
+          }
+        }
+      },
+      "1": {
+        "N": 12,
+        "methods": {
+          "E": {
+            "cpu": 5.971700949000015,
+            "exact": 0,
+            "fn": 0,
+            "fp": 29,
+            "tp": 56
+          },
+          "F": {
+            "cpu": 16.483522434999987,
+            "exact": 3,
+            "fn": 0,
+            "fp": 14,
+            "tp": 56
+          },
+          "G": {
+            "cpu": 11.572432056000011,
+            "exact": 2,
+            "fn": 0,
+            "fp": 12,
+            "tp": 56
+          },
+          "mean_proxy": {
+            "exact": 2,
+            "fn": 0,
+            "fp": 12,
+            "tp": 56
+          }
+        }
+      },
+      "2": {
+        "N": 12,
+        "methods": {
+          "E": {
+            "cpu": 6.680117383000008,
+            "exact": 0,
+            "fn": 0,
+            "fp": 31,
+            "tp": 56
+          },
+          "F": {
+            "cpu": 16.605297165999996,
+            "exact": 1,
+            "fn": 1,
+            "fp": 17,
+            "tp": 55
+          },
+          "G": {
+            "cpu": 13.063850943000025,
+            "exact": 5,
+            "fn": 0,
+            "fp": 9,
+            "tp": 56
+          },
+          "mean_proxy": {
+            "exact": 0,
+            "fn": 0,
+            "fp": 19,
+            "tp": 56
+          }
+        }
+      },
+      "3": {
+        "N": 12,
+        "methods": {
+          "E": {
+            "cpu": 7.160661497999968,
+            "exact": 0,
+            "fn": 0,
+            "fp": 34,
+            "tp": 56
+          },
+          "F": {
+            "cpu": 17.18055842900003,
+            "exact": 3,
+            "fn": 3,
+            "fp": 18,
+            "tp": 53
+          },
+          "G": {
+            "cpu": 12.236083172999978,
+            "exact": 6,
+            "fn": 0,
+            "fp": 7,
+            "tp": 56
+          },
+          "mean_proxy": {
+            "exact": 3,
+            "fn": 0,
+            "fp": 13,
+            "tp": 56
+          }
+        }
+      }
+    },
+    "eligible_matched": {
+      "E": {
+        "cpu": 27.80643890599998,
+        "exact": 0,
+        "fn": 0,
+        "fp": 123,
+        "tp": 224
+      },
+      "F": {
+        "cpu": 69.79760160600001,
+        "exact": 10,
+        "fn": 4,
+        "fp": 66,
+        "tp": 220
+      },
+      "G": {
+        "cpu": 49.23604031299998,
+        "exact": 24,
+        "fn": 1,
+        "fp": 28,
+        "tp": 223
+      },
+      "mean_proxy": {
+        "exact": 16,
+        "fn": 1,
+        "fp": 44,
+        "tp": 223
+      }
+    },
+    "full_denominator_matched": {
+      "E": {
+        "cpu": 38.41009074599988,
+        "exact": 12,
+        "fn": 0,
+        "fp": 157,
+        "tp": 336
+      },
+      "F": {
+        "cpu": 87.61428474100005,
+        "exact": 22,
+        "fn": 4,
+        "fp": 100,
+        "tp": 332
+      },
+      "G": {
+        "cpu": 67.08576715999995,
+        "exact": 36,
+        "fn": 1,
+        "fp": 62,
+        "tp": 335
+      },
+      "mean_proxy": {
+        "exact": 28,
+        "fn": 1,
+        "fp": 64,
+        "tp": 335
+      }
+    },
+    "invalid": 24,
+    "invalid_G_matches_E": 24,
+    "panels": 72,
+    "rss": 90932,
+    "source": "221c8e7fd793b751dbc53039e24e1a337494b1a74907c8a1b066af13d96d4ed2"
+  },
+  "witness": {
+    "counts": {
+      "components": 78,
+      "contradictions": 0,
+      "cpu": 1.3332537349999996,
+      "prior_undetermined": 49,
+      "witness_pairs": 41,
+      "worlds": 82
+    },
+    "panels": 20,
+    "scope": "Deterministic subset every fourth previously sealed moment panel. Independent exact determinant and equation replay; no witness is not a decision. Initial evaluator compared unlike practical margins (0 vs .1), yielding 11 apparent contradictions. Explicit shared .1 margin removed all 11 without source change.",
+    "source": "d465a9066b7b5a492492363b3201aba726e1087bcf28f41f4e27ab032ab211fc"
+  }
+}

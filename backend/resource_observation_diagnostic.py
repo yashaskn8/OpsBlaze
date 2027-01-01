@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from statistics import median
 from typing import Any
 
@@ -79,8 +79,15 @@ def resource_observation_diagnostic(
     This function never asserts a normal reference, anomaly probability, threshold
     decision, cause, security classification, or authorization.
     """
-    if not _utc(until) or until.timestamp() % 300 or len(events) > MAX_EVENTS:
+    if not _utc(until) or until.minute % 5 or until.second or until.microsecond or len(events) > MAX_EVENTS:
         raise ValueError("require bounded input and aligned UTC end")
+    # A zero-offset instant can belong to a variable-offset timezone. Perform
+    # interval arithmetic in fixed UTC, not that zone's wall-clock timeline.
+    until = until.astimezone(UTC)
+    try:
+        start = until - WINDOWS * WINDOW
+    except OverflowError as exc:
+        raise ValueError("UTC end cannot represent the full evidence window") from exc
     for identity in (tenant, source, asset):
         _IDENTIFIER.validate_python(identity, strict=True)
     if set(measurement_semantics) - set(SEMANTICS):
@@ -90,7 +97,6 @@ def resource_observation_diagnostic(
             raise ValueError("unsupported resource measurement declaration")
     if receipt_times is not None and len(receipt_times) > MAX_EVENTS:
         raise ValueError("oversized receipt roster")
-    start = until - WINDOWS * WINDOW
     row_counts = [0] * WINDOWS
     present = {field: [0] * WINDOWS for field in SEMANTICS}
     observed_maxima: dict[str, list[float | None]] = {field: [None] * WINDOWS for field in SEMANTICS}
@@ -101,17 +107,23 @@ def resource_observation_diagnostic(
             not isinstance(event, SecurityEventV2) or event.kind != "metric"
             or (event.tenant, event.source, event.asset) != (tenant, source, asset)
             or not _utc(event.observed)
-            or not start <= event.observed < until
         ):
+            raise ValueError("invalid resource evidence roster")
+        observed = event.observed.astimezone(UTC)
+        if not start <= observed < until:
             raise ValueError("invalid resource evidence roster")
         _IDENTIFIER.validate_python(event.event_id, strict=True)
         if event.event_id in seen:
             raise ValueError("invalid resource evidence roster")
         seen.add(event.event_id)
-        idx = (event.observed - start) // WINDOW
+        idx = (observed - start) // WINDOW
         if receipt_times is not None:
             received = receipt_times.get(event.event_id)
-            if received is None or not _utc(received) or not event.observed <= received < until:
+            if received is None or not _utc(received):
+                receipt_unknown.add(idx)
+                continue
+            received = received.astimezone(UTC)
+            if not observed <= received < until:
                 receipt_unknown.add(idx)
                 continue
         row_counts[idx] += 1

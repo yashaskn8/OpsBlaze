@@ -1,0 +1,511 @@
+{
+  "baseline": "b9ab95475fc321d1bc3f1ebeedc0ec0f672283c1a92ff00cdeb7070336258e11",
+  "evaluation": "2026-08-11..20",
+  "fit_wall_seconds": 223.99923321300002,
+  "fixed_daily_issues_per_1000": 0.5,
+  "method": "native categorical model/coverage and negative-only relative-tail survival",
+  "model": "b0d66c76c144638deb79d22f648cd3f3c8f1a0fc72fb007c994b38ca93153a23",
+  "model_versions": {
+    "numpy": "2.3.5",
+    "pyarrow": "25.0.1",
+    "sklearn": "1.8.0"
+  },
+  "optimizer_parity": {
+    "baseline": {
+      "enabled": true,
+      "float32_risk_bitwise_equal": true,
+      "hazard_values_bitwise_equal": true,
+      "native_seconds": 0.10010151200003747,
+      "offset_dependent_trees": 20,
+      "optimized_seconds": 0.09122867800010681,
+      "rows": 4096,
+      "trees": 120
+    },
+    "candidate": {
+      "enabled": true,
+      "float32_risk_bitwise_equal": true,
+      "hazard_values_bitwise_equal": true,
+      "native_seconds": 0.19182814700002382,
+      "offset_dependent_trees": 8,
+      "optimized_seconds": 0.08389322799996535,
+      "rows": 4096,
+      "trees": 120
+    }
+  },
+  "pre_roll": "2026-08-04..10",
+  "prespecified_primary": "model_aware vs exact survival_baseline",
+  "reference": "13ee848a73a7e52716ee8928bce3fc117d8bb6b54ebfa246a922454b0c278792",
+  "source_sha256": {
+    "genesis18_backblaze_fit.py": "1b438de28b1a7dac5ed3f5ef6ef19e16e2840ed73adf8234d71296a09903bd74",
+    "genesis19_backblaze_trial.py": "6d555e120405e921263ca23261b82c9e912cbc7bf757b14fa4c48245eb77cee3",
+    "genesis20_warning_queue.py": "6215cde21d54d09d9ccc2a88853d29396260df580dd4689c72e6ad3a1d810ca8",
+    "genesis21_forecast.py": "9cb604867acdb5a00e06bc23527c56bd866704f70beb3cea484af89ae15e230d",
+    "genesis22_forecast_continuous.py": "e68b467f51d6e0339d0b3d2d776bbf7622c97ee33c2494aef0d0ecff14d612fa",
+    "genesis23_survival.py": "854f2dc9f79a26944c445f2301f5e8b2d03f990746b77d592dddcff3fb5e0faf",
+    "genesis24_model_hazard.py": "65fcf402710366497252d4dad289680a659b7ee3b251521b80c07c25d8fb3940"
+  },
+  "train": {
+    "december": [
+      {
+        "compressed_sha256": "21b6b53a3705d578c0b867eac311dbec068a36f19d59145072221cefd1873fe5",
+        "member": "data_Q4_2025/2025-12-18.csv",
+        "rows": 338304,
+        "zip_crc32": 466707848
+      },
+      {
+        "compressed_sha256": "f36914138fac867acee4298480ccf931a758e52d12268a5c4c158040076c73d5",
+        "member": "data_Q4_2025/2025-12-19.csv",
+        "rows": 338191,
+        "zip_crc32": 571526965
+      },
+      {
+        "compressed_sha256": "4bb5f66c664d10f762b35548e97580191cd1723dc1eff492a24d8342a2d1ee4c",
+        "member": "data_Q4_2025/2025-12-20.csv",
+        "rows": 339330,
+        "zip_crc32": 826585121
+      },
+      {
+        "compressed_sha256": "2e4de4e1f3de6a15be37a90454abd1b497e15d415fdb55a92660f15e3cafe4c7",
+        "member": "data_Q4_2025/2025-12-21.csv",
+        "rows": 339309,
+        "zip_crc32": 3373080740
+      },
+      {
+        "compressed_sha256": "5a1bc53e37f5aa0e11a82f5f1f6f3f042591b278880b0ca6922b853702c450a7",
+        "member": "data_Q4_2025/2025-12-22.csv",
+        "rows": 339473,
+        "zip_crc32": 1586642687
+      },
+      {
+        "compressed_sha256": "e39bf66659ce9e605769817d3453f111eaa745b69e76ce8a05fe2c905c3f742d",
+        "member": "data_Q4_2025/2025-12-23.csv",
+        "rows": 339492,
+        "zip_crc32": 3838760950
+      },
+      {
+        "compressed_sha256": "19b08c5cffc8d61154e42026669365429f431c7ae96821c28807e10bc6c7d423",
+        "member": "data_Q4_2025/2025-12-24.csv",
+        "rows": 339318,
+        "zip_crc32": 2347973294
+      },
+      {
+        "compressed_sha256": "51a4b773d30186b96e79264824d5fe0477ed2dfccbc22b895ab7ab72a4674ce4",
+        "member": "data_Q4_2025/2025-12-25.csv",
+        "rows": 339209,
+        "zip_crc32": 472067231
+      },
+      {
+        "compressed_sha256": "31c943b22a15e8ae6e0bcad9c1ace46e7ce76a14a9ec5d450a0e8016fb935f63",
+        "member": "data_Q4_2025/2025-12-26.csv",
+        "rows": 339005,
+        "zip_crc32": 33732344
+      },
+      {
+        "compressed_sha256": "756ed9690c59b43ffcaa617a39a682b0e28561032ea15d89560cde2af7570f93",
+        "member": "data_Q4_2025/2025-12-27.csv",
+        "rows": 339145,
+        "zip_crc32": 3938099418
+      },
+      {
+        "compressed_sha256": "47f635fe669329bade6a50b72e1f2655b710559a70287f753aa751961455d804",
+        "member": "data_Q4_2025/2025-12-28.csv",
+        "rows": 339017,
+        "zip_crc32": 45515855
+      },
+      {
+        "compressed_sha256": "e9861926dccf90a664f79befc218ebfa4088676551d59bc11a6d1184d96dd8ba",
+        "member": "data_Q4_2025/2025-12-29.csv",
+        "rows": 338948,
+        "zip_crc32": 1869828846
+      },
+      {
+        "compressed_sha256": "ebd5f073e33c97a917687c8d7384871a136a4099f88cc438806437a04a3f4adf",
+        "member": "data_Q4_2025/2025-12-30.csv",
+        "rows": 338863,
+        "zip_crc32": 519140716
+      },
+      {
+        "compressed_sha256": "6c4b1739df842c8136e487e3f03e476961e61a2a0e35b3836b586eb83bb14faa",
+        "member": "data_Q4_2025/2025-12-31.csv",
+        "rows": 338817,
+        "zip_crc32": 1431779376
+      }
+    ],
+    "february": [
+      {
+        "compressed_sha256": "f230841fd144461b0192b9bcb54aa255e67afa63acbcb745098ed88fbce9a766",
+        "member": "data_Q1_2026/2026-02-10.csv",
+        "rows": 337508,
+        "zip_crc32": 1424097469
+      },
+      {
+        "compressed_sha256": "1e76f448e77806e0b87404ee4fddda2c01e1ffee22b89fff2cc951af7c4e7a65",
+        "member": "data_Q1_2026/2026-02-11.csv",
+        "rows": 337692,
+        "zip_crc32": 1184598998
+      },
+      {
+        "compressed_sha256": "3b07d11c9cbb23f40c936feb63325f9a6be3a6d85dbc419461b00c39a006ca98",
+        "member": "data_Q1_2026/2026-02-12.csv",
+        "rows": 338721,
+        "zip_crc32": 2505289956
+      },
+      {
+        "compressed_sha256": "42e9e939e5fd7dbd2324539163c3e82fdb815fff201d9ad07371f27d9429f01f",
+        "member": "data_Q1_2026/2026-02-13.csv",
+        "rows": 338723,
+        "zip_crc32": 3383013201
+      },
+      {
+        "compressed_sha256": "bbcbe99d895321f0a41d49785de82c39fcfab29509f6eb1cddc26a281be1de1a",
+        "member": "data_Q1_2026/2026-02-14.csv",
+        "rows": 339093,
+        "zip_crc32": 4235535295
+      },
+      {
+        "compressed_sha256": "a796ae15986223dca758fe7bfebd1a2f1b940795ba7bddd90d7dc8f6ccd4d180",
+        "member": "data_Q1_2026/2026-02-15.csv",
+        "rows": 339021,
+        "zip_crc32": 2910552566
+      },
+      {
+        "compressed_sha256": "92024f59f8e319bd56060ba7ba31f50a5e7bf21f1a51bbef0e1ad537531b4605",
+        "member": "data_Q1_2026/2026-02-16.csv",
+        "rows": 339436,
+        "zip_crc32": 3145229604
+      },
+      {
+        "compressed_sha256": "3ac2d297a3e582d66e2730aaa1c356c2aaaa00b0c268608ea23aeeeae522458c",
+        "member": "data_Q1_2026/2026-02-17.csv",
+        "rows": 339140,
+        "zip_crc32": 4056478557
+      },
+      {
+        "compressed_sha256": "046035152719f9372fe7acbca78c17775ed9e2ddfe9b2542e4055bbf1cb7d2e7",
+        "member": "data_Q1_2026/2026-02-18.csv",
+        "rows": 339245,
+        "zip_crc32": 1350025572
+      },
+      {
+        "compressed_sha256": "e55bd1a4b9dbda6180a83b91cc362014bf1389b15898490c82ef9c0031b5eec0",
+        "member": "data_Q1_2026/2026-02-19.csv",
+        "rows": 339165,
+        "zip_crc32": 4108064238
+      },
+      {
+        "compressed_sha256": "d630f7b202f637f11ad75e8092148d630baf20a0a2b70faf552aef2199435dea",
+        "member": "data_Q1_2026/2026-02-20.csv",
+        "rows": 338987,
+        "zip_crc32": 1936509473
+      },
+      {
+        "compressed_sha256": "11734460697907da5fb4a157b93d24a2d58ff47a98f47a761aaf79e91505bb47",
+        "member": "data_Q1_2026/2026-02-21.csv",
+        "rows": 339194,
+        "zip_crc32": 1538780623
+      },
+      {
+        "compressed_sha256": "576a3fad9a8378459c7e5f3827561462975e851d6a2eb173dd7f60fda292c6a9",
+        "member": "data_Q1_2026/2026-02-22.csv",
+        "rows": 339491,
+        "zip_crc32": 1574047363
+      },
+      {
+        "compressed_sha256": "99687753de10da047e8ae438d6c2dc955d20fabab7cbb1390707ca9bae0fa1f8",
+        "member": "data_Q1_2026/2026-02-23.csv",
+        "rows": 339606,
+        "zip_crc32": 2639976026
+      }
+    ],
+    "january": [
+      {
+        "compressed_sha256": "40e31e7882281c2dd49442c3649cdc550e5f9b822432df8a65fc2387c6386a03",
+        "member": "data_Q1_2025/2025-01-01.csv",
+        "rows": 304957,
+        "zip_crc32": 1111806108
+      },
+      {
+        "compressed_sha256": "5131222234593a7c45141cb2a343d66b3a342a2c28d27747aaa408e5b019f193",
+        "member": "data_Q1_2025/2025-01-02.csv",
+        "rows": 304842,
+        "zip_crc32": 947140887
+      },
+      {
+        "compressed_sha256": "fd6c789d8e13a170097b0781696833466619e249a8e54772d6f3e9fa3269926d",
+        "member": "data_Q1_2025/2025-01-03.csv",
+        "rows": 304848,
+        "zip_crc32": 1451311253
+      },
+      {
+        "compressed_sha256": "4564743bb2c48a092573bea10b37748befea99a7fb81ac0b49097d02dee82f07",
+        "member": "data_Q1_2025/2025-01-04.csv",
+        "rows": 304922,
+        "zip_crc32": 1065455887
+      },
+      {
+        "compressed_sha256": "c43f2f50dfa10ac121630e59a427fb01d6d83da0e808c541ec5263ad18358555",
+        "member": "data_Q1_2025/2025-01-05.csv",
+        "rows": 304897,
+        "zip_crc32": 2186004844
+      },
+      {
+        "compressed_sha256": "5945014b27beac46f1c5894f48fc6866957d7bc18fc0e931949bf633437fb056",
+        "member": "data_Q1_2025/2025-01-06.csv",
+        "rows": 305135,
+        "zip_crc32": 2965177679
+      },
+      {
+        "compressed_sha256": "8b5925cc964c42853bc6a9311c8d878b5056c0e6adb8f5702a3586d8e74fb651",
+        "member": "data_Q1_2025/2025-01-07.csv",
+        "rows": 305211,
+        "zip_crc32": 2731254039
+      },
+      {
+        "compressed_sha256": "5541ee14d36db82e255dd3138b30e875094647f6cc6504f91b6c4a0f66f40b9b",
+        "member": "data_Q1_2025/2025-01-08.csv",
+        "rows": 305243,
+        "zip_crc32": 3704835242
+      },
+      {
+        "compressed_sha256": "b20d7046402be4ce46cb8c41e13b37d8c394a729a5e25f593bc45f7aa73acb91",
+        "member": "data_Q1_2025/2025-01-09.csv",
+        "rows": 305248,
+        "zip_crc32": 1221214894
+      },
+      {
+        "compressed_sha256": "544345c9261f110dc3fcd042980097cd8e2c2daf71a78b1b6d2ddf50a489c4c2",
+        "member": "data_Q1_2025/2025-01-10.csv",
+        "rows": 305255,
+        "zip_crc32": 316447280
+      },
+      {
+        "compressed_sha256": "bc08953875adf46497ff2246b649021b8208d698eb48b10e1a27c0ec8235388b",
+        "member": "data_Q1_2025/2025-01-11.csv",
+        "rows": 305156,
+        "zip_crc32": 299699834
+      },
+      {
+        "compressed_sha256": "9f8567d330af9cae35648581750754d2bf49f345e98198d9db68f7db2a5d399e",
+        "member": "data_Q1_2025/2025-01-12.csv",
+        "rows": 305017,
+        "zip_crc32": 2645218354
+      },
+      {
+        "compressed_sha256": "c4a7676406660a430d8b040771ad72b629b8fa964a108f3cd8e7036e9af74cba",
+        "member": "data_Q1_2025/2025-01-13.csv",
+        "rows": 305072,
+        "zip_crc32": 1449724528
+      },
+      {
+        "compressed_sha256": "e5bbc59f8a15904da58594521c7aefeba83bfe2563be0425d924ee794a081db7",
+        "member": "data_Q1_2025/2025-01-14.csv",
+        "rows": 305230,
+        "zip_crc32": 2527860436
+      },
+      {
+        "compressed_sha256": "aef7ea2112ef6ac77a32d11d4016115f6a1e43c92f872ab79936e8e1e1ca89f0",
+        "member": "data_Q1_2025/2025-01-15.csv",
+        "rows": 305105,
+        "zip_crc32": 4156058208
+      },
+      {
+        "compressed_sha256": "8eec9eb449b29c062e274d240add5b939292924417c951bbb443ecd1da8c9e36",
+        "member": "data_Q1_2025/2025-01-16.csv",
+        "rows": 305074,
+        "zip_crc32": 1772744452
+      },
+      {
+        "compressed_sha256": "f4af5b15f6c9b1ce3e1ab31a9ba9991e6f9f5310252d178b664ad5d1b2041e46",
+        "member": "data_Q1_2025/2025-01-17.csv",
+        "rows": 305186,
+        "zip_crc32": 3577676911
+      },
+      {
+        "compressed_sha256": "cec3d03a4b7c906c8e51644eaed9e7464e28f7b31f452f44efb4f2e662197852",
+        "member": "data_Q1_2025/2025-01-18.csv",
+        "rows": 305141,
+        "zip_crc32": 4219779302
+      },
+      {
+        "compressed_sha256": "8f6966d7df3e05a3803763117ee8f5162d60e25c16f5b0973a98e07fac1f0001",
+        "member": "data_Q1_2025/2025-01-19.csv",
+        "rows": 305105,
+        "zip_crc32": 114627912
+      },
+      {
+        "compressed_sha256": "27f6fd960ede32d25ccf12a184186688c6a438f3d0fbc4e09f2f2218512588f6",
+        "member": "data_Q1_2025/2025-01-20.csv",
+        "rows": 305122,
+        "zip_crc32": 3275262922
+      }
+    ],
+    "november": [
+      {
+        "compressed_sha256": "b05bfc9b34a4f73c043373491a482812d6fb5e77d21244c8879efd26bafc208b",
+        "member": "data_Q4_2025/2025-11-17.csv",
+        "rows": 336249,
+        "zip_crc32": 2159878893
+      },
+      {
+        "compressed_sha256": "1a8eda468192e888fc8933e335d7f143d6e48d2a0c0302bc706d7684b3e05185",
+        "member": "data_Q4_2025/2025-11-18.csv",
+        "rows": 336220,
+        "zip_crc32": 187448392
+      },
+      {
+        "compressed_sha256": "ee8aa4259d1c1cc8b016dfc63d2c595145a91c18c660f31c798022f9e202a520",
+        "member": "data_Q4_2025/2025-11-19.csv",
+        "rows": 336859,
+        "zip_crc32": 3517222077
+      },
+      {
+        "compressed_sha256": "30d2807b5513cfdd2a59d29c3f384246fcc5dc3acc54d05cf139a3c1c692faa4",
+        "member": "data_Q4_2025/2025-11-20.csv",
+        "rows": 337399,
+        "zip_crc32": 3293214668
+      },
+      {
+        "compressed_sha256": "e3439492905fac6d032aaed803f85a1995937052207c9111f72fa16e4e1e9bec",
+        "member": "data_Q4_2025/2025-11-21.csv",
+        "rows": 337501,
+        "zip_crc32": 702293467
+      },
+      {
+        "compressed_sha256": "262c6e2b4338de79a726152c0a7b95896125cbb3ac13ba9d96f98045fdca2311",
+        "member": "data_Q4_2025/2025-11-22.csv",
+        "rows": 337534,
+        "zip_crc32": 441552206
+      },
+      {
+        "compressed_sha256": "9e525de545ab39d00b2d23a36cc07cb2ee6d7d9c272a2552310beacdc8f1ff24",
+        "member": "data_Q4_2025/2025-11-23.csv",
+        "rows": 337343,
+        "zip_crc32": 4252190100
+      },
+      {
+        "compressed_sha256": "4aba741945a7b3f6ff0e915bbc38f40410b75cfaec0710a6a9ebd333b02ee9df",
+        "member": "data_Q4_2025/2025-11-24.csv",
+        "rows": 337347,
+        "zip_crc32": 2269362753
+      },
+      {
+        "compressed_sha256": "f94cd3deb454cbb40c20e334ff37d951e82456fc18d19fd3b40a67ed97147d8c",
+        "member": "data_Q4_2025/2025-11-25.csv",
+        "rows": 337479,
+        "zip_crc32": 2944637920
+      },
+      {
+        "compressed_sha256": "d88f3d3712365752849ebecc6e84b4f909f96b495876d8fb52afeb717bea8947",
+        "member": "data_Q4_2025/2025-11-26.csv",
+        "rows": 337385,
+        "zip_crc32": 1813846670
+      },
+      {
+        "compressed_sha256": "88e3c9f7f17b240a6e0b1e226734f0432ba356545d210a81c6f45f22fb10d876",
+        "member": "data_Q4_2025/2025-11-27.csv",
+        "rows": 337324,
+        "zip_crc32": 3950283612
+      },
+      {
+        "compressed_sha256": "8fe6e159dc84bc6d207e1ddb69b98063674c6f06afd62b2e655c274067e55f50",
+        "member": "data_Q4_2025/2025-11-28.csv",
+        "rows": 337318,
+        "zip_crc32": 483184584
+      },
+      {
+        "compressed_sha256": "b79ec42e6cd75497c6e0d9796a2407c115d056debbc27c3a9ff00cb493e7abdd",
+        "member": "data_Q4_2025/2025-11-29.csv",
+        "rows": 336950,
+        "zip_crc32": 726754804
+      },
+      {
+        "compressed_sha256": "7157fac68fdf87cdf9ea08e41ba42b3210642ed3b460bec686ff3cf031054dcd",
+        "member": "data_Q4_2025/2025-11-30.csv",
+        "rows": 336986,
+        "zip_crc32": 3068382736
+      }
+    ]
+  },
+  "training_risk_sets": {
+    "december": [
+      {
+        "hazard_day": 1,
+        "observed_failures": 21,
+        "observed_periods": 4404333,
+        "selected_negative_periods": 109839
+      },
+      {
+        "hazard_day": 2,
+        "observed_failures": 19,
+        "observed_periods": 4063172,
+        "selected_negative_periods": 101621
+      },
+      {
+        "hazard_day": 3,
+        "observed_failures": 16,
+        "observed_periods": 3722409,
+        "selected_negative_periods": 93235
+      }
+    ],
+    "february": [
+      {
+        "hazard_day": 1,
+        "observed_failures": 137,
+        "observed_periods": 4401954,
+        "selected_negative_periods": 110240
+      },
+      {
+        "hazard_day": 2,
+        "observed_failures": 122,
+        "observed_periods": 4059470,
+        "selected_negative_periods": 101500
+      },
+      {
+        "hazard_day": 3,
+        "observed_failures": 111,
+        "observed_periods": 3717808,
+        "selected_negative_periods": 93009
+      }
+    ],
+    "january": [
+      {
+        "hazard_day": 1,
+        "observed_failures": 220,
+        "observed_periods": 5794381,
+        "selected_negative_periods": 144369
+      },
+      {
+        "hazard_day": 2,
+        "observed_failures": 198,
+        "observed_periods": 5487487,
+        "selected_negative_periods": 136888
+      },
+      {
+        "hazard_day": 3,
+        "observed_failures": 175,
+        "observed_periods": 5181019,
+        "selected_negative_periods": 129540
+      }
+    ],
+    "november": [
+      {
+        "hazard_day": 1,
+        "observed_failures": 99,
+        "observed_periods": 4380816,
+        "selected_negative_periods": 109677
+      },
+      {
+        "hazard_day": 2,
+        "observed_failures": 87,
+        "observed_periods": 4042128,
+        "selected_negative_periods": 100839
+      },
+      {
+        "hazard_day": 3,
+        "observed_failures": 80,
+        "observed_periods": 3703559,
+        "selected_negative_periods": 92512
+      }
+    ]
+  }
+}

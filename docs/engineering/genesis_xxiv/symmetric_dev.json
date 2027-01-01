@@ -1,0 +1,45 @@
+{
+  "counts": {
+    "cancellation": 12,
+    "common_only": 12,
+    "direct": 12,
+    "large_correlated_error": 12,
+    "overlapping": 12,
+    "tight_calibration": 12,
+    "unmodeled_bounded": 12,
+    "weak_proxy": 12
+  },
+  "full_development_record_sha256": "6de52d93d888bca54a4e27b17ca3bd02a885e73afc40391b0e7749e331aec2ce",
+  "planned_per_stratum": 12,
+  "scope_note": "Published aggregate and illustrative examples only; full generated development record preserved privately.",
+  "totals": {
+    "componentwise": {
+      "bounded": 284,
+      "correct": 203,
+      "excluded": 0,
+      "undetermined": 181,
+      "wrong": 0
+    },
+    "orthants": {
+      "bounded": 284,
+      "correct": 225,
+      "excluded": 0,
+      "undetermined": 159,
+      "wrong": 0
+    },
+    "symmetric": {
+      "bounded": 284,
+      "correct": 227,
+      "excluded": 0,
+      "undetermined": 157,
+      "wrong": 0
+    },
+    "uniform": {
+      "bounded": 284,
+      "correct": 188,
+      "excluded": 0,
+      "undetermined": 196,
+      "wrong": 0
+    }
+  }
+}

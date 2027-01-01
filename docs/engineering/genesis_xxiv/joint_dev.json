@@ -1,0 +1,31 @@
+{
+  "counts": {
+    "cancellation": 12,
+    "common_only": 12,
+    "direct": 12,
+    "large_correlated_error": 12,
+    "overlapping": 12,
+    "tight_calibration": 12,
+    "unmodeled_bounded": 12,
+    "weak_proxy": 12
+  },
+  "full_development_record_sha256": "09585a56688e0999cce2c430a92aa49bd5f88b11cd6debaff04e237abd896817",
+  "planned_per_stratum": 12,
+  "scope_note": "Published aggregate and illustrative examples only; full generated development record preserved privately.",
+  "totals": {
+    "joint": {
+      "bounded": 284,
+      "correct": 228,
+      "excluded": 0,
+      "undetermined": 156,
+      "wrong": 0
+    },
+    "orthants": {
+      "bounded": 284,
+      "correct": 225,
+      "excluded": 0,
+      "undetermined": 159,
+      "wrong": 0
+    }
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "counts": {
+    "aware_fold": 32,
+    "negative_zone": 4,
+    "old_errors": 24,
+    "old_large_fraction_accepted": 2,
+    "receipt_late": 32,
+    "receipt_match": 32,
+    "unaligned": 15,
+    "utc_same": 5
+  },
+  "independent_receipt_sha256": "98a43dd2d5a1e912776caf9bc584c15c3f77907709f8124ad963857b5f364d7e",
+  "scope": "Clock conversion/IANA fall-back exact arithmetic. Existing nonzero timezone offset prohibition preserved.",
+  "source": "a5e04224b22f7d8a3cfdfe413bc36ba67f7ed44d3914b2cc740f4e3858886ecc"
+}

@@ -1008,7 +1008,12 @@ def localize_scm(
     if partial_identification:
         if mode != "bma_student_t" or not suppress_confounded_roots:
             raise ValueError("partial identification requires gated Student-t inference")
-        if scm.d != d or set(scm.edges) != set(edges) or not np.array_equal(scm.med, np.median(fit, axis=0)):
+        if (
+            scm.d != d
+            or set(scm.edges) != set(edges)
+            or not np.array_equal(scm.med, np.median(fit, axis=0))
+            or (fitted is not None and scm.history_digest != _history_digest(fit))
+        ):
             raise ValueError("inconsistent fitted history or topology")
         # Legacy cache holds different statistics and cannot calibrate the new score.
         return _partial_identification(

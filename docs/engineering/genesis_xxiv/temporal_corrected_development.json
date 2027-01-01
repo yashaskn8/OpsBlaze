@@ -1,0 +1,59 @@
+{
+  "scope": "exposed prior 12 mixed-source controlled systems; timing only candidate G",
+  "n": 12,
+  "columns": [
+    "exact",
+    "tp",
+    "fp",
+    "fn",
+    "G_cpu_s_only"
+  ],
+  "scores": {
+    "A": [
+      0,
+      53,
+      33,
+      1,
+      0.0
+    ],
+    "E": [
+      2,
+      54,
+      18,
+      0,
+      0.0
+    ],
+    "mean_proxy_anchor": [
+      0,
+      54,
+      37,
+      0,
+      0.0
+    ],
+    "mean_proxy_dense": [
+      4,
+      54,
+      14,
+      0,
+      0.0
+    ],
+    "G": [
+      4,
+      54,
+      16,
+      0,
+      18.920865593000002
+    ]
+  },
+  "admissible_variance_profiles": 12,
+  "changed_targets": 14,
+  "source_sha256": "221c8e7fd793b751dbc53039e24e1a337494b1a74907c8a1b066af13d96d4ed2",
+  "input_sha256": "365bdb4748c3f3d289460a1f526169057b58da8a3c8b43aab0e505fde1077c78",
+  "prediction_sha256": {
+    "A": "29cc2d2e61addaefa752dd4ed6978d1d2767f7b6836bdcbcf8e1a963c22625f0",
+    "E": "6da2a188fb4fd963bb780c3d6767fa7358bb5f3711b050af172249557e184d1b",
+    "mean_proxy_anchor": "dde172eb26d365c296bbac3dd42049ceb757525fa73525ddf0af1304444f044c",
+    "mean_proxy_dense": "40dd1e42fd3cc04d105cafe94a5e6de3a9d919e9d5443d3af8ecf2d184989fc1",
+    "G": "26c6eea890f8f331bae5ffcf5cad437e65881ccd360962bfd7a2612908df016b"
+  }
+}
