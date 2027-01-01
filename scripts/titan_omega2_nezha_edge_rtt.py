@@ -72,7 +72,6 @@ from scripts.titan_omega_nezha_multimodal import (
     _score_trace_diff,
 )
 
-csv.field_size_limit(min(sys.maxsize, 10_000_000))
 _LOCAL = threading.local()
 _CLIS: list[httpx.Client] = []
 _CLI_LOCK = threading.Lock()
@@ -404,4 +403,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    csv.field_size_limit(min(sys.maxsize, 10_000_000))
     main()

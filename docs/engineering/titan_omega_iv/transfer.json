@@ -1,0 +1,51 @@
+{
+  "sources": {
+    "execution_path.py": "40e97604e6864efb284cc01473d9a02cf858da1ddeb83fcbb5646373af3701de",
+    "omega4_nezha.py": "8144dd659231d1726756180db1f81c55d76ab4eda7b06bbfb8882b78669aa995",
+    "omega4_score.py": "8b37ec044db92c3ac6fb06e74e17a0097c1e88264933c74462b63733eaf2d30e",
+    "omega4_workload.py": "5b7ea6f62f56e864fbd3d5a4f8269fc4b2a8a91c49c3d14e7b32d9fec5f03d86",
+    "omega3_nezha.py": "7021259a8140cb914d9227747c61cbc4eedd29fd294dfe0fcd7cdad182eaae12",
+    "protocol.md": "30dfb6fab8b366266ee175f51ea3dfda6e32abffc6eca1abd256253979aa7514"
+  },
+  "lab": "c7be429462c2f92db8d2eda6f25331220bdad6176b66886cfa3e70b9747e43d3",
+  "python": "3.12.10",
+  "by_group": {
+    "truncation": {
+      "n": 16,
+      "service_decisions": 16,
+      "service_hits": 16.0,
+      "operation_decisions": 16,
+      "operation_hits": 16.0,
+      "path_decisions": 16,
+      "path_hits": 16.0
+    },
+    "syntax": {
+      "n": 48,
+      "service_decisions": 32,
+      "service_hits": 24.0,
+      "operation_decisions": 32,
+      "operation_hits": 24.0,
+      "path_decisions": 14,
+      "path_hits": 14.0
+    },
+    "stable": {
+      "n": 32,
+      "service_decisions": 0,
+      "service_hits": 0.0,
+      "operation_decisions": 0,
+      "operation_hits": 0.0,
+      "path_decisions": 0,
+      "path_hits": 0.0
+    },
+    "selective_loss": {
+      "n": 32,
+      "service_decisions": 32,
+      "service_hits": 0.0,
+      "operation_decisions": 32,
+      "operation_hits": 0.0,
+      "path_decisions": 32,
+      "path_hits": 0.0
+    }
+  },
+  "manifest": "e9a82ffa0507a8009e6ffb04593eecdc519a3495ef10d82647abea53d8d68077"
+}

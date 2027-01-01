@@ -48,7 +48,6 @@ from scripts.titan_hardening_nezha_eval import (
     _tie_aware_score,
 )
 
-csv.field_size_limit(min(sys.maxsize, 10_000_000))
 RAW_BASE = "https://raw.githubusercontent.com/IntelligentDDS/Nezha/main/rca_data/"
 _LOG_ERR_RE = re.compile(r"\b(?:error|exception|fail(?:ed|ure)?|timeout|timed out|refused|nullpointer|traceback|panic|5\d\d|fatal|severe|warn(?:ing)?)\b", re.I)
 _TMPL_NORM_RE = re.compile(r"[0-9a-f]{16,}|\b\d+(?:\.\d+)?\b", re.I)
@@ -407,4 +406,5 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    csv.field_size_limit(min(sys.maxsize, 10_000_000))
     main()

@@ -62,6 +62,11 @@ def _origin(ref, inc):
     return sorted(((s, v) for s, v in scores.items() if v > 0), key=lambda x: (-x[1], x[0]))
 
 
+def _latency_hypothesis(edge):
+    jumps = edge["edge_hypotheses"]
+    return bool(jumps and jumps[0]["rtt_delta_ms"] >= 50)
+
+
 def predict(ref, inc, edge, legacy):
     local = _origin(ref, inc)
     # A large shift on a matched edge is a latency hypothesis. Preserve a
@@ -69,9 +74,7 @@ def predict(ref, inc, edge, legacy):
     residual = _rank_top(edge["edge_rtt"])
     self_rank = legacy["trace_self_only"]
     old = legacy["adaptive_unsupervised"]
-    jumps = edge["edge_hypotheses"]
-    slow = jumps and jumps[0]["rtt_delta_ms"] >= 50
-    if slow and residual:
+    if _latency_hypothesis(edge) and residual:
         if self_rank and old and self_rank[0][0] == old[0][0]:
             return old, local, residual
         return residual, local, residual
@@ -136,7 +139,7 @@ def _corrected(name):
     return json.loads(file.read_text(encoding="utf-8"))["summary"]
 
 
-def main():
+def replay_cases():
     logs = json.loads((CACHE / "nezha_multimodal_summaries.json").read_text(encoding="utf-8"))["logs"]
     edges = json.loads((CACHE / "nezha_edge_rtt_summaries.json").read_text())
     results, manifests = [], []
@@ -185,7 +188,7 @@ def main():
                 )
                 rerank, _, fresh_edges = predict(ref, inc, corrected, case)
                 # Post-hoc ablation. The legacy fusion already contains self-time.
-                no_veto, _, _ = predict(ref, inc, corrected, {**case, "trace_self_only": []})
+                no_veto, _, selected_edges = predict(ref, inc, corrected, {**case, "trace_self_only": []})
                 candidate, local, residual = predict(
                     ref, inc, delta, {key: case[key] for key in ("trace_self_only", "adaptive_unsupervised")}
                 )
@@ -211,9 +214,15 @@ def main():
                         "corrected_candidate": rerank,
                         "corrected_edge": fresh_edges,
                         "posthoc_no_self_veto": no_veto,
+                        "latency_selected": bool(selected_edges) and _latency_hypothesis(corrected),
                     }
                 )
     assert len(results) == 101
+    return results, manifests, audit
+
+
+def main():
+    results, manifests, audit = replay_cases()
     summary = {}
     for sys in ("all", "online_boutique", "trainticket"):
         subset = [c for c in results if sys == "all" or c["system"] == sys]

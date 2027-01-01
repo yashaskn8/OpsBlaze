@@ -1,0 +1,172 @@
+{
+  "sources": {
+    "execution_path.py": "40e97604e6864efb284cc01473d9a02cf858da1ddeb83fcbb5646373af3701de",
+    "omega4_nezha.py": "14be46a92311fa596343c72d66ef3ee4787f995509e2a68a725cb380725689da",
+    "omega4_score.py": "8b37ec044db92c3ac6fb06e74e17a0097c1e88264933c74462b63733eaf2d30e",
+    "omega4_workload.py": "5b7ea6f62f56e864fbd3d5a4f8269fc4b2a8a91c49c3d14e7b32d9fec5f03d86",
+    "omega3_nezha.py": "eefbb59994066d50af1acbdf7c588a2ef4243098b1fe493c10fe6c894f6e8427",
+    "protocol.md": "30dfb6fab8b366266ee175f51ea3dfda6e32abffc6eca1abd256253979aa7514"
+  },
+  "seed": 26585566302982605,
+  "by_group": {
+    "constraint": {
+      "n": 64,
+      "exceptions": 3122,
+      "error": {
+        "hits": 12.0,
+        "referred": 64
+      },
+      "service": {
+        "hits": 51.0,
+        "referred": 64
+      },
+      "operation": {
+        "hits": 41.0,
+        "referred": 64
+      },
+      "path": {
+        "hits": 64.0,
+        "referred": 64
+      }
+    },
+    "missing_table": {
+      "n": 64,
+      "exceptions": 3085,
+      "error": {
+        "hits": 10.0,
+        "referred": 64
+      },
+      "service": {
+        "hits": 52.0,
+        "referred": 64
+      },
+      "operation": {
+        "hits": 54.0,
+        "referred": 64
+      },
+      "path": {
+        "hits": 64.0,
+        "referred": 64
+      }
+    },
+    "mixed_routes": {
+      "n": 64,
+      "exceptions": 3201,
+      "error": {
+        "hits": 9.0,
+        "referred": 64
+      },
+      "service": {
+        "hits": 35.0,
+        "referred": 64
+      },
+      "operation": {
+        "hits": 33.0,
+        "referred": 64
+      },
+      "path": {
+        "hits": 62.0,
+        "referred": 63
+      }
+    },
+    "lossy": {
+      "n": 64,
+      "exceptions": 3272,
+      "error": {
+        "hits": 7.0,
+        "referred": 64
+      },
+      "service": {
+        "hits": 42.0,
+        "referred": 64
+      },
+      "operation": {
+        "hits": 34.0,
+        "referred": 64
+      },
+      "path": {
+        "hits": 64.0,
+        "referred": 64
+      }
+    },
+    "traffic": {
+      "n": 64,
+      "exceptions": 0,
+      "error": {
+        "hits": 0.0,
+        "referred": 47
+      },
+      "service": {
+        "hits": 0.0,
+        "referred": 64
+      },
+      "operation": {
+        "hits": 0.0,
+        "referred": 64
+      },
+      "path": {
+        "hits": 0.0,
+        "referred": 0
+      }
+    },
+    "collector": {
+      "n": 64,
+      "exceptions": 0,
+      "error": {
+        "hits": 0.0,
+        "referred": 44
+      },
+      "service": {
+        "hits": 0.0,
+        "referred": 64
+      },
+      "operation": {
+        "hits": 0.0,
+        "referred": 64
+      },
+      "path": {
+        "hits": 0.0,
+        "referred": 0
+      }
+    }
+  },
+  "faults": {
+    "n": 256,
+    "exceptions": 12680,
+    "error": {
+      "hits": 38.0,
+      "referred": 256
+    },
+    "service": {
+      "hits": 180.0,
+      "referred": 256
+    },
+    "operation": {
+      "hits": 162.0,
+      "referred": 256
+    },
+    "path": {
+      "hits": 254.0,
+      "referred": 255
+    }
+  },
+  "paired_95": {
+    "error": [
+      0.796875,
+      0.88671875
+    ],
+    "service": [
+      0.23828125,
+      0.34375
+    ],
+    "operation": [
+      0.30078125,
+      0.41796875
+    ]
+  },
+  "median_ms": 4.26595,
+  "p95_ms": 6.9044,
+  "observations": "160d58e5c3b9b579a63470d256c7441ff00e562771ead19e034a81beed51117b",
+  "predictions": "77d4012ca4159b527ba80203ab25535d3a6793a8676348a606d344f0698caf0f",
+  "grades": "9d7cd23c98e9fe6df9c493d5ce8e6d9c2efaea42d73aa7654410188bc04ececc"
+}

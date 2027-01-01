@@ -1,0 +1,9 @@
+# Request path loss experiment
+
+Base 34559c2cf67b078ec7245acb39e0f33d2edd1238. Solo procedural separation only. Frozen workload SHA-256 (LF) 5b7ea6f62f56e864fbd3d5a4f8269fc4b2a8a91c49c3d14e7b32d9fec5f03d86.
+
+Use all 64 seeds per stratum in declaration order, starting at 26585566302982605 and adding 64 times the zero-based stratum index plus replicate index. Run once after freezing the candidate. No retuning. Include all 256 triggered windows and 128 controls. These are new **local** executions with generated traffic and actual SQLite errors. They test one mechanism under a known onset, not field generalization. Treat sites as opaque tokens and never pass target, stratum, seed or counts of injections into inference.
+
+Compare top service by positive error-rate change (Omega III binomial deviance), largest log-site loss per service request, largest conditional site loss per operation, and the new guarded conditional ranking with propagation analysis. Each sees the same observations. Include ties with fractional credit in simple rankings. Require a unique winner for a new referral. Count abstentions as misses. Report decisions on both traffic and collector controls. Require at least ten percentage points gain over the strongest simple ranking overall, a positive paired 95% interval (stratified bootstrap) and at most 5% false referrals on each control group for local advancement. Report all strata regardless.
+
+Separately replay all 101 exposed Nezha events against the old adaptive, corrected and no-veto rankings. Never condition inference on fault class or service identity. Require at least 7/13 TrainTicket exceptions, 8/11 returns, 80% overall, all 30 network delays and no more than one Online Boutique loss versus the prior 51/56. This is a diagnostic. No default promotion without independent external qualification.
