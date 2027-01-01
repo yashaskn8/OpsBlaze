@@ -1,0 +1,225 @@
+{
+  "counts": {
+    "cancellation": 80,
+    "common_only": 80,
+    "direct": 80,
+    "large_correlated_error": 80,
+    "overlapping": 80,
+    "tight_calibration": 80,
+    "unmodeled_bounded": 80,
+    "weak_proxy": 80
+  },
+  "full_development_record_scope": "Full generated development rows privately preserved; public artifact contains aggregate counts only.",
+  "full_development_record_sha256": "61806cd24d9ff69d3c930d6eca7288119302795c089c343ac108cc6dea55a0c4",
+  "scope": "developer authored exact moment model, not actual operational calibration",
+  "summary": {
+    "cancellation": {
+      "componentwise_exact_checked": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 29,
+        "undetermined": 51,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "infinity_bound": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 23,
+        "undetermined": 57,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "nominal": {
+        "bounded": 80,
+        "contains": 0,
+        "correct": 79,
+        "undetermined": 0,
+        "wrong": 1,
+        "wrong_excluded": 80
+      }
+    },
+    "common_only": {
+      "componentwise_exact_checked": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 1,
+        "undetermined": 79,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "infinity_bound": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 0,
+        "undetermined": 80,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "nominal": {
+        "bounded": 80,
+        "contains": 0,
+        "correct": 80,
+        "undetermined": 0,
+        "wrong": 0,
+        "wrong_excluded": 80
+      }
+    },
+    "direct": {
+      "componentwise_exact_checked": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 76,
+        "undetermined": 4,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "infinity_bound": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 72,
+        "undetermined": 8,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "nominal": {
+        "bounded": 80,
+        "contains": 0,
+        "correct": 80,
+        "undetermined": 0,
+        "wrong": 0,
+        "wrong_excluded": 80
+      }
+    },
+    "large_correlated_error": {
+      "componentwise_exact_checked": {
+        "bounded": 0,
+        "contains": 80,
+        "correct": 0,
+        "undetermined": 80,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "infinity_bound": {
+        "bounded": 0,
+        "contains": 80,
+        "correct": 0,
+        "undetermined": 80,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "nominal": {
+        "bounded": 80,
+        "contains": 0,
+        "correct": 67,
+        "undetermined": 0,
+        "wrong": 13,
+        "wrong_excluded": 80
+      }
+    },
+    "overlapping": {
+      "componentwise_exact_checked": {
+        "bounded": 79,
+        "contains": 80,
+        "correct": 47,
+        "undetermined": 33,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "infinity_bound": {
+        "bounded": 77,
+        "contains": 80,
+        "correct": 17,
+        "undetermined": 63,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "nominal": {
+        "bounded": 80,
+        "contains": 0,
+        "correct": 80,
+        "undetermined": 0,
+        "wrong": 0,
+        "wrong_excluded": 80
+      }
+    },
+    "tight_calibration": {
+      "componentwise_exact_checked": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 80,
+        "undetermined": 0,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "infinity_bound": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 80,
+        "undetermined": 0,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "nominal": {
+        "bounded": 80,
+        "contains": 0,
+        "correct": 80,
+        "undetermined": 0,
+        "wrong": 0,
+        "wrong_excluded": 80
+      }
+    },
+    "unmodeled_bounded": {
+      "componentwise_exact_checked": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 13,
+        "undetermined": 67,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "infinity_bound": {
+        "bounded": 80,
+        "contains": 80,
+        "correct": 7,
+        "undetermined": 73,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "nominal": {
+        "bounded": 80,
+        "contains": 0,
+        "correct": 77,
+        "undetermined": 0,
+        "wrong": 3,
+        "wrong_excluded": 80
+      }
+    },
+    "weak_proxy": {
+      "componentwise_exact_checked": {
+        "bounded": 0,
+        "contains": 80,
+        "correct": 0,
+        "undetermined": 80,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "infinity_bound": {
+        "bounded": 0,
+        "contains": 80,
+        "correct": 0,
+        "undetermined": 80,
+        "wrong": 0,
+        "wrong_excluded": 0
+      },
+      "nominal": {
+        "bounded": 80,
+        "contains": 0,
+        "correct": 78,
+        "undetermined": 0,
+        "wrong": 2,
+        "wrong_excluded": 80
+      }
+    }
+  }
+}

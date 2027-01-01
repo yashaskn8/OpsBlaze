@@ -1,0 +1,55 @@
+{
+  "scope": "disclosed authored synthetic stress, not independent qualification",
+  "n": 16,
+  "columns": [
+    "exact",
+    "tp",
+    "fp",
+    "fn"
+  ],
+  "totals": {
+    "A_observation_only": [
+      5,
+      77,
+      28,
+      3
+    ],
+    "C_measured_raw_only": [
+      0,
+      45,
+      9,
+      35
+    ],
+    "native_same_info": [
+      3,
+      79,
+      22,
+      1
+    ],
+    "A_same_info": [
+      3,
+      79,
+      22,
+      1
+    ],
+    "E": [
+      11,
+      80,
+      8,
+      0
+    ]
+  },
+  "admitted": 16,
+  "derived_count": 3249,
+  "wrong_raw_values_gt_1e-8": 0,
+  "max_raw_error": 2.1094237467877974e-15,
+  "input_sha256": "746fc65199813f2f4af0a0a7cf887f18767888f3789420f793734b1706c4fd93",
+  "prediction_sha256": {
+    "A_observation_only": "22ee4656a62d0eafb227d045dcbce4a6338beed19840112ae18f67b922462392",
+    "C_measured_raw_only": "c8aee97e1f6a7f456365423f5472767da4fb15e15fab727d511879c1302b8f77",
+    "native_same_info": "8368d09ab3e3fec2a57bf30149b35a4dd017ffe35602755c4c957fa6507235bd",
+    "A_same_info": "8368d09ab3e3fec2a57bf30149b35a4dd017ffe35602755c4c957fa6507235bd",
+    "E": "3ac8e81ae8adaa3aefbb21fd9cc3902fd220de838d24566db059faa53a1f0085"
+  },
+  "source_sha256": "4a2623c75687ad2ad1174de70ff8745d07bc91448ce6205209dfe627fd52456f"
+}

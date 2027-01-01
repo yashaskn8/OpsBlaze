@@ -1,0 +1,454 @@
+{
+  "hierarchy": {
+    "methods": {
+      "A": {
+        "exact": 64,
+        "fn": 0,
+        "fp": 37,
+        "tp": 480
+      },
+      "C": {
+        "exact": 82,
+        "fn": 0,
+        "fp": 14,
+        "tp": 480
+      },
+      "E": {
+        "exact": 82,
+        "fn": 0,
+        "fp": 14,
+        "tp": 480
+      },
+      "same_information_inverse_A": {
+        "exact": 82,
+        "fn": 0,
+        "fp": 14,
+        "tp": 480
+      }
+    },
+    "panels": 96,
+    "raw_oracle": {
+      "independent_raw_cells_recovered": 3864,
+      "max_abs_error": 8.881784197001252e-16,
+      "scope": "Noiseless exact independently declared transfer formula, matching clock endpoints; not a causal edge."
+    },
+    "sha256": "4a2623c75687ad2ad1174de70ff8745d07bc91448ce6205209dfe627fd52456f"
+  },
+  "hotel": {
+    "authentic_healthy": {
+      "B": {
+        "N": 10,
+        "abstain": 0,
+        "exact": 8,
+        "healthy_false": 2,
+        "nonempty": 2,
+        "top1": 0
+      },
+      "C": {
+        "N": 10,
+        "abstain": 0,
+        "exact": 0,
+        "healthy_false": 10,
+        "nonempty": 10,
+        "top1": 0
+      }
+    },
+    "authentic_pair": {
+      "B": {
+        "N": 30,
+        "abstain": 0,
+        "exact": 15,
+        "healthy_false": 0,
+        "nonempty": 28,
+        "top1": 27
+      },
+      "C": {
+        "N": 30,
+        "abstain": 5,
+        "exact": 8,
+        "healthy_false": 0,
+        "nonempty": 25,
+        "top1": 22
+      }
+    },
+    "authentic_stress": {
+      "B": {
+        "N": 100,
+        "abstain": 0,
+        "exact": 52,
+        "healthy_false": 0,
+        "nonempty": 75,
+        "top1": 77
+      },
+      "C": {
+        "N": 100,
+        "abstain": 5,
+        "exact": 55,
+        "healthy_false": 0,
+        "nonempty": 95,
+        "top1": 72
+      }
+    },
+    "scope": "Synthetic controls and already-exposed archived real cohort; no new architecture.",
+    "source": "65dec890b8c01e99063600118f2cedb61d1e75aa6e577f01098c04b604b88b6c",
+    "syn_families": {
+      "0": {
+        "B": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 9,
+          "healthy_false": 3,
+          "nonempty": 3,
+          "top1": 0
+        },
+        "C": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 0,
+          "healthy_false": 12,
+          "nonempty": 12,
+          "top1": 0
+        },
+        "old": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 10,
+          "healthy_false": 2,
+          "nonempty": 2,
+          "top1": 0
+        }
+      },
+      "1": {
+        "B": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 1,
+          "top1": 3
+        },
+        "C": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 3,
+          "healthy_false": 0,
+          "nonempty": 12,
+          "top1": 3
+        },
+        "old": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 1,
+          "healthy_false": 0,
+          "nonempty": 3,
+          "top1": 9
+        }
+      },
+      "2": {
+        "B": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 2,
+          "top1": 8
+        },
+        "C": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 12,
+          "top1": 8
+        },
+        "old": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 7,
+          "healthy_false": 0,
+          "nonempty": 8,
+          "top1": 12
+        }
+      },
+      "3": {
+        "B": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 4,
+          "top1": 7
+        },
+        "C": {
+          "N": 12,
+          "abstain": 12,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 0,
+          "top1": 0
+        },
+        "old": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 2,
+          "healthy_false": 0,
+          "nonempty": 3,
+          "top1": 12
+        }
+      },
+      "4": {
+        "B": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 1,
+          "healthy_false": 0,
+          "nonempty": 2,
+          "top1": 2
+        },
+        "C": {
+          "N": 12,
+          "abstain": 12,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 0,
+          "top1": 0
+        },
+        "old": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 8,
+          "healthy_false": 0,
+          "nonempty": 9,
+          "top1": 12
+        }
+      },
+      "5": {
+        "B": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 3,
+          "top1": 7
+        },
+        "C": {
+          "N": 12,
+          "abstain": 12,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 0,
+          "top1": 0
+        },
+        "old": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 0,
+          "top1": 8
+        }
+      },
+      "6": {
+        "B": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 12,
+          "healthy_false": 0,
+          "nonempty": 0,
+          "top1": 0
+        },
+        "C": {
+          "N": 12,
+          "abstain": 12,
+          "exact": 0,
+          "healthy_false": 0,
+          "nonempty": 0,
+          "top1": 0
+        },
+        "old": {
+          "N": 12,
+          "abstain": 0,
+          "exact": 12,
+          "healthy_false": 0,
+          "nonempty": 0,
+          "top1": 0
+        }
+      }
+    },
+    "synthetic_all": {
+      "B": {
+        "N": 84,
+        "abstain": 0,
+        "exact": 22,
+        "healthy_false": 3,
+        "nonempty": 15,
+        "top1": 27
+      },
+      "C": {
+        "N": 84,
+        "abstain": 48,
+        "exact": 3,
+        "healthy_false": 12,
+        "nonempty": 36,
+        "top1": 11
+      },
+      "old": {
+        "N": 84,
+        "abstain": 0,
+        "exact": 40,
+        "healthy_false": 2,
+        "nonempty": 25,
+        "top1": 53
+      }
+    },
+    "synthetic_eligible": {
+      "B": {
+        "N": 72,
+        "abstain": 0,
+        "exact": 22,
+        "healthy_false": 3,
+        "nonempty": 12,
+        "top1": 20
+      },
+      "C": {
+        "N": 72,
+        "abstain": 36,
+        "exact": 3,
+        "healthy_false": 12,
+        "nonempty": 36,
+        "top1": 11
+      },
+      "old": {
+        "N": 72,
+        "abstain": 0,
+        "exact": 40,
+        "healthy_false": 2,
+        "nonempty": 25,
+        "top1": 45
+      }
+    }
+  },
+  "local_qualification": {
+    "production_defaults_changed": false,
+    "pytest_passed": 238,
+    "ruff_selected": "passed",
+    "subtests_passed": 9
+  },
+  "moment": {
+    "N": 475,
+    "bounded": 380,
+    "core_sha256": "b520ae7a9e1674a7e2372559e9d77838973b9cf56f34439b7d33deb9a14edf46",
+    "corner_samples": 10240,
+    "corner_violations": 0,
+    "decisive": 139,
+    "panels": 80,
+    "scalar_baseline": {
+      "N": 475,
+      "uniform_decisive": 126,
+      "uniform_excluded": 0,
+      "uniform_wrong": 0
+    },
+    "scope_guards": 320,
+    "scope_sha256": "e8fda46e67e30d5cb41fe98e59198b1bea22ab1c6c2220d8bd7a2245eda56335",
+    "wrong_point": 53,
+    "wrong_status": 0,
+    "wrongenc": 0
+  },
+  "quorum": {
+    "aggregate": {
+      "clean0": {
+        "N": 24,
+        "cert": 0,
+        "complete": 24,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 0,
+        "wrong_forced": 0
+      },
+      "clean1": {
+        "N": 24,
+        "cert": 0,
+        "complete": 24,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 0,
+        "wrong_forced": 0
+      },
+      "collusion0": {
+        "N": 24,
+        "cert": 0,
+        "complete": 0,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 24,
+        "wrong_forced": 0
+      },
+      "collusion1": {
+        "N": 24,
+        "cert": 0,
+        "complete": 24,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 0,
+        "wrong_forced": 24
+      },
+      "minority0": {
+        "N": 24,
+        "cert": 0,
+        "complete": 0,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 24,
+        "wrong_forced": 0
+      },
+      "minority1": {
+        "N": 24,
+        "cert": 0,
+        "complete": 24,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 0,
+        "wrong_forced": 0
+      },
+      "partial0": {
+        "N": 24,
+        "cert": 0,
+        "complete": 24,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 0,
+        "wrong_forced": 0
+      },
+      "partial1": {
+        "N": 24,
+        "cert": 0,
+        "complete": 24,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 0,
+        "wrong_forced": 0
+      },
+      "unknown0": {
+        "N": 24,
+        "cert": 0,
+        "complete": 24,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 0,
+        "wrong_forced": 0
+      },
+      "unknown1": {
+        "N": 24,
+        "cert": 0,
+        "complete": 0,
+        "excluded_true": 0,
+        "partial": 0,
+        "withheld": 24,
+        "wrong_forced": 0
+      }
+    },
+    "policy_tamper_rejections": 24,
+    "scope": "Conditional quorum exact bounds at most one globally corrupt test observer, four malicious violates scope. f=0 minority also outside scope. Keys generated per test; signatures not physical truth.",
+    "source": "797057096b628c64deebdfa25726f442eefdcdc6c3802270b4a0ffa4c9f92a23"
+  }
+}

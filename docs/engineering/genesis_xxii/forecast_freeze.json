@@ -1,0 +1,18 @@
+{
+  "alarm_state": "never reset at boundary",
+  "evaluation": "2026-06-10..23",
+  "expected_refit_hgb_sha256": "b8c81667bec39e5052dbaeeaf60ebd38bfc131c80574629cba358fae78eb0a22",
+  "fit": "2025-01-01..20",
+  "horizon_days": 3,
+  "pre_roll": "2026-06-07..09",
+  "primary": "hybrid_continuous minus hybrid_cold",
+  "quota_per_1000_issue_origins": 0.5,
+  "secondary": "risk_continuous minus risk_cold",
+  "source_sha256": {
+    "genesis18_backblaze_fit.py": "1b438de28b1a7dac5ed3f5ef6ef19e16e2840ed73adf8234d71296a09903bd74",
+    "genesis19_backblaze_trial.py": "6d555e120405e921263ca23261b82c9e912cbc7bf757b14fa4c48245eb77cee3",
+    "genesis20_forecast.py": "d5c760e87c66b357cc5cf93ce20ca29f1ca6de39a0833b5bde8a244867bcc030",
+    "genesis20_warning_queue.py": "6215cde21d54d09d9ccc2a88853d29396260df580dd4689c72e6ad3a1d810ca8",
+    "genesis22_forecast_continuous.py": "e68b467f51d6e0339d0b3d2d776bbf7622c97ee33c2494aef0d0ecff14d612fa"
+  }
+}

@@ -1,0 +1,247 @@
+{
+  "all_panel_events": 200,
+  "changed_scores_by_day": [
+    0,
+    0,
+    0,
+    354181,
+    354078,
+    353590,
+    349008,
+    336102,
+    352399,
+    352091,
+    353400,
+    353438,
+    352828,
+    353439,
+    0,
+    0,
+    0
+  ],
+  "fixed_slots_per_day": [
+    177,
+    177,
+    177,
+    177,
+    177,
+    177,
+    177,
+    177,
+    177,
+    177,
+    177,
+    177,
+    177,
+    177,
+    0,
+    0,
+    0
+  ],
+  "freeze_sha256": "d29971b3b1af93175dae75024af4d27a3758ab352d5812e86e2794861d067139",
+  "methods": {
+    "hybrid_cold": {
+      "duplicate_target_notifications": 0,
+      "issued": 2478,
+      "known_false": 2295,
+      "lead_days": [
+        6,
+        15,
+        20
+      ],
+      "preboundary_issues": 531,
+      "prior_window_positive_notifications": 2,
+      "target_first_failures": 169,
+      "target_hits": 41,
+      "target_hits_from_preboundary_issue": 18,
+      "target_precision_lower": 0.016545601291364002,
+      "unconditional_recall": 0.24260355029585798,
+      "unresolved": 140
+    },
+    "hybrid_continuous": {
+      "duplicate_target_notifications": 0,
+      "issued": 2478,
+      "known_false": 2295,
+      "lead_days": [
+        8,
+        14,
+        15
+      ],
+      "preboundary_issues": 531,
+      "prior_window_positive_notifications": 2,
+      "target_first_failures": 169,
+      "target_hits": 37,
+      "target_hits_from_preboundary_issue": 18,
+      "target_precision_lower": 0.01493139628732849,
+      "unconditional_recall": 0.21893491124260356,
+      "unresolved": 144
+    },
+    "risk_cold": {
+      "duplicate_target_notifications": 0,
+      "issued": 2478,
+      "known_false": 2291,
+      "lead_days": [
+        11,
+        14,
+        19
+      ],
+      "preboundary_issues": 531,
+      "prior_window_positive_notifications": 2,
+      "target_first_failures": 169,
+      "target_hits": 44,
+      "target_hits_from_preboundary_issue": 20,
+      "target_precision_lower": 0.01775625504439064,
+      "unconditional_recall": 0.2603550295857988,
+      "unresolved": 141
+    },
+    "risk_continuous": {
+      "duplicate_target_notifications": 0,
+      "issued": 2478,
+      "known_false": 2284,
+      "lead_days": [
+        11,
+        14,
+        19
+      ],
+      "preboundary_issues": 531,
+      "prior_window_positive_notifications": 2,
+      "target_first_failures": 169,
+      "target_hits": 44,
+      "target_hits_from_preboundary_issue": 20,
+      "target_precision_lower": 0.01775625504439064,
+      "unconditional_recall": 0.2603550295857988,
+      "unresolved": 148
+    }
+  },
+  "model_identity_verified": "b8c81667bec39e5052dbaeeaf60ebd38bfc131c80574629cba358fae78eb0a22",
+  "origin_labels": [
+    13383,
+    4952788,
+    416
+  ],
+  "paired": {
+    "hybrid": {
+      "gained": 2,
+      "lost": 6,
+      "paired95": [
+        -0.05917159763313609,
+        0.005917159763313609
+      ]
+    },
+    "risk": {
+      "gained": 2,
+      "lost": 2,
+      "paired95": [
+        -0.023668639053254437,
+        0.023668639053254437
+      ]
+    }
+  },
+  "rows": 6031995,
+  "source_members": [
+    {
+      "compressed_sha256": "2d115e93927b52654a72357c2e0b3d0530ae9f6f452bbcf243188cdf169c127e",
+      "member": "data_Q2_2026/2026-06-07.csv",
+      "rows": 354133,
+      "zip_crc32": 1181886385
+    },
+    {
+      "compressed_sha256": "c47af40b534cf2610ac3925668f24afc0710399421905151882606e51df93399",
+      "member": "data_Q2_2026/2026-06-08.csv",
+      "rows": 354291,
+      "zip_crc32": 278012152
+    },
+    {
+      "compressed_sha256": "7c69d7ca9187427a4503bb0ab33d734233df08c85759f722d67b2697b04a6449",
+      "member": "data_Q2_2026/2026-06-09.csv",
+      "rows": 354213,
+      "zip_crc32": 1580603685
+    },
+    {
+      "compressed_sha256": "629802448be6dadbefa1cd38fa98b6a24c76f0d3c9ac6f85e40ca919c41825b1",
+      "member": "data_Q2_2026/2026-06-10.csv",
+      "rows": 354306,
+      "zip_crc32": 1641889944
+    },
+    {
+      "compressed_sha256": "c83b9c90aa109496b3b1a1db50f509f25b6fc2ceb52b5ae9289a119132de20ed",
+      "member": "data_Q2_2026/2026-06-11.csv",
+      "rows": 354502,
+      "zip_crc32": 446631390
+    },
+    {
+      "compressed_sha256": "971135d08a373c0a0defeceec033f4ee72cd758bed282534d7f54cec107631c3",
+      "member": "data_Q2_2026/2026-06-12.csv",
+      "rows": 354978,
+      "zip_crc32": 2088846448
+    },
+    {
+      "compressed_sha256": "f5510c1371bb36f67f8b6aab10508eb18500c2be8167021a38832d06a38c2123",
+      "member": "data_Q2_2026/2026-06-13.csv",
+      "rows": 355084,
+      "zip_crc32": 3454291130
+    },
+    {
+      "compressed_sha256": "58b69d892a164c6e4615d541317dc3c769feca692782f6edc8cf845433f6e57c",
+      "member": "data_Q2_2026/2026-06-14.csv",
+      "rows": 354817,
+      "zip_crc32": 3926220477
+    },
+    {
+      "compressed_sha256": "7da78fe0cdc479ab282b35693a8ee4ebbaf1b5789d3aa8a24bee8db05d94ca71",
+      "member": "data_Q2_2026/2026-06-15.csv",
+      "rows": 354922,
+      "zip_crc32": 981062288
+    },
+    {
+      "compressed_sha256": "ba5bcf3598fab36ebb43835b37f3d016060b12423eb1126a5533605f41b95b18",
+      "member": "data_Q2_2026/2026-06-16.csv",
+      "rows": 354895,
+      "zip_crc32": 2564687155
+    },
+    {
+      "compressed_sha256": "bdd84418c3af2616fc8ad87624b4768067912ab122565c58415ec53f1dbcfe95",
+      "member": "data_Q2_2026/2026-06-17.csv",
+      "rows": 355045,
+      "zip_crc32": 284219104
+    },
+    {
+      "compressed_sha256": "4bbb8690fc8470ec28c41ad0b21916d63db5415253aa19b276cc659f677f31b7",
+      "member": "data_Q2_2026/2026-06-18.csv",
+      "rows": 355201,
+      "zip_crc32": 3707317524
+    },
+    {
+      "compressed_sha256": "832ec882f5bbf051d5aa06299e8ab4c889a1994583d4f49f3bf581a422f293b4",
+      "member": "data_Q2_2026/2026-06-19.csv",
+      "rows": 355200,
+      "zip_crc32": 403027343
+    },
+    {
+      "compressed_sha256": "09fbf9b134c4019ba9ad1055e451d828dba9e940c80ebfc301b00215f5d1e131",
+      "member": "data_Q2_2026/2026-06-20.csv",
+      "rows": 355175,
+      "zip_crc32": 1023423099
+    },
+    {
+      "compressed_sha256": "9f5f17caba1984648d20321bae1e5e4cb4b6e0ceedc3702ce8cad9b2e7237fc0",
+      "member": "data_Q2_2026/2026-06-21.csv",
+      "rows": 355284,
+      "zip_crc32": 3222296980
+    },
+    {
+      "compressed_sha256": "fb696fa9a51a0e7fab304676f59ef75a14674ad28090701c55f01abb3b9802bc",
+      "member": "data_Q2_2026/2026-06-22.csv",
+      "rows": 355064,
+      "zip_crc32": 1806974409
+    },
+    {
+      "compressed_sha256": "9284f01e70c051d4795a0d228c11604641946b1188d3f088a7d4f9572dd1e6a0",
+      "member": "data_Q2_2026/2026-06-23.csv",
+      "rows": 354885,
+      "zip_crc32": 1599673844
+    }
+  ],
+  "target_eligible": 146,
+  "target_events": 169
+}

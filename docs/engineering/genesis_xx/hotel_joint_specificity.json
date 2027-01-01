@@ -1,0 +1,25 @@
+{
+  "active_settle_pairs": 100,
+  "paired_complete": 95,
+  "abstained_pairs": 5,
+  "columns": [
+    "active_top1",
+    "active_exact",
+    "active_nonempty",
+    "settle_prior_target_top1",
+    "settle_prior_target_exact",
+    "settle_nonempty"
+  ],
+  "counts": [
+    73,
+    54,
+    95,
+    7,
+    6,
+    95
+  ],
+  "workload_matched_pairs": 95,
+  "target_marginal_change_gt_matched_peer": 84,
+  "median_target_minus_matched_control_marginal_change": 0.3484319385046525,
+  "scope": "Previously evaluated placements, frozen model only. Marginal membership is not calibrated probability of physical harm."
+}

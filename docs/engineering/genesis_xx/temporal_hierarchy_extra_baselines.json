@@ -1,0 +1,24 @@
+{
+  "scope": "same disclosed 16 synthetic stress plants",
+  "n": 16,
+  "columns": [
+    "exact",
+    "tp",
+    "fp",
+    "fn"
+  ],
+  "totals": {
+    "D_same_info": [
+      3,
+      80,
+      23,
+      0
+    ],
+    "dense_same_info": [
+      11,
+      80,
+      7,
+      0
+    ]
+  }
+}
