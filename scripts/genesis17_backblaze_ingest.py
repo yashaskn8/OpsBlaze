@@ -14,10 +14,12 @@ import hashlib
 import io
 import json
 import os
+import re
 import struct
 import time
 import urllib.request
 import zlib
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -82,13 +84,36 @@ def _list_zip_members(url: str) -> list[dict[str, Any]]:
     return members
 
 
+# Decimal accepts some malformed underscore placements that float rejected.
+# Keep the ordinary finite numeric source grammar before exact conversion.
+_DECIMAL_NUMBER = re.compile(
+    r"[+-]?(?:\d(?:_?\d)*(?:\.(?:\d(?:_?\d)*)?)?|\.\d(?:_?\d)*)"
+    r"(?:[eE][+-]?\d(?:_?\d)*)?\Z"
+)
+
+
 def _parse_int_or_neg1(val: str) -> int:
-    if not val:
+    """Preserve exact signed-64 source integers; missing/invalid stays -1."""
+    if not isinstance(val, str) or not val:
         return -1
+    lower, upper = -(1 << 63), (1 << 63) - 1
     try:
-        return int(float(val))
+        value = int(val)
     except ValueError:
-        return -1
+        # Historical CSVs may express exact integers with decimal/exponent
+        # notation. Do not round-trip through binary floating point or
+        # truncate a nonintegral measurement.
+        if _DECIMAL_NUMBER.fullmatch(val.strip()) is None:
+            return -1
+        try:
+            number = Decimal(val)
+        except InvalidOperation:
+            return -1
+        if (not number.is_finite() or not lower <= number <= upper
+                or number != number.to_integral_value()):
+            return -1
+        value = int(number)
+    return value if lower <= value <= upper else -1
 
 
 def _stream_member_to_table(url: str, m: dict[str, Any]) -> tuple[pa.Table, str, int]:
