@@ -1,0 +1,339 @@
+{
+  "candidate_sha256": "4ceec4e059c521dd3ac6bfd1179373fbeb803c41c61fada90b63a5fc5b34446f",
+  "freeze_sha256": "2818dfece11008735c749a65b2efe21864e4a8c4f89473518daf698ff7e12ab0",
+  "original_generator_sha256": "3178ece38eaad6235fca06f354b69823c0c40053af5ed871a6e0d0bd24aac5b8",
+  "panels": {
+    "adjacent": {
+      "J": {
+        "coverage": 1.0,
+        "cpu": 7.90625,
+        "decided": 12,
+        "exact": 7,
+        "f1": 0.935064935064935,
+        "fn": 0,
+        "fp": 5,
+        "n": 12,
+        "precision": 0.8780487804878049,
+        "recall": 1.0,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 36,
+        "wrong": 5
+      },
+      "paired": {
+        "n": 12,
+        "gained": 5,
+        "lost": 0,
+        "sign_p_two_sided": 0.0625,
+        "delta": 0.4166666666666667,
+        "interval95": [
+          0.16666666666666666,
+          0.6666666666666666
+        ]
+      },
+      "profile": {
+        "coverage": 1.0,
+        "cpu": 14.640625,
+        "decided": 12,
+        "exact": 12,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "n": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 36,
+        "wrong": 0
+      }
+    },
+    "all": {
+      "J": {
+        "coverage": 1.0,
+        "cpu": 45.5,
+        "decided": 72,
+        "exact": 56,
+        "f1": 0.9435215946843853,
+        "fn": 2,
+        "fp": 15,
+        "n": 72,
+        "precision": 0.9044585987261147,
+        "recall": 0.9861111111111112,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 72
+        },
+        "tp": 142,
+        "wrong": 16
+      },
+      "paired": {
+        "n": 72,
+        "gained": 9,
+        "lost": 1,
+        "sign_p_two_sided": 0.021484375,
+        "delta": 0.1111111111111111,
+        "interval95": [
+          0.027777777777777776,
+          0.19444444444444445
+        ]
+      },
+      "profile": {
+        "coverage": 1.0,
+        "cpu": 86.453125,
+        "decided": 72,
+        "exact": 64,
+        "f1": 0.9726027397260274,
+        "fn": 2,
+        "fp": 6,
+        "n": 72,
+        "precision": 0.9594594594594594,
+        "recall": 0.9861111111111112,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 72
+        },
+        "tp": 142,
+        "wrong": 8
+      }
+    },
+    "feedback": {
+      "J": {
+        "coverage": 1.0,
+        "cpu": 7.21875,
+        "decided": 12,
+        "exact": 11,
+        "f1": 0.9863013698630136,
+        "fn": 0,
+        "fp": 1,
+        "n": 12,
+        "precision": 0.972972972972973,
+        "recall": 1.0,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 36,
+        "wrong": 1
+      },
+      "paired": {
+        "n": 12,
+        "gained": 1,
+        "lost": 0,
+        "sign_p_two_sided": 1.0,
+        "delta": 0.08333333333333333,
+        "interval95": [
+          0.0,
+          0.25
+        ]
+      },
+      "profile": {
+        "coverage": 1.0,
+        "cpu": 13.4375,
+        "decided": 12,
+        "exact": 12,
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "n": 12,
+        "precision": 1.0,
+        "recall": 1.0,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 36,
+        "wrong": 0
+      }
+    },
+    "low_signal": {
+      "J": {
+        "coverage": 1.0,
+        "cpu": 6.265625,
+        "decided": 12,
+        "exact": 10,
+        "f1": 0.9565217391304348,
+        "fn": 2,
+        "fp": 0,
+        "n": 12,
+        "precision": 1.0,
+        "recall": 0.9166666666666666,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 22,
+        "wrong": 2
+      },
+      "paired": {
+        "n": 12,
+        "gained": 0,
+        "lost": 1,
+        "sign_p_two_sided": 1.0,
+        "delta": -0.08333333333333333,
+        "interval95": [
+          -0.25,
+          0.0
+        ]
+      },
+      "profile": {
+        "coverage": 1.0,
+        "cpu": 11.96875,
+        "decided": 12,
+        "exact": 9,
+        "f1": 0.9361702127659575,
+        "fn": 2,
+        "fp": 1,
+        "n": 12,
+        "precision": 0.9565217391304348,
+        "recall": 0.9166666666666666,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 22,
+        "wrong": 3
+      }
+    },
+    "memory": {
+      "J": {
+        "coverage": 1.0,
+        "cpu": 8.9375,
+        "decided": 12,
+        "exact": 9,
+        "f1": 0.9230769230769231,
+        "fn": 0,
+        "fp": 4,
+        "n": 12,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 24,
+        "wrong": 3
+      },
+      "paired": {
+        "n": 12,
+        "gained": 1,
+        "lost": 0,
+        "sign_p_two_sided": 1.0,
+        "delta": 0.08333333333333333,
+        "interval95": [
+          0.0,
+          0.25
+        ]
+      },
+      "profile": {
+        "coverage": 1.0,
+        "cpu": 17.140625,
+        "decided": 12,
+        "exact": 10,
+        "f1": 0.96,
+        "fn": 0,
+        "fp": 2,
+        "n": 12,
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 24,
+        "wrong": 2
+      }
+    },
+    "null": {
+      "J": {
+        "coverage": 1.0,
+        "cpu": 7.71875,
+        "decided": 12,
+        "exact": 10,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 2,
+        "n": 12,
+        "precision": 0.0,
+        "recall": null,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 0,
+        "wrong": 2
+      },
+      "paired": {
+        "n": 12,
+        "gained": 1,
+        "lost": 0,
+        "sign_p_two_sided": 1.0,
+        "delta": 0.08333333333333333,
+        "interval95": [
+          0.0,
+          0.25
+        ]
+      },
+      "profile": {
+        "coverage": 1.0,
+        "cpu": 14.328125,
+        "decided": 12,
+        "exact": 11,
+        "f1": 0.0,
+        "fn": 0,
+        "fp": 1,
+        "n": 12,
+        "precision": 0.0,
+        "recall": null,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 0,
+        "wrong": 1
+      }
+    },
+    "recording": {
+      "J": {
+        "coverage": 1.0,
+        "cpu": 7.453125,
+        "decided": 12,
+        "exact": 9,
+        "f1": 0.9411764705882353,
+        "fn": 0,
+        "fp": 3,
+        "n": 12,
+        "precision": 0.8888888888888888,
+        "recall": 1.0,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 24,
+        "wrong": 3
+      },
+      "paired": {
+        "n": 12,
+        "gained": 1,
+        "lost": 0,
+        "sign_p_two_sided": 1.0,
+        "delta": 0.08333333333333333,
+        "interval95": [
+          0.0,
+          0.25
+        ]
+      },
+      "profile": {
+        "coverage": 1.0,
+        "cpu": 14.9375,
+        "decided": 12,
+        "exact": 10,
+        "f1": 0.96,
+        "fn": 0,
+        "fp": 2,
+        "n": 12,
+        "precision": 0.9230769230769231,
+        "recall": 1.0,
+        "status": {
+          "conditional_joint_sparse_hypotheses_only": 12
+        },
+        "tp": 24,
+        "wrong": 2
+      }
+    }
+  },
+  "prediction": "c91bb1a55b29f4fc8487574327eae4357ad4cb155fc251a2b99e0cc5e69ad929",
+  "scope": "Second coordinator challenge after model freeze, before additional scores. Exploratory independent construction, no tuning or pooling.",
+  "source": "3ee6b51fd589914f33c289ca1ce74f3959149e0806a76245376b630777ff612b"
+}

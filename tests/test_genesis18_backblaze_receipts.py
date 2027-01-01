@@ -35,7 +35,15 @@ def test_forecast_receipts_precede_final_slice_and_bind_code():
         < datetime.fromisoformat(evaluation["opened_utc"])
     )
     for name, digest in (fit["model_code"] | policy["evaluation_code"]).items():
-        assert original_hash(Path("scripts") / name) == digest
+        source = Path("scripts") / name
+        if name == "genesis18_backblaze_fit.py":
+            # Commit f53a33d hardened extended calendar keys after this trial.
+            # Check both the live implementation and the exact 089b70b source.
+            assert original_hash(source) == (
+                "f3201f67c1beb8840a4de34a77e073e39448335368a7cc475ac3813cc9647fa4"
+            )
+            source = DOC / "archive" / (name + ".txt")
+        assert original_hash(source) == digest
     periods = [
         fit["sources"]["train"],
         fit["sources"]["dev"],

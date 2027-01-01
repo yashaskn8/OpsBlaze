@@ -1,0 +1,129 @@
+{
+  "train": {
+    "first": "2025-01-01",
+    "last": "2025-01-20",
+    "ordered_member_hashes_sha256": "518adc0a06cf09d7498281c30ecadeec8d0fb352e460318d6a84217462c5520c",
+    "observations": {
+      "rows": 6101766,
+      "origins": 5186186,
+      "target_events": 249,
+      "with_origin": 237,
+      "adjacent": {
+        "origins": 1697692,
+        "target_events_with_source": 72
+      },
+      "changed": {
+        "origins": 1502,
+        "target_events_with_source": 10
+      },
+      "erased": {
+        "origins": 62,
+        "target_events_with_source": 1
+      },
+      "recent_change": {
+        "origins": 3273,
+        "target_events_with_source": 14
+      },
+      "recent_erasure": {
+        "origins": 334,
+        "target_events_with_source": 1
+      }
+    },
+    "unavailable": {
+      "first_record_failure": 9,
+      "no_observation_last3": 1,
+      "late_only": 2
+    },
+    "training_source_check": "All 16 columns matched including 11 signed int64 SMART channels in all 20 row groups."
+  },
+  "eval": {
+    "first": "2026-09-14",
+    "last": "2026-09-30",
+    "ordered_member_hashes_sha256": "fd579bc6e29c9a9567e81e3dcea979c87383d3eb9ffde29346babd6cacc9c092",
+    "observations": {
+      "rows": 6272079,
+      "origins": 5162345,
+      "target_events": 101,
+      "with_origin": 64,
+      "adjacent": {
+        "origins": 1454085,
+        "target_events_with_source": 19
+      },
+      "changed": {
+        "origins": 1232,
+        "target_events_with_source": 4
+      },
+      "erased": {
+        "origins": 103,
+        "target_events_with_source": 0
+      },
+      "recent_change": {
+        "origins": 2899,
+        "target_events_with_source": 5
+      },
+      "recent_erasure": {
+        "origins": 412,
+        "target_events_with_source": 0
+      }
+    },
+    "unavailable": {
+      "first_record_failure": 20,
+      "no_observation_last3": 17,
+      "late_only": 0
+    },
+    "reconciliation": {
+      "survival": {
+        "charged": 2575,
+        "hits": 16,
+        "pre": 13,
+        "censor": 118,
+        "false": 2428,
+        "score_hash": "cadb91aff165986bd92908bc561a563c4412107e999be467aefa1f895ea2a329",
+        "equal_ledger": true
+      },
+      "rounded": {
+        "charged": 2575,
+        "hits": 14,
+        "pre": 23,
+        "censor": 188,
+        "false": 2350,
+        "score_hash": "1eed0d5859bc5f642baeb2d74a00e4b9a7e9ebf62895606cf5b195a1591dfe2e",
+        "equal_ledger": true
+      },
+      "exact": {
+        "charged": 2575,
+        "hits": 13,
+        "pre": 22,
+        "censor": 195,
+        "false": 2345,
+        "score_hash": "f87013d1a14595a707fc1f0e7a4145dfe362b6d2867371866dbe2ea000c477c5",
+        "equal_ledger": true
+      }
+    },
+    "event_breakdown": {
+      "survival": {
+        "unavailable": 37,
+        "below_cutoff": 48,
+        "hit": 16
+      },
+      "rounded": {
+        "unavailable": 37,
+        "below_cutoff": 47,
+        "hit": 14,
+        "blocked_above_cutoff": 3
+      },
+      "exact": {
+        "unavailable": 37,
+        "below_cutoff": 48,
+        "hit": 13,
+        "blocked_above_cutoff": 3
+      },
+      "risk_differences": 5162343
+    },
+    "frozen_comparator_code_sha256_lf": {
+      "target_recovery_forecast.py": "57d30c347355329a0a1797adc2ddfa842f72bc9733e94724f0f27e008c2375bc",
+      "target_recovery_forecast_train.py": "b402faf4d3e8c57a34b833224e5b775d3b68af1655dc0cf13fa62b77381ae24b"
+    }
+  },
+  "classification": "Post-score supply of sensor evidence and missed-warning diagnosis, aggregate only."
+}

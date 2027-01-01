@@ -1,5 +1,6 @@
 """Offline asymmetric verification and atomic replay qualification."""
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from dataclasses import replace
 import hashlib
 import hmac
@@ -103,7 +104,7 @@ class PublicGateTests(unittest.TestCase):
             self.assertEqual(sum(r.detail=="replayed_challenge" for r in results),5)
             self.assertEqual(admit_once(path,**self.opts()).detail,"replayed_challenge")
             self.assertEqual(admit_once(path,**self.opts(now=169)).detail,"trusted_clock_rollback")
-            with sqlite3.connect(path) as db:
+            with closing(sqlite3.connect(path)) as db:
                 self.assertEqual(db.execute("SELECT count(*) FROM admission_consumed").fetchone()[0],1)
             self.assertFalse(any(r.causally_certified for r in results))
 
