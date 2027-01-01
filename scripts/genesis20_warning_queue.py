@@ -52,7 +52,12 @@ def queue(ids, day, ties, risk, change, slots, *, horizon=3, change_share=False)
                 v = key[rows]
                 cutoff = np.partition(v, len(v) - n)[len(v) - n]
                 rows = rows[v >= cutoff]
-            return rows[np.lexsort((ties[rows], -key[rows]))[:n]]
+            values = key[rows]
+            # Negation wraps for unsigned values and the signed minimum.
+            # Integer bitwise complement reverses the exact integer ordering
+            # without overflow or conversion to an imprecise float.
+            descending = np.bitwise_not(values) if values.dtype.kind in "iu" else -values
+            return rows[np.lexsort((ties[rows], descending))[:n]]
 
         spare = int(budget) // 4 if change_share else 0
         core = top(eligible, risk, int(budget) - spare)

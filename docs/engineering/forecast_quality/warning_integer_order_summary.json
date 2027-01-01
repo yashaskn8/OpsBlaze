@@ -1,0 +1,14 @@
+{
+ "source_sha256":"6ab908da2aef9254fd6fd73705fe9347e9e62cd098c0d2a24bee727d5d5343a2",
+ "fixture_sha256":"18d1f5fb27f46262d495d17bd858d10307852a2bf7c2c154c4b00c8ee042be62",
+ "receipt_sha256":"97bc956b374f86569c0eaaf0e6e31c94b6df6336f7e859810c42be0db370ec2c",
+ "oracle_cases":144,
+ "uint8":{"old":12,"new":24,"total":24},
+ "uint64":{"old":15,"new":24,"total":24},
+ "int16":{"old":22,"new":24,"total":24},
+ "int64":{"old":18,"new":24,"total":24},
+ "float32_float64":{"old":48,"new":48,"total":48},
+ "candidate_total":144,
+ "randomized_local_float_ledger_byte_parity":256,
+ "combined_local_tests":"23/23"
+}

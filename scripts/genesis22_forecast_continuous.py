@@ -93,8 +93,7 @@ def cold_view(d, boundary):
     ]
     cold_ids = np.cumsum(change, dtype=np.int32) - 1
     first = np.flatnonzero(change).astype(np.int32)
-    # fits the existing pinned 32-day calendar indexed representation
-    return d | {"index": (cold_ids, first, cold_ids * 32 + day)}
+    return d | {"index": (cold_ids, first, fit._calendar_keys(cold_ids, day))}
 
 
 def score(d, rows, model, boundary=B):

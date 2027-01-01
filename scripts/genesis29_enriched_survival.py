@@ -67,6 +67,7 @@ def panel(cache, first_date, n, q):
         ):
             raise ValueError("source mismatch")
         t = pq.read_table(p, columns=req, use_threads=False)
+        acquire.validate_member_rows(t, day, capacity="capacity_gb")
         if (
             len(t) != m["rows"]
             or any(c.null_count for c in t.columns)

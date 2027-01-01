@@ -23,9 +23,9 @@ class WarningGuard(unittest.TestCase):
     def test_unsigned_scores_and_tie_controls(self):
         ids = np.arange(3)
         scores = np.array([0, 1, 2], np.uint64)
-        # Descending uint negation wraps: zero ranks ahead of nine.
+        # Both raw and guarded dispatch must rank nine before zero.
         skew = np.array([0, 0, 9], np.uint64)
-        self.assertEqual(queue(ids, [0] * 3, ids, skew, skew, [2]).tolist(), [0, 1])
+        self.assertEqual(queue(ids, [0] * 3, ids, skew, skew, [2]).tolist(), [2, 0])
         self.assertEqual(
             self.dispatch(ids, [0] * 3, ids, skew, skew, [2])["issued"].tolist(), [2, 0]
         )

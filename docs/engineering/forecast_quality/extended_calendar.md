@@ -1,0 +1,11 @@
+# Forecast long-calendar lag lookup defect
+
+Baseline 341ae816. Previous `ids * 32 + day` keys were only sorted for calendars shorter than 32 days. For multi-device history with a later observed day, epoch boundaries could go backwards and overlapping keys caused `searchsorted` to select another device's record. This is a first-order issue for using longer degradation histories, not a new result on any previously short held forecast panel.
+
+On an explicit 45-day ×3-device series, the previous key array has two nonmonotonic transitions and 24/135 incorrect one-day lag features. Some device-0 values are computed against data from another device. The corrected `_calendar_keys` chooses a stride strictly greater than maximum observed day, with 32 minimum to preserve existing representation, and promotes before multiplication to avoid integer overflow. It refuses unrepresentable integer keys. `cold_view` uses the same helper. Existing short-panel computation, source ordering, observed risk-set labels and forecast eligibility remain unchanged. No held-out data used to devise the fix.
+
+Independent worker audit: 96 randomized groups, 30,748 rows, 60 panels longer than32 days and 36 short, random gaps, model transitions and missing SMART fields. Literal epoch/day dictionary oracle: old lag mismatches 13,050 rows → corrected0; rich lag-availability mismatches0; cold-view mismatches0. Full 51-feature matrices on all36 short panels byte-identical against old. All96 future/cross-device perturbation checks preserve issue-time features. Candidate keys strictly increasing. Independent source fit SHA256 `f3201f67c1beb8840a4de34a77e073e39448335368a7cc475ac3813cc9647fa4`.
+
+Targeted regression: 37 passed including base historical, continuous context, enriched projection and extended calendar; selected Ruff correctness gates passed. The held May experiment uses the original frozen short-history source while this independently reviewed correction is staged separately; no new claim that the previous July score was caused by this long-panel bug.
+
+Combined forecasting regression after integer queue, source admission, and calendar corrections: 79 passed and 35 subtests passed, 13.09 seconds, one dependency deprecation warning. No source default or heldout scoring semantics changed for the current frozen May experiment.

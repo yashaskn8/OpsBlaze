@@ -100,6 +100,29 @@ def load(split: str) -> dict:
     return block
 
 
+def _calendar_keys(ids: np.ndarray, day: np.ndarray) -> np.ndarray:
+    """Order-preserving epoch/day lookup for short and extended histories.
+
+    Keep existing 32-day, int32 keys when representable, but choose a stride
+    wider than the largest calendar day. Promote before multiplication if
+    the result could overflow int32. Adjacent epochs can then never alias.
+    """
+    ids, day = np.asarray(ids), np.asarray(day)
+    if (ids.ndim != 1 or day.ndim != 1 or ids.shape != day.shape
+            or ids.dtype.kind not in "iu" or day.dtype.kind not in "iu"):
+        raise ValueError("invalid epoch/day keys")
+    if not ids.size:
+        return np.empty(0, dtype=np.int32)
+    if int(ids.min()) < 0 or int(day.min()) < 0:
+        raise ValueError("negative epoch/day key")
+    stride = max(32, int(day.max()) + 1)
+    max_key = int(ids.max()) * stride + int(day.max())
+    if max(stride, max_key) > np.iinfo(np.int64).max:
+        raise ValueError("epoch/day key exceeds int64")
+    dtype = np.int32 if max(stride, max_key) <= np.iinfo(np.int32).max else np.int64
+    return ids.astype(dtype, copy=False) * stride + day.astype(dtype, copy=False)
+
+
 def _index(d: dict) -> tuple:
     if "index" not in d:
         sn, day, model = d["sn"], d["day"], d["model"]
@@ -108,7 +131,7 @@ def _index(d: dict) -> tuple:
         changed = (sn[1:] != sn[:-1]) | (model[1:] != model[:-1])
         ids = np.cumsum(np.r_[True, changed], dtype=np.int32) - 1
         first = np.flatnonzero(np.r_[True, changed]).astype(np.int32)
-        d["index"] = ids, first, ids * 32 + day
+        d["index"] = ids, first, _calendar_keys(ids, day)
     return d["index"]
 
 

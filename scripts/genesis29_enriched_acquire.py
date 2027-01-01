@@ -29,6 +29,37 @@ def source_url(day):
     return f"https://f001.backblazeb2.com/file/Backblaze-Hard-Drive-Data/data_Q{q}_{year}.zip"
 
 
+def validate_member_rows(rows, day, *, capacity):
+    """Validate identity/outcome fields before projection or event accounting.
+
+    Optional SMART measurements may be absent and are explicitly represented
+    by their existing sentinel. Required identity, calendar, capacity and
+    binary event fields cannot use that missing-data convention. Capacity -1
+    remains supported; source labels must be exact integers 0 or 1.
+    """
+    required = ("date", "serial_number", "model", capacity, "failure")
+    if not len(rows) or any(k not in rows.schema.names for k in required):
+        raise ValueError("empty member or missing required source field")
+    for k in required:
+        if rows[k].null_count:
+            raise ValueError("null required source field: " + k)
+    for k in required[:3]:
+        col = rows[k]
+        if not (pa.types.is_string(col.type) or pa.types.is_large_string(col.type)):
+            raise ValueError("invalid source identity field: " + k)
+        if not pc.all(pc.not_equal(pc.utf8_trim_whitespace(col), "")).as_py():
+            raise ValueError("empty required source identity: " + k)
+    if not pc.all(pc.equal(rows["date"], day)).as_py():
+        raise ValueError("source date mismatch")
+    if not pa.types.is_integer(rows[capacity].type):
+        raise ValueError("invalid source capacity field")
+    failure = rows["failure"]
+    if not pa.types.is_integer(failure.type) or not pc.all(
+        pc.is_in(failure, value_set=pa.array([0, 1], type=failure.type))
+    ).as_py():
+        raise ValueError("invalid nonbinary source failure field")
+
+
 def project_day(args):
     cache,url,date,item,expected=args
     name,crc,cs,us,off=item
@@ -61,8 +92,7 @@ def project_day(args):
     w=None
     try:
         for b in batches:
-            if not pc.all(pc.equal(b.column("date"),date)).as_py():
-                raise ValueError("source date mismatch")
+            validate_member_rows(b, date, capacity="capacity_bytes")
             d={k:b.column(k) for k in picks[:3]}
             d["capacity_gb"]=pc.cast(pc.if_else(pc.greater(b.column("capacity_bytes"),0),
                     pc.divide(b.column("capacity_bytes"),10**9),-1),pa.int32())
@@ -82,6 +112,8 @@ def project_day(args):
     finally:
         if w is not None:w.close()
         reader.close()
+    if not total:
+        raise ValueError("empty source member")
     if expected and total!=expected["rows"]:
         raise ValueError("historical row count mismatch")
     tmp.replace(out)
