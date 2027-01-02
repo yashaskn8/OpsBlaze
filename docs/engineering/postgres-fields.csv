@@ -241,6 +241,7 @@ hypothesis_step,decision,derived,database
 hypothesis_step,token_reserved,operational,database
 hypothesis_step,token_used,operational,database
 hypothesis_step,competing_hypotheses,derived,database
+hypothesis_step,historical_evidence_admission,derived,database
 hypothesis_step,elapsed_ms,operational,database
 hypothesis_step,created_at,operational,database
 identity_provider_event,event_digest,personal,database

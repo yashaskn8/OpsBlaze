@@ -1,0 +1,80 @@
+{
+  "declarations": {
+    "identity_dependency_range": "PyJWT[crypto]>=2.13,<3",
+    "pyproject_blob": "2cae6a2a9fccc297f9474a9d5fc309f090c0d920",
+    "quality_job": "editable optional installation; no constraints argument in the observed pip step"
+  },
+  "inference": "Two recurring failed assertions appear in CI when the newer resolution first appears. Same Python and identical resolved installation tokens except one public dependency version from last passing to first failing; code revision also changed, so a compatibility hypothesis, not established causality. No downgrade/pin, gate waiver, security reproduction, or authorization change. Independent identity maintainer must qualify supported integration before release.",
+  "jobs": [
+    {
+      "commit": "7077774fb94e21b3b2c8df027d7b9493f9ddc843",
+      "id": 165084615288,
+      "installed_multiset_sha256": "6f11ec4706a23f10b9a059e5bbf5717128f1863dc2da7b15ca96b95aae496a17",
+      "installed_token_count": 107,
+      "platform": [
+        "2027-01-02T13:54:40.1752414Z Successfully set up CPython (3.12.16)"
+      ],
+      "run": 53306746444,
+      "status": "success",
+      "summary": [
+        "2027-01-02T14:13:36.6507288Z 6557 passed, 117 deselected, 173 warnings, 808 subtests passed in 1052.36s (0:17:32)"
+      ],
+      "unique_token_count": 93,
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/53306746444/job/165084615288"
+    },
+    {
+      "commit": "bb3c7cd7f4ec8befe1704458e6644a0c7c3f06d8",
+      "id": 165091502328,
+      "installed_multiset_sha256": "86dd794143473b6cab29858ad6cfb9acc92a1660c22acca581a0fe403f680e19",
+      "installed_token_count": 107,
+      "platform": [
+        "2027-01-02T14:14:05.5436201Z Successfully set up CPython (3.12.16)"
+      ],
+      "run": 53308120723,
+      "status": "failure",
+      "summary": [
+        "2027-01-02T14:31:51.6079631Z 2 failed, 6563 passed, 117 deselected, 390 warnings, 808 subtests passed in 990.28s (0:16:30)"
+      ],
+      "unique_token_count": 93,
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/53308120723/job/165091502328"
+    },
+    {
+      "commit": "b412c1b068cbd2ebd9a828276a11d02f458ee421",
+      "id": 165166450736,
+      "installed_multiset_sha256": "86dd794143473b6cab29858ad6cfb9acc92a1660c22acca581a0fe403f680e19",
+      "installed_token_count": 107,
+      "platform": [
+        "2027-01-02T17:33:16.2796420Z Successfully set up CPython (3.12.16)"
+      ],
+      "run": 53332617016,
+      "status": "failure",
+      "summary": [
+        "2027-01-02T17:44:26.6445378Z 4 failed, 6649 passed, 117 deselected, 391 warnings, 808 subtests passed in 618.95s (0:10:18)"
+      ],
+      "unique_token_count": 93,
+      "url": "https://github.com/yashaskn8/OpsBlaze/actions/runs/53332617016/job/165166450736"
+    }
+  ],
+  "last_pass_to_first_failure_install_token_delta": {
+    "added": [
+      "PyJWT-2.16.0"
+    ],
+    "removed": [
+      "PyJWT-2.15.1"
+    ]
+  },
+  "release_metadata": {
+    "newer": {
+      "official_release": "https://github.com/jpadilla/pyjwt/releases/tag/2.16.0",
+      "pypi_release_date": "2027-01-02",
+      "url": "https://pypi.org/project/PyJWT/2.16.0/",
+      "version": "2.16.0"
+    },
+    "older": {
+      "pypi_release_date": "2026-09-28",
+      "url": "https://pypi.org/project/PyJWT/2.15.1/",
+      "version": "2.15.1"
+    }
+  },
+  "scope": "read-only CI dependency-resolution metadata; not diagnosis, exploit reproduction, security testing, or authentication change"
+}
