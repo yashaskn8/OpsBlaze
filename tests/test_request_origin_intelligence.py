@@ -127,4 +127,44 @@ def test_structured_trace_cannot_change_legacy_operational_decision():
     assert new["origin_services"] == ["gateway"]
     assert new["causal_certificate"] is None
     assert candidate["evidence_summary"].pop("total_records") == legacy["evidence_summary"].pop("total_records") + 1
+    # The additive ledger must disclose both admitted populations without
+    # changing the legacy ordinary-path decision or any unrelated result.
+    # Compare the complete new metadata contract before removing it from
+    # the original full-report compatibility assertion.
+    expected_legacy_ledger = {
+        "scope": "SUPPLIED_RECORD_ENVELOPES_ONLY_NOT_DIAGNOSTIC_COVERAGE",
+        "counting_unit": "SUPPLIED_RECORDS_NOT_UNIQUE_OR_INDEPENDENT_OBSERVATIONS",
+        "total_supplied_records": 1,
+        "admitted_fresh_records": 1,
+        "withheld_records": 0,
+        "exclusive_admission_counts": {
+            "ADMITTED_FRESH": 1, "STALE": 0, "MISSING": 0, "UNAVAILABLE": 0,
+            "CORRUPTED": 0, "INVALID_ENVELOPE": 0, "CONFLICTING_IDENTITY": 0,
+            "INVALID_IDENTITY": 0, "UNCLASSIFIED": 0,
+        },
+        "by_source_kind": {"service_health": {"ADMITTED_FRESH": 1}},
+        "conflicting_rows_also_corrupted": 0,
+        "ordinary_analysis_fresh_records": 1,
+        "separately_routed_request_trace_records": 0,
+        "admission_state": "ALL_SUPPLIED_ENVELOPES_ADMITTED",
+        "required_telemetry_coverage": "NOT_ESTABLISHED_BY_ADMISSION_LEDGER",
+        "source_authenticity": "NOT_ESTABLISHED_BY_ADMISSION_LEDGER",
+        "causal_certification": "NOT_ESTABLISHED_BY_ADMISSION_LEDGER",
+    }
+    expected_candidate_ledger = {
+        **expected_legacy_ledger,
+        "total_supplied_records": 2,
+        "admitted_fresh_records": 2,
+        "exclusive_admission_counts": {
+            **expected_legacy_ledger["exclusive_admission_counts"],
+            "ADMITTED_FRESH": 2,
+        },
+        "by_source_kind": {
+            "distributed_traces": {"ADMITTED_FRESH": 1},
+            "service_health": {"ADMITTED_FRESH": 1},
+        },
+        "separately_routed_request_trace_records": 1,
+    }
+    assert legacy["evidence_summary"].pop("evidence_admission_ledger") == expected_legacy_ledger
+    assert candidate["evidence_summary"].pop("evidence_admission_ledger") == expected_candidate_ledger
     assert legacy == candidate

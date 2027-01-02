@@ -1,0 +1,52 @@
+{
+  "base": "328473681763cd033ba22518de8fd2a24b5d421a",
+  "scope": "controlled local arithmetic and actual public CI metadata, not real production incidents",
+  "files": {
+    "README.md": {
+      "sha256": "2b94d10ab0ebac905af17703608e2dbecce82a6f92086352ca5e77da2b6ea75f",
+      "bytes": 4109
+    },
+    "ci-metadata.json": {
+      "sha256": "980eeeffbd4f2680b2ac3617e12332478d75f241d9345e6b5b9263d7ed76efa1",
+      "bytes": 31723
+    },
+    "native-numeric-replay.json": {
+      "sha256": "a9760199cfe2816cebbac6d0072125868b17467661935f434af8e7ab85f1787c",
+      "bytes": 11017
+    },
+    "native-workload-protocol.json": {
+      "sha256": "607bcaf27a6862fc8c3def8466a8f93a8a7a51655ef28ce2a06ce788768d53c9",
+      "bytes": 1402
+    },
+    "replay_monotonic_numeric.py": {
+      "sha256": "7300c59aedb4d29fd95dee798076e29d5a6d4cbb1da1502fd84473f7c722a725",
+      "bytes": 4240
+    },
+    "workload-receipt.json": {
+      "sha256": "5edc2dcabda245257a0b74749d50f5172de39b87870b43a0ad21b0c4d7921ddf",
+      "bytes": 63639
+    },
+    "workload_capture.py": {
+      "sha256": "f142a46a2711b9a07c7a389091925d52b3b1b612acfd149a8dd737f0be3a657a",
+      "bytes": 8789
+    }
+  },
+  "compatibility_test_sha256": "a227c393339a143bf9b42b96c443d4b2aac030cfadbc191a70e3799bf9fa1356",
+  "independent_revised_oracle_sha256": "7bcf65d4f19d9cd1130270b884cb28b22dc2c3a76e61a6b843a1395166cefe55",
+  "qualification": {
+    "numeric_verification": 24,
+    "rejection_controls": 3,
+    "native_same_size_flags": [
+      0,
+      6
+    ],
+    "native_larger_valid_flags": [
+      1,
+      3
+    ],
+    "incident_positive": 0,
+    "native_admission": "blocked_missing_utc",
+    "ui": "unqualified",
+    "scoped_test_passed": 18
+  }
+}
