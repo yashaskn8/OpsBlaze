@@ -347,8 +347,16 @@ def collect_metrics_evidence(
 
     The optional clock domain denotes a declared common measurement timebase;
     it does not establish source authenticity, clock synchronization or fault onset.
+    An explicit observation time must carry an offset. Never infer it from the
+    collector host's timezone. Omitted time denotes a synchronous observation.
     """
-    observed = (observed_at or datetime.now(UTC)).astimezone(UTC)
+    if observed_at is None:
+        observed = datetime.now(UTC)
+    elif (not isinstance(observed_at, datetime) or observed_at.tzinfo is None
+          or observed_at.utcoffset() is None):
+        raise ValueError("metric observed_at must be a timezone-aware datetime")
+    else:
+        observed = observed_at.astimezone(UTC)
     scored: dict[str, dict[str, Any]] = {}
     max_score = 0.0
     anomaly_score = 2.5

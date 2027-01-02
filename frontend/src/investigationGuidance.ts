@@ -112,3 +112,25 @@ export function recordedClaimFreshnessNotice(
     ? `${label}: ${[...problems].join("; ")}. The full cited basis is not confirmed fresh in this view.`
     : null;
 }
+
+/** An API read-back is not an original admission ledger. Do not add per-step citations. */
+export function evidenceReadbackNotice(
+  view: {scope: string; unique_records: number; freshness_basis: string; historical_admission_counts: null} | undefined,
+  loadedDistinct: number,
+): string {
+  if (view?.scope !== "DISPLAYED_CITED_ROWS_ONLY" || view.freshness_basis !== "AT_READ_TIME" ||
+      view.historical_admission_counts !== null || !Number.isSafeInteger(view.unique_records) ||
+      view.unique_records < 0 || view.unique_records !== loadedDistinct) {
+    return "The original evidence admission counts are not available in this view.";
+  }
+  const n = view.unique_records;
+  return `${n} distinct cited ${n === 1 ? "record" : "records"} in the loaded steps. Freshness is evaluated when the report is read, not when the step was recorded. Original admission counts are unavailable.`;
+}
+
+/** Preserve the API's precision and zone; never infer an instant from an unzoned value. */
+export function evidenceClockText(value?: string | null): string {
+  if (value == null || value === "") return "Not recorded";
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/u.test(value) ||
+      !Number.isFinite(Date.parse(value))) return "Not recorded with a time zone";
+  return value.replace("T", " ").replace(/(?:Z|\+00:00)$/u, " UTC");
+}

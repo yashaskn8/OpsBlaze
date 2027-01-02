@@ -1,0 +1,22 @@
+{
+  "case": "locally controlled test incident, not a NumPy or production incident",
+  "http_status": 200,
+  "actual_investigation_get": true,
+  "durable_sqlite_reopened": true,
+  "component": "InvestigationPanel",
+  "render_method": "ReactDOMServer.renderToStaticMarkup",
+  "physical_browser": false,
+  "source_sha256": "ebd7481bde450fd925c9cbc8873e29872ae439bf82588ec1751a99f19d73ff44",
+  "html_sha256": "bfdb291f118adbfbdf2c5343fc0de720766e61b869c8915c55e7f8d252ddc53c",
+  "step_count": 2,
+  "citations": 3,
+  "distinct_visible": 2,
+  "backend_unique_verified": 2,
+  "read_time_states": [
+    "EXPIRED",
+    "STALE"
+  ],
+  "unique_timestamps_checked": 4,
+  "admission_counts": null,
+  "response_actions_issued": 0
+}

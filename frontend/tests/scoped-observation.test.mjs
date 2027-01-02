@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice } from "../src/investigationGuidance.ts";
+import { observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice, evidenceReadbackNotice, evidenceClockText } from "../src/investigationGuidance.ts";
 
 const boundedCases = [
   ["observed_operation_given_realized_inputs", "Recorded operation with its realized inputs only"],
@@ -78,4 +78,23 @@ test("refuted claims use counterevidence, not stale unrelated support; ambiguous
   assert.equal(recordedClaimFreshnessNotice(claim,[evidence[0]]),
     "Counterevidence: references not loaded in this step. The full cited basis is not confirmed fresh in this view.");
   assert.equal(recordedClaimFreshnessNotice({...claim,status:"CANDIDATE"},[]),null);
+});
+
+test("displayed cited rows do not become historical admission counts", () => {
+  const view = {scope:"DISPLAYED_CITED_ROWS_ONLY",freshness_basis:"AT_READ_TIME",historical_admission_counts:null,unique_records:2};
+  assert.match(evidenceReadbackNotice(view,2), /^2 distinct cited records.*Original admission counts are unavailable/);
+  assert.match(evidenceReadbackNotice({...view,unique_records:0},0), /^0 distinct cited records/);
+  const unknown = "The original evidence admission counts are not available in this view.";
+  for (const changed of [undefined,{...view,scope:"UNKNOWN"},{...view,unique_records:3},
+    {...view,historical_admission_counts:0},{...view,freshness_basis:"UNKNOWN"}]) {
+    assert.equal(evidenceReadbackNotice(changed,2),unknown);
+  }
+});
+test("clock display preserves microseconds and offset and never guesses an absent zone", () => {
+  assert.equal(evidenceClockText("2025-01-02T03:04:05.123456+00:00"),"2025-01-02 03:04:05.123456 UTC");
+  assert.equal(evidenceClockText("2025-01-02T08:34:05+05:30"),"2025-01-02 08:34:05+05:30");
+  for (const value of [null, undefined, ""]) assert.equal(evidenceClockText(value), "Not recorded");
+  for (const value of ["2025-01-02T03:04:05", "bad"]) {
+    assert.equal(evidenceClockText(value),"Not recorded with a time zone");
+  }
 });

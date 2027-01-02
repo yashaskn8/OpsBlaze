@@ -16,6 +16,7 @@ export type Investigation = {
     step_no: number;
     decision: string;
     probe_id: string;
+    recorded_at?: string | null;
     hypotheses: string[];
     competing_hypotheses?: {
       cause: string;
@@ -30,10 +31,17 @@ export type Investigation = {
     incomplete_evidence: boolean;
     evidence: {
       id: string; source: string; validity: string; freshness?: string; redacted_excerpt: string;
+      observed_at?: string | null; captured_at?: string | null; expires_at?: string | null;
       source_location?: { path: string; line: number; function: string; href: string; status: "RUNTIME_LOCATION_ONLY" };
     }[];
   }[];
   steps_truncated: boolean;
+  evidence_view?: {
+    scope: "DISPLAYED_CITED_ROWS_ONLY";
+    unique_records: number;
+    freshness_basis: "AT_READ_TIME";
+    historical_admission_counts: null;
+  };
   latest_assessment: { reason: string; outcome: string; step_no: number } | null;
   operator_handoff?: { reason_code: HandoffReasonCode; next_steps: string[] } | null;
   advisory_fallback_reason: string | null;

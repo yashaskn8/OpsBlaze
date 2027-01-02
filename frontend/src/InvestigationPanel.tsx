@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./casebook.css";
 import type { Investigation } from "./api";
 import { OverviewIcon } from "./overviewArt";
-import { advisoryFallbackMessage, handoffGuidance, observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice } from "./investigationGuidance";
+import { advisoryFallbackMessage, handoffGuidance, observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice, evidenceReadbackNotice, evidenceClockText } from "./investigationGuidance";
 
 function humanize(value: string): string {
   return value.toLowerCase().replaceAll("_", " ");
@@ -39,6 +39,7 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
       <div><strong>Step {step.step_no}</strong><span>{humanize(step.decision)}</span></div>
       <small className="casebook-step-count">{step.evidence.length} {step.evidence.length === 1 ? "evidence record" : "evidence records"}</small></header>
     <p className="casebook-probe">Probe: <code>{step.probe_id}</code></p>
+    {step.recorded_at != null && <p className="muted">Step recorded: {evidenceClockText(step.recorded_at)}</p>}
     {hypotheses.length > 0 && <p className="muted">Recorded hypothesis roles and statuses do not independently certify an incident root cause.</p>}
     {hypotheses.length > 0 ? <ul aria-label="Competing hypotheses">
       {hypotheses.map(hypothesis => {
@@ -80,6 +81,11 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
           {" · "}<strong>Validity: {item.validity}</strong>
           {item.freshness && <>{" · "}<strong>Freshness: {item.freshness}</strong></>}
         </p>
+        {(item.observed_at !== undefined || item.captured_at !== undefined || item.expires_at !== undefined) && <dl>
+          <dt>Observed</dt><dd>{evidenceClockText(item.observed_at)}</dd>
+          <dt>Captured</dt><dd>{evidenceClockText(item.captured_at)}</dd>
+          <dt>Expires</dt><dd>{evidenceClockText(item.expires_at)}</dd>
+        </dl>}
         {item.source_location?.status === "RUNTIME_LOCATION_ONLY" && <p>
           <a href={item.source_location.href} target="_blank" rel="noreferrer">
             {item.source_location.path}:{item.source_location.line} ({item.source_location.function})
@@ -213,6 +219,7 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
       {report.steps.length > 0 && <label>Show steps<select value={view} onChange={event => setView(event.target.value)}>
         <option value="all">All recorded steps</option><option value="counter">With counterevidence</option>
         <option value="incomplete">With unavailable references</option></select></label>}</header>
+    <p className="muted">{evidenceReadbackNotice(report.evidence_view, cited.size)}</p>
     {view !== "all" && <p role="status">{steps.length} of {report.steps.length} loaded steps match this filter.</p>}
     {report.steps.length === 0 && <p className="muted">No investigation steps recorded.</p>}
     {report.steps_truncated && <p className="muted">Showing the latest 20 steps.</p>}

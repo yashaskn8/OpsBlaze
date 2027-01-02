@@ -8,6 +8,7 @@ from uuid import UUID
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.adapters.simulator import utc
 from backend.evidence_reporting import record_evidence_access
 from backend.handoff import DEFAULT_HANDOFF_STEPS
 from backend.investigator.runtime_causal import (
@@ -212,6 +213,7 @@ async def read_investigation(
         scores = row.cause_scores if isinstance(row.cause_scores, dict) else {}
         steps.append({
             "step_no": row.step_no, "decision": row.decision, "probe_id": row.probe_id,
+            "recorded_at": utc(row.created_at).astimezone(UTC).isoformat(),
             "hypotheses": [name for name in LAB_CAUSES if name in scores],
             "evidence_ids": refs, "incomplete_evidence": truncated or not valid or None in parsed,
         })
@@ -227,7 +229,13 @@ async def read_investigation(
             Evidence.target_id == incident.target_id, Evidence.id.in_(evidence_ids),
         ))).all()
         for row in evidence_rows:
-            item = {"id": str(row.id), "source": row.source, "validity": row.validity, **evidence_display(row)}
+            item = {
+                "id": str(row.id), "source": row.source, "validity": row.validity,
+                "observed_at": utc(row.observed_at).astimezone(UTC).isoformat(),
+                "captured_at": utc(row.captured_at).astimezone(UTC).isoformat(),
+                "expires_at": utc(row.expires_at).astimezone(UTC).isoformat() if row.expires_at else None,
+                **evidence_display(row),
+            }
             if item["freshness"] != "EXPIRED" and hashlib.sha256(
                 row.redacted_excerpt.encode("utf-8")
             ).hexdigest() != row.sha256:
@@ -302,6 +310,14 @@ async def read_investigation(
                          "remaining": max(0, probe_limit - incident.probe_used)},
         "steps": steps,
         "steps_truncated": len(rows) > STEP_LIMIT,
+        # Counts refer only to distinct persisted rows cited in this bounded view.
+        # Decision-time analytical inputs may fan out from (or omit) these rows.
+        "evidence_view": {
+            "scope": "DISPLAYED_CITED_ROWS_ONLY",
+            "unique_records": len(evidence),
+            "freshness_basis": "AT_READ_TIME",
+            "historical_admission_counts": None,
+        },
         "latest_assessment": {name: getattr(assessment, name) for name in ("reason", "outcome", "step_no")} if assessment else None,
         "recommendations_withheld": bool(recorded_recommendation and not recommendations),
         "operator_handoff": handoff,
