@@ -50,6 +50,7 @@ from backend.investigator.evidence_model import (
     build_evidence_record,
     named_dependency_edges,
 )
+from backend.investigator.historical_admission import build_historical_admission_receipt
 from backend.models import (
     DecisionAssessment,
     Evidence,
@@ -1353,7 +1354,7 @@ async def inspect_operational_incident(
 
     async def _evaluate_persisted(
         session: AsyncSession | None = None,
-    ) -> tuple[InvestigationReport, list[str], bool, list[str]]:
+    ) -> tuple[InvestigationReport, list[str], bool, list[str], datetime]:
         if session is None:
             async with sessions() as read_session:
                 return await _evaluate_persisted(read_session)
@@ -1410,7 +1411,7 @@ async def inspect_operational_incident(
                                         and r.availability == "UNAVAILABLE"
                                         and r.payload.get("why") == "COLLECTION_TIMEOUT"
                                         for r in recs))
-        return rep, corrupted, verified_timeout, evidence_ids
+        return rep, corrupted, verified_timeout, evidence_ids, now_utc
 
     required_sqlite = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.sqlite_operation_profile)
     required_trial = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.functional_contract)
@@ -1421,7 +1422,7 @@ async def inspect_operational_incident(
     timed_out_health = _health_collection_timed_out(health_res)
     if (not probe_denied and not target_changed and health_res is not None
             and (health_res.outcome == "OK" or timed_out_health)):
-        interim_report, interim_corrupted, verified_timeout, _ = await _evaluate_persisted()
+        interim_report, interim_corrupted, verified_timeout, _, _ = await _evaluate_persisted()
         # One high score must not suppress a different service's unresolved
         # clue. Only existing registered probes are eligible, including on resume.
         adaptive_queue = (_select_adaptive_queue(health_res.excerpt, target_cfg, lesson_rules)
@@ -1536,7 +1537,7 @@ async def inspect_operational_incident(
                 probe_denied = True
                 break
             if strategy != "FIXED_RUNBOOK":
-                cur_report, current_corrupted, _, _ = await _evaluate_persisted()
+                cur_report, current_corrupted, _, _, _ = await _evaluate_persisted()
                 if current_corrupted:
                     break
                 if step_no >= 2 and _report_ready(cur_report):
@@ -1566,7 +1567,7 @@ async def inspect_operational_incident(
             if not lesson_ids:
                 memory_mode = "NO_MEMORY"
 
-        final_report, corrupted, _, collected_evidence_ids = await _evaluate_persisted(session)
+        final_report, corrupted, _, collected_evidence_ids, evaluated_at = await _evaluate_persisted(session)
         elapsed_ms = max(0, int((time.perf_counter() - started) * 1000))
         # Re-read registry after the locked incident/consent and evidence checks.
         current_target = get_operational_target(tenant_id, target_id)
@@ -1643,6 +1644,9 @@ async def inspect_operational_incident(
             prompt_version="causal-v1",
             tenant_id=tenant_id,
             competing_hypotheses=hypotheses_json,
+            historical_evidence_admission=build_historical_admission_receipt(
+                final_report.evidence_summary.get("evidence_admission_ledger"), evaluated_at,
+            ),
             elapsed_ms=elapsed_ms,
             lesson_ids=lesson_ids,
             memory_mode=memory_mode,

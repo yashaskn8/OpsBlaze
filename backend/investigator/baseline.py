@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from backend.investigator.abstain import assess_decision, assess_decision_in_session
 from backend.investigator.advisory import advise_after_unhealthy
 from backend.investigator.advisory_protocol import STRUCTURED_V1
+from backend.investigator.historical_admission import project_historical_admission_receipt
 from backend.lineage_projection import replace_evidence_edges
 from backend.models import ContextManifest, HypothesisStep, Incident
 from backend.plan_proposals import PlanConflict, propose_simulator_plan_in_session
@@ -152,6 +153,7 @@ async def _write_step_tx(
     tenant_id: str | None = None,
     prompt_version: str | None = None,
     competing_hypotheses: list[dict] | None = None,
+    historical_evidence_admission: dict | None = None,
     elapsed_ms: int | None = None,
     lesson_ids: list[str] | None = None,
     memory_mode: str = "NO_MEMORY",
@@ -198,6 +200,7 @@ async def _write_step_tx(
         probe_id=probe_id, decision=decision,
         token_reserved=token_reserved, token_used=token_used,
         competing_hypotheses=competing_hypotheses,
+        historical_evidence_admission=project_historical_admission_receipt(historical_evidence_admission),
         elapsed_ms=elapsed_ms,
     )
     session.add(source)

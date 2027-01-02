@@ -9,6 +9,23 @@ export type Incident = {
   created_at: string;
 };
 
+export type HistoricalEvidenceAdmission = {
+  version: "historical-admission-v1";
+  evaluated_at: string;
+  scope: "SUPPLIED_RECORD_ENVELOPES_ONLY_NOT_DIAGNOSTIC_COVERAGE";
+  counting_unit: "SUPPLIED_RECORDS_NOT_UNIQUE_OR_INDEPENDENT_OBSERVATIONS";
+  total_supplied_records: number;
+  admitted_fresh_records: number;
+  withheld_records: number;
+  exclusive_admission_counts: Record<string, number>;
+  ordinary_analysis_fresh_records: number;
+  separately_routed_request_trace_records: number;
+  admission_state: string;
+  required_telemetry_coverage: "NOT_ESTABLISHED_BY_ADMISSION_LEDGER";
+  source_authenticity: "NOT_ESTABLISHED_BY_ADMISSION_LEDGER";
+  causal_certification: "NOT_ESTABLISHED_BY_ADMISSION_LEDGER";
+};
+
 export type Investigation = {
   incident: Incident;
   probe_budget: { used: number; limit: number; remaining: number };
@@ -17,6 +34,7 @@ export type Investigation = {
     decision: string;
     probe_id: string;
     recorded_at?: string | null;
+    historical_evidence_admission?: HistoricalEvidenceAdmission | null;
     hypotheses: string[];
     competing_hypotheses?: {
       cause: string;

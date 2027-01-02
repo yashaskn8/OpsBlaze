@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from backend.adapters.simulator import utc
 from backend.evidence_reporting import record_evidence_access
 from backend.handoff import DEFAULT_HANDOFF_STEPS
+from backend.investigator.historical_admission import project_historical_admission_receipt
 from backend.investigator.runtime_causal import (
     CAUSAL_FEATURE_VERSION,
     CAUSAL_MODEL_ID,
@@ -214,6 +215,7 @@ async def read_investigation(
         steps.append({
             "step_no": row.step_no, "decision": row.decision, "probe_id": row.probe_id,
             "recorded_at": utc(row.created_at).astimezone(UTC).isoformat(),
+            "historical_evidence_admission": project_historical_admission_receipt(row.historical_evidence_admission),
             "hypotheses": [name for name in LAB_CAUSES if name in scores],
             "evidence_ids": refs, "incomplete_evidence": truncated or not valid or None in parsed,
         })

@@ -1,3 +1,5 @@
+import type { HistoricalEvidenceAdmission } from "./api";
+
 const evidenceGuidance = "Obtain fresh evidence for this target and compare it with the recorded observations.";
 
 const nextStep = new Map([
@@ -117,14 +119,17 @@ export function recordedClaimFreshnessNotice(
 export function evidenceReadbackNotice(
   view: {scope: string; unique_records: number; freshness_basis: string; historical_admission_counts: null} | undefined,
   loadedDistinct: number,
+  hasRecordedAdmissions = false,
 ): string {
+  const unavailable = hasRecordedAdmissions
+    ? "Aggregate original admission counts are not available; recorded step-level receipts are shown separately."
+    : "The original evidence admission counts are not available in this view.";
   if (view?.scope !== "DISPLAYED_CITED_ROWS_ONLY" || view.freshness_basis !== "AT_READ_TIME" ||
       view.historical_admission_counts !== null || !Number.isSafeInteger(view.unique_records) ||
-      view.unique_records < 0 || view.unique_records !== loadedDistinct) {
-    return "The original evidence admission counts are not available in this view.";
-  }
+      view.unique_records < 0 || view.unique_records !== loadedDistinct) return unavailable;
   const n = view.unique_records;
-  return `${n} distinct cited ${n === 1 ? "record" : "records"} in the loaded steps. Freshness is evaluated when the report is read, not when the step was recorded. Original admission counts are unavailable.`;
+  const suffix = hasRecordedAdmissions ? unavailable : "Original admission counts are unavailable.";
+  return `${n} distinct cited ${n === 1 ? "record" : "records"} in the loaded steps. Freshness is evaluated when the report is read, not when the step was recorded. ${suffix}`;
 }
 
 /** Preserve the API's precision and zone; never infer an instant from an unzoned value. */
@@ -133,4 +138,69 @@ export function evidenceClockText(value?: string | null): string {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|[+-]\d{2}:\d{2})$/u.test(value) ||
       !Number.isFinite(Date.parse(value))) return "Not recorded with a time zone";
   return value.replace("T", " ").replace(/(?:Z|\+00:00)$/u, " UTC");
+}
+
+const admissionCategories = [
+  "ADMITTED_FRESH", "STALE", "MISSING", "UNAVAILABLE", "CORRUPTED",
+  "INVALID_ENVELOPE", "CONFLICTING_IDENTITY", "INVALID_IDENTITY", "UNCLASSIFIED",
+] as const;
+const notEstablished = "NOT_ESTABLISHED_BY_ADMISSION_LEDGER";
+const admissionReceiptFields = [
+  "version", "evaluated_at", "scope", "counting_unit", "total_supplied_records",
+  "admitted_fresh_records", "withheld_records", "exclusive_admission_counts",
+  "ordinary_analysis_fresh_records", "separately_routed_request_trace_records", "admission_state",
+  "required_telemetry_coverage", "source_authenticity", "causal_certification",
+] as const;
+
+function isDataObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+function safeCount(value: unknown): value is number {
+  return typeof value === "number" && Number.isSafeInteger(value) && value >= 0 && value <= 1_000_000;
+}
+
+/** Only a complete, self-consistent historical receipt may supply original decision-time counts. */
+export function recordedEvidenceAdmission(value: unknown): HistoricalEvidenceAdmission | null {
+  if (!isDataObject(value) || Object.keys(value).length !== admissionReceiptFields.length ||
+      admissionReceiptFields.some(field => !Object.hasOwn(value, field)) || value.version !== "historical-admission-v1" ||
+      value.scope !== "SUPPLIED_RECORD_ENVELOPES_ONLY_NOT_DIAGNOSTIC_COVERAGE" ||
+      value.counting_unit !== "SUPPLIED_RECORDS_NOT_UNIQUE_OR_INDEPENDENT_OBSERVATIONS" ||
+      value.required_telemetry_coverage !== notEstablished || value.source_authenticity !== notEstablished ||
+      value.causal_certification !== notEstablished ||
+      typeof value.evaluated_at !== "string" ||
+      !/^(?!0000)\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.(?!000000)\d{6})?\+00:00$/u.test(value.evaluated_at) ||
+      !evidenceClockText(value.evaluated_at).endsWith(" UTC") ||
+      new Date(value.evaluated_at).toISOString().slice(0, 19) !== value.evaluated_at.slice(0, 19)) return null;
+
+  const total = value.total_supplied_records, fresh = value.admitted_fresh_records;
+  const withheld = value.withheld_records, ordinary = value.ordinary_analysis_fresh_records;
+  const separatelyRouted = value.separately_routed_request_trace_records;
+  const counts = value.exclusive_admission_counts;
+  if (!safeCount(total) || !safeCount(fresh) || !safeCount(withheld) || !safeCount(ordinary) ||
+      !safeCount(separatelyRouted) || fresh > total || withheld !== total - fresh ||
+      separatelyRouted > fresh || ordinary !== fresh - separatelyRouted || !isDataObject(counts) ||
+      Object.keys(counts).length !== admissionCategories.length) return null;
+
+  let remaining = total;
+  const publishedCounts: Record<string, number> = {};
+  for (const category of admissionCategories) {
+    const count = counts[category];
+    if (!Object.hasOwn(counts, category) || !safeCount(count) || count > remaining) return null;
+    remaining -= count;
+    publishedCounts[category] = count;
+  }
+  if (remaining !== 0 || publishedCounts.ADMITTED_FRESH !== fresh) return null;
+  const state = total === 0 ? "NO_RECORDS_SUPPLIED" : fresh === 0 ? "NO_FRESH_ENVELOPE_ADMITTED" :
+    total === fresh ? "ALL_SUPPLIED_ENVELOPES_ADMITTED" : "PARTIAL_ENVELOPE_ADMISSION";
+  if (value.admission_state !== state) return null;
+
+  return {
+    version: "historical-admission-v1", evaluated_at: value.evaluated_at,
+    scope: "SUPPLIED_RECORD_ENVELOPES_ONLY_NOT_DIAGNOSTIC_COVERAGE",
+    counting_unit: "SUPPLIED_RECORDS_NOT_UNIQUE_OR_INDEPENDENT_OBSERVATIONS",
+    total_supplied_records: total, admitted_fresh_records: fresh, withheld_records: withheld,
+    exclusive_admission_counts: publishedCounts, ordinary_analysis_fresh_records: ordinary,
+    separately_routed_request_trace_records: separatelyRouted, admission_state: state,
+    required_telemetry_coverage: notEstablished, source_authenticity: notEstablished, causal_certification: notEstablished,
+  };
 }

@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./casebook.css";
 import type { Investigation } from "./api";
 import { OverviewIcon } from "./overviewArt";
-import { advisoryFallbackMessage, handoffGuidance, observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice, evidenceReadbackNotice, evidenceClockText } from "./investigationGuidance";
+import { advisoryFallbackMessage, handoffGuidance, observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice, evidenceReadbackNotice, evidenceClockText, recordedEvidenceAdmission } from "./investigationGuidance";
 
 function humanize(value: string): string {
   return value.toLowerCase().replaceAll("_", " ");
@@ -33,6 +33,7 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
   const evidenceGroup = `investigation-${incidentId}-step-${step.step_no}`;
   const evidenceOrder = new Map(step.evidence.map((item, index) => [item.id, index + 1]));
   const hypotheses = step.competing_hypotheses ?? [];
+  const admission = recordedEvidenceAdmission(step.historical_evidence_admission);
 
   return <article className="audit-item casebook-step">
     <header className="casebook-step-head"><span className="casebook-marker" aria-hidden="true">{String(step.step_no).padStart(2, "0")}</span>
@@ -40,6 +41,21 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
       <small className="casebook-step-count">{step.evidence.length} {step.evidence.length === 1 ? "evidence record" : "evidence records"}</small></header>
     <p className="casebook-probe">Probe: <code>{step.probe_id}</code></p>
     {step.recorded_at != null && <p className="muted">Step recorded: {evidenceClockText(step.recorded_at)}</p>}
+    {admission ? <section className="casebook-proof" aria-label="Original evidence admission">
+      <h4>Original evidence admission (decision-time)</h4>
+      <p>Evaluated at: <strong>{evidenceClockText(admission.evaluated_at)}</strong></p>
+      <p><strong>{admission.admitted_fresh_records}</strong> of <strong>{admission.total_supplied_records}</strong> supplied records admitted fresh at evaluation · {admission.withheld_records} withheld</p>
+      <p className="muted">Supplied envelopes counted at that evaluation, not unique or independent observations. Current cited-record freshness is shown separately.</p>
+      <details><summary>Original admission breakdown</summary>
+        <dl>
+          {Object.entries(admission.exclusive_admission_counts).map(([state, count]) =>
+            <div key={state}><dt>{humanize(state)}</dt><dd>{count}</dd></div>)}
+          <div><dt>Ordinary analysis fresh records</dt><dd>{admission.ordinary_analysis_fresh_records}</dd></div>
+          <div><dt>Separately routed request trace records</dt><dd>{admission.separately_routed_request_trace_records}</dd></div>
+        </dl>
+      </details>
+      <p className="muted">This receipt does not establish required telemetry coverage, source authenticity, or causal certification.</p>
+    </section> : <p className="muted">Original evidence admission is unavailable for this step; no counts are inferred from cited records.</p>}
     {hypotheses.length > 0 && <p className="muted">Recorded hypothesis roles and statuses do not independently certify an incident root cause.</p>}
     {hypotheses.length > 0 ? <ul aria-label="Competing hypotheses">
       {hypotheses.map(hypothesis => {
@@ -219,7 +235,7 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
       {report.steps.length > 0 && <label>Show steps<select value={view} onChange={event => setView(event.target.value)}>
         <option value="all">All recorded steps</option><option value="counter">With counterevidence</option>
         <option value="incomplete">With unavailable references</option></select></label>}</header>
-    <p className="muted">{evidenceReadbackNotice(report.evidence_view, cited.size)}</p>
+    <p className="muted">{evidenceReadbackNotice(report.evidence_view, cited.size, report.steps.some(step => recordedEvidenceAdmission(step.historical_evidence_admission) !== null))}</p>
     {view !== "all" && <p role="status">{steps.length} of {report.steps.length} loaded steps match this filter.</p>}
     {report.steps.length === 0 && <p className="muted">No investigation steps recorded.</p>}
     {report.steps_truncated && <p className="muted">Showing the latest 20 steps.</p>}

@@ -531,3 +531,68 @@ def test_source_location_does_not_consume_primary_runtime_evidence_budget():
     )
     assert valid
     assert encoded == baseline
+
+
+async def test_ordinary_runtime_records_original_final_admission_receipt(
+    sessions_fixture, tmp_path, monkeypatch, record_property,
+):
+    """Use the existing healthy local fixture and observe the real final analysis."""
+    from backend.investigator import runtime_causal
+    from backend.models import HypothesisStep
+
+    server, port = _start_mock_service({"payments_up": True, "config_mismatch": False})
+    tenant, target = "t-history", "orders-stack"
+    registry = _write_registry(tmp_path, tenant, target, port)
+    monkeypatch.setenv("OPSBLAZE_OPERATIONAL_TARGETS_FILE", str(registry))
+    clear_operational_target_cache()
+    evaluations = []
+    analyze = runtime_causal.analyze_operational_evidence
+
+    def observed_analyze(records, **kwargs):
+        result = analyze(records, **kwargs)
+        evaluations.append((kwargs["now"], result.evidence_summary["evidence_admission_ledger"]))
+        return result
+
+    monkeypatch.setattr(runtime_causal, "analyze_operational_evidence", observed_analyze)
+    try:
+        async with sessions_fixture() as session:
+            incident = await admit_incident(session, tenant, "ordinary-history", IncidentCreate(target_id=target))
+        outcome = await inspect_operational_incident(sessions_fixture, tenant, incident.id, allow_memory=False)
+        assert outcome == "ABSTAINED"
+        assert evaluations
+        evaluated_at, ledger = evaluations[-1]
+        assert ledger["total_supplied_records"] > 0
+        record_property("actual_final_supplied", ledger["total_supplied_records"])
+        record_property("actual_final_fresh", ledger["admitted_fresh_records"])
+        record_property("actual_final_evaluated_at", evaluated_at.isoformat())
+        # Verify writer uses the actual final report's time and counts, not a later clock
+        # reading or the number of distinct persisted evidence references.
+        async with sessions_fixture() as session:
+            steps = (await session.scalars(select(HypothesisStep).where(
+                HypothesisStep.incident_id == incident.id
+            ))).all()
+            assert len(steps) == 1
+            receipt = steps[0].historical_evidence_admission
+            assert receipt is not None
+            assert receipt["evaluated_at"] == evaluated_at.isoformat()
+            for key, value in receipt.items():
+                if key not in ("evaluated_at", "version"):
+                    assert value == ledger[key]
+            assert await session.scalar(select(func.count()).select_from(IncidentPlan).where(
+                IncidentPlan.incident_id == incident.id
+            )) == 0
+            assert await session.scalar(select(func.count()).select_from(EffectReceipt).where(
+                EffectReceipt.incident_id == incident.id
+            )) == 0
+        evaluation_count = len(evaluations)
+        assert await inspect_operational_incident(sessions_fixture, tenant, incident.id, allow_memory=False) == "ABSTAINED"
+        assert len(evaluations) == evaluation_count
+        async with sessions_fixture() as session:
+            workbench = await read_investigation(session, tenant, incident.id, 3)
+            assert workbench["steps"][-1]["historical_evidence_admission"] == receipt
+            assert workbench["evidence_view"]["historical_admission_counts"] is None
+            assert workbench["recommendations"] == []
+    finally:
+        server.shutdown()
+        server.server_close()
+        clear_operational_target_cache()

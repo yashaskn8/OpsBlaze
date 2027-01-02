@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice, evidenceReadbackNotice, evidenceClockText } from "../src/investigationGuidance.ts";
+import { observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice, evidenceReadbackNotice, evidenceClockText, recordedEvidenceAdmission } from "../src/investigationGuidance.ts";
 
 const boundedCases = [
   ["observed_operation_given_realized_inputs", "Recorded operation with its realized inputs only"],
@@ -97,4 +97,61 @@ test("clock display preserves microseconds and offset and never guesses an absen
   for (const value of ["2025-01-02T03:04:05", "bad"]) {
     assert.equal(evidenceClockText(value),"Not recorded with a time zone");
   }
+});
+
+const originalCounts = {
+  ADMITTED_FRESH: 2, STALE: 1, MISSING: 0, UNAVAILABLE: 1, CORRUPTED: 0,
+  INVALID_ENVELOPE: 0, CONFLICTING_IDENTITY: 0, INVALID_IDENTITY: 0, UNCLASSIFIED: 0,
+};
+const originalReceipt = {
+  version: "historical-admission-v1",
+  evaluated_at: "2025-01-02T03:04:05.123456+00:00",
+  scope: "SUPPLIED_RECORD_ENVELOPES_ONLY_NOT_DIAGNOSTIC_COVERAGE",
+  counting_unit: "SUPPLIED_RECORDS_NOT_UNIQUE_OR_INDEPENDENT_OBSERVATIONS",
+  total_supplied_records: 4, admitted_fresh_records: 2, withheld_records: 2,
+  exclusive_admission_counts: originalCounts, ordinary_analysis_fresh_records: 1,
+  separately_routed_request_trace_records: 1, admission_state: "PARTIAL_ENVELOPE_ADMISSION",
+  required_telemetry_coverage: "NOT_ESTABLISHED_BY_ADMISSION_LEDGER",
+  source_authenticity: "NOT_ESTABLISHED_BY_ADMISSION_LEDGER",
+  causal_certification: "NOT_ESTABLISHED_BY_ADMISSION_LEDGER",
+};
+
+test("decision-time admission counts remain separate from read-time cited records", () => {
+  assert.deepEqual(recordedEvidenceAdmission(originalReceipt), originalReceipt);
+  const view = {scope:"DISPLAYED_CITED_ROWS_ONLY",freshness_basis:"AT_READ_TIME",historical_admission_counts:null,unique_records:2};
+  assert.match(evidenceReadbackNotice(view,2,true), /^2 distinct cited records.*Freshness is evaluated when the report is read.*recorded step-level receipts/);
+  assert.match(evidenceReadbackNotice(undefined,2,true), /^Aggregate original admission counts are not available/);
+});
+test("historical count receipt rejects absent, malformed and contradictory claims without fabricating counts", () => {
+  const malformed = [
+    null, undefined, {}, {...originalReceipt,evaluated_at:"2025-01-02T03:04:05.123456"},
+    {...originalReceipt,evaluated_at:"2025-01-02T08:34:05+05:30"},
+    {...originalReceipt,evaluated_at:"2025-02-31T08:34:05+00:00"},
+    {...originalReceipt,evaluated_at:"2025-01-02T03:04:05Z"},
+    {...originalReceipt,evaluated_at:"2025-01-02T03:04:05.123+00:00"},
+    {...originalReceipt,evaluated_at:"2025-01-02T03:04:05.000000+00:00"},
+    {...originalReceipt,evaluated_at:"0000-01-02T03:04:05+00:00"},
+    {...originalReceipt,unrecognized_field:0},
+    {...originalReceipt,total_supplied_records:1_000_001,admitted_fresh_records:1_000_001,
+      withheld_records:0,ordinary_analysis_fresh_records:1_000_000,separately_routed_request_trace_records:1,
+      exclusive_admission_counts:Object.fromEntries(Object.keys(originalCounts).map(k=>[k,k==="ADMITTED_FRESH"?1_000_001:0])),
+      admission_state:"ALL_SUPPLIED_ENVELOPES_ADMITTED"},
+    {...originalReceipt,version:"unknown-v2"}, {...originalReceipt,total_supplied_records:5},
+    {...originalReceipt,admitted_fresh_records:1}, {...originalReceipt,withheld_records:3},
+    {...originalReceipt,ordinary_analysis_fresh_records:2}, {...originalReceipt,admission_state:"ALL_SUPPLIED_ENVELOPES_ADMITTED"},
+    {...originalReceipt,exclusive_admission_counts:{...originalCounts,UNKNOWN:0}},
+    {...originalReceipt,exclusive_admission_counts:{...originalCounts,STALE:-1}},
+    {...originalReceipt,exclusive_admission_counts:{...originalCounts,STALE:1.5}},
+    {...originalReceipt,source_authenticity:"ESTABLISHED"},
+    {...originalReceipt,required_telemetry_coverage:"ESTABLISHED"},
+    {...originalReceipt,causal_certification:"ESTABLISHED"},
+  ];
+  for (const value of malformed) assert.equal(recordedEvidenceAdmission(value),null);
+});
+test("a genuine zero-record evaluation is not absent or evidence of complete diagnostic coverage", () => {
+  const zero = {...originalReceipt,total_supplied_records:0,admitted_fresh_records:0,withheld_records:0,
+    separately_routed_request_trace_records:0,ordinary_analysis_fresh_records:0,admission_state:"NO_RECORDS_SUPPLIED",
+    exclusive_admission_counts:Object.fromEntries(Object.keys(originalCounts).map(category=>[category,0]))};
+  assert.deepEqual(recordedEvidenceAdmission(zero),zero);
+  assert.equal(recordedEvidenceAdmission(null),null);
 });

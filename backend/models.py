@@ -392,6 +392,8 @@ class HypothesisStep(Base):
     token_reserved: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     token_used: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     competing_hypotheses: Mapped[list[dict] | None] = mapped_column(JSON)
+    # Diagnostic-only summary of original analyzer inputs, never an authority or verdict.
+    historical_evidence_admission: Mapped[dict | None] = mapped_column(JSON(none_as_null=True), nullable=True)
     elapsed_ms: Mapped[int | None] = mapped_column(Integer)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
