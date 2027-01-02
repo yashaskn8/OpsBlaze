@@ -1,0 +1,25 @@
+{
+  "protocol": "titan-asgi-01",
+  "baseline_revision": "ed08407b01be86d786e501645b4fccee8075b2f9",
+  "purpose": "Controlled functional operation of real OSS libraries, not defect discovery in the packages or natural enterprise accuracy.",
+  "implementations": {"starlette":"1.10.0","httpx":"0.29.0","SQLAlchemy":"2.1.9"},
+  "aliases": [["inventory","tariffs","checkout"],["capacity","pricing","booking"]],
+  "cases": [
+    ["clean","ok","ok","none",[]],
+    ["missing_schema","schema","ok","none",[0]],
+    ["constraint","constraint","ok","none",[0]],
+    ["bad_data","bad_data","ok","none",[0]],
+    ["dependency_delay","ok","slow","none",[1]],
+    ["handler_exception","ok","exception","none",[1]],
+    ["recovered_retry","ok","retry","none",[1]],
+    ["both_visible","schema","exception","none",[0,1]],
+    ["propagated_delay_and_wrong_value","bad_data","slow","none",[0,1]],
+    ["missing_db_observations","schema","ok","db",[0]],
+    ["missing_dependency_observations","ok","exception","dep",[1]],
+    ["sham_missing_db","ok","ok","db",[]]
+  ],
+  "frozen_scoring": "One vote per case per alias. Compare the set of localized services, not merely existence of an anomaly. ABSTAIN is not an exact verdict, even if the truth is empty. An empty healthy verdict is eligible only for clean cases. Report incorrect root referrals and micro P/R/F1 across named services plus latency, abstention and sham errors.",
+  "baseline_rule": "From the same typed records, mark a non-gateway service with local status >=500, an actual local exception, an observed nonconforming integer value, or measured latency >=20 ms. If no positive leaves and any observation is missing, abstain. Otherwise report healthy. A gateway 5xx alone cannot identify a specific dependency.",
+  "timing_contract": {"dependency_delay_ms":65,"local_slo_ms":20,"requests_per_case":3,"summary_latency":"median of per-request local timings, not gateway wall-time"},
+  "boundary": "Local in-process ASGI transport, memory-only SQL; no sockets, production systems, third-party fixture execution, external APIs or inference. Case interventions and oracle never passed to the diagnostic interface."
+}

@@ -890,6 +890,7 @@ def analyze_operational_evidence(
     runtime_diagnostics_service: str | None = None,
     require_measured_dependency_order: bool = False,
     detect_latent_confounders: bool = False,
+    include_compositional_findings: bool = False,
 ) -> InvestigationReport:
     """Investigate evidence, optionally requiring comparable sampled clocks for ancestry.
 
@@ -898,6 +899,8 @@ def analyze_operational_evidence(
     """
     if type(require_measured_dependency_order) is not bool:
         raise ValueError("require_measured_dependency_order must be boolean")
+    if type(include_compositional_findings) is not bool:
+        raise ValueError("include_compositional_findings must be boolean")
     ref_now = (now or datetime.now(UTC)).astimezone(UTC)
     valid_records: list[OperationalEvidenceRecord] = []
     stale_records: list[OperationalEvidenceRecord] = []
@@ -1551,6 +1554,15 @@ def analyze_operational_evidence(
         root_out = ()
         recommendations = ()
 
+    compositional = {}
+    if include_compositional_findings:
+        from backend.investigator.partial_findings import compose_local_findings
+
+        compositional["compositional_findings"] = compose_local_findings(
+            valid_records, records, now=ref_now, hypotheses=hypotheses_sorted,
+            relations=temporal_relations, decision=decision,
+        )
+
     return InvestigationReport(
         decision=decision,
         root_causes=root_out,
@@ -1569,6 +1581,7 @@ def analyze_operational_evidence(
         multi_fault_detected=len(root_out) >= 2,
         abstention_reasons=tuple(sorted(set(abstention_reasons))),
         evidence_summary={
+            **compositional,
             "total_records": len(records),
             "fresh_valid": len(valid_records),
             "stale": len(stale_records),

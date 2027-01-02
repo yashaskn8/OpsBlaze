@@ -314,6 +314,7 @@ def run_belief_state_investigation(
     now: datetime,
     prior_reliable_hint: float = 0.60,
     repeated_prior: float = 0.14,
+    include_compositional_findings: bool = False,
 ) -> dict[str, Any]:
     """Read-only unified belief-state investigator with explicit 6-state observation tracking."""
     if not isinstance(available_probes, dict):
@@ -354,11 +355,13 @@ def run_belief_state_investigation(
         cost_used += c
         records.extend(available_probes.get(k, []))
         trace.append({"kind": k, "cost": c, "reason": reason})
-        return ce.analyze_operational_evidence(records, now=now, detect_latent_confounders=True)
+        return ce.analyze_operational_evidence(records, now=now, detect_latent_confounders=True,
+                                               include_compositional_findings=include_compositional_findings)
 
     rep = _exec("service_health", "initial_health_triage")
     if rep is None:
-        rep = ce.analyze_operational_evidence([], now=now, detect_latent_confounders=True)
+        rep = ce.analyze_operational_evidence([], now=now, detect_latent_confounders=True,
+                                               include_compositional_findings=include_compositional_findings)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep, "certifiable_root_causes": cert_rc, "certification_status": cert_status,

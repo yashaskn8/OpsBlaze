@@ -43,14 +43,13 @@ import os
 import re
 import sys
 import time
-from collections import Counter, defaultdict
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 from pathlib import Path
 from typing import Any
 
 import httpx
-import numpy as np
 
 from backend.investigator.multimodal_rca import (
     SpanSample,

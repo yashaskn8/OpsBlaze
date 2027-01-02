@@ -379,6 +379,7 @@ def run_robust_adaptive_investigation(
     hint_prior_alpha: float = 2.0,
     hint_prior_beta: float = 1.0,
     repeated_prior: float = 0.14,
+    include_compositional_findings: bool = False,
 ) -> dict[str, Any]:
     """Read-only adaptive evidence investigator with strict budgets & Bayesian belief updates."""
     if not isinstance(available_probes, dict):
@@ -417,11 +418,13 @@ def run_robust_adaptive_investigation(
         cost_used += c
         records.extend(available_probes.get(k, []))
         trace.append({"kind": k, "cost": c, "reason": reason})
-        return ce.analyze_operational_evidence(records, now=now, detect_latent_confounders=True)
+        return ce.analyze_operational_evidence(records, now=now, detect_latent_confounders=True,
+                                               include_compositional_findings=include_compositional_findings)
 
     rep = _exec("service_health", "initial_health_triage")
     if rep is None:
-        rep = ce.analyze_operational_evidence([], now=now, detect_latent_confounders=True)
+        rep = ce.analyze_operational_evidence([], now=now, detect_latent_confounders=True,
+                                               include_compositional_findings=include_compositional_findings)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep,

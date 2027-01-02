@@ -117,20 +117,33 @@ async def claim_intent_batch(
                 ))
                 if len(claims) >= limit:
                     break
+            won: set[int] = set()
             for next_attempt, entry_ids in updates_by_attempt.items():
                 if domain == "temporal":
                     delay = temporal_claim_delay(next_attempt, limit)
                 else:
                     delay = min(300, 2 ** min(next_attempt, 8))
-                await session.execute(
+                # SKIP LOCKED is an optimization. Ownership is established
+                # by this fenced write, not by the earlier candidate read
+                # (SQLite does not implement SELECT FOR UPDATE).
+                result = await session.scalars(
                     update(OutboxEntry)
-                    .where(OutboxEntry.id.in_(entry_ids))
+                    .where(
+                        OutboxEntry.id.in_(entry_ids),
+                        OutboxEntry.attempt == next_attempt - 1,
+                        OutboxEntry.available_at <= now,
+                        OutboxEntry.delivered_at.is_(None),
+                        OutboxEntry.dead_lettered_at.is_(None),
+                    )
                     .values(
-                        attempt=OutboxEntry.attempt + 1,
+                        attempt=next_attempt,
                         available_at=claimed_at + timedelta(seconds=delay),
                     )
+                    .returning(OutboxEntry.id)
+                    .execution_options(synchronize_session=False)
                 )
-            return claims
+                won.update(result.all())
+            return [claim for claim in claims if claim[0] in won]
 
 
 async def claim_intent(

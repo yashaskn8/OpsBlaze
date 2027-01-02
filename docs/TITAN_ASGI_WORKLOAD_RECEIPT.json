@@ -1,0 +1,2401 @@
+{
+  "acquisition": {
+    "database": "real SQLite in memory",
+    "duration_ms_including_distribution_hashing": 1839.8336979999783,
+    "http_transport": "in-process ASGI; zero remote target calls",
+    "number_of_cases": 24,
+    "observations": "Only controlled synthetic workload data. No raw evidence is committed. Reacquisition can vary timing, stamps and digest. Same capture file used in both arms.",
+    "request_spans": 240,
+    "sqlite_version": "3.55.0"
+  },
+  "analyzer_sha256": {
+    "backend.investigator.causal_engine": "14643bcac8f4250d3db4d222902565c024fe8c4740c1957b17641ff5e59e4654",
+    "backend.investigator.evidence_model": "4555f75b986fd3fd4be97744363d5b107dfffb97d00f493a358cc1bc836c847a"
+  },
+  "candidate": "ed08407b01be86d786e501645b4fccee8075b2f9",
+  "cases_sha256": "de1b47a15c6ee8b5166fd8211e63524536a19d2007366fa2691dc6a41ce499b5",
+  "final_additive_opt_in": {
+    "analyzer_sha256": {
+      "backend.investigator.causal_engine": "881fef9d5d3c38cfba61c819a4c4ab27c44ffafd8cd5963b62d6aaa2b0750307",
+      "backend.investigator.evidence_model": "4555f75b986fd3fd4be97744363d5b107dfffb97d00f493a358cc1bc836c847a",
+      "backend.investigator.partial_findings": "7277c3fdbbb850fac31ef91ca0b820652949be82700c17838fc3151aa69f32ac"
+    },
+    "changed_root_sets": 0,
+    "disposition": "Retained opt-in local observations only; no change to root predictions or recovery authority.",
+    "input_sha256": "de1b47a15c6ee8b5166fd8211e63524536a19d2007366fa2691dc6a41ce499b5",
+    "partial_counts_not_root_predictions": {
+      "complete_explanations": 0,
+      "observations": 26,
+      "supported_local_effects": 0
+    },
+    "predictions": [
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 3.338249,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 3,
+          "supported_local_effects": 0
+        },
+        "case": "missing_schema",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.352738,
+        "roots": [
+          "inventory"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "constraint",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.132566,
+        "roots": [
+          "inventory"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "bad_data",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.255055,
+        "roots": [],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "dependency_delay",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.344873,
+        "roots": [],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "handler_exception",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 3.077261,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.930479,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 4,
+          "supported_local_effects": 0
+        },
+        "case": "both_visible",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 4.701085,
+        "roots": [
+          "inventory",
+          "tariffs"
+        ],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.980192,
+        "roots": [],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_db_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.64204,
+        "roots": [
+          "checkout"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_dependency_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 3.183009,
+        "roots": [
+          "checkout"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.641339,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.732388,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 3,
+          "supported_local_effects": 0
+        },
+        "case": "missing_schema",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 5.509975,
+        "roots": [
+          "capacity"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "constraint",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.699457,
+        "roots": [
+          "capacity"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "bad_data",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 2.186399,
+        "roots": [],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "dependency_delay",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 2.285963,
+        "roots": [],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "handler_exception",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.943874,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.776722,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 4,
+          "supported_local_effects": 0
+        },
+        "case": "both_visible",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 5.608672,
+        "roots": [
+          "capacity",
+          "pricing"
+        ],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.768356,
+        "roots": [],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_db_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.661827,
+        "roots": [
+          "booking"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_dependency_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 4.020533,
+        "roots": [
+          "booking"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 3.783801,
+        "roots": [],
+        "truth": []
+      }
+    ],
+    "summary": {
+      "comparator": {
+        "FN": 4,
+        "FP": 0,
+        "TP": 20,
+        "abstentions": 6,
+        "exact": 18,
+        "f1": 0.9090909090909091,
+        "false_shams": 0,
+        "max_analysis_ms": 4.151649,
+        "median_analysis_ms": 0.015013499999999999,
+        "n": 24,
+        "precision": 1.0,
+        "recall": 0.8333333333333334
+      },
+      "opsblaze": {
+        "FN": 12,
+        "FP": 4,
+        "TP": 12,
+        "abstentions": 6,
+        "exact": 12,
+        "f1": 0.6,
+        "false_shams": 0,
+        "max_analysis_ms": 5.608672,
+        "median_analysis_ms": 1.2999640000000001,
+        "n": 24,
+        "precision": 0.75,
+        "recall": 0.5
+      }
+    }
+  },
+  "frozen_opt_in_v2": {
+    "analyzer_sha256": {
+      "backend.investigator.causal_engine": "6ec43866fd490ba7a16bef3617b18564917dcf84cdc1ec256223a91c561af086",
+      "backend.investigator.evidence_model": "4555f75b986fd3fd4be97744363d5b107dfffb97d00f493a358cc1bc836c847a",
+      "backend.investigator.partial_findings": "7277c3fdbbb850fac31ef91ca0b820652949be82700c17838fc3151aa69f32ac"
+    },
+    "changed_root_sets": 0,
+    "input_sha256": "de1b47a15c6ee8b5166fd8211e63524536a19d2007366fa2691dc6a41ce499b5",
+    "partial_counts_not_root_predictions": {
+      "complete_explanation": 0,
+      "observations": 26,
+      "supported_local_effects": 0
+    },
+    "predictions": [
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.190016,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 3,
+          "supported_local_effects": 0
+        },
+        "case": "missing_schema",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.149821,
+        "roots": [
+          "inventory"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "constraint",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.953785,
+        "roots": [
+          "inventory"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "bad_data",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.674873,
+        "roots": [],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "dependency_delay",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.879566,
+        "roots": [],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "handler_exception",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.907378,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.807221,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 4,
+          "supported_local_effects": 0
+        },
+        "case": "both_visible",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.034656,
+        "roots": [
+          "inventory",
+          "tariffs"
+        ],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.829663,
+        "roots": [],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_db_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.678129,
+        "roots": [
+          "checkout"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_dependency_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.718334,
+        "roots": [
+          "checkout"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.587749,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.772665,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 3,
+          "supported_local_effects": 0
+        },
+        "case": "missing_schema",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.947683,
+        "roots": [
+          "capacity"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "constraint",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.884275,
+        "roots": [
+          "capacity"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "bad_data",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.722852,
+        "roots": [],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "dependency_delay",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.739815,
+        "roots": [],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "handler_exception",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.922466,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 1.144462,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 4,
+          "supported_local_effects": 0
+        },
+        "case": "both_visible",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.989292,
+        "roots": [
+          "capacity",
+          "pricing"
+        ],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.752468,
+        "roots": [],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_db_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 1.570208,
+        "roots": [
+          "booking"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_dependency_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.974072,
+        "roots": [
+          "booking"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.549759,
+        "roots": [],
+        "truth": []
+      }
+    ],
+    "summary": {
+      "comparator": {
+        "FN": 4,
+        "FP": 0,
+        "TP": 20,
+        "abstentions": 6,
+        "exact": 18,
+        "f1": 0.9090909090909091,
+        "false_shams": 0,
+        "max_analysis_ms": 0.027992,
+        "median_analysis_ms": 0.0134805,
+        "n": 24,
+        "precision": 1.0,
+        "recall": 0.8333333333333334
+      },
+      "opsblaze": {
+        "FN": 12,
+        "FP": 4,
+        "TP": 12,
+        "abstentions": 6,
+        "exact": 12,
+        "f1": 0.6,
+        "false_shams": 0,
+        "max_analysis_ms": 1.570208,
+        "median_analysis_ms": 0.8819205,
+        "n": 24,
+        "precision": 0.75,
+        "recall": 0.5
+      }
+    }
+  },
+  "frozen_opt_in_v3": {
+    "analyzer_sha256": {
+      "backend.investigator.causal_engine": "37d711205973f080e44ed844d04cfce1367b1ac39b8539545de7fa0ef9b9a1a1",
+      "backend.investigator.evidence_model": "4555f75b986fd3fd4be97744363d5b107dfffb97d00f493a358cc1bc836c847a",
+      "backend.investigator.partial_findings": "7277c3fdbbb850fac31ef91ca0b820652949be82700c17838fc3151aa69f32ac"
+    },
+    "changed_root_sets": 12,
+    "disposition": "Reject any claim of improved overall root localization: zero incorrect service labels but 2 TP, 22 FN, 18 abstentions; 4/24 complete exact decisions. Do not promote as default from this study.",
+    "input_sha256": "de1b47a15c6ee8b5166fd8211e63524536a19d2007366fa2691dc6a41ce499b5",
+    "partial_counts_not_root_predictions": {
+      "complete_explanation": 0,
+      "observations": 26,
+      "supported_local_effects": 0
+    },
+    "predictions": [
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 2.432021,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 3,
+          "supported_local_effects": 0
+        },
+        "case": "missing_schema",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.996354,
+        "roots": [],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "constraint",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.122871,
+        "roots": [],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "bad_data",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 6.785506,
+        "roots": [],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "dependency_delay",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 2.056208,
+        "roots": [],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "handler_exception",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.828791,
+        "roots": [],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.999921,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 4,
+          "supported_local_effects": 0
+        },
+        "case": "both_visible",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.505016,
+        "roots": [],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.752408,
+        "roots": [],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_db_observations",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 7.53564,
+        "roots": [],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_dependency_observations",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.171351,
+        "roots": [],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.517478,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.70561,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 3,
+          "supported_local_effects": 0
+        },
+        "case": "missing_schema",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 1.147006,
+        "roots": [],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "constraint",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.874807,
+        "roots": [],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "bad_data",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 1.043723,
+        "roots": [],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "dependency_delay",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.711923,
+        "roots": [],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 2,
+          "supported_local_effects": 0
+        },
+        "case": "handler_exception",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.822579,
+        "roots": [],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 2.355026,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 4,
+          "supported_local_effects": 0
+        },
+        "case": "both_visible",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 1.871572,
+        "roots": [],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.735796,
+        "roots": [],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_db_observations",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 3.749015,
+        "roots": [],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 1,
+          "supported_local_effects": 0
+        },
+        "case": "missing_dependency_observations",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.771563,
+        "roots": [],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "additional_findings": {
+          "complete_explanation": false,
+          "observations": 0,
+          "supported_local_effects": 0
+        },
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 4.101283,
+        "roots": [],
+        "truth": []
+      }
+    ],
+    "subprocess_including_imports_and_comparator": {
+      "max_rss_kib_linux": 65252,
+      "system_cpu_s": 0.805545,
+      "user_cpu_s": 4.986317
+    },
+    "summary": {
+      "comparator": {
+        "FN": 4,
+        "FP": 0,
+        "TP": 20,
+        "abstentions": 6,
+        "exact": 18,
+        "f1": 0.9090909090909091,
+        "false_shams": 0,
+        "max_analysis_ms": 0.047238,
+        "median_analysis_ms": 0.013108999999999999,
+        "n": 24,
+        "precision": 1.0,
+        "recall": 0.8333333333333334
+      },
+      "opsblaze": {
+        "FN": 22,
+        "FP": 0,
+        "TP": 2,
+        "abstentions": 18,
+        "exact": 4,
+        "f1": 0.15384615384615385,
+        "false_shams": 0,
+        "max_analysis_ms": 7.53564,
+        "median_analysis_ms": 1.083297,
+        "n": 24,
+        "precision": 1.0,
+        "recall": 0.08333333333333333
+      }
+    }
+  },
+  "interpretation": [
+    "Each 12-family design is run unchanged twice with renamed services. These are 12 distinct constructions, not 24 independent statistical draws.",
+    "TP/FP/FN are counts of service-localization matches, not correctness of the fault label or severity. Clean abstention does not count as an exact decision.",
+    "The rule baseline expressly uses domain-specific local return-value expectations (7 and 5) and a local latency budget. Both arms see exactly those observations. No mechanism receives the intervention.",
+    "Missing leaf observations cause the analyzer to name the wrong gateway four times. A healthy HTTP status is not proof of a valid application result. Median latency is on this host and not a throughput guarantee.",
+    "OpsBlaze invocation is the integrated local evidence analyzer, not its HTTP API, production network monitoring or autonomous remediation."
+  ],
+  "predictions": {
+    "comparator": [
+      {
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.031308,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "case": "missing_schema",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.015379,
+        "roots": [
+          "inventory"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "case": "constraint",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.013906,
+        "roots": [
+          "inventory"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "case": "bad_data",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.012694,
+        "roots": [
+          "inventory"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "case": "dependency_delay",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.051717,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "case": "handler_exception",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.010831,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.011651,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "case": "both_visible",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.010941,
+        "roots": [
+          "inventory",
+          "tariffs"
+        ],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.011512,
+        "roots": [
+          "inventory",
+          "tariffs"
+        ],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "case": "missing_db_observations",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.008966,
+        "roots": [],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "case": "missing_dependency_observations",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.009898,
+        "roots": [],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.007965,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.012022,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "case": "missing_schema",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.012925,
+        "roots": [
+          "capacity"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "case": "constraint",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.011922,
+        "roots": [
+          "capacity"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "case": "bad_data",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.012313,
+        "roots": [
+          "capacity"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "case": "dependency_delay",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.011943,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "case": "handler_exception",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.011281,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.014357,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "case": "both_visible",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.012363,
+        "roots": [
+          "capacity",
+          "pricing"
+        ],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.012152,
+        "roots": [
+          "capacity",
+          "pricing"
+        ],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "case": "missing_db_observations",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.009768,
+        "roots": [],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "case": "missing_dependency_observations",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.012193,
+        "roots": [],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.009809,
+        "roots": [],
+        "truth": []
+      }
+    ],
+    "opsblaze": [
+      {
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.023167,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "case": "missing_schema",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 1.091544,
+        "roots": [
+          "inventory"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "case": "constraint",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.821849,
+        "roots": [
+          "inventory"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "case": "bad_data",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.55501,
+        "roots": [],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "case": "dependency_delay",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.570849,
+        "roots": [],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "case": "handler_exception",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.786984,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.684652,
+        "roots": [
+          "tariffs"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "case": "both_visible",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.743592,
+        "roots": [
+          "inventory",
+          "tariffs"
+        ],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.646651,
+        "roots": [],
+        "truth": [
+          "inventory",
+          "tariffs"
+        ]
+      },
+      {
+        "case": "missing_db_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.609742,
+        "roots": [
+          "checkout"
+        ],
+        "truth": [
+          "inventory"
+        ]
+      },
+      {
+        "case": "missing_dependency_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.554629,
+        "roots": [
+          "checkout"
+        ],
+        "truth": [
+          "tariffs"
+        ]
+      },
+      {
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "inventory",
+          "tariffs",
+          "checkout"
+        ],
+        "ms": 0.704028,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "case": "clean",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.616494,
+        "roots": [],
+        "truth": []
+      },
+      {
+        "case": "missing_schema",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.767858,
+        "roots": [
+          "capacity"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "case": "constraint",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.816038,
+        "roots": [
+          "capacity"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "case": "bad_data",
+        "decision": "NO_FAULT_CONFIRMED",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.629569,
+        "roots": [],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "case": "dependency_delay",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.618348,
+        "roots": [],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "case": "handler_exception",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 1.005874,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "case": "recovered_retry",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.685805,
+        "roots": [
+          "pricing"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "case": "both_visible",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.932787,
+        "roots": [
+          "capacity",
+          "pricing"
+        ],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "case": "propagated_delay_and_wrong_value",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.684652,
+        "roots": [],
+        "truth": [
+          "capacity",
+          "pricing"
+        ]
+      },
+      {
+        "case": "missing_db_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.687849,
+        "roots": [
+          "booking"
+        ],
+        "truth": [
+          "capacity"
+        ]
+      },
+      {
+        "case": "missing_dependency_observations",
+        "decision": "RECOMMEND_RECOVERY",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.720039,
+        "roots": [
+          "booking"
+        ],
+        "truth": [
+          "pricing"
+        ]
+      },
+      {
+        "case": "sham_missing_db",
+        "decision": "ABSTAIN",
+        "layout": [
+          "capacity",
+          "pricing",
+          "booking"
+        ],
+        "ms": 0.521527,
+        "roots": [],
+        "truth": []
+      }
+    ]
+  },
+  "protocol_sha256": "07073b927ac6c11283c4308af3a6ffc235066a4b763e62615fa337dccaa9dbe7",
+  "scope": "Local controlled operation of real Starlette/HTTPX/SQLAlchemy, not faults intrinsic to those packages or prospective production incidents.",
+  "summary": {
+    "comparator": {
+      "FN": 4,
+      "FP": 0,
+      "TP": 20,
+      "abstentions": 6,
+      "exact": 18,
+      "f1": 0.9090909090909091,
+      "false_shams": 0,
+      "max_analysis_ms": 0.051717,
+      "median_analysis_ms": 0.0119825,
+      "n": 24,
+      "precision": 1.0,
+      "recall": 0.8333333333333334
+    },
+    "opsblaze": {
+      "FN": 12,
+      "FP": 4,
+      "TP": 12,
+      "abstentions": 6,
+      "exact": 12,
+      "f1": 0.6,
+      "false_shams": 0,
+      "max_analysis_ms": 1.091544,
+      "median_analysis_ms": 0.6868270000000001,
+      "n": 24,
+      "precision": 0.75,
+      "recall": 0.5
+    }
+  },
+  "upstream_implementation_check": {
+    "httpx": {
+      "byte_identical_upstream_python_files": 23,
+      "project_urls": [
+        "Changelog, https://github.com/encode/httpx/blob/master/CHANGELOG.md",
+        "Documentation, https://www.python-httpx.org",
+        "Homepage, https://github.com/encode/httpx",
+        "Source, https://github.com/encode/httpx"
+      ],
+      "source_files": 23,
+      "source_tree_sha256": "ce6597a61ee92e5ad9143606ae64f53ba0a7026f836a359eb8907a698fc50cd8",
+      "upstream_revision": "c894c553dbbc6ecc25843d9ea8159a1e826f01d3",
+      "version": "0.29.0"
+    },
+    "sqlalchemy": {
+      "byte_identical_upstream_python_files": 258,
+      "project_urls": [
+        "Homepage, https://www.sqlalchemy.org",
+        "Documentation, https://docs.sqlalchemy.org",
+        "Changelog, https://docs.sqlalchemy.org/latest/changelog/index.html",
+        "Source Code, https://github.com/sqlalchemy/sqlalchemy",
+        "Issue Tracker, https://github.com/sqlalchemy/sqlalchemy/issues",
+        "Discussions, https://github.com/sqlalchemy/sqlalchemy/discussions"
+      ],
+      "source_files": 258,
+      "source_tree_sha256": "577befca8f213067fbda0f46d386047e66bc9a72ded06dcda4e79784803aa660",
+      "upstream_revision": "41415001f434337e669e71944a15b3505c187c1e",
+      "version": "2.1.9"
+    },
+    "starlette": {
+      "byte_identical_upstream_python_files": 36,
+      "project_urls": [
+        "Homepage, https://github.com/Kludex/starlette",
+        "Documentation, https://starlette.dev/",
+        "Changelog, https://starlette.dev/release-notes/",
+        "Funding, https://github.com/sponsors/Kludex",
+        "Source, https://github.com/Kludex/starlette"
+      ],
+      "source_files": 36,
+      "source_tree_sha256": "285694a76c49febaa6f1f1214a7a5c573a65ef3462fe9dd4c8987eb53ccbe2cd",
+      "upstream_revision": "8aa828ceaff764a2e57932fb42fdf105a47c4c83",
+      "version": "1.10.0"
+    }
+  }
+}
