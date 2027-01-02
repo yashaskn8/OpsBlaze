@@ -4,7 +4,9 @@ Tracing is opt-in and diagnostic only. It never conveys plan permissions,
 recorded evidence, target names, user subjects, prompts, tokens or raw errors.
 """
 
-from contextlib import contextmanager
+import logging
+from contextlib import ExitStack, contextmanager, suppress
+from functools import lru_cache
 from urllib.parse import urlparse
 from uuid import UUID
 
@@ -33,6 +35,22 @@ OPERATIONS = frozenset({
 _COMPONENTS = {op: op.split(".")[1] for op in OPERATIONS}
 
 
+@lru_cache(maxsize=8)
+def _diagnostic_loss(stage: str) -> None:
+    # Only internal stage names. Bound reporting during a provider outage.
+    with suppress(Exception):
+        logging.getLogger(__name__).warning("Optional telemetry failed during %s", stage)
+
+
+@contextmanager
+def _optional_sdk(stage: str):
+    """Only wrap SDK calls. Never wrap validation, application code or cancellation."""
+    with suppress(Exception):
+        yield
+        return
+    _diagnostic_loss(stage)
+
+
 @contextmanager
 def trace_operation(
     operation: str, *, incident_id: UUID | None = None,
@@ -51,18 +69,43 @@ def trace_operation(
         type(activity_schedule_to_start_ms) is not int or activity_schedule_to_start_ms < 0
     ):
         raise ValueError("activity scheduling delay must be nonnegative milliseconds")
-    with TRACER.start_as_current_span(
-        operation, context=parent, record_exception=False, set_status_on_exception=False,
-    ) as span:
-        if span.is_recording():
-            span.set_attribute("opsblaze.component", _COMPONENTS[operation])
-            if incident_id is not None:
-                span.set_attribute("opsblaze.incident_id", str(incident_id))
-            if event_id is not None:
-                span.set_attribute("opsblaze.outbox_id", event_id)
-            if activity_schedule_to_start_ms is not None:
-                span.set_attribute("opsblaze.activity.schedule_to_start_ms", activity_schedule_to_start_ms)
-        yield span
+    stack = ExitStack()
+    span = trace.INVALID_SPAN
+    try:
+        with _optional_sdk("span setup"):
+            active = stack.enter_context(TRACER.start_as_current_span(
+                operation, context=parent, record_exception=False, set_status_on_exception=False,
+            ))
+            if active.is_recording():
+                active.set_attribute("opsblaze.component", _COMPONENTS[operation])
+                if incident_id is not None:
+                    active.set_attribute("opsblaze.incident_id", str(incident_id))
+                if event_id is not None:
+                    active.set_attribute("opsblaze.outbox_id", event_id)
+                if activity_schedule_to_start_ms is not None:
+                    active.set_attribute("opsblaze.activity.schedule_to_start_ms", activity_schedule_to_start_ms)
+            span = active
+        try:
+            yield span
+        except Exception:
+            # Expose only an escaping failure. No exception event, message,
+            # type or stack. Unset on return does not assert business success.
+            with _optional_sdk("span status"):
+                span.set_status(trace.StatusCode.ERROR)
+            raise
+    finally:
+        # Do not forward the application's exception to exporters or allow
+        # an exporter to suppress it, abort an ACK, or replace cancellation.
+        with _optional_sdk("span finish"):
+            stack.close()
+
+
+def record_peer_revisions(span, revision: str | None, *, target: str | None = None) -> None:
+    with _optional_sdk("peer revision"):
+        if target:
+            span.set_attribute("opsblaze.a2a.target_revision", target)
+        if revision:
+            span.set_attribute("opsblaze.a2a.revision", revision)
 
 
 _TRACER_PROVIDER = None
@@ -90,49 +133,48 @@ def _validate_otlp_endpoint(endpoint: str, *, suffix: str, environment: str, lab
 
 
 def _counter(name: str, description: str):
-    key = (id(METER), name)
+    meter = METER
+    key = (id(meter), name)
     counter = _COUNTERS.get(key)
     if counter is None:
-        counter = METER.create_counter(name, description=description)
+        counter = meter.create_counter(name, description=description)
         _COUNTERS[key] = counter
     return counter
 
 
+def _increment(name: str, description: str, attributes: dict[str, str]) -> None:
+    # This boundary excludes the caller's validation and business logic.
+    with _optional_sdk("counter"):
+        _counter(name, description).add(1, attributes)
+
+
 def record_incident_admitted(outcome: str) -> None:
     label = outcome if outcome in _ADMIT_OUTCOMES else "other"
-    _counter("opsblaze.incidents.admitted", "Incident admission outcomes").add(
-        1, {"opsblaze.outcome": label},
-    )
-
+    _increment("opsblaze.incidents.admitted", "Incident admission outcomes", {"opsblaze.outcome": label})
 
 
 def record_stream_listener(mode: str) -> None:
     """Record wake delivery mode without endpoints, tenant IDs, exception text or cursors."""
     label = mode if mode in {"listen", "poll_timeout", "poll_unavailable", "poll_other_database"} else "other"
-    _counter("opsblaze.stream.listener_subscriptions", "PostgreSQL wake subscription outcomes").add(
-        1, {"opsblaze.outcome": label},
-    )
+    _increment("opsblaze.stream.listener_subscriptions", "PostgreSQL wake subscription outcomes",
+               {"opsblaze.outcome": label})
+
 
 def record_outbox_delivered(kind: str, outcome: str) -> None:
     kind_label = kind if kind in _OUTBOX_KINDS else "other"
     outcome_label = outcome if outcome in _OUTBOX_OUTCOMES else "other"
-    _counter("opsblaze.outbox.deliveries", "Outbox intent delivery outcomes").add(
-        1, {"opsblaze.outbox.kind": kind_label, "opsblaze.outcome": outcome_label},
-    )
+    _increment("opsblaze.outbox.deliveries", "Outbox intent delivery outcomes",
+               {"opsblaze.outbox.kind": kind_label, "opsblaze.outcome": outcome_label})
 
 
 def record_effect_blocked(reason: str) -> None:
     label = reason if reason in _EFFECT_BLOCK_REASONS else "other"
-    _counter("opsblaze.effects.blocked", "Fail-closed blocked effect attempts").add(
-        1, {"opsblaze.reason": label},
-    )
+    _increment("opsblaze.effects.blocked", "Fail-closed blocked effect attempts", {"opsblaze.reason": label})
 
 
 def record_drift_check(state: str) -> None:
     label = state if state in _DRIFT_STATES else "other"
-    _counter("opsblaze.ml.drift_checks", "Shadow drift evaluations").add(
-        1, {"opsblaze.drift.state": label},
-    )
+    _increment("opsblaze.ml.drift_checks", "Shadow drift evaluations", {"opsblaze.drift.state": label})
 
 
 def initialize_tracing(settings: Settings) -> bool:

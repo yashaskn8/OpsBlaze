@@ -1,0 +1,309 @@
+{
+  "sources": {
+    "telemetry.py": "44479c81b2a33281f27a4cdf53e6cca11d382a44ca549b2b2870498e79372b51",
+    "observed_spans.py": "b35197094f3cd7efc228377d6113b0cdcc8ad59d5e4ced6d6f6c88a171d7aa32",
+    "failure_origin.py": "4a0e45964fa823d898d1074a7124373450826619cfc8c74b0fb10830c50585a2",
+    "omega5_score.py": "e8de8fdcb55428059e64d2124fe27fcf8a24cbf354a89e0873e4c73a64728867",
+    "omega5_workload.py": "41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58",
+    "protocol.md": "0f1f7ae7e59e9560a213499296d9948c201f48cbebe304e9aeaf6aa4f96eb8bd",
+    "omega5_background.py": "97547e78dc3261691c8b5876f16ad02463f7b125dce47154466f2f6f79f2f51b"
+  },
+  "inputs": "6d35c462b6a93d04bca07ea6613f60ce1525c17d45f6fd01d6259411a09cc03e",
+  "predictions": "22bc6099c924d2745d8a76c016efa4afa068bb41736e4bf0d19fbd6575dc2ed4",
+  "grades": "8c11c34404a5f46d518dd9e6cf24e6d6fd8ab84044125fa0d5941dcabe9709a3",
+  "faults": {
+    "windows": 192,
+    "excluded_requests": 1984,
+    "entry_exceptions": 5558,
+    "error_change": {
+      "hits": 38.4,
+      "referrals": 192
+    },
+    "leaf_change": {
+      "hits": 90.5,
+      "referrals": 192
+    },
+    "failed_leaf": {
+      "hits": 79.5,
+      "referrals": 192
+    },
+    "conditional_depth": {
+      "hits": 122.0,
+      "referrals": 192
+    },
+    "separate": {
+      "hits": 188.0,
+      "referrals": 188
+    },
+    "origin": {
+      "hits": 108.0,
+      "referrals": 119
+    },
+    "endpoint": {
+      "hits": 167.0,
+      "referrals": 184
+    }
+  },
+  "paired_95": {
+    "error_change": [
+      0.7434895833333334,
+      0.8122395833333332
+    ],
+    "leaf_change": [
+      0.4557291666666667,
+      0.5598958333333334
+    ],
+    "failed_leaf": [
+      0.5182291666666666,
+      0.6119791666666666
+    ],
+    "conditional_depth": [
+      0.28125,
+      0.4114583333333333
+    ],
+    "origin": [
+      0.3802083333333333,
+      0.453125
+    ],
+    "endpoint": [
+      0.07291666666666667,
+      0.15104166666666666
+    ]
+  },
+  "controls": {
+    "windows": 96,
+    "excluded_requests": 0,
+    "entry_exceptions": 0,
+    "error_change": {
+      "hits": 0.0,
+      "referrals": 91
+    },
+    "leaf_change": {
+      "hits": 0.0,
+      "referrals": 89
+    },
+    "failed_leaf": {
+      "hits": 0.0,
+      "referrals": 96
+    },
+    "conditional_depth": {
+      "hits": 0.0,
+      "referrals": 96
+    },
+    "separate": {
+      "hits": 0.0,
+      "referrals": 0
+    },
+    "origin": {
+      "hits": 0.0,
+      "referrals": 0
+    },
+    "endpoint": {
+      "hits": 0.0,
+      "referrals": 0
+    }
+  },
+  "by_group": {
+    "independent": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 2114,
+      "error_change": {
+        "hits": 34.9,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 24.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 48.0,
+        "referrals": 48
+      }
+    },
+    "replacement": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 731,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 26.5,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 23.5,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 46.0,
+        "referrals": 46
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 0
+      },
+      "endpoint": {
+        "hits": 46.0,
+        "referrals": 46
+      }
+    },
+    "censored": {
+      "windows": 48,
+      "excluded_requests": 1984,
+      "entry_exceptions": 1995,
+      "error_change": {
+        "hits": 3.5,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 15.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 8.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 22.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 30.0,
+        "referrals": 44
+      }
+    },
+    "weak": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 718,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 1.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 28.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 46.0,
+        "referrals": 46
+      },
+      "origin": {
+        "hits": 12.0,
+        "referrals": 23
+      },
+      "endpoint": {
+        "hits": 43.0,
+        "referrals": 46
+      }
+    },
+    "stable": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 0,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 43
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 41
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 0.0,
+        "referrals": 0
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 0
+      },
+      "endpoint": {
+        "hits": 0.0,
+        "referrals": 0
+      }
+    },
+    "caught_shift": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 0,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 0.0,
+        "referrals": 0
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 0
+      },
+      "endpoint": {
+        "hits": 0.0,
+        "referrals": 0
+      }
+    }
+  },
+  "median_ms": 6.72485,
+  "p95_ms": 9.9838,
+  "cpu_s": 27.296875
+}

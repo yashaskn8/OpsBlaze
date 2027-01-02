@@ -45,7 +45,7 @@ from backend.services import (
     request_cancellation,
 )
 from backend.settings import get_settings
-from backend.telemetry import trace_operation
+from backend.telemetry import record_peer_revisions, trace_operation
 
 JSON = "application/json"
 IDENTIFIER = re.compile(r"[A-Za-z0-9_.:-]{1,128}\Z")
@@ -278,5 +278,5 @@ def sdk_endpoint():
 
 async def dispatch(request, settings):
     with trace_operation("opsblaze.a2a.rpc") as span:
-        span.set_attribute("opsblaze.a2a.revision", settings.a2a_revision)
+        record_peer_revisions(span, settings.a2a_revision)
         return await sdk_endpoint()(request)

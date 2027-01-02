@@ -1,0 +1,70 @@
+{
+  "sources": {
+    "telemetry.py": "2e3453e9ab63ea8721b39003eff7abdb0f5f9f3139600ee0379f5081c99aded6",
+    "observed_spans.py": "b35197094f3cd7efc228377d6113b0cdcc8ad59d5e4ced6d6f6c88a171d7aa32",
+    "failure_origin.py": "dfbb602368cf2b20a4149de017562ba4dc7038468f049bca9a49bf2db4654fed",
+    "omega5_score.py": "e8de8fdcb55428059e64d2124fe27fcf8a24cbf354a89e0873e4c73a64728867",
+    "omega5_workload.py": "41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58",
+    "protocol.md": "0f1f7ae7e59e9560a213499296d9948c201f48cbebe304e9aeaf6aa4f96eb8bd",
+    "omega5_pending.py": "f68d996f5f02f62ca87e525a7bbd805a99141b365e3d91972be5c229d1a7c19a"
+  },
+  "inputs": "8318fc1ce0ee884dc0e3cd681fb9186b8d10eae77d28828828520454ff6e7f9f",
+  "predictions": "2d67cf22a992907c2763e85619bc9fdb23934e4f7a92abb92fcf5dcac9eaa599",
+  "groups": {
+    "unwinding": {
+      "windows": 48,
+      "status": 0.0,
+      "status_referrals": 48,
+      "status_leaf": 0.0,
+      "status_leaf_referrals": 48,
+      "filtered": 48.0,
+      "filtered_referrals": 48,
+      "filtered_leaf": 48.0,
+      "filtered_leaf_referrals": 48
+    },
+    "handler": {
+      "windows": 48,
+      "status": 48.0,
+      "status_referrals": 48,
+      "status_leaf": 48.0,
+      "status_leaf_referrals": 48,
+      "filtered": 0.0,
+      "filtered_referrals": 48,
+      "filtered_leaf": 0.0,
+      "filtered_leaf_referrals": 48
+    },
+    "propagated": {
+      "windows": 48,
+      "status": 48.0,
+      "status_referrals": 48,
+      "status_leaf": 48.0,
+      "status_leaf_referrals": 48,
+      "filtered": 48.0,
+      "filtered_referrals": 48,
+      "filtered_leaf": 48.0,
+      "filtered_leaf_referrals": 48
+    },
+    "recovered": {
+      "windows": 48,
+      "status": 0.0,
+      "status_referrals": 48,
+      "status_leaf": 0.0,
+      "status_leaf_referrals": 48,
+      "filtered": 0.0,
+      "filtered_referrals": 48,
+      "filtered_leaf": 0.0,
+      "filtered_leaf_referrals": 48
+    },
+    "stable": {
+      "windows": 48,
+      "status": 0.0,
+      "status_referrals": 0,
+      "status_leaf": 0.0,
+      "status_leaf_referrals": 0,
+      "filtered": 0.0,
+      "filtered_referrals": 0,
+      "filtered_leaf": 0.0,
+      "filtered_leaf_referrals": 0
+    }
+  }
+}

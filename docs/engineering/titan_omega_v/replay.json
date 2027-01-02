@@ -1,0 +1,89 @@
+{
+  "sources": {
+    "telemetry.py": "bb0dd84e4a5c7405c1d1afcbdce44fd3076ce58b80bcb966d04d93a5a09cccb2",
+    "observed_spans.py": "b35197094f3cd7efc228377d6113b0cdcc8ad59d5e4ced6d6f6c88a171d7aa32",
+    "failure_origin.py": "d07bc758c9da42615d120a70ed7a9711a6339d30fe6a3ce37c84dfd1431a6c73",
+    "omega5_score.py": "61d1b3e2f16f4cdaabc2562bc9f60a88811ac45121188aa6820d487d706e3dfc",
+    "omega5_workload.py": "41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58",
+    "protocol.md": "0f1f7ae7e59e9560a213499296d9948c201f48cbebe304e9aeaf6aa4f96eb8bd",
+    "omega5_replay.py": "3dd5a5c1348d0e657c86bda2722572d8788a9074f6c4717e9aedd2f7e8ab273d",
+    "titan_path_holdout.py": "0803f14f05fec5e28e61dd3d599f141b1744b99e18a7163a647b3c0505e869e4",
+    "titan_path_transfer.py": "c7be429462c2f92db8d2eda6f25331220bdad6176b66886cfa3e70b9747e43d3"
+  },
+  "pipeline": {
+    "manifest": "e9a82ffa0507a8009e6ffb04593eecdc519a3495ef10d82647abea53d8d68077",
+    "groups": {
+      "faults": {
+        "n": 64,
+        "loss_hits": 30.0,
+        "loss_decisions": 30,
+        "switch_hits": 48.0,
+        "switch_decisions": 48,
+        "gain_hits": 48.0,
+        "gain_decisions": 48,
+        "emergence_hits": 48.0,
+        "emergence_decisions": 48
+      },
+      "stable": {
+        "n": 32,
+        "loss_hits": 0.0,
+        "loss_decisions": 0,
+        "switch_hits": 0.0,
+        "switch_decisions": 0,
+        "gain_hits": 0.0,
+        "gain_decisions": 0,
+        "emergence_hits": 0.0,
+        "emergence_decisions": 0
+      },
+      "selective": {
+        "n": 32,
+        "loss_hits": 0.0,
+        "loss_decisions": 32,
+        "switch_hits": 0.0,
+        "switch_decisions": 0,
+        "gain_hits": 0.0,
+        "gain_decisions": 0,
+        "emergence_hits": 0.0,
+        "emergence_decisions": 0
+      }
+    }
+  },
+  "parallel": {
+    "manifest": "308f983548505f7e9b7918cc1d1d0d1a1dcdb6a426b33ddbdb6b73ce2ff615c3",
+    "groups": {
+      "faults": {
+        "n": 64,
+        "loss_hits": 15.0,
+        "loss_decisions": 15,
+        "switch_hits": 16.0,
+        "switch_decisions": 16,
+        "gain_hits": 32.0,
+        "gain_decisions": 32,
+        "emergence_hits": 32.0,
+        "emergence_decisions": 32
+      },
+      "stable": {
+        "n": 32,
+        "loss_hits": 0.0,
+        "loss_decisions": 0,
+        "switch_hits": 0.0,
+        "switch_decisions": 0,
+        "gain_hits": 0.0,
+        "gain_decisions": 0,
+        "emergence_hits": 0.0,
+        "emergence_decisions": 0
+      },
+      "selective": {
+        "n": 32,
+        "loss_hits": 0.0,
+        "loss_decisions": 32,
+        "switch_hits": 0.0,
+        "switch_decisions": 0,
+        "gain_hits": 0.0,
+        "gain_decisions": 0,
+        "emergence_hits": 0.0,
+        "emergence_decisions": 0
+      }
+    }
+  }
+}

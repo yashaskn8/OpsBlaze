@@ -1,0 +1,7 @@
+# Frozen failure-origin comparison
+
+Base 67d4effb62556b498f4926b2a7ac3affc22f53ab. Single operator, local in-memory telemetry, no external incident corpus. The LF-normalized workload digest is 41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58. Use the declared seed plus 40 times group index plus replicate index. Preserve all 200 fault windows and 80 controls. The scorer gets two trace windows, never generator configuration, group, service placement, parser error or exception text.
+
+Compare highest positive rate change of observed error marks, highest change of failed leaf rates, most frequent failed leaf under a failing entry, deepest best entry-conditioned excess failure fraction and the proposed exact conditional comparison. Use identical captured spans and complete-trace criteria. Give tied baseline leaders fractional credit. Require unique candidate decisions. Count abstentions against recall. Report per-group hits, referrals on controls, timing, incomplete traces, and paired uncertainty against the strongest simple method.
+
+Measure increases in errors at the request entry relative to reference traffic, then ask which downstream error events recur specifically on those requests. Avoid attributing caught background errors to an entry failure on timing alone. Any improvement confined to a subset or matched by a simple method must be disclosed. No default change or deployment based on local simulations. Keep the exposed Omega IV line-only replays separate from new measurements with extra information.

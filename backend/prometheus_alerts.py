@@ -4,7 +4,6 @@ import argparse
 import asyncio
 import hashlib
 import json
-import math
 import os
 import re
 import sqlite3
@@ -16,47 +15,12 @@ from urllib.parse import urlsplit
 
 import httpx
 
+from backend.strict_json import strict_json_loads
+
 MAX_BYTES = 2 * 1024 * 1024
 MAX_ALERTS = 5000
 LABELS = ("alertname", "severity", "service")
 MAX_JOURNAL_BYTES = 4 * 1024 * 1024
-
-
-def strict_json_loads(raw):
-    """Reject ambiguous JSON and non-standard constants at trust boundaries."""
-    def pairs(items):
-        result = {}
-        for key, value in items:
-            if key in result:
-                raise ValueError("duplicate JSON key")
-            result[key] = value
-        return result
-
-    def invalid_constant(_value):
-        raise ValueError("non-finite JSON constant")
-
-    def finite_float(value):
-        number = float(value)
-        if not math.isfinite(number):
-            raise ValueError("non-finite JSON number")
-        return number
-
-    try:
-        value = json.loads(raw, object_pairs_hook=pairs, parse_constant=invalid_constant,
-                           parse_float=finite_float)
-    except RecursionError as exc:
-        raise ValueError("JSON nesting too deep") from exc
-    sentinel = object()
-    stack = [iter((value,))]
-    while stack:
-        item = next(stack[-1], sentinel)
-        if item is sentinel:
-            stack.pop()
-        elif isinstance(item, (list, dict)):
-            if len(stack) > 64:
-                raise ValueError("JSON nesting too deep")
-            stack.append(iter(item.values() if isinstance(item, dict) else item))
-    return value
 
 
 def endpoint(base_url: str, allow_loopback_http: bool = False) -> str:

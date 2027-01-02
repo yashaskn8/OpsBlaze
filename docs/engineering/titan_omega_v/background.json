@@ -1,0 +1,237 @@
+{
+  "sources": {
+    "telemetry.py": "bb0dd84e4a5c7405c1d1afcbdce44fd3076ce58b80bcb966d04d93a5a09cccb2",
+    "observed_spans.py": "b35197094f3cd7efc228377d6113b0cdcc8ad59d5e4ced6d6f6c88a171d7aa32",
+    "failure_origin.py": "d07bc758c9da42615d120a70ed7a9711a6339d30fe6a3ce37c84dfd1431a6c73",
+    "omega5_score.py": "61d1b3e2f16f4cdaabc2562bc9f60a88811ac45121188aa6820d487d706e3dfc",
+    "omega5_workload.py": "41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58",
+    "protocol.md": "0f1f7ae7e59e9560a213499296d9948c201f48cbebe304e9aeaf6aa4f96eb8bd",
+    "omega5_background.py": "a96723724eb1c44441b0934fa239b640b046f8d1fe729bf00b365dab42c22f9b"
+  },
+  "inputs": "40734bdcc480a3cb22c4ad453942afa650ff3582f9728d07a9759fdc75bea33f",
+  "predictions": "a4091acb5cba22d0b6d8bf1ea9b24ddb56cc07d03cce062610251bd388a337d9",
+  "grades": "23426bd0702819d20a2e21aba8888a4444a60db9a28d3de68bae83b93a91a325",
+  "faults": {
+    "windows": 192,
+    "excluded_requests": 1977,
+    "entry_exceptions": 6920,
+    "error_change": {
+      "hits": 33.516666666666666,
+      "referrals": 192
+    },
+    "leaf_change": {
+      "hits": 79.0,
+      "referrals": 192
+    },
+    "failed_leaf": {
+      "hits": 56.5,
+      "referrals": 192
+    },
+    "conditional_depth": {
+      "hits": 104.0,
+      "referrals": 192
+    },
+    "origin": {
+      "hits": 156.0,
+      "referrals": 168
+    }
+  },
+  "paired_95": {
+    "error_change": [
+      0.5901909722222222,
+      0.6830729166666667
+    ],
+    "leaf_change": [
+      0.3385416666666667,
+      0.4635416666666667
+    ],
+    "failed_leaf": [
+      0.4713541666666667,
+      0.5651041666666666
+    ],
+    "conditional_depth": [
+      0.19791666666666666,
+      0.34375
+    ]
+  },
+  "controls": {
+    "windows": 96,
+    "excluded_requests": 0,
+    "entry_exceptions": 0,
+    "error_change": {
+      "hits": 0.0,
+      "referrals": 87
+    },
+    "leaf_change": {
+      "hits": 0.0,
+      "referrals": 81
+    },
+    "failed_leaf": {
+      "hits": 0.0,
+      "referrals": 96
+    },
+    "conditional_depth": {
+      "hits": 0.0,
+      "referrals": 96
+    },
+    "origin": {
+      "hits": 0.0,
+      "referrals": 0
+    }
+  },
+  "by_group": {
+    "independent": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 2073,
+      "error_change": {
+        "hits": 29.016666666666666,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 46.5,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 30.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 47.0,
+        "referrals": 48
+      }
+    },
+    "common": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 2024,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 11.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 2.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 26.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 48.0,
+        "referrals": 48
+      }
+    },
+    "censored": {
+      "windows": 48,
+      "excluded_requests": 1977,
+      "entry_exceptions": 2068,
+      "error_change": {
+        "hits": 4.5,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 17.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 8.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 15.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 46.0,
+        "referrals": 46
+      }
+    },
+    "weak": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 755,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 3.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 33.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 15.0,
+        "referrals": 26
+      }
+    },
+    "stable": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 0,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 39
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 33
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 0
+      }
+    },
+    "caught_shift": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 0,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 0
+      }
+    }
+  },
+  "median_ms": 7.3131,
+  "p95_ms": 14.4616,
+  "cpu_s": 27.203125
+}

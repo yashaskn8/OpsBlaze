@@ -1,0 +1,345 @@
+{
+  "sources": {
+    "telemetry.py": "2e3453e9ab63ea8721b39003eff7abdb0f5f9f3139600ee0379f5081c99aded6",
+    "observed_spans.py": "b35197094f3cd7efc228377d6113b0cdcc8ad59d5e4ced6d6f6c88a171d7aa32",
+    "failure_origin.py": "dfbb602368cf2b20a4149de017562ba4dc7038468f049bca9a49bf2db4654fed",
+    "omega5_score.py": "e8de8fdcb55428059e64d2124fe27fcf8a24cbf354a89e0873e4c73a64728867",
+    "omega5_workload.py": "41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58",
+    "protocol.md": "0f1f7ae7e59e9560a213499296d9948c201f48cbebe304e9aeaf6aa4f96eb8bd",
+    "omega5_background.py": "a1c5a2831581cc78f9a505cc7da14c01ac869f2cc27230ed5f5f0e979e9fa2fd"
+  },
+  "inputs": "d4cbdf10ecff68ad5b512b41097b247f03a13835e47a7f1ad87e49d726e4e568",
+  "predictions": "f2fd59733ff98387298cc0b311d3a7be2d3cea1c89e4395f26db3f9664f7fb83",
+  "grades": "1fa3ae4b593d74a939cdd7a4944c788b034f566e799afe92a939ddae6cc573c3",
+  "faults": {
+    "windows": 192,
+    "excluded_requests": 0,
+    "entry_exceptions": 12269,
+    "error_change": {
+      "hits": 4.0,
+      "referrals": 192
+    },
+    "leaf_change": {
+      "hits": 96.0,
+      "referrals": 192
+    },
+    "failed_leaf": {
+      "hits": 48.0,
+      "referrals": 192
+    },
+    "conditional_depth": {
+      "hits": 72.0,
+      "referrals": 192
+    },
+    "paths": {
+      "hits": 141.0,
+      "referrals": 190
+    },
+    "origin": {
+      "hits": 87.0,
+      "referrals": 190
+    },
+    "endpoint": {
+      "hits": 79.0,
+      "referrals": 192
+    },
+    "separate": {
+      "hits": 106.0,
+      "referrals": 192
+    }
+  },
+  "paired_95": {
+    "error_change": [
+      0.6822916666666666,
+      0.7395833333333334
+    ],
+    "leaf_change": [
+      0.21354166666666666,
+      0.25
+    ],
+    "failed_leaf": [
+      0.4635416666666667,
+      0.5
+    ],
+    "conditional_depth": [
+      0.3385416666666667,
+      0.375
+    ],
+    "origin": [
+      0.25,
+      0.3125
+    ],
+    "endpoint": [
+      0.2760416666666667,
+      0.3697916666666667
+    ],
+    "separate": [
+      0.14583333333333334,
+      0.21875
+    ]
+  },
+  "controls": {
+    "windows": 96,
+    "excluded_requests": 0,
+    "entry_exceptions": 0,
+    "error_change": {
+      "hits": 0.0,
+      "referrals": 96
+    },
+    "leaf_change": {
+      "hits": 0.0,
+      "referrals": 44
+    },
+    "failed_leaf": {
+      "hits": 0.0,
+      "referrals": 96
+    },
+    "conditional_depth": {
+      "hits": 0.0,
+      "referrals": 96
+    },
+    "paths": {
+      "hits": 0.0,
+      "referrals": 0
+    },
+    "origin": {
+      "hits": 0.0,
+      "referrals": 48
+    },
+    "endpoint": {
+      "hits": 0.0,
+      "referrals": 48
+    },
+    "separate": {
+      "hits": 0.0,
+      "referrals": 48
+    }
+  },
+  "by_group": {
+    "shared": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 4036,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "paths": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 39.0,
+        "referrals": 46
+      },
+      "endpoint": {
+        "hits": 20.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 47.0,
+        "referrals": 48
+      }
+    },
+    "worse": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 2890,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "paths": {
+        "hits": 46.0,
+        "referrals": 46
+      },
+      "origin": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 48.0,
+        "referrals": 48
+      }
+    },
+    "minority": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 1192,
+      "error_change": {
+        "hits": 4.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 24.0,
+        "referrals": 48
+      },
+      "paths": {
+        "hits": 47.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 11.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 11.0,
+        "referrals": 48
+      }
+    },
+    "coupled": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 4151,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "paths": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 0.0,
+        "referrals": 48
+      }
+    },
+    "stable": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 0,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 23
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "paths": {
+        "hits": 0.0,
+        "referrals": 0
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 0
+      },
+      "endpoint": {
+        "hits": 0.0,
+        "referrals": 0
+      },
+      "separate": {
+        "hits": 0.0,
+        "referrals": 0
+      }
+    },
+    "mix": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 0,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 21
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "paths": {
+        "hits": 0.0,
+        "referrals": 0
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "separate": {
+        "hits": 0.0,
+        "referrals": 48
+      }
+    }
+  },
+  "median_ms": 8.6086,
+  "p95_ms": 14.4529,
+  "cpu_s": 27.90625
+}

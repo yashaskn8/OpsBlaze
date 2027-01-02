@@ -26,12 +26,12 @@ def _number(value: object, bound: int) -> bool:
 def _status(value: object) -> bool | None:
     """HTTP status or explicit status text; bare gRPC/OTel enum numbers are ambiguous."""
     if isinstance(value, str):
-        if len(value) > 16:
+        if len(value) > len("STATUS_CODE_ERROR"):
             return None
         text = value.strip().upper()
-        if text in {"OK", "SUCCESS"}:
+        if text in {"OK", "SUCCESS", "STATUS_CODE_OK"}:
             return False
-        if text in {"ERROR", "FAILED", "FAIL", "ERR"}:
+        if text in {"ERROR", "FAILED", "FAIL", "ERR", "STATUS_CODE_ERROR"}:
             return True
         if len(text) == 3 and text.isascii() and text.isdecimal():
             value = int(text)

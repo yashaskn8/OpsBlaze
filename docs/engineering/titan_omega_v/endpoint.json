@@ -1,0 +1,273 @@
+{
+  "sources": {
+    "telemetry.py": "bb0dd84e4a5c7405c1d1afcbdce44fd3076ce58b80bcb966d04d93a5a09cccb2",
+    "observed_spans.py": "b35197094f3cd7efc228377d6113b0cdcc8ad59d5e4ced6d6f6c88a171d7aa32",
+    "failure_origin.py": "eb2670ed4b8ca35d7c084de610d2175e42e4773cb8e24e6e9e48f97a0c2f1850",
+    "omega5_score.py": "e8de8fdcb55428059e64d2124fe27fcf8a24cbf354a89e0873e4c73a64728867",
+    "omega5_workload.py": "41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58",
+    "protocol.md": "0f1f7ae7e59e9560a213499296d9948c201f48cbebe304e9aeaf6aa4f96eb8bd",
+    "omega5_background.py": "d1d104985706d557482ab479e664ec49d98a4e1fceeb7c19c95740135e3442d5"
+  },
+  "inputs": "415428138725321452d27734c7ef5b17e8a79c6e6085c77a2b25200715fea587",
+  "predictions": "d49a2247254847d4f283d5de2192dcfc189363de18664f74b7f5fd3ce61fef35",
+  "grades": "68d0080f59c152151dc0c0f9c1c6fabe8a7db58f96a5534983ecbe33d8542650",
+  "faults": {
+    "windows": 192,
+    "excluded_requests": 2111,
+    "entry_exceptions": 5642,
+    "error_change": {
+      "hits": 28.416666666666668,
+      "referrals": 192
+    },
+    "leaf_change": {
+      "hits": 91.0,
+      "referrals": 192
+    },
+    "failed_leaf": {
+      "hits": 80.0,
+      "referrals": 192
+    },
+    "conditional_depth": {
+      "hits": 121.0,
+      "referrals": 192
+    },
+    "endpoint": {
+      "hits": 163.0,
+      "referrals": 183
+    },
+    "origin": {
+      "hits": 109.0,
+      "referrals": 125
+    }
+  },
+  "paired_95": {
+    "error_change": [
+      0.6514756944444445,
+      0.7482638888888888
+    ],
+    "leaf_change": [
+      0.3125,
+      0.4322916666666667
+    ],
+    "failed_leaf": [
+      0.3723958333333333,
+      0.4921875
+    ],
+    "conditional_depth": [
+      0.13020833333333334,
+      0.3072916666666667
+    ],
+    "origin": [
+      0.22395833333333334,
+      0.3385416666666667
+    ]
+  },
+  "controls": {
+    "windows": 96,
+    "excluded_requests": 0,
+    "entry_exceptions": 0,
+    "error_change": {
+      "hits": 0.0,
+      "referrals": 90
+    },
+    "leaf_change": {
+      "hits": 0.0,
+      "referrals": 84
+    },
+    "failed_leaf": {
+      "hits": 0.0,
+      "referrals": 96
+    },
+    "conditional_depth": {
+      "hits": 0.0,
+      "referrals": 96
+    },
+    "endpoint": {
+      "hits": 0.0,
+      "referrals": 2
+    },
+    "origin": {
+      "hits": 0.0,
+      "referrals": 2
+    }
+  },
+  "by_group": {
+    "independent": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 2019,
+      "error_change": {
+        "hits": 28.416666666666668,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 21.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "origin": {
+        "hits": 48.0,
+        "referrals": 48
+      }
+    },
+    "replacement": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 744,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 20.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 19.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 48.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 47.0,
+        "referrals": 47
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 0
+      }
+    },
+    "censored": {
+      "windows": 48,
+      "excluded_requests": 2111,
+      "entry_exceptions": 2133,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 18.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 13.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 23.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 28.0,
+        "referrals": 44
+      },
+      "origin": {
+        "hits": 48.0,
+        "referrals": 48
+      }
+    },
+    "weak": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 746,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 5.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 29.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 40.0,
+        "referrals": 44
+      },
+      "origin": {
+        "hits": 13.0,
+        "referrals": 29
+      }
+    },
+    "stable": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 0,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 42
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 36
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 0.0,
+        "referrals": 1
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 1
+      }
+    },
+    "caught_shift": {
+      "windows": 48,
+      "excluded_requests": 0,
+      "entry_exceptions": 0,
+      "error_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "leaf_change": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "failed_leaf": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "conditional_depth": {
+        "hits": 0.0,
+        "referrals": 48
+      },
+      "endpoint": {
+        "hits": 0.0,
+        "referrals": 1
+      },
+      "origin": {
+        "hits": 0.0,
+        "referrals": 1
+      }
+    }
+  },
+  "median_ms": 7.34825,
+  "p95_ms": 10.5341,
+  "cpu_s": 26.359375
+}

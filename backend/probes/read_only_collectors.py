@@ -48,12 +48,18 @@ def classify_health(status_code: int, body: dict[str, Any] | None) -> tuple[str,
     flag = body.get("healthy")
     if isinstance(flag, bool):
         signals.add("HEALTHY" if flag else "DEGRADED")
+    elif "healthy" in body:
+        return "UNKNOWN", "INVALID_HEALTH"
     word = body.get("status")
-    if isinstance(word, str):
+    if "status" in body:
+        if not isinstance(word, str):
+            return "UNKNOWN", "INVALID_HEALTH"
         if word.lower() in HEALTHY_STATUS_WORDS:
             signals.add("HEALTHY")
         elif word.lower() in DEGRADED_STATUS_WORDS:
             signals.add("DEGRADED")
+        else:
+            return "UNKNOWN", "INVALID_HEALTH"
     if not signals:
         return "UNKNOWN", "NO_EXPLICIT_HEALTH"
     if len(signals) > 1:
@@ -84,6 +90,8 @@ async def collect_http_health(
             payload={"reason": reason, "status_code": resp.status_code},
         )
 
+    if resp.error == "SETUP" or (resp.error == "TIMEOUT" and resp.timeout_stage == "transport_setup"):
+        return unavailable("COLLECTOR_SETUP")
     if resp.error in {"TRANSPORT", "TIMEOUT"} and resp.status_code is None:
         return build_evidence_record(
             source_kind="service_health", target_service=service, source_id=source_id,

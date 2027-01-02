@@ -13,7 +13,7 @@ from backend.probes.operational_targets import get_operational_target
 from backend.schemas import IncidentCreate
 from backend.services import IdempotencyConflict, RateLimited, admit_incident
 from backend.settings import get_settings
-from backend.telemetry import trace_operation
+from backend.telemetry import record_peer_revisions, trace_operation
 
 INVESTIGATE = "investigate-incident"
 FORENSICS = "forensic-evidence"
@@ -56,9 +56,7 @@ async def run_admitted_investigation(sessions, session, incident):
     tenant, incident_id, binding = task.tenant_id, incident.id, task.binding
     await session.close()
     with trace_operation("opsblaze.a2a.investigate", incident_id=incident_id) as span:
-        span.set_attribute("opsblaze.a2a.target_revision", binding)
-        if settings.a2a_revision:
-            span.set_attribute("opsblaze.a2a.revision", settings.a2a_revision)
+        record_peer_revisions(span, settings.a2a_revision, target=binding)
         await inspect_operational_incident(
             sessions, tenant, incident_id, allow_memory=False, expected_target_revision=binding,
         )
