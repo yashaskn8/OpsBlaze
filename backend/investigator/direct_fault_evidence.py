@@ -44,14 +44,37 @@ def replay_integer_contract(contract: object) -> int | None:
 
 
 @dataclass(frozen=True)
+class _EnclosingSpan:
+    """Actual inner event, on the same captured monotonic time coordinate as its wrapper."""
+
+    trace_id: str
+    span_id: str
+    started_ns: int
+    ended_ns: int
+
+
+def _read_enclosing_span(value: object, trial_id: str) -> _EnclosingSpan | None:
+    if not isinstance(value,dict) or set(value) != {"trace_id","span_id","started_ns","ended_ns"}:
+        return None
+    trace, span, start, stop = (value[k] for k in ("trace_id","span_id","started_ns","ended_ns"))
+    if (not all(isinstance(v,str) and 0 < len(v) <= 128 and v.isprintable()
+                and v == v.strip() and v != trial_id for v in (trace,span))
+            or type(start) is not int or type(stop) is not int or not 0 <= start < stop < 2**63):
+        return None
+    return _EnclosingSpan(trace,span,start,stop)
+
+
+@dataclass(frozen=True)
 class _Trial:
     sample: _Functional | None
     execution: _Execution
     arithmetic_violation: bool
+    arithmetic_checked: bool
     contract_identity: tuple[str, tuple[int, ...]] | None
     elapsed: int | None
     limit: int | None
     version: str | None
+    enclosing: _EnclosingSpan | None
 
 
 def _current_streams(valid: Sequence[Receipt], original: Sequence[Receipt], now: datetime):
@@ -83,27 +106,42 @@ def _current_streams(valid: Sequence[Receipt], original: Sequence[Receipt], now:
 
 def _current_trials(valid: Sequence[Receipt], original: Sequence[Receipt], now: datetime):
     alternatives: dict[tuple[str, str], dict[_Trial, set[str]]] = defaultdict(lambda: defaultdict(set))
+    invalid_bindings: set[tuple[str,str]] = set()
     for svc, record, refs in _current_streams(valid, original, now):
         samples = _functional_payload(record.payload)
         executions = None if samples is None else _execution_payload(record.payload, samples)
         if executions is None or samples is None:
             continue
         raw_samples = {row["trial_id"]: row for row in record.payload["functional_observations"]}
+        raw_executions = {row["trial_id"]: row for row in record.payload["execution_observations"]}
         for tid, exe in executions.items():
             sample, raw = samples.get(tid), raw_samples.get(tid, {})
+            enclosing = None
+            raw_execution = raw_executions[tid]
+            if "enclosing_span" in raw or "enclosing_span" in raw_execution:
+                enclosing = _read_enclosing_span(raw.get("enclosing_span"),tid)
+                execution_enclosing = _read_enclosing_span(raw_execution.get("enclosing_span"),tid)
+                # A separate inner observation must be captured at actual
+                # execution, on both rows; never relabel a transport result.
+                # It describes pure local arithmetic over realized operands,
+                # not child attempts attributed to a different invocation.
+                if (enclosing is None or enclosing != execution_enclosing
+                        or exe.outcome != "RETURNED" or exe.groups):
+                    invalid_bindings.add((svc,tid))
+                    continue
             contract = raw.get("equality_contract")
             expected = replay_integer_contract(contract)
             comparable = (_integer(raw.get("expected")) and _integer(raw.get("actual"))
                           and expected is not None and expected == raw["expected"])
             # A replayable conditional operation must have its realized operands,
             # returned result and terminal execution bound to the same trial.
-            violation = (comparable and raw["actual"] != expected and exe.outcome == "RETURNED"
-                         and not exe.child_failed)
+            checked = comparable and exe.outcome == "RETURNED" and not exe.child_failed
+            violation = checked and raw["actual"] != expected
             identity = (contract["operator"], tuple(contract["operands"])) if expected is not None else None
             elapsed, limit = raw.get("elapsed_ns"), raw.get("limit_ns")
             if not _integer(elapsed) or not _integer(limit) or elapsed < 0 or limit <= 0:
                 elapsed, limit = None,None
-            alternatives[(svc,tid)][_Trial(sample,exe,violation,identity,elapsed,limit,record.target_version)].update(refs)
+            alternatives[(svc,tid)][_Trial(sample,exe,violation,checked,identity,elapsed,limit,record.target_version,enclosing)].update(refs)
     # An attempt ID cannot represent multiple unrelated logical invocations.
     groups: dict[str,set[tuple[str,str]]] = defaultdict(set)
     spans: dict[str,set[tuple[str,str]]] = defaultdict(set)
@@ -115,7 +153,7 @@ def _current_trials(valid: Sequence[Receipt], original: Sequence[Receipt], now: 
                     spans[sid].add(key)
     trials = {}
     for key, options in alternatives.items():
-        if len(options) != 1:
+        if key in invalid_bindings or len(options) != 1:
             continue
         item, refs = next(iter(options.items()))
         if any(len(groups[gid]) != 1 or any(len(spans[sid]) != 1 for sid,_ in attempts)
@@ -125,11 +163,19 @@ def _current_trials(valid: Sequence[Receipt], original: Sequence[Receipt], now: 
     return trials
 
 
-def _complete_traces(admitted: Sequence[Receipt], origins: Mapping[str, Any]):
-    """Use only captures already structurally qualified by the trace detector."""
-    gaps = {row["trace_id"] for row in origins["unresolved_requests"]}
+def _complete_traces(admitted: Sequence[Receipt], origins: Mapping[str, Any], *,
+                     allow_unexplained_outcome: bool = False):
+    """Use only captures already structurally qualified by the trace detector.
+
+    An unexplained terminal HTTP failure is not a gap in captured span identities
+    or intervals. A separate measured inner operation can still be bound to it.
+    The original failure-lineage and elapsed checks use the stricter default.
+    """
+    gaps = {row["trace_id"] for row in origins["unresolved_requests"]
+            if not allow_unexplained_outcome or set(row["reasons"]) != {"UNEXPLAINED_FAILED_OPERATION"}}
     rejected = set(origins["rejected_evidence_ids"])
     traces: dict[str, dict[str, dict[str, Any]]] = {}
+    receipts: dict[str,set[str]] = defaultdict(set)
     for rec in admitted:
         if rec.evidence_id in rejected or rec.source_kind != "distributed_traces":
             continue
@@ -143,7 +189,8 @@ def _complete_traces(admitted: Sequence[Receipt], origins: Mapping[str, Any]):
         # rejecting contradictory copies. Reuse that validated graph.
         if all(isinstance(row,dict) and isinstance(row.get("span_id"),str) for row in parsed):
             traces[trace]={row["span_id"]:row for row in parsed}
-    return traces
+            receipts[trace].add(rec.evidence_id)
+    return traces,receipts
 
 
 def _agrees(exe: _Execution, here: Mapping[str, Any], trace: Mapping[str, Mapping[str, Any]]) -> bool:
@@ -185,27 +232,28 @@ def _failed_request_lineage(
     return refs
 
 
-def direct_failure_witnesses(
-    valid: Sequence[Receipt], original: Sequence[Receipt], *,
-    now: datetime, request_origins: Mapping[str,Any] | None,
-) -> dict[str,Any]:
-    """Return confirmed arithmetic violations and non-causal measured-site evidence.
-
-    The admission and trace verification arguments are internal engine outputs,
-    not supplied certifications. No root-set or recovery authority follows.
-    """
-    trials = _current_trials(valid,original,now)
-    confirmed: dict[str,list[dict[str,Any]]] = defaultdict(list)
-    unresolved: list[dict[str,Any]] = []
-    traces = _complete_traces(valid,request_origins) if request_origins is not None else {}
+def _trace_sites(traces):
     trace_sites: dict[tuple[str,str], list[tuple[Mapping[str,Any],Mapping[str,Any]]]] = defaultdict(list)
     for trace in traces.values():
         for tid,site in trace.items():
             trace_sites[(site["service"],tid)].append((site,trace))
+    return trace_sites
+
+
+def _verify_trial_bindings(
+    trials: Mapping[tuple[str,str], tuple[_Trial,set[str]]],
+    valid: Sequence[Receipt], *, now: datetime, request_origins: Mapping[str,Any] | None,
+    trace_sites: Mapping[tuple[str,str], list[tuple[Mapping[str,Any],Mapping[str,Any]]]],
+) -> dict[tuple[str,str],tuple[_Trial,set[str]]]:
+    """One shared proof gate for clean completion and detected mismatches."""
+    verified = {}
+    binding_traces, binding_receipts = (_complete_traces(valid,request_origins,allow_unexplained_outcome=True)
+                                       if request_origins is not None else ({},{}))
     # A trace with missing siblings is not proof of a full path. An explicit
     # contradictory result on the same observed trial must still veto that
     # trial rather than disappear solely because the overall trace is incomplete.
     trace_results: dict[tuple[str,str],set[tuple[str,str]]] = defaultdict(set)
+    actual_span_ids: set[str] = set()
     for rec in valid:
         raw = rec.payload.get("spans") if rec.source_kind == "distributed_traces" else None
         if (not isinstance(raw,list) or len(raw) > 64
@@ -218,16 +266,79 @@ def direct_failure_witnesses(
             if (all(isinstance(x,str) for x in (service,tid,trace_id,outcome))
                     and outcome in ("success","local_exception","dependency_rejection","other_failure")):
                 trace_results[(service,tid)].add((trace_id,outcome))
+                actual_span_ids.add(tid)
+    inner_id_scopes: dict[str,set[str]] = defaultdict(set)
+    for service,tid in trials:
+        inner_id_scopes[tid].add(service)
     for (svc,tid),(trial,refs) in sorted(trials.items()):
         sites=trace_sites.get((svc,tid),[])
         reported = trace_results.get((svc,tid),set())
         if (len(sites)>1 or len(reported)>1 or any(outcome != "success" for _,outcome in reported)
                 or any(not _agrees(trial.execution,site,trace) for site,trace in sites)):
             continue
+        if not trial.arithmetic_checked:
+            continue
+        if trial.enclosing is not None:
+            binding=trial.enclosing
+            trace=binding_traces.get(binding.trace_id,{})
+            wrapper=trace.get(binding.span_id)
+            # The enclosed trial's outcome describes its own completed
+            # arithmetic callback, not the HTTP wrapper. No exception to
+            # normal same-span outcome consistency is made. A different
+            # actual identity, same-source interval containment and an
+            # admitted enclosing trace are necessary for this proof lane.
+            if (tid in actual_span_ids or len(inner_id_scopes[tid]) != 1
+                    or wrapper is None or wrapper["service"] != svc
+                    or trace_results.get((svc,binding.span_id)) != {(binding.trace_id,wrapper["outcome"])}
+                    or not wrapper["started_ns"] <= binding.started_ns < binding.ended_ns <= wrapper["ended_ns"]
+                    or (wrapper["started_ns"],wrapper["ended_ns"]) == (binding.started_ns,binding.ended_ns)):
+                continue
+            refs=refs | binding_receipts[binding.trace_id]
+        verified[(svc,tid)]=(trial,refs)
+    return verified
+
+
+def verified_current_trials(
+    valid: Sequence[Receipt], original: Sequence[Receipt], *,
+    now: datetime, request_origins: Mapping[str,Any] | None,
+) -> dict[tuple[str,str],tuple[_Trial,set[str]]]:
+    """Return exact clean/mismatch trials and every required admitted citation.
+
+    Both outputs use the same arithmetic replay, current-stream, contradiction
+    and enclosing-span rules. Callers must apply their separately declared
+    operation and source scope before accepting a required observation.
+    """
+    trials = _current_trials(valid,original,now)
+    traces,_ = _complete_traces(valid,request_origins) if request_origins is not None else ({},{})
+    return _verify_trial_bindings(trials,valid,now=now,request_origins=request_origins,
+                                  trace_sites=_trace_sites(traces))
+
+
+def direct_failure_witnesses(
+    valid: Sequence[Receipt], original: Sequence[Receipt], *,
+    now: datetime, request_origins: Mapping[str,Any] | None,
+) -> dict[str,Any]:
+    """Return confirmed arithmetic violations and non-causal measured-site evidence.
+
+    The admission and trace verification arguments are internal engine outputs,
+    not supplied certifications. No root-set or recovery authority follows.
+    """
+    trials = _current_trials(valid,original,now)
+    confirmed: dict[str,list[dict[str,Any]]] = defaultdict(list)
+    unresolved: list[dict[str,Any]] = []
+    traces, _ = _complete_traces(valid,request_origins) if request_origins is not None else ({},{})
+    trace_sites = _trace_sites(traces)
+    verified = _verify_trial_bindings(trials,valid,now=now,request_origins=request_origins,
+                                      trace_sites=trace_sites)
+    for (svc,tid),(trial,refs) in verified.items():
         if trial.arithmetic_violation:
+            binding = trial.enclosing
+            binding_fields=({"enclosing_trace_id":binding.trace_id,"enclosing_span_id":binding.span_id,
+                             "observation_scope":"distinct_measured_inner_operation_not_transport_outcome"}
+                            if binding is not None else {})
             confirmed[svc].append({"service":svc,"trial_id":tid,
                                    "mechanism":"observed_conditional_operation_mismatch",
-                                   "scope":"observed_operation_given_realized_inputs",
+                                   "scope":"observed_operation_given_realized_inputs", **binding_fields,
                                    "supporting_evidence_ids":sorted(refs)})
     if request_origins is not None:
         for event in request_origins["local_events"]:

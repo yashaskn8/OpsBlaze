@@ -15,11 +15,13 @@ import logging
 import math
 import os
 import re
+import stat
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import urlparse
 
 from backend.settings import get_settings
+from backend.strict_json import strict_json_loads
 
 MAX_REGISTRY_BYTES = 64 * 1024
 MAX_TARGETS = 64
@@ -36,9 +38,10 @@ _ENTRY_KEYS = frozenset({
 })
 
 _log = logging.getLogger(__name__)
-_CACHE_KEY: tuple[str, int, int] | None = None
-_CACHE_TARGETS: dict[tuple[str, str], OperationalTargetConfig] = {}
-_LAST_ERROR: str | None = None
+_CacheRecord = tuple[
+    tuple[str, str, str] | None, dict[tuple[str, str], "OperationalTargetConfig"], str | None
+]
+_CACHE: _CacheRecord = (None, {}, None)
 
 
 @dataclass(frozen=True)
@@ -248,7 +251,7 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
 def _parse_registry(raw: bytes, *, environment: str) -> dict[tuple[str, str], OperationalTargetConfig]:
     if len(raw) > MAX_REGISTRY_BYTES:
         raise ValueError("operational target registry exceeds 64 KiB")
-    doc = json.loads(raw.decode("utf-8"))
+    doc = strict_json_loads(raw.decode("utf-8"))
     if not isinstance(doc, dict) or set(doc) - {"targets"} or not isinstance(doc.get("targets"), list):
         raise ValueError("operational target registry must contain only a targets list")
     if len(doc["targets"]) > MAX_TARGETS:
@@ -263,31 +266,80 @@ def _parse_registry(raw: bytes, *, environment: str) -> dict[tuple[str, str], Op
     return parsed
 
 
+def _registry_fingerprint(st: os.stat_result) -> tuple[int, ...]:
+    # The read itself may update atime; it is not an authorization change.
+    return st.st_dev, st.st_ino, st.st_mode, st.st_size, st.st_mtime_ns, st.st_ctime_ns
+
+
+def _read_registry_snapshot(path: Path) -> bytes:
+    """Read at most the configured limit from one verified regular-file snapshot."""
+    # O_NONBLOCK avoids an indefinite open if the configured file was
+    # accidentally replaced by a named pipe on POSIX. Regular files ignore it.
+    flags = os.O_RDONLY | getattr(os, "O_BINARY", 0) | getattr(os, "O_NONBLOCK", 0)
+    fd = os.open(path, flags)
+    try:
+        before = os.fstat(fd)
+        if not stat.S_ISREG(before.st_mode):
+            raise ValueError("operational target registry must be a regular file")
+        if os.name == "posix" and before.st_mode & 0o022:
+            raise ValueError("operational target registry must not be group- or world-writable")
+        if before.st_size > MAX_REGISTRY_BYTES:
+            raise ValueError("operational target registry exceeds 64 KiB")
+        data = bytearray()
+        while len(data) <= MAX_REGISTRY_BYTES:
+            chunk = os.read(fd, MAX_REGISTRY_BYTES + 1 - len(data))
+            if not chunk:
+                break
+            data.extend(chunk)
+        if len(data) > MAX_REGISTRY_BYTES:
+            raise ValueError("operational target registry exceeds 64 KiB")
+        fingerprint = _registry_fingerprint(before)
+        if (len(data) != before.st_size
+                or _registry_fingerprint(os.fstat(fd)) != fingerprint
+                or _registry_fingerprint(path.stat()) != fingerprint):
+            raise ValueError("operational target registry changed during read")
+        return bytes(data)
+    finally:
+        os.close(fd)
+
+
 def get_operational_target(tenant_id: str, target_id: str) -> OperationalTargetConfig | None:
-    """Return the server-configured read-only operational target for (tenant_id, target_id), or None."""
-    global _CACHE_KEY, _CACHE_TARGETS, _LAST_ERROR
+    """Return the server-configured read-only operational target or fail closed."""
+    global _CACHE
     reg_path_str = os.environ.get("OPSBLAZE_OPERATIONAL_TARGETS_FILE", "").strip()
     if not reg_path_str:
+        clear_operational_target_cache()
         return None
     path = Path(reg_path_str)
     try:
-        st = path.stat()
-    except OSError:
-        _CACHE_KEY, _CACHE_TARGETS = None, {}
+        raw = _read_registry_snapshot(path)
+        # Preserve parse reuse but never reuse authority from file metadata
+        # alone: routine atomic deployments can preserve mtimes and file sizes.
+        environment = get_settings().environment
+        key = (str(path.absolute()), environment, hashlib.sha256(raw).hexdigest())
+    except (OSError, ValueError) as exc:
+        message = (
+            "operational target registry unavailable"
+            if isinstance(exc, OSError)
+            else f"{type(exc).__name__}: {exc}"[:200]
+        )
+        if _CACHE[2] != message:
+            _log.warning("operational target registry rejected: %s", message)
+        _CACHE = (None, {}, message)
         return None
-    key = (str(path.resolve()), st.st_mtime_ns, st.st_size)
-    if _CACHE_KEY != key:
+
+    # A local reference to one complete cache record links its key and data
+    # even when simultaneous callers read different successive snapshots.
+    cached = _CACHE
+    if cached[0] != key:
         try:
-            if os.name == "posix" and st.st_mode & 0o022:
-                raise ValueError("operational target registry must not be group- or world-writable")
-            _CACHE_TARGETS = _parse_registry(path.read_bytes(), environment=get_settings().environment)
-            _LAST_ERROR = None
-        except (OSError, ValueError) as exc:
-            _CACHE_TARGETS = {}
-            _LAST_ERROR = f"{type(exc).__name__}: {exc}"[:200]
-            _log.warning("operational target registry rejected: %s", _LAST_ERROR)
-        _CACHE_KEY = key
-    cfg = _CACHE_TARGETS.get((tenant_id, target_id))
+            cached = key, _parse_registry(raw, environment=environment), None
+        except ValueError as exc:
+            message = f"{type(exc).__name__}: {exc}"[:200]
+            cached = key, {}, message
+            _log.warning("operational target registry rejected: %s", message)
+        _CACHE = cached
+    cfg = cached[1].get((tenant_id, target_id))
     # Frozen dataclasses do not freeze their nested dictionary. Return an
     # independent snapshot so callers cannot silently mutate cached authority.
     return replace(cfg, health_endpoints=dict(cfg.health_endpoints)) if cfg is not None else None
@@ -295,11 +347,9 @@ def get_operational_target(tenant_id: str, target_id: str) -> OperationalTargetC
 
 def operational_registry_error() -> str | None:
     """Last registry rejection reason (never contains endpoint URLs or credentials)."""
-    return _LAST_ERROR
+    return _CACHE[2]
 
 
 def clear_operational_target_cache() -> None:
-    global _CACHE_KEY, _CACHE_TARGETS, _LAST_ERROR
-    _CACHE_KEY = None
-    _CACHE_TARGETS = {}
-    _LAST_ERROR = None
+    global _CACHE
+    _CACHE = (None, {}, None)

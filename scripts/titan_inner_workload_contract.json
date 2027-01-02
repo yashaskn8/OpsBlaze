@@ -1,0 +1,261 @@
+{
+  "adaptive_budget": {
+    "max_cost_units": 8,
+    "max_probes": 4
+  },
+  "authorized_probes": {
+    "application_logs": 2,
+    "distributed_traces": 3,
+    "resource_queue_metrics": 2,
+    "service_dependencies": 1,
+    "service_health": 1,
+    "timeseries_metrics": 2
+  },
+  "baseline_revision": "459972690bc39de6c2ee1c60e444bc0b0010faa0",
+  "cases": [
+    [
+      "healthy",
+      {},
+      [],
+      [],
+      []
+    ],
+    [
+      "stock_shared_lock",
+      {
+        "stock": "locked"
+      },
+      [],
+      [],
+      [
+        "stock"
+      ]
+    ],
+    [
+      "capacity_queue_full",
+      {
+        "capacity": "full"
+      },
+      [],
+      [],
+      [
+        "capacity"
+      ]
+    ],
+    [
+      "quote_computed_wrong_returned",
+      {
+        "quote": "wrong"
+      },
+      [],
+      [],
+      [
+        "quote"
+      ]
+    ],
+    [
+      "quote_computed_wrong_rejected",
+      {
+        "quote": "reject_wrong"
+      },
+      [],
+      [],
+      [
+        "quote"
+      ]
+    ],
+    [
+      "fulfill_computed_wrong_rejected",
+      {
+        "fulfill": "reject_wrong"
+      },
+      [],
+      [],
+      [
+        "fulfill"
+      ]
+    ],
+    [
+      "front_computed_wrong_rejected",
+      {
+        "front": "reject_wrong"
+      },
+      [],
+      [],
+      [
+        "front"
+      ]
+    ],
+    [
+      "stock_wrong_propagates_correct_transform",
+      {
+        "stock": "wrong"
+      },
+      [],
+      [],
+      [
+        "stock"
+      ]
+    ],
+    [
+      "quote_wrong_front_inner_separate",
+      {
+        "front": "reject_wrong",
+        "quote": "wrong"
+      },
+      [],
+      [],
+      [
+        "quote",
+        "front"
+      ]
+    ],
+    [
+      "quote_wrong_queue_full",
+      {
+        "capacity": "full",
+        "quote": "reject_wrong"
+      },
+      [],
+      [],
+      [
+        "quote",
+        "capacity"
+      ]
+    ],
+    [
+      "stock_lock_and_capacity_full",
+      {
+        "capacity": "full",
+        "stock": "locked"
+      },
+      [],
+      [],
+      [
+        "stock",
+        "capacity"
+      ]
+    ],
+    [
+      "quote_wrapped_rejection_trace_missing",
+      {
+        "quote": "reject_wrong"
+      },
+      [
+        "quote"
+      ],
+      [],
+      [
+        "quote"
+      ]
+    ],
+    [
+      "fulfill_wrapped_rejection_probe_missing",
+      {
+        "fulfill": "reject_wrong"
+      },
+      [],
+      [
+        "fulfill"
+      ],
+      [
+        "fulfill"
+      ]
+    ],
+    [
+      "front_wrong_trace_missing",
+      {
+        "front": "reject_wrong"
+      },
+      [
+        "front"
+      ],
+      [],
+      [
+        "front"
+      ]
+    ],
+    [
+      "quote_all_missing",
+      {
+        "quote": "reject_wrong"
+      },
+      [
+        "quote"
+      ],
+      [
+        "quote"
+      ],
+      [
+        "quote"
+      ]
+    ],
+    [
+      "healthy_trace_gap",
+      {},
+      [
+        "quote"
+      ],
+      [],
+      []
+    ]
+  ],
+  "fixed_matched_probe_order": [
+    "service_health",
+    "service_dependencies",
+    "timeseries_metrics",
+    "distributed_traces"
+  ],
+  "graph": [
+    [
+      "front",
+      "quote"
+    ],
+    [
+      "front",
+      "fulfill"
+    ],
+    [
+      "quote",
+      "stock"
+    ],
+    [
+      "fulfill",
+      "quote"
+    ],
+    [
+      "fulfill",
+      "capacity"
+    ]
+  ],
+  "observation_limits": {
+    "local_delay_ms": 65,
+    "local_slo_ms": 28,
+    "queue_timeout_ms": 25,
+    "requests": 3
+  },
+  "oracle": "Separate actual inner operation from containing transport. Expected integer relation uses only observed child return values, directly received request units or stated constants. Wrong returned values are allowed to propagate through locally correct arithmetic unless an independent local result guard rejects own computation. Rejected transport must not erase already returned inner value evidence. Ground-truth interventions never enter candidate input.",
+  "protocol": "titan-inner-operations-development-04",
+  "required_probes": {
+    "timeseries_metrics": [
+      [
+        "stock",
+        "read_quantity",
+        "identity",
+        [
+          3
+        ]
+      ],
+      [
+        "capacity",
+        "capacity_units",
+        "identity",
+        [
+          2
+        ]
+      ]
+    ]
+  },
+  "scope": "Controlled owner-created ASGI/SQLite/asyncio operations. Actual inner compute vs outer transport observations. Development only.",
+  "score": "Actual decision/root_causes exact set and integrated micro P/R/F1 with abstentions missing, typed pairs when source mechanism appropriate, site-only ancillary evidence separate. Compare full evidence and fixed/adaptive matched cost. Record selected authorized probe classes and actual costs; no claim of natural enterprise or hidden fault causation."
+}

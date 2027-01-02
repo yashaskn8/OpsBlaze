@@ -312,6 +312,11 @@ def build_recovery_plan(
     if any("scope" in rc or rc.get("incident_cause_certificate") is False
            for rc in report.root_causes):
         blocked.append("SCOPED_OBSERVATION_NOT_RECOVERY_CAUSE")
+    summary = getattr(report, "evidence_summary", None)
+    if isinstance(summary, dict) and summary.get("required_probe_observation_complete") is False:
+        # A separately observed typed fault cannot establish a complete
+        # actionable plan while a predeclared operation witness is absent.
+        blocked.append("REQUIRED_FUNCTIONAL_OBSERVATION_MISSING")
 
     if blocked:
         empty_digest = _digest({"tenant_id": tenant_id, "incident_id": incident_id, "blocked": sorted(set(blocked))})
@@ -326,24 +331,39 @@ def build_recovery_plan(
         )
 
     rev = _reverse_callers(report.dependency_edges)
-    by_svc: dict[str, list[dict[str, Any]]] = {}
+    by_svc: dict[str, dict[str, tuple[str, ...]]] = {}
     for rc in report.root_causes:
-        by_svc.setdefault(rc["service"], []).append(rc)
+        svc, fault = rc.get("service"), rc.get("fault_class")
+        if not isinstance(svc, str) or not svc or not isinstance(fault, str) or not fault:
+            blocked.append("INVALID_ROOT_IDENTITY")
+            continue
+        raw_refs = rc.get("supporting_evidence_ids")
+        if (not isinstance(raw_refs, (tuple, list))
+                or any(not isinstance(ref, str) or not ref for ref in raw_refs)):
+            blocked.append(f"INVALID_EVIDENCE_REFS:{svc}:{fault}")
+            continue
+        refs = tuple(sorted(set(raw_refs)))
+        if not refs:
+            blocked.append(f"MISSING_EVIDENCE:{svc}:{fault}")
+            continue
+        # A repeated projection is not an additional recovery operation.
+        # Identical normalized receipt sets collapse; disagreeing sets are
+        # not silently merged into stronger evidence or duplicate runbooks.
+        faults = by_svc.setdefault(svc, {})
+        if fault in faults and faults[fault] != refs:
+            blocked.append(f"CONFLICTING_ROOT_EVIDENCE:{svc}:{fault}")
+            continue
+        faults[fault] = refs
 
     ordered_svcs = _dependency_order(sorted(by_svc), report.dependency_edges)
     steps: list[RecoveryStepPlan] = []
     all_blast: set[str] = set()
     idx = 0
-    for svc in ordered_svcs:
+    for service_index, svc in enumerate(ordered_svcs):
         blast = sorted(_transitive_callers(rev, svc))
         all_blast.update(blast)
         all_blast.add(svc)
-        for rc in sorted(by_svc[svc], key=lambda item: item["fault_class"]):
-            fault = str(rc["fault_class"])
-            sup = tuple(sorted(set(rc.get("supporting_evidence_ids") or ())))
-            if not sup:
-                blocked.append(f"MISSING_EVIDENCE:{svc}:{fault}")
-                continue
+        for fault, sup in sorted(by_svc[svc].items()):
             tmpl = RECOVERY_TEMPLATES.get(fault)
             if tmpl is None:
                 blocked.append(f"NO_RECOVERY_TEMPLATE:{fault}")
@@ -355,7 +375,7 @@ def build_recovery_plan(
                 "Distinct human reviewer approval grant active and unexpired"
                 + (" (satisfied)" if approval_present else " (pending)"),
                 f"Target service {svc} matches registered revision and tenant {tenant_id}",
-                *(f"Upstream/downstream root {prev_s} stabilized or independent" for prev_s in ordered_svcs[: idx - 1] if prev_s != svc),
+                *(f"Upstream/downstream root {prev_s} stabilized or independent" for prev_s in ordered_svcs[:service_index]),
             )
             steps.append(RecoveryStepPlan(
                 step_order=idx,

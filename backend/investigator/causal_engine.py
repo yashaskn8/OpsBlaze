@@ -1291,8 +1291,11 @@ def analyze_operational_evidence(
     # remains more specific than a generic application fault. Replayed local
     # violations make an actual observed fault eligible even when HTTP
     # health is green or a different dependency is also failing.
-    for svc, witnesses in direct_operation.items():
-        refs = sorted({ref for witness in witnesses for ref in witness["supporting_evidence_ids"]})
+    direct_operation_refs = {
+        svc: sorted({ref for witness in witnesses for ref in witness["supporting_evidence_ids"]})
+        for svc, witnesses in direct_operation.items()
+    }
+    for svc, refs in direct_operation_refs.items():
         sig = signals[svc]
         if not refs:
             continue
@@ -1631,8 +1634,16 @@ def analyze_operational_evidence(
             else:
                 precedence = "local_primary_observation"
 
-            cal_prob = (None if precedence == "verified_conditional_local_operation_failure"
-                        else calibrated_ordinal(final_score))
+            scoped_operation = precedence == "verified_conditional_local_operation_failure"
+            if scoped_operation:
+                # A successful HTTP response or quiet log cannot refute a
+                # replayed conditional value violation. Conversely correlated
+                # caller failures cannot strengthen this bounded proof.
+                # Its own replay adjudicates conflicting trial observations.
+                sup_ids = direct_operation_refs[svc]
+                ctr_ids = []
+                final_score = 4.5  # An uncalibrated direct-observation ordinal, not causal probability.
+            cal_prob = None if scoped_operation else calibrated_ordinal(final_score)
             hypotheses.append(CompetingHypothesis(
                 hypothesis_id=f"hyp-{svc}-{primary_fault}",
                 service=svc,
@@ -1667,6 +1678,29 @@ def analyze_operational_evidence(
             # Secondary contributing factors on the same service (e.g., resource_pressure amplifying DB contention)
             for alt_fault, alt_score in sorted(sig["fault_strength"].items(), key=lambda kv: (-kv[1], kv[0])):
                 if alt_fault == primary_fault:
+                    continue
+                if alt_fault == "application_failure" and svc in direct_operation_refs:
+                    # Keep an independently replayed local operation defect
+                    # visible alongside a more specific typed primary. Neither
+                    # HTTP health nor the typed primary refutes the operation,
+                    # and co-occurrence does not establish contribution to the
+                    # incident. This is not a second independent root cause.
+                    hypotheses.append(CompetingHypothesis(
+                        hypothesis_id=f"hyp-{svc}-{alt_fault}",
+                        service=svc,
+                        fault_class=alt_fault,
+                        role="INSUFFICIENT_EVIDENCE",
+                        ordinal_score=4.5,
+                        supporting_evidence_ids=tuple(direct_operation_refs[svc]),
+                        contradictory_evidence_ids=(),
+                        missing_evidence_kinds=missing_kinds,
+                        temporal_precedence="verified_conditional_local_operation_failure",
+                        rationale=(
+                            f"The replayed local operation at {svc} disagrees with its observed result "
+                            f"given the realized inputs. The separate {primary_fault} is retained; "
+                            "the local operation's contribution to the incident is not established."
+                        ),
+                    ))
                     continue
                 alt_sup = tuple(dict.fromkeys(sig["fault_support"][alt_fault]))
                 alt_ctr = tuple(dict.fromkeys(sig["fault_counter"][alt_fault]))

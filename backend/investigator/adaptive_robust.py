@@ -17,11 +17,15 @@ Genesis XV hardening:
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import replace
 from datetime import datetime
 from functools import lru_cache
 from typing import Any
 
 from backend.investigator import causal_engine as ce
+from backend.investigator import direct_fault_evidence as direct
+from backend.investigator.direct_fault_evidence import replay_integer_contract
 from backend.investigator.evidence_model import EvidenceSourceKind, OperationalEvidenceRecord
 
 _SENSORS: tuple[EvidenceSourceKind, ...] = (
@@ -328,7 +332,8 @@ def _certify_root_causes(
             certifiable.append(rc)
 
     if certifiable:
-        status = "CERTIFIED_DIRECT" if len(certifiable) == len(rep.root_causes) else "PARTIALLY_CERTIFIED_DIRECT"
+        incomplete_required = getattr(rep, "evidence_summary", {}).get("required_probe_observation_complete") is False
+        status = "CERTIFIED_DIRECT" if len(certifiable) == len(rep.root_causes) and not incomplete_required else "PARTIALLY_CERTIFIED_DIRECT"
     elif rep.root_causes:
         status = "TENTATIVE_UNCORROBORATED"
     else:
@@ -374,6 +379,178 @@ def _bayesian_update_shared_prior(
     return max(0.02, min(0.65, num / den))
 
 
+# Exact local-operation contracts are declared by the caller's independently
+# approved target specification, before collecting any results.
+RequiredOperation = tuple[str, str, str, tuple[int, ...]]
+RequiredProbes = Mapping[EvidenceSourceKind, tuple[RequiredOperation, ...]]
+_REQUIRED_PROBE_KINDS = frozenset({"timeseries_metrics", "runtime_diagnostics"})
+_FATAL_OBSERVATION_REASONS = frozenset({
+    "ALL_EVIDENCE_STALE", "CORRUPTED_EVIDENCE_DIGEST",
+    "CONFLICTING_EVIDENCE_IDENTITY", "CONFLICTING_DIRECT_MEASUREMENTS",
+})
+
+
+def _validate_required_probes(required: RequiredProbes | None) -> dict[EvidenceSourceKind, tuple[RequiredOperation, ...]]:
+    """Validate and freeze bounded exact requirements before any observation."""
+    if required is None:
+        return {}
+    if not isinstance(required, Mapping) or len(required) > len(_REQUIRED_PROBE_KINDS):
+        raise ValueError("required_probes must map supported modality to a bounded contract roster")
+    out = {}
+    for kind, contracts in required.items():
+        if kind not in _REQUIRED_PROBE_KINDS or type(contracts) is not tuple or not 1 <= len(contracts) <= 64:
+            raise ValueError("invalid required probe kind or contract roster")
+        accepted = []
+        for contract in contracts:
+            if type(contract) is not tuple or len(contract) != 4:
+                raise ValueError("expected (service, operation, operator, operands)")
+            service, operation, operator, operands = contract
+            if (
+                not all(type(v) is str and 0 < len(v) <= 128 and v.isprintable()
+                        and v == v.strip() for v in (service, operation, operator))
+                or type(operands) is not tuple or not 1 <= len(operands) <= 16
+                or replay_integer_contract({"operator": operator, "operands": list(operands)}) is None
+            ):
+                raise ValueError("unsupported or invalid required integer operation contract")
+            accepted.append(contract)
+        if len(set(accepted)) != len(accepted):
+            raise ValueError("duplicate required operation contract")
+        out[kind] = tuple(accepted)
+    return out
+
+
+def _admitted_operation_records(records, now):
+    classified = [
+        (r, r.freshness(now) if ce._valid_evidence_envelope(r) else "INVALID_ENVELOPE")
+        for r in records if ce._valid_citation_scope(r)
+    ]
+    conflicts = ce._conflicting_citations(classified)
+    valid = [r for r, state in classified if state == "FRESH" and r.evidence_id not in conflicts]
+    refs_by_scope: dict[tuple[str, EvidenceSourceKind], set[str]] = {}
+    for r in valid:
+        refs_by_scope.setdefault((r.target_service, r.source_kind), set()).add(r.evidence_id)
+    return valid, refs_by_scope
+
+
+def _matches_required_operation(trial, spec: RequiredOperation) -> bool:
+    _, operation, operator, operands = spec
+    expected = replay_integer_contract({"operator": operator, "operands": list(operands)})
+    sample = trial.sample
+    return (
+        sample is not None and sample.operation == operation
+        and trial.contract_identity == (operator, operands)
+        and trial.execution.outcome == "RETURNED" and not trial.execution.child_failed
+        and type(sample.expected[1]) is int and sample.expected[1] == expected
+        and type(sample.actual[1]) is int
+    )
+
+
+def _initial_required_observations(required, read, tariffs, records, now):
+    """Reserve required witnesses before ordinary triage; all reads are metered."""
+    report = None
+    for kind in sorted(required, key=lambda k: (tariffs[k], k)):
+        result = read(kind, "required_declared_functional_witness")
+        if result is not None:
+            report = result
+            if _FATAL_OBSERVATION_REASONS.intersection(report.abstention_reasons):
+                return report, False
+    # An admitted observation can itself declare an enclosing trace as a
+    # necessary proof edge. Request that physically available modality under
+    # the normal caps; never inspect an uncharged trace to choose a probe.
+    valid, refs_by_scope = _admitted_operation_records(records, now)
+    # The local trial parser checks arithmetic and declared binding syntax.
+    # It is deliberately NOT sufficient to verify the wrapper: only use it
+    # to decide whether that already observed trial needs another witness.
+    parsed = direct._current_trials(valid, records, now)
+    requires_trace = any(
+        trial.enclosing is not None and (
+            trial.arithmetic_violation or any(
+                svc == spec[0] and refs.intersection(refs_by_scope.get((svc, kind), set()))
+                and _matches_required_operation(trial, spec)
+                for kind, specs in required.items() for spec in specs
+            )
+        )
+        for (svc, _), (trial, refs) in parsed.items()
+    )
+    if requires_trace:
+        result = read("distributed_traces", "observed_enclosing_trace_obligation")
+        if result is not None:
+            report = result
+            if _FATAL_OBSERVATION_REASONS.intersection(report.abstention_reasons):
+                return report, False
+    result = read("service_health", "initial_health_triage")
+    if result is not None:
+        report = result
+    # A green transport assessment does not replace any required functional
+    # trial. After trying those witnesses, there is no reason to acquire
+    # unrelated topology merely because the observed operation returned a
+    # wrong result. Ordinary degraded triage continues through the legacy loop.
+    health = [r for r in records if r.source_kind == "service_health"]
+    transport = ce.analyze_operational_evidence(health, now=now, detect_latent_confounders=True)
+    return report, transport.decision == "NO_FAULT_CONFIRMED" and not transport.evidence_summary["unavailable"]
+
+
+def _required_probe_gate(report, required, records, now):
+    """Confirm only fresh, admitted, unambiguous exact trials of the stated work.
+
+    Use the same current-trial selection and independent integer replay as the
+    ordinary conditional-operation detector. A digest, claimed expected
+    scalar, unrelated trial or uncharged modality cannot meet an obligation.
+    A completed mismatch proves a measured fault, never incident completeness.
+    """
+    if not required:
+        return report
+    valid, refs_by_scope = _admitted_operation_records(records, now)
+    request_origins = ce.infer_request_origins(valid, records, now=now)
+    trials = direct.verified_current_trials(
+        valid, records, now=now, request_origins=request_origins,
+    )
+    assessments = []
+    for kind, specs in sorted(required.items()):
+        for spec in specs:
+            service, operation, operator, operands = spec
+            support: set[str] = set()
+            mismatch = False
+            for (svc, _), (trial, refs) in trials.items():
+                matching = refs.intersection(refs_by_scope.get((service, kind), set()))
+                if svc != service or not matching or not _matches_required_operation(trial, spec):
+                    continue
+                # Include the qualified wrapper's evidence identity when this
+                # observed trial has an enclosing proof dependency.
+                support.update(refs)
+                mismatch |= trial.arithmetic_violation
+            assessments.append({
+                "kind": kind, "service": service, "operation": operation,
+                "operator": operator, "operands": list(operands),
+                "status": "OBSERVED_MISMATCH" if mismatch else
+                          "OBSERVED_MATCH" if support else "UNOBSERVED",
+                "supporting_evidence_ids": sorted(support),
+            })
+    incomplete = any(a["status"] == "UNOBSERVED" for a in assessments)
+    mismatch = any(a["status"] == "OBSERVED_MISMATCH" for a in assessments)
+    summary = {
+        **report.evidence_summary,
+        "required_probe_scope": "declared_local_integer_operation_trials",
+        "required_probe_assessment": assessments,
+        "required_probe_observation_complete": not incomplete,
+        # The declaration bounds the requested local work, not an exhaustive
+        # enumeration of all incident causes or future executions.
+        "root_set_complete": False,
+    }
+    reasons = set(report.abstention_reasons)
+    decision = report.decision
+    if decision == "NO_FAULT_CONFIRMED" and (incomplete or mismatch):
+        decision = "ABSTAIN"
+    if decision == "ABSTAIN":
+        if incomplete:
+            reasons.add("REQUIRED_FUNCTIONAL_OBSERVATION_MISSING")
+        if mismatch and report.decision == "NO_FAULT_CONFIRMED":
+            reasons.add("REQUIRED_FUNCTIONAL_RESULT_CONTRADICTS_CLEAR")
+    return replace(report, decision=decision, abstention_reasons=tuple(sorted(reasons)),
+                   evidence_summary=summary,
+                   recommendations=() if incomplete else report.recommendations)
+
+
 def run_robust_adaptive_investigation(
     *,
     available_probes: dict[EvidenceSourceKind, list[OperationalEvidenceRecord]],
@@ -385,6 +562,7 @@ def run_robust_adaptive_investigation(
     hint_prior_beta: float = 1.0,
     repeated_prior: float = 0.14,
     include_compositional_findings: bool = False,
+    required_probes: RequiredProbes | None = None,
 ) -> dict[str, Any]:
     """Read-only adaptive evidence investigator with strict budgets & Bayesian belief updates."""
     if not isinstance(available_probes, dict):
@@ -397,6 +575,7 @@ def run_robust_adaptive_investigation(
     if not (0.0 <= repeated_prior <= 1.0) or hint_prior_alpha <= 0 or hint_prior_beta <= 0:
         raise ValueError("invalid prior hyperparameters")
 
+    required = _validate_required_probes(required_probes)
     avail = set(available_probes)
     chosen: list[EvidenceSourceKind] = []
     records: list[OperationalEvidenceRecord] = []
@@ -421,15 +600,24 @@ def run_robust_adaptive_investigation(
             return None
         chosen.append(k)
         cost_used += c
-        records.extend(available_probes.get(k, []))
+        batch = available_probes.get(k, [])
+        if required:
+            # Do not certify an unpurchased modality masquerading as a paid read.
+            batch = [r for r in batch if isinstance(r, OperationalEvidenceRecord) and r.source_kind == k]
+        records.extend(batch)
         trace.append({"kind": k, "cost": c, "reason": reason})
         return ce.analyze_operational_evidence(records, now=now, detect_latent_confounders=True,
                                                include_compositional_findings=include_compositional_findings)
 
-    rep = _exec("service_health", "initial_health_triage")
+    transport_green = False
+    if required:
+        rep, transport_green = _initial_required_observations(required, _exec, cost_map, records, now)
+    else:
+        rep = _exec("service_health", "initial_health_triage")
     if rep is None:
         rep = ce.analyze_operational_evidence([], now=now, detect_latent_confounders=True,
                                                include_compositional_findings=include_compositional_findings)
+        rep = _required_probe_gate(rep, required, records, now)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep,
@@ -445,7 +633,11 @@ def run_robust_adaptive_investigation(
             "trace": trace,
         }
 
-    if rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]:
+    if (
+        rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
+        or required and (transport_green or _FATAL_OBSERVATION_REASONS.intersection(rep.abstention_reasons))
+    ):
+        rep = _required_probe_gate(rep, required, records, now)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep,
@@ -541,6 +733,7 @@ def run_robust_adaptive_investigation(
             p_shared, before_unresolved, resolved_now, unavail_this_probe, next_k, beliefs,
         )
 
+    rep = _required_probe_gate(rep, required, records, now)
     cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
     return {
         "report": rep,

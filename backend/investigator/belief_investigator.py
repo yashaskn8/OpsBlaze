@@ -22,7 +22,10 @@ from functools import lru_cache
 from typing import Any
 
 from backend.investigator import causal_engine as ce
-from backend.investigator.adaptive_robust import _SENSORS, _certify_root_causes
+from backend.investigator.adaptive_robust import (
+    _FATAL_OBSERVATION_REASONS, _SENSORS, RequiredProbes, _certify_root_causes,
+    _initial_required_observations, _required_probe_gate, _validate_required_probes,
+)
 from backend.investigator.evidence_model import EvidenceSourceKind, OperationalEvidenceRecord
 
 _EXACT_DP_MAX_SERVICES = 4
@@ -366,6 +369,7 @@ def run_belief_state_investigation(
     prior_reliable_hint: float = 0.60,
     repeated_prior: float = 0.14,
     include_compositional_findings: bool = False,
+    required_probes: RequiredProbes | None = None,
 ) -> dict[str, Any]:
     """Read-only unified belief-state investigator with explicit 6-state observation tracking."""
     if not isinstance(available_probes, dict):
@@ -378,6 +382,7 @@ def run_belief_state_investigation(
     if not (0.0 < prior_reliable_hint < 1.0) or not (0.0 <= repeated_prior <= 1.0):
         raise ValueError("invalid prior hyperparameters")
 
+    required = _validate_required_probes(required_probes)
     avail = set(available_probes)
     chosen: list[EvidenceSourceKind] = []
     records: list[OperationalEvidenceRecord] = []
@@ -404,15 +409,23 @@ def run_belief_state_investigation(
             return None
         chosen.append(k)
         cost_used += c
-        records.extend(available_probes.get(k, []))
+        batch = available_probes.get(k, [])
+        if required:
+            batch = [r for r in batch if isinstance(r, OperationalEvidenceRecord) and r.source_kind == k]
+        records.extend(batch)
         trace.append({"kind": k, "cost": c, "reason": reason})
         return ce.analyze_operational_evidence(records, now=now, detect_latent_confounders=True,
                                                include_compositional_findings=include_compositional_findings)
 
-    rep = _exec("service_health", "initial_health_triage")
+    transport_green = False
+    if required:
+        rep, transport_green = _initial_required_observations(required, _exec, cost_map, records, now)
+    else:
+        rep = _exec("service_health", "initial_health_triage")
     if rep is None:
         rep = ce.analyze_operational_evidence([], now=now, detect_latent_confounders=True,
                                                include_compositional_findings=include_compositional_findings)
+        rep = _required_probe_gate(rep, required, records, now)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep, "certifiable_root_causes": cert_rc, "certification_status": cert_status,
@@ -422,7 +435,11 @@ def run_belief_state_investigation(
             "observation_states": obs_states, **last_meta, "trace": trace,
         }
 
-    if rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]:
+    if (
+        rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
+        or required and (transport_green or _FATAL_OBSERVATION_REASONS.intersection(rep.abstention_reasons))
+    ):
+        rep = _required_probe_gate(rep, required, records, now)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep, "certifiable_root_causes": cert_rc, "certification_status": cert_status,
@@ -507,6 +524,7 @@ def run_belief_state_investigation(
             before_unresolved - positive - negative, next_k, beliefs
         )
 
+    rep = _required_probe_gate(rep, required, records, now)
     cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
     if cert_status == "ABSTAINED" and any(v for v in obs_states.values()):
         for svc in unavail_svcs:
