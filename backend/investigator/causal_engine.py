@@ -21,13 +21,21 @@ from datetime import UTC, datetime, timedelta
 from numbers import Real
 from typing import Any, Literal
 
-from backend.investigator.evidence_model import (
-    EVIDENCE_SOURCE_KINDS,
-    EvidenceSourceKind,
-    FreshnessState,
-    OperationalEvidenceRecord,
-    named_dependency_edges,
+from backend.investigator import evidence_admission, evidence_model
+from backend.investigator.direct_fault_evidence import (
+    classify_pinned_local_measurement,
+    direct_failure_witnesses,
+    typed_sqlite_failures,
 )
+from backend.investigator.evidence_admission import AdmissionState, classify_evidence_records
+from backend.investigator.evidence_model import EvidenceSourceKind, OperationalEvidenceRecord, named_dependency_edges
+
+# Compatibility exports share the exact admission implementation.
+_conflicting_citations = evidence_admission._conflicting_citations
+_valid_citation_scope = evidence_admission._valid_citation_scope
+_valid_evidence_envelope = evidence_admission._valid_evidence_envelope
+EVIDENCE_SOURCE_KINDS = evidence_model.EVIDENCE_SOURCE_KINDS
+FreshnessState = evidence_model.FreshnessState
 
 HypothesisRole = Literal[
     "ROOT_CAUSE",
@@ -557,6 +565,18 @@ def _infer_service_fault_signals(
     # strongest observation, just as for health, logs and change above.
     db_strength: dict[FaultClass, float] = {}
     for rec in by_kind.get("postgresql_observation", []):
+        pinned = classify_pinned_local_measurement(rec)
+        if pinned is not None:
+            if pinned.status == "POSITIVE":
+                degraded_ids.append(rec.evidence_id)
+                fault_support["database_contention"].append(rec.evidence_id)
+                db_strength["database_contention"] = max(
+                    db_strength.get("database_contention", 0.0), pinned.strength,
+                )
+            elif pinned.status == "NEGATIVE":
+                # No observed local lock wait is not an all-service health result.
+                fault_counter["database_contention"].append(rec.evidence_id)
+            continue
         p = rec.payload
         if p.get("reachable") is False:
             degraded_ids.append(rec.evidence_id)
@@ -606,6 +626,25 @@ def _infer_service_fault_signals(
 
     resource_strength = 0.0
     for rec in by_kind.get("resource_queue_metrics", []):
+        pinned = classify_pinned_local_measurement(rec)
+        if pinned is not None:
+            if pinned.status == "POSITIVE":
+                direct_faults.add("resource_pressure")
+                degraded_ids.append(rec.evidence_id)
+                fault_support["resource_pressure"].append(rec.evidence_id)
+                # Explicit terminal enqueue evidence tightens admission,
+                # not authority or primary ranking. Preserve the incumbent
+                # utilization-derived ordinal for an already saturated cell.
+                measured_utils = [
+                    float(rec.payload[k])
+                    for k in ("cpu_utilization", "memory_utilization", "pool_utilization")
+                    if isinstance(rec.payload.get(k), (int, float))
+                ]
+                util = max(measured_utils) if measured_utils else 0.85
+                resource_strength = max(resource_strength, 4.0 + min(2.0, max(0.0, util - 0.8) * 5.0))
+            elif pinned.status == "NEGATIVE":
+                fault_counter["resource_pressure"].append(rec.evidence_id)
+            continue
         p = rec.payload
         if p.get("saturated") is True:
             direct_faults.add("resource_pressure")
@@ -718,79 +757,6 @@ def _infer_service_fault_signals(
         "earliest_onset_offset": earliest_onset_offset,
         "change_witness": change_witness,
     }
-
-
-def _valid_citation_scope(record: OperationalEvidenceRecord) -> bool:
-    """An auditable artifact reference and a named sub-observation target."""
-    return (
-        isinstance(record, OperationalEvidenceRecord)
-        and isinstance(record.evidence_id, str) and 0 < len(record.evidence_id) <= 256
-        and record.evidence_id == record.evidence_id.strip() and record.evidence_id.isprintable()
-        and isinstance(record.target_service, str) and 0 < len(record.target_service) <= 128
-    )
-
-
-AdmissionState = FreshnessState | Literal["INVALID_ENVELOPE"]
-
-
-def _valid_evidence_envelope(record: OperationalEvidenceRecord) -> bool:
-    """Integrity of payload bytes does not authenticate a malformed source envelope.
-
-    Match the normalized builder's source/availability/freshness types and
-    require an ordered aware evidence clock. This is not external provenance.
-    """
-    if (not isinstance(record.source_kind,str) or record.source_kind not in EVIDENCE_SOURCE_KINDS
-            or not isinstance(record.source_id,str) or not 0 < len(record.source_id) <= 128
-            or not isinstance(record.source_version,str) or not 0 < len(record.source_version) <= 256
-            or (record.target_version is not None and
-                (not isinstance(record.target_version,str) or not 0 < len(record.target_version) <= 256))
-            or not isinstance(record.availability,str) or record.availability not in ("OBSERVED","MISSING","UNAVAILABLE")
-            or type(record.freshness_window_seconds) is not int
-            or not 1 <= record.freshness_window_seconds <= 86400
-            or not isinstance(record.payload,dict)
-            or not isinstance(record.observed_at,datetime) or not isinstance(record.ingested_at,datetime)):
-        return False
-    try:
-        return (record.observed_at.tzinfo is not None and record.ingested_at.tzinfo is not None
-                and record.observed_at.utcoffset() is not None and record.ingested_at.utcoffset() is not None
-                and record.observed_at <= record.ingested_at)
-    except (TypeError, ValueError, OverflowError):
-        return False
-
-
-def _conflicting_citations(
-    classified: list[tuple[OperationalEvidenceRecord, AdmissionState]],
-) -> set[str]:
-    """Quarantine IDs that cannot uniquely identify an auditable observation.
-
-    A persisted ops.health aggregate intentionally projects multiple services
-    under the same artifact reference. Its source, version and collection
-    clock are shared, but each named service has its own observed clock and
-    payload. No other receipt may masquerade as a multi-target or cross-kind
-    observation. This is an internal consistency check, not source authority.
-    """
-    groups: dict[str, list[tuple[OperationalEvidenceRecord, AdmissionState]]] = {}
-    for rec, state in classified:
-        groups.setdefault(rec.evidence_id, []).append((rec, state))
-    conflicts: set[str] = set()
-    for citation, group in groups.items():
-        if len(group) == 1:
-            continue
-        origin = group[0][0]
-        envelope = (origin.source_kind, origin.source_id, origin.source_version, origin.ingested_at)
-        cells: dict[str, tuple[Any, ...]] = {}
-        for rec, state in group:
-            if state in {"CORRUPTED", "INVALID_ENVELOPE"} or (rec.source_kind, rec.source_id, rec.source_version, rec.ingested_at) != envelope:
-                conflicts.add(citation)
-                break
-            observed = (rec.observed_at, rec.availability, rec.sha256, rec.freshness_window_seconds, rec.target_version)
-            if rec.target_service in cells and cells[rec.target_service] != observed:
-                conflicts.add(citation)
-                break
-            cells[rec.target_service] = observed
-        if len(cells) > 1 and not (origin.source_kind == "service_health" and origin.source_id == "ops.health"):
-            conflicts.add(citation)
-    return conflicts
 
 
 @dataclass(frozen=True)
@@ -1103,6 +1069,92 @@ def infer_request_origins(
     }
 
 
+def _direct_point_polarity(record: OperationalEvidenceRecord) -> str | None:
+    """Coherent own-mechanism point status, with quantitative positive admission."""
+    p = record.payload
+    pinned = classify_pinned_local_measurement(record)
+    if pinned is not None:
+        return pinned.status.lower() if pinned.status in {"POSITIVE", "NEGATIVE"} else None
+    if record.source_kind == "resource_queue_metrics":
+        observed = p.get("saturated")
+        if observed is False:
+            return "negative"
+        if observed is True:
+            wait, depth = p.get("queue_wait_ms"), p.get("queue_depth")
+            util = [p[k] for k in ("cpu_utilization", "memory_utilization", "pool_utilization")
+                    if p.get(k) is not None]
+            if (_finite_observed_number(wait) and wait > 0
+                    and (depth is None or type(depth) is int and depth >= 0)
+                    and all(_finite_observed_number(v) and 0 <= v <= 1 for v in util)
+                    and (wait >= 2000 or depth is not None and depth >= 50 or any(v >= .85 for v in util))):
+                return "positive"
+    elif record.source_kind == "deployment_config_change":
+        # Merely reporting that a version changed does not establish the
+        # desired version. Require explicit desired/observed comparison
+        # rather than supersede an older clear with an aggregate assertion.
+        if p.get("config_mismatch") is True:
+            wanted, actual = p.get("expected_version"), p.get("observed_version")
+            if all(isinstance(v, str) and v for v in (wanted, actual)) and wanted != actual:
+                return "positive"
+        if p.get("config_mismatch") is False and p.get("change_detected") is False:
+            return "negative"
+    elif record.source_kind == "postgresql_observation" and p.get("reachable") is True:
+        observed = p.get("contended")
+        counts = [p.get(k, 0) for k in ("lock_waiting_queries", "ungranted_locks")]
+        if (observed is not None and type(observed) is not bool
+                or any(type(n) is not int or n < 0 for n in counts)
+                or observed is False and any(counts)):
+            return None
+        if any(counts):
+            return "positive"
+        if observed is False:
+            return "negative"
+    return None
+
+
+def _earlier_direct_epochs(
+    classified: Sequence[tuple[OperationalEvidenceRecord, AdmissionState]],
+    admitted: Sequence[OperationalEvidenceRecord],
+    now: datetime,
+) -> set[int]:
+    """An earlier clear reading from the same stream doesn't refute a later fault.
+
+    A newer explicit positive head is required. Equal-time disagreement,
+    another producer or target/source revision, a missing head, or a
+    healthy-after-fault transition never authorizes a new root or all-clear.
+    Old same-polarity receipts within the latest positive episode remain
+    available for the existing bounded modality scoring.
+    """
+    groups: dict[tuple[str, ...], list[tuple[OperationalEvidenceRecord, str | None]]] = {}
+    admitted_ids = {id(rec) for rec in admitted}
+    direct_kinds = {"resource_queue_metrics", "postgresql_observation", "deployment_config_change"}
+    for rec, state in classified:
+        if (state not in {"FRESH", "MISSING", "UNAVAILABLE", "STALE"}
+                or rec.source_kind not in direct_kinds or not rec.observed_at <= now):
+            continue
+        key = (rec.target_service, rec.source_kind, rec.source_id, rec.source_version,
+               rec.target_version or "")
+        polarity = _direct_point_polarity(rec) if id(rec) in admitted_ids else None
+        groups.setdefault(key, []).append((rec, polarity))
+
+    superseded: set[int] = set()
+    for rows in groups.values():
+        latest = max(rec.observed_at for rec, _ in rows)
+        latest_rows = [rec for rec, polarity in rows if rec.observed_at == latest and polarity == "positive"]
+        if not latest_rows or any(polarity != "positive" for rec, polarity in rows if rec.observed_at == latest):
+            continue
+        newest_ingestion = max(rec.ingested_at for rec in latest_rows)
+        if any(polarity is None and rec.ingested_at > newest_ingestion for rec, polarity in rows):
+            continue
+        earlier_clear = [rec.observed_at for rec, polarity in rows
+                         if polarity == "negative" and rec.observed_at < latest]
+        if earlier_clear:
+            boundary = max(earlier_clear)
+            superseded.update(id(rec) for rec, polarity in rows
+                              if polarity in {"positive", "negative"} and rec.observed_at <= boundary)
+    return superseded
+
+
 def analyze_operational_evidence(
     records: Sequence[OperationalEvidenceRecord],
     *,
@@ -1131,19 +1183,11 @@ def analyze_operational_evidence(
     unavailable_records: list[tuple[str, str]] = []
     health_barriers: dict[str, list[OperationalEvidenceRecord]] = {}
 
-    classified: list[tuple[OperationalEvidenceRecord, AdmissionState]] = []
-    invalid_identity_records = 0
-    invalid_envelope_ids: list[str] = []
-    for rec in records:
-        if not _valid_citation_scope(rec):
-            invalid_identity_records += 1
-            continue
-        if not _valid_evidence_envelope(rec):
-            invalid_envelope_ids.append(rec.evidence_id)
-            classified.append((rec,"INVALID_ENVELOPE"))
-            continue
-        classified.append((rec, rec.freshness(ref_now)))
-    conflicting_ids = _conflicting_citations(classified)
+    admission = classify_evidence_records(records, ref_now)
+    classified = admission.classified
+    invalid_identity_records = admission.invalid_identity_count
+    invalid_envelope_ids = admission.invalid_envelope_ids
+    conflicting_ids = admission.conflicting_ids
     conflicting_identity_records = conflict_digest_overlap = 0
     for rec, state in classified:
         if state == "CORRUPTED":
@@ -1247,9 +1291,11 @@ def analyze_operational_evidence(
         | {b for _, b in edges}
     )
 
+    earlier_direct_epochs = _earlier_direct_epochs(classified, valid_records, ref_now)
+    superseded_direct_refs = sorted({r.evidence_id for r in valid_records if id(r) in earlier_direct_epochs})
     by_service: dict[str, list[OperationalEvidenceRecord]] = {s: [] for s in services}
     for rec in valid_records:
-        if rec.target_service in by_service:
+        if rec.target_service in by_service and id(rec) not in earlier_direct_epochs:
             by_service[rec.target_service].append(rec)
 
     signals = {
@@ -1269,8 +1315,6 @@ def analyze_operational_evidence(
         )
         for r in valid_records
     ):
-        from backend.investigator.direct_fault_evidence import direct_failure_witnesses
-
         # The producer's expected scalar alone is not a causal witness.
         # The bounded replay validates the concrete operation against the
         # realized operands. Exception and elapsed-time observations alone
@@ -1286,6 +1330,22 @@ def analyze_operational_evidence(
         }
         direct_operation = {svc: witnesses for svc, witnesses in direct_operation.items()
                             if witnesses and svc in signals}
+
+    sqlite_operations: dict[str, list[dict[str, Any]]] = {}
+    if any(
+        r.source_kind in {"timeseries_metrics", "runtime_diagnostics"}
+        and "execution_observations" in r.payload
+        for r in valid_records
+    ):
+        sqlite_operations = {
+            svc: witnesses for svc, witnesses in typed_sqlite_failures(
+                admitted_records, records, now=ref_now, request_origins=request_origins,
+            ).items() if witnesses and svc in signals
+        }
+    sqlite_refs = {
+        svc: sorted({ref for witness in witnesses for ref in witness["supporting_evidence_ids"]})
+        for svc, witnesses in sqlite_operations.items()
+    }
 
     # Retain the original mechanism ranking; a typed direct observation
     # remains more specific than a generic application fault. Replayed local
@@ -1329,14 +1389,68 @@ def analyze_operational_evidence(
         sig["fault_support"][fault].append(trace_ev_id)
         sig["fault_strength"][fault] += min(1.5,min(4,err_cnt)*.4) if fault == "application_failure" else min(4,err_cnt)*.5
 
+    direct_modalities = {
+        "resource_pressure": "resource_queue_metrics",
+        "database_contention": "postgresql_observation",
+        "configuration_mismatch": "deployment_config_change",
+    }
+    disputed_direct: dict[str, set[str]] = {}
+    legacy_primary_conflicts: dict[str, set[str]] = {}
+    clean_direct: dict[str, set[str]] = {}
+    for svc, sig in signals.items():
+        for fault, kind in direct_modalities.items():
+            rows = [r for r in by_service[svc] if r.source_kind == kind]
+            refs = {r.evidence_id for r in rows}
+            supports = bool(refs.intersection(sig["fault_support"][fault]))
+            counters = bool(refs.intersection(sig["fault_counter"][fault]))
+            if supports and counters:
+                legacy_primary_conflicts.setdefault(svc, set()).add(fault)
+                # Historical unscoped flags are fallible cues. Preserve the
+                # incumbent fallback to independent generic application
+                # evidence when those cues are disputed. Only opposite
+                # explicitly re-evaluated local measurement contracts can
+                # activate the stronger incompleteness/selection gate.
+                pinned_states = {
+                    pinned.status for r in rows
+                    if (pinned := classify_pinned_local_measurement(r)) is not None
+                    and pinned.fault_class == fault
+                }
+                if {"POSITIVE", "NEGATIVE"} <= pinned_states:
+                    disputed_direct.setdefault(svc, set()).add(fault)
+            elif supports and sig["fault_strength"][fault] >= 3.0:
+                clean_direct.setdefault(svc, set()).add(fault)
+
     # Identify each service's strongest local fault signal.
     primary_local: dict[str, tuple[FaultClass, float, list[str], list[str]]] = {}
+    sqlite_scoped_primary: set[str] = set()
     for svc, sig in signals.items():
         ranked_faults = sorted(
             sig["fault_strength"].items(),
             key=lambda kv: (-kv[1], kv[0]),
         )
         best_fault, best_score = ranked_faults[0]
+        if disputed_direct.get(svc) and clean_direct.get(svc) and (
+            best_fault in disputed_direct[svc]
+            or (best_fault == "application_failure" and svc not in direct_operation)
+        ):
+            # An independently measured compatible mechanism remains valid
+            # despite a separate disputed observation on the same service.
+            # Generic symptoms cannot overrule that direct measurement.
+            best_fault, best_score = next(item for item in ranked_faults if item[0] in clean_direct[svc])
+        if svc in sqlite_refs:
+            # Local SQLite result codes establish a database operation's
+            # concurrency failure, not the lock holder or an unrestricted
+            # PostgreSQL recovery diagnosis. Retain a stronger directly
+            # measured mechanism if there is one.
+            independent_typed = {
+                f for f in sig["direct_faults"]
+                if f not in disputed_direct.get(svc, ()) and sig["fault_strength"][f] >= 3.0
+            }
+            if not independent_typed:
+                primary_local[svc] = ("database_contention", 5.0, sqlite_refs[svc], [])
+                sqlite_scoped_primary.add(svc)
+                sig["degraded_ids"].extend(sqlite_refs[svc])
+                continue
         if best_score >= 3.0:
             # Verify local counter-evidence does not completely contradict a weak single signal.
             sup = list(dict.fromkeys(sig["fault_support"][best_fault]))
@@ -1354,6 +1468,14 @@ def analyze_operational_evidence(
             "supporting_evidence_ids": sorted({
                 ref for witness in witnesses for ref in witness["supporting_evidence_ids"]
             }),
+        })
+    for svc, witnesses in sorted(sqlite_operations.items()):
+        temporal_relations.append({
+            "relation": "OBSERVED_LOCAL_SQLITE_CONCURRENCY_FAILURE",
+            "service": svc,
+            "scope": "observed_local_database_concurrency_failure",
+            "witnesses": witnesses,
+            "supporting_evidence_ids": sqlite_refs[svc],
         })
     # Only services with a local candidate enter the comparison. Paths may
     # still cross an unmeasured intermediate, so keep the full adjacency.
@@ -1546,18 +1668,19 @@ def analyze_operational_evidence(
                     for svc in health_only_unresolved:
                         service_roles[svc] = "INSUFFICIENT_EVIDENCE"
 
-    # Opposite current measurements of the same mechanism need a fresh
-    # witness. Generic healthy logs or an unrelated probe do not veto it.
-    direct = {"resource_pressure": "resource_queue_metrics", "database_contention": "postgresql_observation",
-              "configuration_mismatch": "deployment_config_change"}
+    # Opposing direct evidence is unresolved, never an alternative path
+    # to recommending a generic application repair. A different directly
+    # measured compatible mechanism (or bounded arithmetic observation)
+    # may survive, but the complete incident root set is not established.
     for svc in sorted(root_services):
-        fault, _, support, counter = primary_local[svc]
-        if counter and fault in direct:
-            refs = {r.evidence_id for r in by_service[svc] if r.source_kind == direct[fault]}
-            if refs.intersection(support) and refs.intersection(counter):
-                service_roles[svc] = "INSUFFICIENT_EVIDENCE"
-                if "CONFLICTING_DIRECT_MEASUREMENTS" not in abstention_reasons:
-                    abstention_reasons.append("CONFLICTING_DIRECT_MEASUREMENTS")
+        fault = primary_local[svc][0]
+        if (
+            (fault in legacy_primary_conflicts.get(svc, ()) and svc not in sqlite_scoped_primary)
+            or (fault == "application_failure" and svc in disputed_direct and svc not in direct_operation)
+        ):
+            service_roles[svc] = "INSUFFICIENT_EVIDENCE"
+            if "CONFLICTING_DIRECT_MEASUREMENTS" not in abstention_reasons:
+                abstention_reasons.append("CONFLICTING_DIRECT_MEASUREMENTS")
 
     # Pass 2: Caller corroboration boosts true downstream root causes; check secondary contributing factors.
     hypotheses: list[CompetingHypothesis] = []
@@ -1611,6 +1734,8 @@ def analyze_operational_evidence(
                     "evidence_id": witness[1],
                 })
                 precedence = "change_preceded_degradation"
+            elif role == "ROOT_CAUSE" and svc in sqlite_scoped_primary:
+                precedence = "verified_local_database_concurrency_failure"
             elif role == "ROOT_CAUSE" and svc in direct_operation and primary_fault == "application_failure":
                 precedence = "verified_conditional_local_operation_failure"
             elif corroborating_callers and role == "ROOT_CAUSE":
@@ -1618,7 +1743,9 @@ def analyze_operational_evidence(
             elif role == "SYMPTOM":
                 precedence = "explained_by_downstream_dependency"
             elif role == "INSUFFICIENT_EVIDENCE":
-                if svc in root_services:
+                if svc in disputed_direct:
+                    precedence = "conflicting_direct_measurements"
+                elif svc in root_services:
                     precedence = (
                         "latent_common_cause_suspected" if (
                             primary_fault == "application_failure"
@@ -1635,6 +1762,11 @@ def analyze_operational_evidence(
                 precedence = "local_primary_observation"
 
             scoped_operation = precedence == "verified_conditional_local_operation_failure"
+            scoped_sqlite = precedence == "verified_local_database_concurrency_failure"
+            if scoped_sqlite:
+                sup_ids = sqlite_refs[svc]
+                ctr_ids = []
+                final_score = 5.0
             if scoped_operation:
                 # A successful HTTP response or quiet log cannot refute a
                 # replayed conditional value violation. Conversely correlated
@@ -1643,7 +1775,7 @@ def analyze_operational_evidence(
                 sup_ids = direct_operation_refs[svc]
                 ctr_ids = []
                 final_score = 4.5  # An uncalibrated direct-observation ordinal, not causal probability.
-            cal_prob = None if scoped_operation else calibrated_ordinal(final_score)
+            cal_prob = None if scoped_operation or scoped_sqlite else calibrated_ordinal(final_score)
             hypotheses.append(CompetingHypothesis(
                 hypothesis_id=f"hyp-{svc}-{primary_fault}",
                 service=svc,
@@ -1659,7 +1791,7 @@ def analyze_operational_evidence(
                      if precedence == "latent_common_cause_suspected" else
                      f"Check the shared dependency before attributing a local failure to {svc}."
                      if precedence == "unobserved_shared_dependency" else
-                     f"Resolve opposing primary measurements of {primary_fault} on {svc}."
+                     f"Resolve opposing primary measurements of {', '.join(sorted(disputed_direct.get(svc, (primary_fault,))))} on {svc}."
                      if precedence == "conflicting_direct_measurements" else
                      f"Available observations do not resolve dependency order for {svc}."
                      if svc in unresolved_order else
@@ -1667,6 +1799,8 @@ def analyze_operational_evidence(
                     if role == "INSUFFICIENT_EVIDENCE"
                     else f"Replaying the supplied local operation over its observed inputs disagrees with the observed result at {svc}. This does not establish the complete incident root set."
                     if precedence == "verified_conditional_local_operation_failure"
+                    else f"SQLite returned a measured concurrency failure in a local invocation at {svc}; the independent lock holder and complete incident cause are not established."
+                    if precedence == "verified_local_database_concurrency_failure"
                     else f"{svc} exhibits corroborated {primary_fault} ({len(sup_ids)} fresh evidence records"
                     + (f", corroborated by callers {corroborating_callers}" if corroborating_callers and role == "ROOT_CAUSE" else "")
                     + ")."
@@ -1678,6 +1812,23 @@ def analyze_operational_evidence(
             # Secondary contributing factors on the same service (e.g., resource_pressure amplifying DB contention)
             for alt_fault, alt_score in sorted(sig["fault_strength"].items(), key=lambda kv: (-kv[1], kv[0])):
                 if alt_fault == primary_fault:
+                    continue
+                if alt_fault == "database_contention" and svc in sqlite_refs:
+                    hypotheses.append(CompetingHypothesis(
+                        hypothesis_id=f"hyp-{svc}-{alt_fault}",
+                        service=svc,
+                        fault_class=alt_fault,
+                        role="INSUFFICIENT_EVIDENCE",
+                        ordinal_score=5.0,
+                        supporting_evidence_ids=tuple(sqlite_refs[svc]),
+                        contradictory_evidence_ids=(),
+                        missing_evidence_kinds=missing_kinds,
+                        temporal_precedence="verified_local_database_concurrency_failure",
+                        rationale=(
+                            f"A local SQLite invocation at {svc} returned an actual concurrency error. "
+                            f"The separate {primary_fault} diagnosis remains; incident contribution is unproven."
+                        ),
+                    ))
                     continue
                 if alt_fault == "application_failure" and svc in direct_operation_refs:
                     # Keep an independently replayed local operation defect
@@ -1704,6 +1855,20 @@ def analyze_operational_evidence(
                     continue
                 alt_sup = tuple(dict.fromkeys(sig["fault_support"][alt_fault]))
                 alt_ctr = tuple(dict.fromkeys(sig["fault_counter"][alt_fault]))
+                if alt_fault in disputed_direct.get(svc, ()):
+                    hypotheses.append(CompetingHypothesis(
+                        hypothesis_id=f"hyp-{svc}-{alt_fault}",
+                        service=svc,
+                        fault_class=alt_fault,
+                        role="INSUFFICIENT_EVIDENCE",
+                        ordinal_score=0.0,
+                        supporting_evidence_ids=alt_sup,
+                        contradictory_evidence_ids=alt_ctr,
+                        missing_evidence_kinds=missing_kinds,
+                        temporal_precedence="conflicting_direct_measurements",
+                        rationale=f"Opposite admitted measurements of {alt_fault} on {svc} remain unresolved.",
+                    ))
+                    continue
                 if alt_score >= 3.0 and alt_sup:
                     # Distinct strong secondary mechanism on same service -> contributing factor!
                     alt_role: HypothesisRole = "CONTRIBUTING_FACTOR"
@@ -1838,13 +2003,16 @@ def analyze_operational_evidence(
                 "supporting_evidence_ids": list(h.supporting_evidence_ids),
                 **({"scope": "observed_operation_given_realized_inputs", "incident_cause_certificate": False}
                    if h.fault_class == "application_failure" and h.service in direct_operation else {}),
+                **({"scope": "observed_local_database_concurrency_failure", "incident_cause_certificate": False}
+                   if h.fault_class == "database_contention" and h.service in sqlite_scoped_primary else {}),
             }
             for h in root_hyps
         )
         recs = []
         for h in root_hyps:
             tmpl = RECOVERY_TEMPLATES.get(h.fault_class)
-            if h.fault_class == "application_failure" and h.service in direct_operation:
+            if (h.fault_class == "application_failure" and h.service in direct_operation
+                    or h.fault_class == "database_contention" and h.service in sqlite_scoped_primary):
                 # Replayed operation evidence diagnoses a fault; it has not
                 # qualified a new recovery action or incident intervention.
                 continue
@@ -1906,8 +2074,14 @@ def analyze_operational_evidence(
         evidence_summary={
             **compositional,
             **({"request_origin_findings": request_origins} if request_origins is not None else {}),
+            **({"root_set_complete": False, "root_set_scope": "unresolved_direct_measurement_conflict",
+                "disputed_direct_mechanisms": {svc: sorted(faults) for svc, faults in sorted(disputed_direct.items())}}
+               if disputed_direct else {}),
             **({"root_set_complete": False, "root_set_scope": "observed_local_operation_diagnoses"}
-               if direct_operation else {}),
+               if direct_operation and not disputed_direct else {}),
+            **({"root_set_complete": False, "root_set_scope": "observed_local_database_concurrency_failures"}
+               if sqlite_operations and not direct_operation and not disputed_direct else {}),
+            **({"superseded_direct_evidence_ids": superseded_direct_refs} if superseded_direct_refs else {}),
             "total_records": len(records),
             "fresh_valid": len(valid_records),
             "stale": len(stale_records),
@@ -1923,7 +2097,7 @@ def analyze_operational_evidence(
             **({"calibration_status": calibration_status,
                 "calibration_scope": "per_hypothesis_not_complete_root_set"} if calibrator is not None else {}),
             **({"root_set_complete": False, "root_set_scope": "measured_dependency_order_hypotheses"}
-               if require_measured_dependency_order else {}),
+               if require_measured_dependency_order and not disputed_direct else {}),
             **({"conflicting_identities": len(conflicting_ids),
                 "conflicting_identity_records": conflicting_identity_records,
                 "identity_conflict_digest_overlap": conflict_digest_overlap} if conflicting_ids else {}),
@@ -2032,7 +2206,7 @@ def _degraded_service_uncertainty(
       inferred from service_health alone (DB, resource, logs, metrics) over health-observable config.
     - Observed negative probes eliminate their mechanism and raise surviving unprobed posteriors.
     """
-    fresh = [r for r in collected if _valid_citation_scope(r) and _valid_evidence_envelope(r) and r.freshness(ref_now) == "FRESH"]
+    fresh = classify_evidence_records(collected, ref_now).fresh_records
     direct_confirmed: set[str] = set()
     degraded_services: dict[str, dict[str, Any]] = {}
     hinted_kinds: dict[str, set[EvidenceSourceKind]] = {}
@@ -2050,11 +2224,21 @@ def _degraded_service_uncertainty(
                 if "deployment_config_change" in svc_w:
                     health_config_seen.add(svc)
         elif r.source_kind == "postgresql_observation":
+            pinned = classify_pinned_local_measurement(r)
+            if pinned is not None:
+                if pinned.status == "POSITIVE":
+                    direct_confirmed.add(svc)
+                continue
             p = r.payload
             if p.get("reachable") is False or p.get("contended") is True or int(p.get("lock_waiting_queries", 0)) > 0 or int(p.get("ungranted_locks", 0)) > 0:
                 direct_confirmed.add(svc)
-        elif r.source_kind == "resource_queue_metrics" and r.payload.get("saturated") is True:
-            direct_confirmed.add(svc)
+        elif r.source_kind == "resource_queue_metrics":
+            pinned = classify_pinned_local_measurement(r)
+            if pinned is not None:
+                if pinned.status == "POSITIVE":
+                    direct_confirmed.add(svc)
+            elif r.payload.get("saturated") is True:
+                direct_confirmed.add(svc)
         elif r.source_kind == "deployment_config_change" and r.payload.get("config_mismatch") is True:
             direct_confirmed.add(svc)
         elif r.source_kind == "application_logs":
@@ -2164,12 +2348,9 @@ def compute_causal_posterior(
         adj.setdefault(caller, set()).add(dep)
     # The model-relative report must use the same current health heads as
     # the investigation, not every earlier failure still within its TTL.
-    classified: list[tuple[OperationalEvidenceRecord, AdmissionState]] = []
-    for rec in records:
-        if _valid_citation_scope(rec):
-            state = rec.freshness(ref_now) if _valid_evidence_envelope(rec) else "INVALID_ENVELOPE"
-            classified.append((rec, state))
-    conflicting_ids = _conflicting_citations(classified)
+    admission = classify_evidence_records(records, ref_now)
+    classified = admission.classified
+    conflicting_ids = admission.conflicting_ids
     by_service: dict[str, list[OperationalEvidenceRecord]] = {}
     for rec, state in classified:
         if rec.source_kind != "service_health" or rec.evidence_id in conflicting_ids:
@@ -2878,12 +3059,9 @@ def run_unified_investigation(
     # Hidden common-cause structure classification using only non-conflicting
     # scoped records and current health heads (matching analyze_operational_evidence),
     # so recovered or contradictory samples never appear as both degraded and healthy.
-    scoped_classified = [
-        (r, r.freshness(ref_now))
-        for r in collected
-        if _valid_citation_scope(r) and _valid_evidence_envelope(r)
-    ]
-    conflicting_ids = _conflicting_citations(scoped_classified)
+    admission = classify_evidence_records(collected, ref_now)
+    scoped_classified = admission.classified
+    conflicting_ids = admission.conflicting_ids
     health_by_service: dict[str, list[OperationalEvidenceRecord]] = {}
     unavail_svcs: set[str] = set()
     for r, state in scoped_classified:

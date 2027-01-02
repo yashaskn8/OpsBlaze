@@ -17,7 +17,6 @@ import hashlib
 import json
 import math
 import os
-import re
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
 from typing import Any
@@ -38,8 +37,11 @@ from backend.probes.gateway import (
 )
 from backend.probes.operational_targets import (
     OperationalTargetConfig,
+    RuntimeDiagnosticsSource,
     get_operational_target,
+    parse_compact_runtime_trial,
     parse_runtime_source_location,
+    runtime_diagnostic_fields_valid,
 )
 from backend.probes.read_only_collectors import (
     collect_http_health,
@@ -257,21 +259,20 @@ async def _collect_postgres(
     )
 
 
-def _runtime_trial(data: dict[str, Any], source) -> dict[str, Any] | None:
+def _runtime_trial(data: dict[str, Any], source: RuntimeDiagnosticsSource) -> dict[str, Any] | None:
     contract = source.functional_contract
     row = data.get("functional_observation")
     if contract is None or not isinstance(row, dict) or set(row) != {
         "trial_id", "operation", "operator", "operands", "actual",
     }:
         return None
-    trial, operands, actual = row["trial_id"], row["operands"], row["actual"]
-    if (not isinstance(trial, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", trial)
-            or row["operation"] != contract.operation or row["operator"] != contract.operator
+    operands = row["operands"]
+    if (row["operation"] != contract.operation or row["operator"] != contract.operator
             or not isinstance(operands, list)
-            or any(type(x) is not int for x in operands) or tuple(operands) != contract.operands
-            or type(actual) is not int or not -(2**53 - 1) <= actual <= 2**53 - 1):
+            or any(type(x) is not int for x in operands) or tuple(operands) != contract.operands):
         return None
-    return {"id": trial, "actual": actual}
+    trial = parse_compact_runtime_trial({"id": row["trial_id"], "actual": row["actual"]})
+    return {"id": trial.trial_id, "actual": trial.actual} if trial is not None else None
 
 
 async def _collect_operational_payload(
@@ -331,8 +332,7 @@ async def _collect_operational_payload(
             return _unavailable(catalog_id, ts_err or "INVALID_TIMESTAMP"), "INVALID", collected
         running, schema = data.get("process_running"), data.get("schema_present")
         trial = _runtime_trial(data, source)
-        if ((running is not None and not isinstance(running, bool))
-                or (schema is not None and (not isinstance(schema, bool) or source.database_engine is None))
+        if (not runtime_diagnostic_fields_valid(running, schema, source.database_engine)
                 or (running is None and schema is None and trial is None)):
             return bad
         payload: dict[str, Any] = {

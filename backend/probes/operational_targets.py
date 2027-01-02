@@ -104,6 +104,32 @@ def parse_runtime_functional_contract(value: object) -> RuntimeFunctionalContrac
 
 
 @dataclass(frozen=True)
+class RuntimeTrialResult:
+    trial_id: str
+    actual: int
+
+
+def parse_compact_runtime_trial(value: object) -> RuntimeTrialResult | None:
+    """One canonical compact representation, shared by collector and receipt reader."""
+    if not isinstance(value, dict) or set(value) != {"id", "actual"}:
+        return None
+    trial, actual = value["id"], value["actual"]
+    if (not isinstance(trial, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", trial)
+            or type(actual) is not int or not -(2**53 - 1) <= actual <= 2**53 - 1):
+        return None
+    return RuntimeTrialResult(trial, actual)
+
+
+def runtime_diagnostic_fields_valid(running: object, schema: object, engine: object) -> bool:
+    """Missing process/schema is allowed; contradictory supplied types are not."""
+    return (
+        (running is None or type(running) is bool)
+        and (schema is None or type(schema) is bool and engine is not None)
+        and engine in (None, "sqlite", "postgres")
+    )
+
+
+@dataclass(frozen=True)
 class RuntimeDiagnosticsSource:
     service: str
     endpoint: str

@@ -317,6 +317,15 @@ def build_recovery_plan(
         # A separately observed typed fault cannot establish a complete
         # actionable plan while a predeclared operation witness is absent.
         blocked.append("REQUIRED_FUNCTIONAL_OBSERVATION_MISSING")
+    if isinstance(summary, dict) and summary.get("disputed_direct_mechanisms"):
+        # An independently observed typed root does not resolve opposing
+        # observations of another mechanism in the same investigation.
+        blocked.append("UNRESOLVED_DIRECT_MEASUREMENT_CONFLICT")
+    if (isinstance(summary, dict)
+            and summary.get("functional_crosscheck_scope") == "observed_unprofiled_local_integer_operations"):
+        # Without a declared operation roster the cross-check never establishes
+        # completeness of the functional or physical incident diagnosis.
+        blocked.append("UNPROFILED_FUNCTIONAL_SCOPE_NOT_COMPLETE")
 
     if blocked:
         empty_digest = _digest({"tenant_id": tenant_id, "incident_id": incident_id, "blocked": sorted(set(blocked))})

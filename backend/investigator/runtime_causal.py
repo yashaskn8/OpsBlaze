@@ -21,7 +21,6 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import re
 import time
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
@@ -62,6 +61,8 @@ from backend.probes.operational_gateway import (
 from backend.probes.operational_targets import (
     OperationalTargetConfig,
     get_operational_target,
+    parse_compact_runtime_trial,
+    runtime_diagnostic_fields_valid,
 )
 from backend.settings import get_settings
 
@@ -215,7 +216,9 @@ def _numeric_alias_conflict(
     )
 
 
-def _current_measurement_state(kind: str, body: dict[str, Any]) -> str:
+def _current_measurement_state(
+    kind: str, body: dict[str, Any], *, registered_trial: bool = False,
+) -> str:
     """Check compact measurement semantics before normalization.
 
     Missing observations remain unavailable, including earlier sparse receipts.
@@ -272,12 +275,9 @@ def _current_measurement_state(kind: str, body: dict[str, Any]) -> str:
         running, schema, engine = (body.get(key) for key in (
             "process_running", "schema_present", "database_engine",
         ))
-        if ((running is not None and type(running) is not bool)
-                or (schema is not None and type(schema) is not bool)
-                or engine not in (None, "sqlite", "postgres")
-                or (schema is not None and engine is None)):
+        if not runtime_diagnostic_fields_valid(running, schema, engine):
             return "CORRUPTED"
-        if running is None and schema is None:
+        if running is None and schema is None and not registered_trial:
             return "UNAVAILABLE"
     elif kind == "service_dependencies":
         edges = body.get("edges")
@@ -348,28 +348,21 @@ def _runtime_functional_payload(
     contract = source.functional_contract if source is not None else None
     if contract is None:
         return {}
-    trial = body.get("trial")
+    trial = parse_compact_runtime_trial(body.get("trial"))
     payload: dict[str, Any] = {"functional_observation_available": False}
-    measured = (
-        isinstance(trial, dict)
-        and set(trial) == {"id", "actual"}
-        and isinstance(trial["id"], str)
-        and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", trial["id"]) is not None
-        and type(trial["actual"]) is int and -(2**53 - 1) <= trial["actual"] <= 2**53 - 1
-    )
-    if measured:
+    if trial is not None:
         payload = {
             "functional_observation_available": True,
             "attempted_sample_count": 1,
             "completed_sample_count": 1,
-            "contract_failures": int(contract.expected != trial["actual"]),
+            "contract_failures": int(contract.expected != trial.actual),
             "functional_observations": [{
-                "trial_id": trial["id"], "operation": contract.operation,
-                "expected": contract.expected, "actual": trial["actual"],
+                "trial_id": trial.trial_id, "operation": contract.operation,
+                "expected": contract.expected, "actual": trial.actual,
                 "equality_contract": {"operator": contract.operator, "operands": list(contract.operands)},
             }],
             "execution_observations": [{
-                "trial_id": trial["id"], "operation": contract.operation, "outcome": "RETURNED",
+                "trial_id": trial.trial_id, "operation": contract.operation, "outcome": "RETURNED",
                 "dependency_attempts": [],
             }],
         }
@@ -464,28 +457,45 @@ def _evidence_rows_to_records(
                     source_version=row.source_version,
                     observed_at=obs_at,
                     ingested_at=col_at,
+                    target_version=(expected_target_config.revision
+                        if row.source == "ops.runtime" and expected_target_config is not None
+                        and expected_target_config.runtime_diagnostics is not None
+                        and expected_target_config.runtime_diagnostics.functional_contract is not None else None),
                     availability="UNAVAILABLE",
                     payload={"status": "UNAVAILABLE", "why": str(body.get("why", "UNAVAILABLE"))[:32]},
                 ))
             continue
 
         kind = body.get("kind")
+        functional_payload: dict[str, Any] = {}
         if row.source_version == OPS_SOURCE_VERSION:
             if expected_target_config is not None and not _matches_registered_producer_scope(
                 row.source, body, expected_target_config,
             ):
                 corrupted_ids.append(ev_id)
                 continue
-            measurement_state = _current_measurement_state(kind, body)
+            if kind == "runtime_diagnostics":
+                functional_payload = _runtime_functional_payload(body, expected_target_config)
+                if body.get("trial") is not None and not functional_payload.get("functional_observation_available"):
+                    corrupted_ids.append(ev_id)
+                    continue
+            measurement_state = _current_measurement_state(
+                kind, body, registered_trial=functional_payload.get("functional_observation_available") is True,
+            )
             if measurement_state == "CORRUPTED":
                 corrupted_ids.append(ev_id)
                 continue
             if measurement_state == "UNAVAILABLE":
                 records.append(build_evidence_record(
                     evidence_id=ev_id, source_kind=kind,
-                    target_service=row.target_id, source_id=row.source,
+                    # The sparse measurement still belongs to the same
+                    # registered source cell; it must block older evidence.
+                    target_service=(body["service"] if expected_target_config is not None
+                        and isinstance(body.get("service"), str) else row.target_id),
+                    source_id=row.source,
                     source_version=row.source_version, observed_at=obs_at,
                     ingested_at=col_at, availability="UNAVAILABLE",
+                    target_version=expected_target_config.revision if functional_payload and expected_target_config else None,
                     payload={"status": "UNAVAILABLE", "why": "MISSING_MEASUREMENTS"},
                 ))
                 continue
@@ -562,10 +572,6 @@ def _evidence_rows_to_records(
         elif kind == "runtime_diagnostics" and row.source == "ops.runtime" and row.source_version == OPS_SOURCE_VERSION:
             service = body.get("service")
             if not isinstance(service, str) or not 1 <= len(service) <= 64:
-                corrupted_ids.append(ev_id)
-                continue
-            functional_payload = _runtime_functional_payload(body, expected_target_config)
-            if body.get("trial") is not None and not functional_payload.get("functional_observation_available"):
                 corrupted_ids.append(ev_id)
                 continue
             records.append(build_evidence_record(
@@ -791,12 +797,15 @@ def _report_to_workbench_hypotheses(
             continue
         seen_causes.add(key)
         role = hyp.role
-        scoped_operation = hyp.temporal_precedence == "verified_conditional_local_operation_failure"
+        local_scope = {
+            "verified_conditional_local_operation_failure": "observed_operation_given_realized_inputs",
+            "verified_local_database_concurrency_failure": "observed_local_database_concurrency_failure",
+        }.get(hyp.temporal_precedence)
         if (assessment_invalidated
                 or (not allow_recommendations and report.decision == "ABSTAIN" and role == "ROOT_CAUSE")):
             role = "INSUFFICIENT_EVIDENCE"
         status = _ROLE_TO_STATUS.get(role, "INSUFFICIENT_EVIDENCE")
-        if scoped_operation and not assessment_invalidated:
+        if local_scope is not None and not assessment_invalidated:
             # Supported local operation, not an incident-cause certificate.
             role, status = "SYMPTOM", "SUPPORTED"
         entry: dict[str, Any] = {
@@ -808,10 +817,10 @@ def _report_to_workbench_hypotheses(
             "counter_evidence_ids": list(hyp.contradictory_evidence_ids),
             "score": 0 if assessment_invalidated else int(min(100, round(hyp.ordinal_score * 10))),
         }
-        if scoped_operation and not assessment_invalidated:
-            entry.update({"scope": "observed_operation_given_realized_inputs",
+        if local_scope is not None and not assessment_invalidated:
+            entry.update({"scope": local_scope,
                           "incident_cause_certificate": False})
-        if key in recs_by_key and role == "ROOT_CAUSE" and not scoped_operation:
+        if key in recs_by_key and role == "ROOT_CAUSE" and local_scope is None:
             entry["recommendation"] = recs_by_key[key]
         out.append(entry)
 

@@ -160,10 +160,13 @@ def project_hypotheses(
         if "scope" in value or value.get("incident_cause_certificate") is False:
             # Preserve the precisely bounded operation observation without
             # letting a scoped claim render or project as a whole-incident root.
-            if (cause == "application_failure"
-                    and value.get("scope") == "observed_operation_given_realized_inputs"
-                    and value.get("incident_cause_certificate") is False):
-                hypothesis["scope"] = "observed_operation_given_realized_inputs"
+            scope = value.get("scope")
+            observed_scope = (
+                (cause == "application_failure" and scope == "observed_operation_given_realized_inputs")
+                or (cause == "database_contention" and scope == "observed_local_database_concurrency_failure")
+            )
+            if observed_scope and value.get("incident_cause_certificate") is False:
+                hypothesis["scope"] = scope
                 hypothesis["incident_cause_certificate"] = False
                 if hypothesis["status"] == "SUPPORTED" and not lacks_basis:
                     hypothesis["role"] = "SYMPTOM"

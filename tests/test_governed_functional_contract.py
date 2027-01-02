@@ -28,7 +28,8 @@ from backend.services import admit_incident
 
 
 @pytest.mark.parametrize("case", ["mismatch", "correct", "wrong_input", "stale", "caller_expected"])
-async def test_registered_fixed_contract_observes_real_result(sessions_fixture, monkeypatch, tmp_path, case):
+@pytest.mark.parametrize("process_field", ["present", "absent"])
+async def test_registered_fixed_contract_observes_real_result(sessions_fixture, monkeypatch, tmp_path, case, process_field):
     requests = []
     expected = 37
 
@@ -55,6 +56,8 @@ async def test_registered_fixed_contract_observes_real_result(sessions_fixture, 
                         "observed_at": (datetime.now(UTC) - timedelta(seconds=600)).isoformat()
                         if case == "stale" else datetime.now(UTC).isoformat(),
                         "functional_observation": trial}
+                if process_field == "absent":
+                    data.pop("process_running")
                 # Collection timestamp predates response construction; allow
                 # a source observation already completed before the request.
                 if case != "stale":

@@ -26,6 +26,7 @@ from typing import Any
 from backend.investigator import causal_engine as ce
 from backend.investigator import direct_fault_evidence as direct
 from backend.investigator.direct_fault_evidence import replay_integer_contract
+from backend.investigator.evidence_admission import classify_evidence_records
 from backend.investigator.evidence_model import EvidenceSourceKind, OperationalEvidenceRecord
 
 _SENSORS: tuple[EvidenceSourceKind, ...] = (
@@ -332,8 +333,13 @@ def _certify_root_causes(
             certifiable.append(rc)
 
     if certifiable:
-        incomplete_required = getattr(rep, "evidence_summary", {}).get("required_probe_observation_complete") is False
-        status = "CERTIFIED_DIRECT" if len(certifiable) == len(rep.root_causes) and not incomplete_required else "PARTIALLY_CERTIFIED_DIRECT"
+        summary = getattr(rep, "evidence_summary", {})
+        incomplete_scope = (
+            summary.get("required_probe_observation_complete") is False
+            or summary.get("functional_crosscheck_scope") == "observed_unprofiled_local_integer_operations"
+            or bool(summary.get("disputed_direct_mechanisms"))
+        )
+        status = "CERTIFIED_DIRECT" if len(certifiable) == len(rep.root_causes) and not incomplete_scope else "PARTIALLY_CERTIFIED_DIRECT"
     elif rep.root_causes:
         status = "TENTATIVE_UNCORROBORATED"
     else:
@@ -420,12 +426,7 @@ def _validate_required_probes(required: RequiredProbes | None) -> dict[EvidenceS
 
 
 def _admitted_operation_records(records, now):
-    classified = [
-        (r, r.freshness(now) if ce._valid_evidence_envelope(r) else "INVALID_ENVELOPE")
-        for r in records if ce._valid_citation_scope(r)
-    ]
-    conflicts = ce._conflicting_citations(classified)
-    valid = [r for r, state in classified if state == "FRESH" and r.evidence_id not in conflicts]
+    valid = classify_evidence_records(records, now).fresh_records
     refs_by_scope: dict[tuple[str, EvidenceSourceKind], set[str]] = {}
     for r in valid:
         refs_by_scope.setdefault((r.target_service, r.source_kind), set()).add(r.evidence_id)
@@ -445,6 +446,33 @@ def _matches_required_operation(trial, spec: RequiredOperation) -> bool:
     )
 
 
+def _needs_enclosing_trace(records, now, *, required=None, mismatch_only=False):
+    """A paid parsed trial may request its enclosing proof, never certify it."""
+    valid, refs_by_scope = _admitted_operation_records(records, now)
+    parsed = direct._current_trials(valid, records, now)
+    for (svc, _), (trial, refs) in parsed.items():
+        if trial.enclosing is None:
+            continue
+        if trial.arithmetic_violation:
+            return True
+        if mismatch_only:
+            continue
+        if required is not None:
+            if any(
+                svc == spec[0] and refs.intersection(refs_by_scope.get((svc, kind), set()))
+                and _matches_required_operation(trial, spec)
+                for kind, specs in required.items() for spec in specs
+            ):
+                return True
+        elif trial.sample is not None and trial.contract_identity is not None:
+            operator, operands = trial.contract_identity
+            # An observed clean trial may also need its actual enclosing
+            # proof before counting it. This is not a declared requirement.
+            if _matches_required_operation(trial, (svc, trial.sample.operation, operator, operands)):
+                return True
+    return False
+
+
 def _initial_required_observations(required, read, tariffs, records, now):
     """Reserve required witnesses before ordinary triage; all reads are metered."""
     report = None
@@ -457,22 +485,7 @@ def _initial_required_observations(required, read, tariffs, records, now):
     # An admitted observation can itself declare an enclosing trace as a
     # necessary proof edge. Request that physically available modality under
     # the normal caps; never inspect an uncharged trace to choose a probe.
-    valid, refs_by_scope = _admitted_operation_records(records, now)
-    # The local trial parser checks arithmetic and declared binding syntax.
-    # It is deliberately NOT sufficient to verify the wrapper: only use it
-    # to decide whether that already observed trial needs another witness.
-    parsed = direct._current_trials(valid, records, now)
-    requires_trace = any(
-        trial.enclosing is not None and (
-            trial.arithmetic_violation or any(
-                svc == spec[0] and refs.intersection(refs_by_scope.get((svc, kind), set()))
-                and _matches_required_operation(trial, spec)
-                for kind, specs in required.items() for spec in specs
-            )
-        )
-        for (svc, _), (trial, refs) in parsed.items()
-    )
-    if requires_trace:
+    if _needs_enclosing_trace(records, now, required=required):
         result = read("distributed_traces", "observed_enclosing_trace_obligation")
         if result is not None:
             report = result
@@ -551,6 +564,180 @@ def _required_probe_gate(report, required, records, now):
                    recommendations=() if incomplete else report.recommendations)
 
 
+def _green_functional_cross_check(report, read, tariffs, available_kinds, records, now):
+    """Bounded, profile-free operational cross-check following green transport.
+
+    Only authorized kinds and tariffs are consulted before collection. An
+    observed arithmetic discrepancy with an enclosing proof dependency gets
+    priority over speculative collection of another modality. The same
+    callback enforces every budget, so a denied expensive trace cannot become
+    a free comparison or be repeatedly attempted.
+    """
+    eligible = sorted(_REQUIRED_PROBE_KINDS.intersection(available_kinds),
+                      key=lambda k: (tariffs[k], k))
+    attempted: list[EvidenceSourceKind] = []
+    trace_requested = False
+    for kind in eligible:
+        result = read(kind, "green_transport_functional_cross_check")
+        if result is None:
+            continue
+        attempted.append(kind)
+        report = result
+        if _FATAL_OBSERVATION_REASONS.intersection(report.abstention_reasons):
+            break
+        if not trace_requested and _needs_enclosing_trace(records, now, mismatch_only=True):
+            trace_requested = True
+            result = read("distributed_traces", "observed_enclosing_trace_obligation")
+            if result is not None:
+                report = result
+                if _FATAL_OBSERVATION_REASONS.intersection(report.abstention_reasons):
+                    break
+    if (not trace_requested
+            and not _FATAL_OBSERVATION_REASONS.intersection(report.abstention_reasons)
+            and _needs_enclosing_trace(records, now)):
+        result = read("distributed_traces", "observed_enclosing_trace_obligation")
+        if result is not None:
+            report = result
+    return _cross_check_scope(report, records, now, eligible, attempted)
+
+
+def _cross_check_scope(report, records, now, eligible, attempted):
+    """Describe only genuinely observed trials, never an unknown operation roster."""
+    admission = classify_evidence_records(records, now)
+    valid = admission.fresh_records
+    request_origins = ce.infer_request_origins(valid, records, now=now)
+    verified = direct.verified_current_trials(
+        valid, records, now=now, request_origins=request_origins,
+    )
+    # The helper verifies exact arithmetic and any enclosing binding. Retain
+    # actual cited operations with their paid source attribution.
+    scopes: dict[tuple[str, EvidenceSourceKind], set[str]] = {}
+    for row in valid:
+        if row.source_kind in attempted:
+            scopes.setdefault((row.target_service, row.source_kind), set()).add(row.evidence_id)
+    observations = []
+    covered_services: set[str] = set()
+    covered_kinds: set[EvidenceSourceKind] = set()
+    identified: dict[tuple[str, str], set[str]] = {}
+    mismatch = False
+    for (service, trial_id), (trial, refs) in sorted(verified.items()):
+        kinds = [
+            kind for kind in attempted
+            if refs.intersection(scopes.get((service, kind), set()))
+        ]
+        if not kinds or trial.sample is None:
+            continue
+        identified[(service, trial_id)] = refs
+        covered_services.add(service)
+        covered_kinds.update(kinds)
+        mismatch |= trial.arithmetic_violation
+        observations.append({
+            "service": service, "operation": trial.sample.operation,
+            "trial_id": trial_id, "kinds": kinds,
+            "status": "OBSERVED_MISMATCH" if trial.arithmetic_violation else "OBSERVED_MATCH",
+            "supporting_evidence_ids": sorted(refs),
+        })
+
+    # A paid unavailable, malformed or incomplete response cannot silently
+    # become a successful observation. Without a prior operation roster we
+    # can at most account for current explicit trial claims and health names.
+    health_services = {r.target_service for r in valid if r.source_kind == "service_health"
+                       and ce._health_outcome(r, now) == "HEALTHY"}
+    fresh_ids = {id(r) for r in valid}
+    unresolved_claim = False
+    for row in records:
+        if row.source_kind not in attempted:
+            continue
+        if id(row) not in fresh_ids or row.payload.get("functional_observation_available") is False:
+            unresolved_claim = True
+            continue
+        for field in ("functional_observations", "execution_observations"):
+            if field not in row.payload:
+                continue
+            claims = row.payload[field]
+            if (not isinstance(claims, list) or not claims
+                    or any(not isinstance(claim, dict) or not isinstance(claim.get("trial_id"), str)
+                           or row.evidence_id not in identified.get((row.target_service, claim["trial_id"]), set())
+                           for claim in claims)):
+                unresolved_claim = True
+    complete_observed_scope = (
+        bool(eligible) and set(eligible) == set(attempted) == covered_kinds
+        and bool(health_services) and health_services.issubset(covered_services)
+        and not unresolved_claim
+    )
+    summary = {
+        **report.evidence_summary,
+        "functional_crosscheck_scope": "observed_unprofiled_local_integer_operations",
+        "functional_crosscheck_authorized_kinds": eligible,
+        "functional_crosscheck_attempted_kinds": attempted,
+        "functional_crosscheck_observations": observations,
+        "functional_crosscheck_unobserved_health_services": sorted(health_services - covered_services),
+        "functional_crosscheck_observed_scope_complete": complete_observed_scope,
+        # The declared operation roster is unknown; no result establishes
+        # future behavior or an exhaustive incident root set.
+        "functional_operation_roster_complete": False,
+        "root_set_complete": False,
+    }
+    reasons = set(report.abstention_reasons)
+    decision = report.decision
+    if decision == "NO_FAULT_CONFIRMED" and (not complete_observed_scope or mismatch):
+        decision = "ABSTAIN"
+    if decision == "ABSTAIN":
+        if not complete_observed_scope:
+            reasons.add("UNPROFILED_FUNCTIONAL_OBSERVATIONS_INCOMPLETE")
+        if mismatch and report.decision == "NO_FAULT_CONFIRMED":
+            reasons.add("OBSERVED_FUNCTIONAL_RESULT_CONTRADICTS_CLEAR")
+    return replace(report, decision=decision, abstention_reasons=tuple(sorted(reasons)),
+                   evidence_summary=summary,
+                   recommendations=() if not complete_observed_scope else report.recommendations)
+
+
+def _prioritize_bound_trace(enabled, checked, report, records, now, chosen, read):
+    """One evidence-driven, metered proof request before speculative planning."""
+    if (
+        not enabled or checked or "distributed_traces" in chosen
+        or _FATAL_OBSERVATION_REASONS.intersection(report.abstention_reasons)
+        or not _needs_enclosing_trace(records, now, mismatch_only=True)
+    ):
+        return None, checked
+    return read("distributed_traces", "observed_enclosing_trace_obligation"), True
+
+
+def _scope_unresolved_bound_mismatches(report, records, now):
+    """An observed discrepancy awaiting its wrapper is neither a fault nor clear."""
+    valid, _ = _admitted_operation_records(records, now)
+    parsed = direct._current_trials(valid, records, now)
+    pending = {
+        key: refs for key, (trial, refs) in parsed.items()
+        if trial.enclosing is not None and trial.arithmetic_violation
+    }
+    if not pending:
+        return report
+    origins = ce.infer_request_origins(valid, records, now=now)
+    verified = direct.verified_current_trials(valid, records, now=now, request_origins=origins)
+    outstanding = [
+        {"service": service, "trial_id": trial, "supporting_evidence_ids": sorted(refs)}
+        for (service, trial), refs in sorted(pending.items())
+        if (service, trial) not in verified
+    ]
+    if not outstanding:
+        return report
+    summary = {
+        **report.evidence_summary,
+        "functional_crosscheck_scope": "observed_unprofiled_local_integer_operations",
+        "functional_crosscheck_pending_bound_trials": outstanding,
+        "functional_operation_roster_complete": False,
+        "root_set_complete": False,
+    }
+    decision = report.decision
+    reasons = set(report.abstention_reasons)
+    if decision == "NO_FAULT_CONFIRMED":
+        decision = "ABSTAIN"
+        reasons.add("OBSERVED_FUNCTIONAL_BINDING_NOT_VERIFIED")
+    return replace(report, decision=decision, abstention_reasons=tuple(sorted(reasons)),
+                   evidence_summary=summary, recommendations=())
+
+
 def run_robust_adaptive_investigation(
     *,
     available_probes: dict[EvidenceSourceKind, list[OperationalEvidenceRecord]],
@@ -563,6 +750,7 @@ def run_robust_adaptive_investigation(
     repeated_prior: float = 0.14,
     include_compositional_findings: bool = False,
     required_probes: RequiredProbes | None = None,
+    functional_cross_check: bool = False,
 ) -> dict[str, Any]:
     """Read-only adaptive evidence investigator with strict budgets & Bayesian belief updates."""
     if not isinstance(available_probes, dict):
@@ -576,6 +764,8 @@ def run_robust_adaptive_investigation(
         raise ValueError("invalid prior hyperparameters")
 
     required = _validate_required_probes(required_probes)
+    if type(functional_cross_check) is not bool or required and functional_cross_check:
+        raise ValueError("functional_cross_check must be Boolean and cannot be combined with required_probes")
     avail = set(available_probes)
     chosen: list[EvidenceSourceKind] = []
     records: list[OperationalEvidenceRecord] = []
@@ -601,7 +791,7 @@ def run_robust_adaptive_investigation(
         chosen.append(k)
         cost_used += c
         batch = available_probes.get(k, [])
-        if required:
+        if required or functional_cross_check:
             # Do not certify an unpurchased modality masquerading as a paid read.
             batch = [r for r in batch if isinstance(r, OperationalEvidenceRecord) and r.source_kind == k]
         records.extend(batch)
@@ -633,8 +823,11 @@ def run_robust_adaptive_investigation(
             "trace": trace,
         }
 
+    cross_checked = functional_cross_check and rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
+    if cross_checked:
+        rep = _green_functional_cross_check(rep, _exec, cost_map, avail, records, now)
     if (
-        rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
+        cross_checked or rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
         or required and (transport_green or _FATAL_OBSERVATION_REASONS.intersection(rep.abstention_reasons))
     ):
         rep = _required_probe_gate(rep, required, records, now)
@@ -666,7 +859,14 @@ def run_robust_adaptive_investigation(
             if ws:
                 raw_hints.setdefault(rec.target_service, set()).update(ws)
 
+    trace_priority_checked = False
     while len(chosen) < max_probes and cost_used < max_cost_units:
+        proof, trace_priority_checked = _prioritize_bound_trace(
+            functional_cross_check, trace_priority_checked, rep, records, now, chosen, _exec
+        )
+        if proof is not None:
+            rep = proof
+            continue
         if ce._should_stop_adaptive(rep, records, now, avail, set(chosen)):
             break
         _, unresolved = ce._degraded_service_uncertainty(records, now, avail, set(chosen))
@@ -701,14 +901,12 @@ def run_robust_adaptive_investigation(
         batch = records[prior_record_count:]
         uncertain_targets: set[str] = set()
         observed_targets: set[str] = set()
-        for record in batch:
-            if (not ce._valid_citation_scope(record) or record.source_kind != next_k
-                    or record.target_service not in before_unresolved):
+        admitted_batch = classify_evidence_records(batch, now)
+        admitted_ids = {id(record) for record in admitted_batch.fresh_records}
+        for record, _ in admitted_batch.classified:
+            if record.source_kind != next_k or record.target_service not in before_unresolved:
                 continue
-            if (not ce._valid_evidence_envelope(record)
-                    or record.availability != "OBSERVED"
-                    or record.freshness(now) != "FRESH"
-                    or not record.payload):
+            if id(record) not in admitted_ids or not record.payload:
                 uncertain_targets.add(record.target_service)
                 continue
             observed_targets.add(record.target_service)
@@ -734,6 +932,8 @@ def run_robust_adaptive_investigation(
         )
 
     rep = _required_probe_gate(rep, required, records, now)
+    if functional_cross_check:
+        rep = _scope_unresolved_bound_mismatches(rep, records, now)
     cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
     return {
         "report": rep,

@@ -71,6 +71,41 @@ def _canonical_json(payload: dict[str, Any]) -> str:
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
+def _bounded_payload_bytes(payload: dict[str, Any]) -> bytes:
+    """Canonical bytes within the normalized observation size limit.
+
+    Before serialization bound the minimum number of tokens/characters in
+    the diagnostic structure. This stops enormous accidental containers,
+    long strings and recursive object graphs before the JSON encoder could
+    materialize an unbounded representation. The actual UTF-8 length is the
+    authoritative limit; the inexpensive walk is only a lower bound.
+    """
+    stack = [payload]
+    remaining = MAX_PAYLOAD_BYTES
+    while stack:
+        value = stack.pop()
+        remaining -= 1
+        if isinstance(value, str):
+            remaining -= len(value)
+        elif isinstance(value, dict):
+            if len(value) > remaining:
+                raise ValueError("serialized evidence payload exceeds MAX_PAYLOAD_BYTES")
+            for key, item in value.items():
+                if isinstance(key, str):
+                    remaining -= len(key)
+                stack.append(item)
+        elif isinstance(value, (list, tuple)):
+            if len(value) > remaining:
+                raise ValueError("serialized evidence payload exceeds MAX_PAYLOAD_BYTES")
+            stack.extend(value)
+        if remaining < len(stack):
+            raise ValueError("serialized evidence payload exceeds MAX_PAYLOAD_BYTES")
+    canonical = _canonical_json(payload).encode("utf-8")
+    if len(canonical) > MAX_PAYLOAD_BYTES:
+        raise ValueError("serialized evidence payload exceeds MAX_PAYLOAD_BYTES")
+    return canonical
+
+
 def _redact_nested(value: Any) -> tuple[Any, int]:
     """Recursively redact secrets from string fields without mutating structure."""
     if isinstance(value, str):
@@ -118,11 +153,13 @@ class OperationalEvidenceRecord:
 
     def verify_integrity(self) -> bool:
         """Verify SHA-256 matches the canonical serialized payload."""
-        try:
-            canonical = _canonical_json(self.payload)
-        except (TypeError, ValueError):
+        if not isinstance(self.payload, dict):
             return False
-        expected = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        try:
+            canonical = _bounded_payload_bytes(self.payload)
+        except (TypeError, ValueError, RecursionError, OverflowError):
+            return False
+        expected = hashlib.sha256(canonical).hexdigest()
         return expected == self.sha256
 
     def freshness(self, now: datetime | None = None) -> FreshnessState:
@@ -178,11 +215,12 @@ def build_evidence_record(
 
     obs_utc = _ensure_utc(observed_at)
     ing_utc = _ensure_utc(ingested_at if ingested_at is not None else datetime.now(UTC))
-    redacted_payload, hits = _redact_nested(payload)
-    canonical = _canonical_json(redacted_payload)
-    if len(canonical.encode("utf-8")) > MAX_PAYLOAD_BYTES:
-        raise ValueError("serialized evidence payload exceeds MAX_PAYLOAD_BYTES")
-    digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    try:
+        redacted_payload, hits = _redact_nested(payload)
+        canonical = _bounded_payload_bytes(redacted_payload)
+    except RecursionError as exc:
+        raise ValueError("evidence payload contains recursive or excessively nested data") from exc
+    digest = hashlib.sha256(canonical).hexdigest()
     return OperationalEvidenceRecord(
         evidence_id=evidence_id or f"ev-{uuid4().hex[:12]}",
         source_kind=source_kind,

@@ -24,8 +24,10 @@ from typing import Any
 from backend.investigator import causal_engine as ce
 from backend.investigator.adaptive_robust import (
     _FATAL_OBSERVATION_REASONS, _SENSORS, RequiredProbes, _certify_root_causes,
-    _initial_required_observations, _required_probe_gate, _validate_required_probes,
+    _green_functional_cross_check, _initial_required_observations, _prioritize_bound_trace,
+    _required_probe_gate, _scope_unresolved_bound_mismatches, _validate_required_probes,
 )
+from backend.investigator.evidence_admission import classify_evidence_records
 from backend.investigator.evidence_model import EvidenceSourceKind, OperationalEvidenceRecord
 
 _EXACT_DP_MAX_SERVICES = 4
@@ -323,19 +325,12 @@ def _classify_probe_cells(
     """
     cells: dict[str, list[OperationalEvidenceRecord]] = {}
     unknown: set[str] = set()
-    for row in batch:
-        if (
-            not ce._valid_citation_scope(row)
-            or row.source_kind != kind
-            or row.target_service not in targets
-        ):
+    admitted_batch = classify_evidence_records(batch, now)
+    admitted_ids = {id(row) for row in admitted_batch.fresh_records}
+    for row, _ in admitted_batch.classified:
+        if row.source_kind != kind or row.target_service not in targets:
             continue
-        if (
-            not ce._valid_evidence_envelope(row)
-            or row.availability != "OBSERVED"
-            or row.freshness(now) != "FRESH"
-            or not row.payload
-        ):
+        if id(row) not in admitted_ids or not row.payload:
             unknown.add(row.target_service)
             continue
         cells.setdefault(row.target_service, []).append(row)
@@ -370,6 +365,7 @@ def run_belief_state_investigation(
     repeated_prior: float = 0.14,
     include_compositional_findings: bool = False,
     required_probes: RequiredProbes | None = None,
+    functional_cross_check: bool = False,
 ) -> dict[str, Any]:
     """Read-only unified belief-state investigator with explicit 6-state observation tracking."""
     if not isinstance(available_probes, dict):
@@ -383,6 +379,8 @@ def run_belief_state_investigation(
         raise ValueError("invalid prior hyperparameters")
 
     required = _validate_required_probes(required_probes)
+    if type(functional_cross_check) is not bool or required and functional_cross_check:
+        raise ValueError("functional_cross_check must be Boolean and cannot be combined with required_probes")
     avail = set(available_probes)
     chosen: list[EvidenceSourceKind] = []
     records: list[OperationalEvidenceRecord] = []
@@ -410,7 +408,7 @@ def run_belief_state_investigation(
         chosen.append(k)
         cost_used += c
         batch = available_probes.get(k, [])
-        if required:
+        if required or functional_cross_check:
             batch = [r for r in batch if isinstance(r, OperationalEvidenceRecord) and r.source_kind == k]
         records.extend(batch)
         trace.append({"kind": k, "cost": c, "reason": reason})
@@ -435,8 +433,11 @@ def run_belief_state_investigation(
             "observation_states": obs_states, **last_meta, "trace": trace,
         }
 
+    cross_checked = functional_cross_check and rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
+    if cross_checked:
+        rep = _green_functional_cross_check(rep, _exec, cost_map, avail, records, now)
     if (
-        rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
+        cross_checked or rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
         or required and (transport_green or _FATAL_OBSERVATION_REASONS.intersection(rep.abstention_reasons))
     ):
         rep = _required_probe_gate(rep, required, records, now)
@@ -462,7 +463,14 @@ def run_belief_state_investigation(
                 raw_hints.setdefault(rec.target_service, set()).update(ws)
 
     p_rel_post = prior_reliable_hint
+    trace_priority_checked = False
     while len(chosen) < max_probes and cost_used < max_cost_units:
+        proof, trace_priority_checked = _prioritize_bound_trace(
+            functional_cross_check, trace_priority_checked, rep, records, now, chosen, _exec
+        )
+        if proof is not None:
+            rep = proof
+            continue
         if ce._should_stop_adaptive(rep, records, now, avail, set(chosen)):
             break
         _, unresolved = ce._degraded_service_uncertainty(records, now, avail, set(chosen))
@@ -525,6 +533,8 @@ def run_belief_state_investigation(
         )
 
     rep = _required_probe_gate(rep, required, records, now)
+    if functional_cross_check:
+        rep = _scope_unresolved_bound_mismatches(rep, records, now)
     cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
     if cert_status == "ABSTAINED" and any(v for v in obs_states.values()):
         for svc in unavail_svcs:

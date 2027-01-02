@@ -1,0 +1,6105 @@
+{
+  "baseline": {
+    "predictions": {
+      "adaptive": [
+        {
+          "case": "healthy",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.356066,
+          "probes": [
+            "service_health"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 5.140709,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.879542,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.541474,
+          "probes": [
+            "service_health"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 5.824077,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.218137,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.514759,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.48867,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.434557,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 5.680818,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.475857,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 20.101441,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 5.09328,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.534905,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.092657,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.067818,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "ms": 3.406564,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.332475,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.243826,
+          "probes": [
+            "service_health"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "fixed_resource": [
+        {
+          "case": "healthy",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.290244,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.611084,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.039275,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.133042,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.734805,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.893334,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.613889,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.343294,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ],
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.275727,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.294112,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.689321,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing",
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.260208,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ],
+            [
+              "mail_queue",
+              "resource_pressure"
+            ]
+          ],
+          "roots": [
+            "dispatch",
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.258775,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ],
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing",
+            "settle"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.589585,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.618208,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.389089,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.960657,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.554399,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.408875,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "fixed_resource_heuristic": [
+        {
+          "case": "healthy",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.344614,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.035105,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.037369,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.036698,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.034644,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.036749,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.034554,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.0372,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.033554,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.104606,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.019155,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.022201,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.01636,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.034444,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.033142,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.031489,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.016732,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.020088,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.047399,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "fixed_trace": [
+        {
+          "case": "healthy",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.228097,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.547064,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.486943,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.994582,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.636501,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.928939,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.295334,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.646331,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.377789,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.359823,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.932245,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.40064,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.142027,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.459551,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.599623,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.196039,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 1.096632,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.0258,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.263103,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "fixed_trace_heuristic": [
+        {
+          "case": "healthy",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.063509,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.060814,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.062126,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.110436,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.069741,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.066414,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.062156,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.067416,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.056405,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.06959,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.044523,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.044032,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.035757,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.059882,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.057628,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.05348,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.033162,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.036488,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.688728,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "full": [
+        {
+          "case": "healthy",
+          "cost_units": 13,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.794547,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.134373,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.013567,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.220093,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.130917,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.673973,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.028406,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.852196,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ],
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.753842,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.759682,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.263774,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.145696,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.702246,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.484137,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.791742,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.384971,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 13,
+          "decision": "ABSTAIN",
+          "ms": 1.65111,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.221104,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 13,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.302748,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ]
+    },
+    "scoped_typed_pair_matches": {
+      "adaptive": {
+        "eligible": 10,
+        "matched": 0
+      },
+      "fixed_resource": {
+        "eligible": 10,
+        "matched": 4
+      },
+      "fixed_trace": {
+        "eligible": 10,
+        "matched": 0
+      },
+      "full": {
+        "eligible": 10,
+        "matched": 4
+      }
+    },
+    "summary": {
+      "adaptive": {
+        "FN": 5,
+        "FP": 2,
+        "TP": 15,
+        "abstentions": 1,
+        "exact": 14,
+        "f1": 0.8108108108108109,
+        "false_healthy": 1,
+        "false_shams": 0,
+        "max_analysis_ms": 20.101441,
+        "max_cost": 6,
+        "median_analysis_ms": 5.140709,
+        "n": 19,
+        "precision": 0.8823529411764706,
+        "recall": 0.75,
+        "total_cost": 99,
+        "total_probe_reads": 67
+      },
+      "fixed_resource": {
+        "FN": 3,
+        "FP": 5,
+        "TP": 17,
+        "abstentions": 1,
+        "exact": 13,
+        "f1": 0.8095238095238095,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 2.893334,
+        "max_cost": 8,
+        "median_analysis_ms": 1.589585,
+        "n": 19,
+        "precision": 0.7727272727272727,
+        "recall": 0.85,
+        "total_cost": 152,
+        "total_probe_reads": 76
+      },
+      "fixed_resource_heuristic": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 17,
+        "abstentions": 4,
+        "exact": 15,
+        "f1": 0.918918918918919,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 0.344614,
+        "max_cost": 8,
+        "median_analysis_ms": 0.034554,
+        "n": 19,
+        "precision": 1.0,
+        "recall": 0.85,
+        "total_cost": 152,
+        "total_probe_reads": 76
+      },
+      "fixed_trace": {
+        "FN": 3,
+        "FP": 2,
+        "TP": 17,
+        "abstentions": 1,
+        "exact": 16,
+        "f1": 0.8717948717948718,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 10.636501,
+        "max_cost": 7,
+        "median_analysis_ms": 1.40064,
+        "n": 19,
+        "precision": 0.8947368421052632,
+        "recall": 0.85,
+        "total_cost": 133,
+        "total_probe_reads": 76
+      },
+      "fixed_trace_heuristic": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 17,
+        "abstentions": 3,
+        "exact": 16,
+        "f1": 0.918918918918919,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 0.688728,
+        "max_cost": 7,
+        "median_analysis_ms": 0.060814,
+        "n": 19,
+        "precision": 1.0,
+        "recall": 0.85,
+        "total_cost": 133,
+        "total_probe_reads": 76
+      },
+      "full": {
+        "FN": 3,
+        "FP": 2,
+        "TP": 17,
+        "abstentions": 1,
+        "exact": 16,
+        "f1": 0.8717948717948718,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 3.145696,
+        "max_cost": 13,
+        "median_analysis_ms": 1.759682,
+        "n": 19,
+        "precision": 0.8947368421052632,
+        "recall": 0.85,
+        "total_cost": 247,
+        "total_probe_reads": 133
+      }
+    }
+  },
+  "baseline_revision": "133d2444fd65179af72b2da46de40e8bafba1a61",
+  "baseline_source_sha256": {
+    "backend/investigator/adaptive_robust.py": "0bb7d6d0c446e2c96ef18cb56783e369f7f3aa33083fa81768fa8793140df1bd",
+    "backend/investigator/causal_engine.py": "48c2dedc8161c09ebf69a30828d75b120a0cb5ca60d6f855256b1003175b1db5",
+    "backend/investigator/direct_fault_evidence.py": "2a693feb20d2628767c4c2b6e7ea94f77e8fb745a08f2da6212b7d7ba6e78bb8"
+  },
+  "candidate": {
+    "changed_opt_in_vs_default": [
+      {
+        "case": "healthy",
+        "new_decision": "ABSTAIN",
+        "new_probes": [
+          "service_health",
+          "runtime_diagnostics",
+          "timeseries_metrics",
+          "distributed_traces"
+        ],
+        "new_roots": [],
+        "new_status_counts": {
+          "OBSERVED_MATCH": 15
+        },
+        "observed_scope_complete": false,
+        "old_decision": "NO_FAULT_CONFIRMED",
+        "old_probes": [
+          "service_health"
+        ],
+        "old_roots": [],
+        "truth": []
+      },
+      {
+        "case": "storage_wrong_value_propagates",
+        "new_decision": "RECOMMEND_RECOVERY",
+        "new_probes": [
+          "service_health",
+          "runtime_diagnostics",
+          "timeseries_metrics",
+          "distributed_traces"
+        ],
+        "new_roots": [
+          "storage"
+        ],
+        "new_status_counts": {
+          "OBSERVED_MATCH": 12,
+          "OBSERVED_MISMATCH": 3
+        },
+        "observed_scope_complete": false,
+        "old_decision": "NO_FAULT_CONFIRMED",
+        "old_probes": [
+          "service_health"
+        ],
+        "old_roots": [],
+        "truth": [
+          "storage"
+        ]
+      },
+      {
+        "case": "independent_storage_and_dispatch",
+        "new_decision": "RECOMMEND_RECOVERY",
+        "new_probes": [
+          "service_health",
+          "service_dependencies",
+          "timeseries_metrics",
+          "distributed_traces"
+        ],
+        "new_roots": [
+          "dispatch",
+          "storage"
+        ],
+        "new_status_counts": {},
+        "observed_scope_complete": null,
+        "old_decision": "RECOMMEND_RECOVERY",
+        "old_probes": [
+          "service_health",
+          "service_dependencies",
+          "timeseries_metrics",
+          "runtime_diagnostics"
+        ],
+        "old_roots": [
+          "dispatch"
+        ],
+        "truth": [
+          "storage",
+          "dispatch"
+        ]
+      },
+      {
+        "case": "sham_typed_sources_missing",
+        "new_decision": "ABSTAIN",
+        "new_probes": [
+          "service_health",
+          "runtime_diagnostics",
+          "timeseries_metrics",
+          "distributed_traces"
+        ],
+        "new_roots": [],
+        "new_status_counts": {
+          "OBSERVED_MATCH": 15
+        },
+        "observed_scope_complete": false,
+        "old_decision": "NO_FAULT_CONFIRMED",
+        "old_probes": [
+          "service_health"
+        ],
+        "old_roots": [],
+        "truth": []
+      }
+    ],
+    "predictions": {
+      "adaptive": [
+        {
+          "case": "healthy",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.301385,
+          "probes": [
+            "service_health"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 9.787014,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 16.025347,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.315752,
+          "probes": [
+            "service_health"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 14.916255,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.49937,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.609778,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.903549,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.541328,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.315965,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.136173,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.916286,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.186047,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 9.675885,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.533945,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.655487,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "ms": 6.128224,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 11.314188,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.771226,
+          "probes": [
+            "service_health"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "adaptive_cross_checked": [
+        {
+          "case": "healthy",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "functional_crosscheck_observed_scope_complete": false,
+          "functional_observation_status_counts": {
+            "OBSERVED_MATCH": 15
+          },
+          "functional_operation_roster_complete": false,
+          "ms": 9.020117,
+          "probes": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "root_set_complete": false,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 17.178257,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 18.829633,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": false,
+          "functional_observation_status_counts": {
+            "OBSERVED_MATCH": 12,
+            "OBSERVED_MISMATCH": 3
+          },
+          "functional_operation_roster_complete": false,
+          "ms": 11.679354,
+          "probes": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 16.542704,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 10.959042,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 9.705932,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 10.939525,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 6.868552,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 10.213545,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 9.531245,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 10.720415,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": false,
+          "ms": 14.072972,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 10.530099,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 12.5995,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "root_set_complete": false,
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 9.002913,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": null,
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 8.167357,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [],
+          "root_set_complete": null,
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "functional_crosscheck_observed_scope_complete": null,
+          "functional_observation_status_counts": {},
+          "functional_operation_roster_complete": null,
+          "ms": 12.871429,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "root_set_complete": null,
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "functional_crosscheck_observed_scope_complete": false,
+          "functional_observation_status_counts": {
+            "OBSERVED_MATCH": 15
+          },
+          "functional_operation_roster_complete": false,
+          "ms": 7.956942,
+          "probes": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "root_set_complete": false,
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "fixed_resource": [
+        {
+          "case": "healthy",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 4.05778,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.182082,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.383201,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.097504,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.292615,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.184757,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.660279,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.483157,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ],
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.959936,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ],
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.408387,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.731307,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "pricing",
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.067337,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ],
+            [
+              "mail_queue",
+              "resource_pressure"
+            ]
+          ],
+          "roots": [
+            "dispatch",
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.114241,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ],
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing",
+            "settle"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.812384,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.130842,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.193333,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 2.919605,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.065786,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.318253,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "fixed_resource_heuristic": [
+        {
+          "case": "healthy",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.036699,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.035767,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.03716,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.036439,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.038522,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.033403,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.144561,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.044533,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.038312,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.036228,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.019166,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.02153,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.017492,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.034956,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.036609,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.032511,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.019737,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.022171,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.041748,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "fixed_trace": [
+        {
+          "case": "healthy",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.959059,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.848122,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.958256,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.695885,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.989376,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.094157,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.077777,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.034196,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.119064,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.361698,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.361369,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.228791,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.059713,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.294974,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.341753,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.907242,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 2.149862,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.370592,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.256487,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "fixed_trace_heuristic": [
+        {
+          "case": "healthy",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.079979,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.061225,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.067507,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.059752,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.066855,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.061796,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.068979,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.127819,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.09023,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.06395,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.038974,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.038823,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.037501,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.062919,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.064801,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.057168,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.040155,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.076814,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.308699,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ],
+      "full": [
+        {
+          "case": "healthy",
+          "cost_units": 13,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.35394,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "native_write_lock",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.196103,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "actual_queue_capacity",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.545905,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_wrong_value_propagates",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.096432,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "pricing_wrong_rejected",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.057218,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "dispatch_wrong_rejected",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.139764,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "settle_wrong_rejected",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.757792,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "settle"
+          ]
+        },
+        {
+          "case": "independent_local_pricing_and_queue",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.385874,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ],
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "pricing"
+          ],
+          "truth": [
+            "pricing",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "two_independent_typed_operations",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.436679,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ],
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "mail_queue",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "independent_storage_and_dispatch",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.701541,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ],
+            [
+              "storage",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch",
+            "storage"
+          ],
+          "truth": [
+            "storage",
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_write_lock_trace_gap",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.614624,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_capacity_trace_gap",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.038433,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "resource_pressure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "pricing_wrong_trace_gap",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.048271,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "pricing",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "pricing"
+          ],
+          "truth": [
+            "pricing"
+          ]
+        },
+        {
+          "case": "queue_metrics_hidden_only",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.513214,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "mail_queue",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "storage_runtime_hidden_only",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.856968,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "storage",
+              "database_contention"
+            ]
+          ],
+          "roots": [
+            "storage"
+          ],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "local_probe_missing_trace_retained",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.266706,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "settle",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "settle"
+          ],
+          "truth": [
+            "dispatch"
+          ]
+        },
+        {
+          "case": "storage_all_local_sources_missing",
+          "cost_units": 13,
+          "decision": "ABSTAIN",
+          "ms": 2.184587,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": [
+            "storage"
+          ]
+        },
+        {
+          "case": "queue_all_local_sources_missing",
+          "cost_units": 13,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.743725,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [
+            [
+              "dispatch",
+              "application_failure"
+            ]
+          ],
+          "roots": [
+            "dispatch"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "sham_typed_sources_missing",
+          "cost_units": 13,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.687746,
+          "probes": [
+            "service_health",
+            "service_dependencies",
+            "application_logs",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics",
+            "runtime_diagnostics"
+          ],
+          "reported_service_classes": [],
+          "roots": [],
+          "truth": []
+        }
+      ]
+    },
+    "scoped_typed_pair_matches": {
+      "adaptive": {
+        "eligible": 10,
+        "matched": 4
+      },
+      "adaptive_cross_checked": {
+        "eligible": 10,
+        "matched": 4
+      },
+      "fixed_resource": {
+        "eligible": 10,
+        "matched": 8
+      },
+      "fixed_trace": {
+        "eligible": 10,
+        "matched": 4
+      },
+      "full": {
+        "eligible": 10,
+        "matched": 8
+      }
+    },
+    "summary": {
+      "adaptive": {
+        "FN": 5,
+        "FP": 2,
+        "TP": 15,
+        "abstentions": 1,
+        "exact": 14,
+        "f1": 0.8108108108108109,
+        "false_healthy": 1,
+        "false_shams": 0,
+        "max_analysis_ms": 16.025347,
+        "max_cost": 6,
+        "median_analysis_ms": 8.609778,
+        "n": 19,
+        "precision": 0.8823529411764706,
+        "recall": 0.75,
+        "total_cost": 99,
+        "total_probe_reads": 67
+      },
+      "adaptive_cross_checked": {
+        "FN": 3,
+        "FP": 2,
+        "TP": 17,
+        "abstentions": 3,
+        "exact": 14,
+        "f1": 0.8717948717948718,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 18.829633,
+        "max_cost": 8,
+        "median_analysis_ms": 10.720415,
+        "n": 19,
+        "precision": 0.8947368421052632,
+        "recall": 0.85,
+        "total_cost": 126,
+        "total_probe_reads": 76
+      },
+      "fixed_resource": {
+        "FN": 3,
+        "FP": 5,
+        "TP": 17,
+        "abstentions": 1,
+        "exact": 13,
+        "f1": 0.8095238095238095,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 8.383201,
+        "max_cost": 8,
+        "median_analysis_ms": 2.660279,
+        "n": 19,
+        "precision": 0.7727272727272727,
+        "recall": 0.85,
+        "total_cost": 152,
+        "total_probe_reads": 76
+      },
+      "fixed_resource_heuristic": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 17,
+        "abstentions": 4,
+        "exact": 15,
+        "f1": 0.918918918918919,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 0.144561,
+        "max_cost": 8,
+        "median_analysis_ms": 0.036228,
+        "n": 19,
+        "precision": 1.0,
+        "recall": 0.85,
+        "total_cost": 152,
+        "total_probe_reads": 76
+      },
+      "fixed_trace": {
+        "FN": 3,
+        "FP": 2,
+        "TP": 17,
+        "abstentions": 1,
+        "exact": 16,
+        "f1": 0.8717948717948718,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 7.958256,
+        "max_cost": 7,
+        "median_analysis_ms": 2.848122,
+        "n": 19,
+        "precision": 0.8947368421052632,
+        "recall": 0.85,
+        "total_cost": 133,
+        "total_probe_reads": 76
+      },
+      "fixed_trace_heuristic": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 17,
+        "abstentions": 3,
+        "exact": 16,
+        "f1": 0.918918918918919,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 0.308699,
+        "max_cost": 7,
+        "median_analysis_ms": 0.06395,
+        "n": 19,
+        "precision": 1.0,
+        "recall": 0.85,
+        "total_cost": 133,
+        "total_probe_reads": 76
+      },
+      "full": {
+        "FN": 3,
+        "FP": 2,
+        "TP": 17,
+        "abstentions": 1,
+        "exact": 16,
+        "f1": 0.8717948717948718,
+        "false_healthy": 0,
+        "false_shams": 0,
+        "max_analysis_ms": 4.701541,
+        "max_cost": 13,
+        "median_analysis_ms": 3.196103,
+        "n": 19,
+        "precision": 0.8947368421052632,
+        "recall": 0.85,
+        "total_cost": 247,
+        "total_probe_reads": 133
+      }
+    }
+  },
+  "candidate_source_sha256": {
+    "backend/investigator/adaptive_robust.py": "fabb7e9e6803fc1b37487c6fff629e0964e39c7a59bd7d912fa6775cc6d7455d",
+    "backend/investigator/belief_investigator.py": "353e68f2359c5c01491bedc11a2b5eea56e02ffaac1cd92aee46d2d706409452",
+    "backend/investigator/causal_engine.py": "8316f9626e52a97dfabef33fe93ddb89cfecf0a4abb4b3421921701d26b45eaa",
+    "backend/investigator/direct_fault_evidence.py": "491eaadffce5d446540ca8e67bf51bbdb2b4a413bd5ca1931110557be1959039",
+    "backend/investigator/evidence_admission.py": "e62494c00b87134a388e78d8e7789ad0ae820a7c739fadaa7e05ed3db4d56e55",
+    "backend/investigator/evidence_model.py": "a77a06a221bfda7bbc62acc4a480ae8f012e388ada281cb7742e9f05aa0aa34e",
+    "backend/investigator/recovery_planner.py": "d67a0ac5e5f4b313f259272561ab363d506dedbe325a6bd57bdf841b4f075383",
+    "backend/investigator/runtime_causal.py": "28d25d2497e18d470f52ec13c3d52826d91ef9a6a8dd8059be4ed5e2f3832dc5",
+    "backend/probes/operational_gateway.py": "020d843e0809ed9ab18d72b91cdd34c2c106523817341a20d79a45d15c815f71",
+    "backend/probes/operational_targets.py": "15e516d9a3117bd27861cba258e35407e8a34b8d57c28f6fcd8485ab088a65d9",
+    "scripts/titan_wire_workload.py": "44dfbcc720e78722fd44149c40a705e5fae94c20b1549b63f75a01cace8ad3af"
+  },
+  "capture_wall_ms": 1574.5732629999338,
+  "cases_sha256": "6a5f59a4baeca1ae008237ee13e33f9e61bc45a9d0ce4c7391ad4d95e86d46b2",
+  "limitations": [
+    "Owner-written controlled developmental workloads use actual TCP loopback HTTP and SQLite WAL writes/queue enqueue timeout. No third-party system contacted; no naturally occurring enterprise incidents or independently unseen accuracy claimed.",
+    "The true controlled intervention-site labels are outside all evidence payloads. Compare actual integrated root_causes and decision, with abstentions counted as misses; site claims cannot establish physical initiating cause or a sufficient incident-wide root set.",
+    "Physically available typed resource observations are actual queue capacity/depth, failure and blocked counts and elapsed enqueue wait. Native SQLite code 5 is actual SQLITE_BUSY returned on a real local write blocked by an independent connection. SQLite operation elapsed includes native execution and commit/timeout; not a pure measured lock wait. Runtime process/table presence corresponds to the exercised local fixture, not ongoing deployment health.",
+    "Separate inner trial captures actual arithmetic result and independently declared relation over observed integer inputs, even if subsequent HTTP result guard rejects. Trace or probe omission removes that source only; no unseen labels inferred.",
+    "All cases acquired once and reused; earlier staging capture was not scored and only lacked completed typed instrumentation. Inputs and timings may differ on rerender. Exact frozen input preserved privately.",
+    "Adaptive default declares no required probe profile. Each policy replays the same actual captured records and models probe-class reads against caps 4 groups/8 units; full arm is intentionally uncapped. Fixed trace-rich costs 7 and fixed resource-rich costs 8. Costs are declared units, not dollars or measured network calls during replay.",
+    "The transparent fixed heuristic unions observed local result/exception and timing evidence, and accepts corroborated queue observation; it never interprets propagated parent error as a local origin. A timing-only observation may still describe elapsed service wait, not physical fault.",
+    "No unsupported claims of certificate, recovery execution, independent holdout or physical causality.",
+    "Final opt-in functional cross-check retains exact 14/19, increases correct root-site referrals 15\u219217, reduces missed intervention sites 5\u21923, and eliminates the false healthy decision, but makes two clean cases abstain. F1 rises 81.08%\u219287.18% with more consumed evidence, 99\u2192126 units and 67\u219276 class reads (maximum 8).",
+    "Final default no cross-check is unchanged on whole-incident exact 14/19, recall 75%, F1 81.08%, one false healthy. Full and fixed trace-rich also retain exact 16/19. Strong fixed trace heuristic remains ahead of the adaptive strategies at exact 16/19 and no incorrect site referrals.",
+    "Two remaining incorrect assignments concern propagated parent failures under missing child evidence. Default/opt-in reports do not prove initiating cause, operational dependency completeness, recovery authorization or recovery certificates.",
+    "On 10 explicitly exercised lock/capacity intervention-class pairs, full diagnostic typed match count improves 4\u21928 and adaptive 0\u21924. These are scoped mechanism labels (database_contention/resource_pressure) backed by actual local write-lock/queue observations, not claims of physical initiating causes. The adaptive acquisition often does not purchase queue resource evidence and emits generic application_failure.",
+    "A complete set of observed local arithmetic trials is not an exhaustive operation roster; true healthy and sham typed-source-missing cases show observed arithmetic matches but withhold under incomplete declared scope. No scoring exclusions were introduced.",
+    "Final inherited-regression review confines generic conflict handling to explicitly bound scopes. Matched replay on the identical frozen input retains the numerical results, predictions, mechanism labels and selected probe groups of the earlier candidate."
+  ],
+  "pre_review_candidate_sha256": {
+    "backend/investigator/adaptive_robust.py": "fabb7e9e6803fc1b37487c6fff629e0964e39c7a59bd7d912fa6775cc6d7455d",
+    "backend/investigator/belief_investigator.py": "353e68f2359c5c01491bedc11a2b5eea56e02ffaac1cd92aee46d2d706409452",
+    "backend/investigator/causal_engine.py": "d3b7df1b6cb9c55457b511ef92a4cc1ca2142c32cbbfadcfa22fa6275e46745d",
+    "backend/investigator/direct_fault_evidence.py": "491eaadffce5d446540ca8e67bf51bbdb2b4a413bd5ca1931110557be1959039",
+    "backend/investigator/evidence_admission.py": "e62494c00b87134a388e78d8e7789ad0ae820a7c739fadaa7e05ed3db4d56e55",
+    "backend/investigator/evidence_model.py": "a77a06a221bfda7bbc62acc4a480ae8f012e388ada281cb7742e9f05aa0aa34e",
+    "backend/investigator/recovery_planner.py": "d67a0ac5e5f4b313f259272561ab363d506dedbe325a6bd57bdf841b4f075383",
+    "backend/investigator/runtime_causal.py": "28d25d2497e18d470f52ec13c3d52826d91ef9a6a8dd8059be4ed5e2f3832dc5",
+    "backend/probes/operational_gateway.py": "020d843e0809ed9ab18d72b91cdd34c2c106523817341a20d79a45d15c815f71",
+    "backend/probes/operational_targets.py": "15e516d9a3117bd27861cba258e35407e8a34b8d57c28f6fcd8485ab088a65d9",
+    "scripts/titan_wire_workload.py": "44dfbcc720e78722fd44149c40a705e5fae94c20b1549b63f75a01cace8ad3af"
+  },
+  "protocol_sha256": "5eea192b51a3291720f90ac0188e31b862ce7fc8f66dba82171f17b9f5862394",
+  "request_spans": 285,
+  "visible_request_spans": 270
+}
