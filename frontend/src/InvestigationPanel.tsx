@@ -71,7 +71,10 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
     {step.evidence.length > 0 && <details id={evidenceGroup} className="casebook-proof">
       <summary>Evidence for step {step.step_no}</summary>
       {step.evidence.map(item => <div id={`${evidenceGroup}-${item.id}`} tabIndex={-1} key={item.id} className="casebook-source">
-        <p className="casebook-source-meta"><span>Evidence {evidenceOrder.get(item.id)} · {item.source}</span>{" · "}<strong>{item.freshness ?? item.validity}</strong></p>
+        <p className="casebook-source-meta"><span>Evidence {evidenceOrder.get(item.id)} · {item.source}</span>
+          {" · "}<strong>Validity: {item.validity}</strong>
+          {item.freshness && <>{" · "}<strong>Freshness: {item.freshness}</strong></>}
+        </p>
         {item.source_location?.status === "RUNTIME_LOCATION_ONLY" && <p>
           <a href={item.source_location.href} target="_blank" rel="noreferrer">
             {item.source_location.path}:{item.source_location.line} ({item.source_location.function})
@@ -131,7 +134,7 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
   return <div className="audit casebook" aria-labelledby="investigation-title">
     <header className="casebook-title"><div className="atlas-title"><span className="atlas-emblem"><OverviewIcon name="files"/></span><div><span className="casebook-kicker">Incident dossier</span><h3 id="investigation-title">Investigation</h3></div></div>
       <span className="casebook-id" title={report.incident.id}>{report.incident.id}</span></header>
-    {stale && <p className="muted">Last fetched details</p>}
+    {stale && <p className="muted" role="status">Last fetched details only; current evidence and conclusions are unconfirmed. Refresh before relying on recovery recommendations.</p>}
     {handoff && <div className="audit-item casebook-handoff" role="status">
       <strong className="casebook-heading-with-icon"><OverviewIcon name="person"/>{stale ? "Last recorded handoff" : "Operator handoff"}</strong>
       <p>{handoffReason ? humanize(handoffReason) : "Review required"}</p>

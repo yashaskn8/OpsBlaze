@@ -13,7 +13,7 @@ import "./commandDesk.css";
 
 type Props = {
   scope: object; authenticated: boolean; headers: Record<string, string>;
-  chooseIncident: (item: Incident) => void; investigation: Investigation | null; tenant?: string;
+  chooseIncident: (item: Incident) => void; investigation: Investigation | null; investigationStale: boolean; tenant?: string;
   workspace: WorkspaceId;
   workspaceLabel: string;
   source: string; setSource: (value: string) => void;
@@ -67,7 +67,7 @@ function RecordedHistory({ history }: { history: MonitoringHistory }) {
   </>;
 }
 
-export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation, tenant,
+export function OperationsOverview({ scope, authenticated, headers, chooseIncident, investigation, investigationStale, tenant,
   workspace, workspaceLabel, source, setSource, historyWindow, setHistoryWindow, query, setQuery, reviewSelected, children }: Props) {
   const overview = workspace === "operations-overview";
   const dashboard = overview || workspace === "incident-snapshot";
@@ -335,13 +335,14 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
             <p>{selected ? label(selected.incident.status_projection) : "Choose an incident to inspect its evidence."}</p></div>
 
           </div>
+          {selected && investigationStale && <p role="status">Last fetched investigation only; current evidence and conclusions are unconfirmed.</p>}
           {selectedBudget && <div className="desk-probe">
             <span>Probe budget</span><strong>{selectedBudget.used} / {selectedBudget.limit}</strong>
             {selectedBudget.limit > 0 && <meter min={0} max={selectedBudget.limit} value={Math.min(selectedBudget.limit, selectedBudget.used)} aria-label="Recorded probe budget usage">{selectedBudget.used} of {selectedBudget.limit}</meter>}
           </div>}
           {selected ? <ul className="ov-step-list">
             {timeline?.map(step => <li key={step.step_no}><i /><span>{label(step.decision)}</span><small>Step {step.step_no}</small></li>)}
-            <li><i /><span>Latest assessment</span><small>{selected.latest_assessment ? label(selected.latest_assessment.outcome) : "Unavailable"}</small></li>
+            <li><i /><span>{investigationStale ? "Last fetched assessment" : "Latest assessment"}</span><small>{selected.latest_assessment ? label(selected.latest_assessment.outcome) : "Unavailable"}</small></li>
             <li><i /><span>Effect receipt</span><small>{selected.latest_effect_state ? label(selected.latest_effect_state) : "None recorded"}</small></li>
           </ul> : <p className="desk-investigation-next"><a href={authenticated ? "#incident-snapshot" : "#workspace-access"}>
             {authenticated ? "Browse incident records" : "Connect to incident records"} <OverviewIcon name="arrow" />

@@ -180,10 +180,38 @@ try {
       assert.match(destination, /^#investigation-/);
       await link.press("Enter");
       await page.waitForFunction(id => document.activeElement?.id === id, destination.slice(1));
-      assert.match(await page.locator(destination).innerText(), /simulator\.health.*VALID[\s\S]*"healthy":true/);
+      const record = page.locator(destination);
+      const metadata = record.locator(".casebook-source-meta");
+      assert.equal(await metadata.locator("span").textContent(), "Evidence 1 · simulator.health");
+      assert.deepEqual(await metadata.locator("strong").allTextContents(), ["Validity: VALID", "Freshness: FRESH"]);
+      assert.deepEqual(JSON.parse(await record.locator("code").textContent()), { healthy: true });
     }
     console.log(`${width}px hypothesis citations: keyboard reveals scoped evidence and moves focus`);
     const citationDrawer = page.getByRole("dialog", { name: "citation-fixture", exact: true });
+    const historicalHypotheses = citationDrawer.getByText(
+      "Last fetched hypotheses only; current evidence and conclusions are unconfirmed.", { exact: true });
+    const historicalDossier = citationDrawer.getByText(
+      "Last fetched details only; current evidence and conclusions are unconfirmed. Refresh before relying on recovery recommendations.", { exact: true });
+    const liveConnection = citationDrawer.getByText("Live updates", { exact: true });
+    const staleConnection = citationDrawer.getByText("Connection stale. Actions paused", { exact: true });
+    await liveConnection.waitFor();
+    await historicalHypotheses.waitFor({ state: "hidden" });
+    await historicalDossier.waitFor({ state: "hidden" });
+    try {
+      await context.setOffline(true);
+      await staleConnection.waitFor();
+      await historicalHypotheses.waitFor({ timeout: 10_000 });
+      await historicalDossier.waitFor();
+      assert.match(await hypotheses.innerText(), /No simulator fault observed · supported/);
+      assert.equal(await liveConnection.count(), 0);
+      await context.setOffline(false);
+      await liveConnection.waitFor({ timeout: 15_000 });
+      await historicalHypotheses.waitFor({ state: "hidden" });
+      await historicalDossier.waitFor({ state: "hidden" });
+    } finally {
+      await context.setOffline(false);
+    }
+    console.log(`${width}px hypothesis claims labeled historical during disconnect; reconnected authoritative snapshot restored`);
     await page.keyboard.press("Escape");
     await citationDrawer.waitFor({ state: "hidden" });
     for (const [link, title] of workspaces) {

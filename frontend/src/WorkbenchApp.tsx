@@ -227,6 +227,8 @@ export default function WorkbenchApp() {
   const overviewHeaders = useMemo(() => headers(), [authScope]);
   const activeInvestigation = authenticated && investigation?.scope === authScope
     && investigation.report.incident.id === incident?.id ? investigation.report : null;
+  // A cached investigation is historical if its stream or selected projection is not current.
+  const investigationStale = connection !== "LIVE" || activeInvestigation?.incident.status_version !== incident?.status_version;
   const canOperate = authenticated && (!usingOidc || Boolean(identity?.roles.includes("operator")));
   const canRedrive = authenticated && usingOidc && Boolean(
     identity?.roles.includes("security_admin")
@@ -1230,7 +1232,7 @@ export default function WorkbenchApp() {
             </section>}
             {activeInvestigation && <InvestigationPanel report={activeInvestigation}
               submittedHandoff={incident.status_projection === "NEEDS_REVIEW" ? handoffInfo : null}
-              stale={connection !== "LIVE" || activeInvestigation.incident.status_version !== incident.status_version} />}
+              stale={investigationStale} />}
             <Suspense fallback={null}><StreamDiagnostics key={incident.id} diagnostics={clientDiag} /></Suspense>
             <p className="inline-nav"><a href={incidentHref("incident-evidence", incident.id)}>Open evidence and trace</a></p>
           </> : !error && <div className="empty">
@@ -1262,12 +1264,12 @@ export default function WorkbenchApp() {
                 <div className="history-header"><h2>{incident.target_id}</h2><span className="ov-status-chip" data-status={incident.status_projection}>{incident.status_projection.toLowerCase().replaceAll("_"," ")}</span></div>
                 <dl className="record-facts"><div><dt>Incident</dt><dd>{incident.id}</dd></div><div><dt>Created</dt><dd>{new Date(incidentTimestamp(incident.created_at)).toLocaleString()}</dd></div><div><dt>Connection</dt><dd>{connection.toLowerCase()}</dd></div></dl>
                 {activeInvestigation?<InvestigationPanel report={activeInvestigation} submittedHandoff={handoffInfo}
-                  stale={connection!=="LIVE"||activeInvestigation.incident.status_version!==incident.status_version}/>:<p>Waiting for the authoritative investigation snapshot.</p>}
+                  stale={investigationStale}/>:<p>Waiting for the authoritative investigation snapshot.</p>}
                 <div className="workspace-controls"><a href={incidentHref("incident-evidence",incident.id)}>Open evidence and trace</a>
                   <a href={incidentHref("runbooks",incident.id,true)}>View incident procedure</a><a href={incidentHref("approvals",incident.id,true)}>View recovery review</a></div>
               </section>}
               <Suspense fallback={null}><IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
-                headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
+                headers={overviewHeaders} selected={incident} investigation={activeInvestigation} investigationStale={investigationStale} chooseIncident={chooseIncident}
                 initialStatus={id==="investigations"?"INVESTIGATING":id==="approvals"?"AWAITING_APPROVAL":"ALL"}
                 initialTab={id==="audit-logs"?"Timeline":id==="approvals"||id==="runbooks"?"Recovery":"Overview"}
                 shown showHeading={false} query="" drawerId={authenticated ? drawerId : null} recovery={workspace.recovery ?? false}
@@ -1635,12 +1637,12 @@ export default function WorkbenchApp() {
   </>;
 
   return <OperationsOverview scope={authScope} authenticated={authenticated} headers={overviewHeaders}
-      chooseIncident={chooseIncident} investigation={activeInvestigation} tenant={workspaceTenant}
+      chooseIncident={chooseIncident} investigation={activeInvestigation} investigationStale={investigationStale} tenant={workspaceTenant}
       source={workspaceSource} setSource={setWorkspaceSource} historyWindow={workspaceHistoryWindow} setHistoryWindow={setWorkspaceHistoryWindow}
       workspace={workspace.id} workspaceLabel={workspace.label} query={incidentSearch} setQuery={setIncidentSearch}
       reviewSelected={incident ? () => openIncidentDrawer(incident.id, true) : undefined}>
       {dashboardWorkspace && (incidentWorkspace || Boolean(drawerId)) && <Suspense fallback={null}><IncidentCommand scope={authScope} authenticated={authenticated} canOperate={canOperate}
-        headers={overviewHeaders} selected={incident} investigation={activeInvestigation} chooseIncident={chooseIncident}
+        headers={overviewHeaders} selected={incident} investigation={activeInvestigation} investigationStale={investigationStale} chooseIncident={chooseIncident}
         shown={incidentWorkspace} query={incidentSearch} clearQuery={() => setIncidentSearch("")} drawerId={authenticated ? drawerId : null}
         recovery={workspace.recovery ?? false} close={closeIncidentDrawer}
         detailError={drawerError}>

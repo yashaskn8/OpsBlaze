@@ -95,3 +95,16 @@ def test_passing_subtests_need_exact_primary_roster_and_count(tmp_path, mismatch
     else:
         result = index_reports({"requirements": [], "exclusions": {}}, tmp_path, source)
         assert (result["unique_passed_tests"], result["passed_test_executions"]) == (1, len(SUITES))
+
+
+def test_legacy_trajectory_report_must_be_present_for_release(tmp_path):
+    source = "f" * 40
+    report_name = "genesis34-sklearn18.xml"
+    xml = (f'<testsuite name="{source}" tests="1" errors="0" failures="0" skipped="0">'
+           '<testcase classname="tests.test_other" name="test_pass"/></testsuite>')
+    for name in SUITES:
+        if name != report_name:
+            (tmp_path / name).write_text(xml, encoding="utf-8")
+    with pytest.raises(FileNotFoundError) as exc:
+        index_reports({"requirements": [], "exclusions": {}}, tmp_path, source)
+    assert Path(exc.value.filename).name == report_name

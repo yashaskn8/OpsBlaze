@@ -66,9 +66,22 @@ jobs:
       - name: Enforce Python module boundaries
         run: lint-imports
       - name: Unit and API tests with coverage gate
+        env:
+          # Only these historical private-API parity checks need their own version.
+          GENESIS34_CLASS: tests/test_genesis34_forward_trajectory.py::ForwardHazardResearchTests
         run: |
+          set -euo pipefail
           mkdir -p ci-artifacts
-          python -m pytest -q -p scripts.required_tests -o addopts= -m "not integration and not pg_e2e and not windows_native" -o "junit_suite_name=$GITHUB_SHA" --junitxml=ci-artifacts/backend-tests.xml --cov=backend --cov-branch --cov-report=term-missing --cov-report=xml:ci-artifacts/coverage.xml --cov-fail-under=75
+          parity=("${GENESIS34_CLASS}::test_native_and_three_thread_exact" "${GENESIS34_CLASS}::test_staged_predictions_exact")
+          # Run, don't skip, the original parity assertions against their qualified
+          # sklearn. The ordinary application environment is not changed.
+          python -m venv "$RUNNER_TEMP/opsblaze-genesis34"
+          legacy="$RUNNER_TEMP/opsblaze-genesis34/bin/python"
+          "$legacy" -m pip install --only-binary=:all: -r requirements-genesis34-sklearn18.txt
+          OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$legacy" -m pytest \
+            -q -p scripts.required_tests -o addopts= --noconftest -o "junit_suite_name=$GITHUB_SHA" \
+            --junitxml=ci-artifacts/genesis34-sklearn18.xml "${parity[@]}"
+          python -m pytest -q -p scripts.required_tests -o addopts= -m "not integration and not pg_e2e and not windows_native" --deselect="${parity[0]}" --deselect="${parity[1]}" -o "junit_suite_name=$GITHUB_SHA" --junitxml=ci-artifacts/backend-tests.xml --cov=backend --cov-branch --cov-report=term-missing --cov-report=xml:ci-artifacts/coverage.xml --cov-fail-under=75
       - name: Synthetic local capacity report
         run: python -m backend.benchmarks.local_capacity --output ci-artifacts/local-capacity.json
       - name: Offline advisory SDK wire contract

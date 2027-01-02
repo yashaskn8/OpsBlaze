@@ -10,7 +10,7 @@ import "./overview.css";
 import "./incidents.css";
 
 type Props = { scope: object; authenticated: boolean; canOperate: boolean; headers: Record<string,string>; selected: Incident | null;
-  investigation: Investigation | null; chooseIncident: (incident: Incident) => void;
+  investigation: Investigation | null; investigationStale: boolean; chooseIncident: (incident: Incident) => void;
   shown: boolean; query: string; clearQuery?: () => void; drawerId: string | null; recovery: boolean; detailError: string;
   initialStatus?: IncidentState; initialTab?: typeof tabs[number]; showHeading?: boolean;
   close: () => void; children: ReactNode };
@@ -87,7 +87,7 @@ function CoordinationForm({value, selected, headers, refresh, disabled}: {value:
   </form>;
 }
 
-export function IncidentCommand({scope, authenticated, canOperate, headers, selected, investigation, chooseIncident,
+export function IncidentCommand({scope, authenticated, canOperate, headers, selected, investigation, investigationStale, chooseIncident,
   shown, query, clearQuery, drawerId, recovery, detailError, initialStatus = "ACTIVE", initialTab = "Overview", showHeading = true, close, children}: Props) {
   const [range, setRange] = useState<IncidentRange>("all");
   const [status, setStatus] = useState<IncidentState>(initialStatus);
@@ -259,8 +259,10 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
                 <p>Customer impact and dependency direction are unavailable.</p>
               </section>
               <section><h3><OverviewIcon name="target" />Root cause hypotheses</h3>
+                {investigationCurrent && investigationStale && <p role="status">Last fetched hypotheses only; current evidence and conclusions are unconfirmed.</p>}
+                {lastStep?.incomplete_evidence && <p>Evidence references are incomplete; review the detailed investigation.</p>}
                 {hypotheses.length ? <ul>{hypotheses.map(item => <li key={`${item.service ?? ""}:${item.cause}`}>{item.service ? `${item.service}: ` : ""}{label(item.cause)}{item.role ? ` · ${label(item.role)}` : ""} · {label(item.status)} (investigation claim)</li>)}</ul>
-                  : <p>No current competing hypothesis recorded.</p>}
+                  : <p>{!investigationCurrent ? "Waiting for the authoritative investigation snapshot." : investigationStale ? "No competing hypothesis in the last fetched investigation." : "No competing hypothesis recorded."}</p>}
               </section>
             </div>
             {coord && canOperate && incidentStates.slice(2, 9).some(state => state === selected.status_projection) &&
@@ -298,7 +300,7 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
           <dl className="overview-signals">
             <div><dt>Recorded steps</dt><dd>{investigationCurrent.steps.length}{investigationCurrent.steps_truncated ? " (partial)" : ""}</dd></div>
             <div><dt>Probes used</dt><dd>{investigationCurrent.probe_budget.used} / {investigationCurrent.probe_budget.limit}</dd></div>
-            <div><dt>Latest assessment</dt><dd>{investigationCurrent.latest_assessment ? label(investigationCurrent.latest_assessment.outcome) : "Not recorded"}</dd></div>
+            <div><dt>{investigationStale ? "Last fetched assessment" : "Latest assessment"}</dt><dd>{investigationCurrent.latest_assessment ? label(investigationCurrent.latest_assessment.outcome) : "Not recorded"}</dd></div>
           </dl>
           {initialTab !== "Recovery" && <a href={incidentHref("investigations",selected.id)}>Open incident investigation</a>}
         </article>}

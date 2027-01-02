@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 
 SUITES = {
     "backend-tests.xml": "Unit and API tests",
+    "genesis34-sklearn18.xml": "Historical sklearn 1.8 trajectory parity",
     "advisory-sdk.xml": "Offline advisory SDK",
     "native-temporal.xml": "Native Temporal",
     "candidate-resume.xml": "Pinned baseline candidate resume",

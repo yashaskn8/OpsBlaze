@@ -17,12 +17,37 @@ def topology(layout):
     return FixtureTopology(ROOT, CHILDREN, layout)
 
 
-def evaluate(rows, layout):
+def scheduled_rows(rows, manifest, baseline_id):
+    """Require one capture per declared phase and a complete, independent clock count."""
+    plan = manifest["phases"]
+    phase_ids = [phase["id"] for phase in plan]
+    row_ids = [row["phase"]["id"] for row in rows]
+    if (
+        len(set(phase_ids)) != len(phase_ids)
+        or baseline_id not in phase_ids
+        or len(rows) != len(phase_ids)
+        or set(row_ids) != set(phase_ids)
+    ):
+        raise ValueError("missing, repeated or unknown workload phase")
+    n = manifest["N"]
+    if type(n) is not int or not 2 <= n <= 256:
+        raise ValueError("invalid predeclared request count")
+    by_id = dict(zip(row_ids, rows, strict=True))
+    for phase in plan:
+        if by_id[phase["id"]]["phase"] != phase:
+            raise ValueError("capture does not match declared workload phase")
+    # The reference is specified by protocol identity, never input order.
+    return [by_id[baseline_id], *(by_id[i] for i in phase_ids if i != baseline_id)]
+
+
+def evaluate(rows, layout, expected):
     reports = []
     baseline = None
     for row in rows:
         records = row["records"] if layout == "parallel" else row["request_records"]
-        expected = row["n"] if layout == "parallel" else row["requests"]
+        recorded_n = row["n"] if layout == "parallel" else row["requests"]
+        if type(recorded_n) is not int or recorded_n != expected:
+            raise ValueError("recorded count differs from predeclared population")
         r = qualify(
             records,
             expected_calls=expected,
@@ -32,6 +57,9 @@ def evaluate(rows, layout):
         if baseline is None:
             baseline = r
         native = matched_native_rank(baseline, r)
+        comparison_admitted = all(
+            x["status"] == "OBSERVED_CANDIDATE_SITES" for x in (baseline, r)
+        )
         # Only used in scoring after inference.
         roots = set(row["phase"]["roots"])
         rank = r["proposed_investigation_sites"]
@@ -43,6 +71,7 @@ def evaluate(rows, layout):
                 "roots": sorted(roots),
                 "adapter": {k: v for k, v in r.items() if k != "native_span_summary"},
                 "native_ranking": native,
+                "native_inputs_admitted": comparison_admitted,
                 "outside_metric_visibility": row["phase"].get("omit", []),
                 "adapter_exact": r["status"] == "OBSERVED_CANDIDATE_SITES"
                 and set(rank) == roots,
@@ -52,16 +81,29 @@ def evaluate(rows, layout):
                 "adapter_origin_top1": (bool(rank) and rank[0] in roots)
                 if roots
                 else None,
-                "native_clean_nonranking": not bool(n_rank) if not roots else None,
+                "native_clean_nonranking": comparison_admitted and not n_rank
+                if not roots
+                else None,
             }
         )
     return reports
 
 
-parallel = json.loads((OUT / "parallel-results.json").read_text())
-serial_file = OUT / "serial-timed/results.json"
-serial = json.loads(serial_file.read_text()) if serial_file.exists() else []
-reports = evaluate(parallel, "parallel") + evaluate(serial, "serial")
+parallel_manifest = json.loads((OUT / "parallel-manifest.json").read_text())
+serial_manifest = json.loads((OUT / "serial-timed/manifest.json").read_text())
+parallel = scheduled_rows(
+    json.loads((OUT / "parallel-results.json").read_text()),
+    parallel_manifest,
+    "parallel-clean",
+)
+serial = scheduled_rows(
+    json.loads((OUT / "serial-timed/results.json").read_text()),
+    serial_manifest,
+    "clean",
+)
+reports = evaluate(parallel, "parallel", parallel_manifest["N"]) + evaluate(
+    serial, "serial", serial_manifest["N"]
+)
 cases = [r for r in reports if r["roots"]]
 clean = [r for r in reports if not r["roots"]]
 valid = parallel[0]["records"]
@@ -133,6 +175,7 @@ for label, records, kwargs in guards:
     denials.append({"case": label, "status": r["status"], "reason": r["reason"]})
 summary = {
     "evaluated": len(reports),
+    "native_comparisons_admitted": sum(r["native_inputs_admitted"] for r in reports),
     "serial_cases": len(serial),
     "parallel_cases": len(parallel),
     "adapter_exact": sum(r["adapter_exact"] for r in reports),

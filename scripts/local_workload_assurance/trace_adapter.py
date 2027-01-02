@@ -111,8 +111,16 @@ def _parse(
             or any(not isinstance(c, dict) for c in children)
         ):
             raise ValueError("incomplete expected child calls")
-        if tuple(c.get("service") for c in children) != CHILDREN:
-            raise ValueError("wrong, duplicate or reordered child identity")
+        # Parallel exporters may serialize siblings in completion order. Index
+        # by explicit span identity, not array position. Serial order remains
+        # part of the declared execution contract.
+        if layout == "parallel":
+            by_service = {child.get("service"): child for child in children}
+            if set(by_service) != set(CHILDREN):
+                raise ValueError("wrong or duplicate parallel child identity")
+            children = [by_service[name] for name in CHILDREN]
+        elif tuple(c.get("service") for c in children) != CHILDREN:
+            raise ValueError("wrong, duplicate or reordered serial child identity")
         stamps = []
         trace_id = f"fixture-{index}"
         for r in [row, *children]:

@@ -272,6 +272,22 @@ def classify_edge_provenance(
     return rows
 
 
+def _live_group_signals(group: dict[str, Any]) -> dict[str, Any]:
+    signals = group.get("signals")
+    return signals if isinstance(signals, dict) else {}
+
+
+def _live_signal_group_complete(group: dict[str, Any]) -> bool:
+    """A configured service with no measured signals is not usable evidence."""
+    signals = _live_group_signals(group)
+    return bool(signals) and all(
+        isinstance(signal, dict)
+        and signal.get("state") in {"WITHIN_THRESHOLD", "BREACHED"}
+        and signal.get("complete") is not False
+        for signal in signals.values()
+    )
+
+
 def evaluate_repolens_live_observation(
     case_id: str,
     observation: dict[str, Any] | None,
@@ -295,14 +311,15 @@ def evaluate_repolens_live_observation(
         if service in deployed_services
     }
     unavailable = {
-        svc for svc, grp in services.items()
-        if any(sig.get("state") in {"UNAVAILABLE", "NO_DATA"} or sig.get("complete") is False
-               for sig in grp.get("signals", {}).values())
+        svc for svc, grp in services.items() if not _live_signal_group_complete(grp)
     }
+    if "backend" not in services:
+        unavailable.add("backend")
     breached = {
         svc for svc, grp in services.items()
         if grp.get("firing", 0) > 0
-        or any(sig.get("state") == "BREACHED" for sig in grp.get("signals", {}).values())
+        or any(isinstance(sig, dict) and sig.get("state") == "BREACHED"
+               for sig in _live_group_signals(grp).values())
     }
     readiness_failed = readiness_status_code is not None and readiness_status_code >= 500
     health_failed = health_status_code is not None and health_status_code >= 500
@@ -426,11 +443,9 @@ def investigate_repolens_live_observation(
         if probe == "telemetry_freshness":
             snapshot, collector_available, age = read_telemetry()
             backend = (snapshot or {}).get("service_evidence", {}).get("services", {}).get("backend", {})
-            signals = backend.get("signals", {})
             if (
-                signals and collector_available and math.isfinite(age) and 0 <= age <= max_evidence_age_seconds
-                and all(signal.get("state") in {"WITHIN_THRESHOLD", "BREACHED"} and signal.get("complete") is not False
-                        for signal in signals.values())
+                _live_signal_group_complete(backend)
+                and collector_available and math.isfinite(age) and 0 <= age <= max_evidence_age_seconds
             ):
                 return "FRESH"
             return None

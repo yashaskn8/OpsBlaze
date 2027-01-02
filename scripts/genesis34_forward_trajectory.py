@@ -63,9 +63,18 @@ def transform(extra,md,scale):
     ratio=np.divide(values,s,out=np.zeros_like(s),where=okay)
     return np.clip(ratio,-8,8)
 
+def _require_qualified_sklearn(scope):
+    """The historical optimization uses private APIs qualified on exactly 1.8.0."""
+    if sklearn.__version__ != "1.8.0":
+        raise ValueError(
+            f"{scope}: requires scikit-learn==1.8.0; installed {sklearn.__version__}. "
+            "Use requirements-genesis34-sklearn18.txt in an isolated environment."
+        )
+
 def stage_hazards(model,z,stages=STAGES):
     """One exact sklearn1.8 numerical tree pass; preserve raw addition order."""
-    if sklearn.__version__!='1.8.0' or model.n_trees_per_iteration_ != 1 or model.is_categorical_ is not None:
+    _require_qualified_sklearn("stage optimizer scope")
+    if model.n_trees_per_iteration_ != 1 or model.is_categorical_ is not None:
         raise ValueError("stage optimizer scope")
     stages=tuple(stages)
     if tuple(sorted(set(stages)))!=stages or not stages or stages[-1]>len(model._predictors) or stages[0]<1:
@@ -104,7 +113,8 @@ def qualify_stages(model,z,stages):
 
 def exact_threaded_hazards(model,z,n_threads):
     """Three independent row partitions; original per-tree floating summation order."""
-    if sklearn.__version__!="1.8.0" or model.n_trees_per_iteration_!=1 or model.is_categorical_ is not None or n_threads not in (1,3):
+    _require_qualified_sklearn("threaded scope")
+    if model.n_trees_per_iteration_!=1 or model.is_categorical_ is not None or n_threads not in (1,3):
         raise ValueError("threaded scope")
     a=z.copy();a[:,78]=1;data=model._preprocess_X(a,reset=False)
     if not np.all(data[:,78]==1):raise ValueError("horizon preprocess")

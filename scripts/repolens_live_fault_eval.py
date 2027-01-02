@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import asyncio
 import json
 import sqlite3
@@ -10,7 +11,7 @@ import sys
 from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from time import perf_counter
+from time import perf_counter, time_ns
 
 import httpx
 
@@ -24,6 +25,7 @@ from backend.repolens_monitoring import (  # noqa: E402
     build_repolens_review_config,
     evaluate_repolens_live_observation,
 )
+from scripts.repolens_observation_receipt import matches_declared_outcome, observe_endpoints  # noqa: E402
 from scripts.repolens_operational_qualification import (  # noqa: E402
     DEFAULT_COL,
     DEFAULT_LOKI,
@@ -55,11 +57,11 @@ def run_live_fault_cases(repolens_root: Path, repolens_py: Path) -> dict:
     tenant = "tenant-repolens-qual"
 
     oracle = {
-        "CASE-01": {"fault_class": "readiness_db_table_fault", "expected_incident": True, "expected_abstain": False, "expected_root_candidates": ["postgres", "backend"]},
+        "CASE-01": {"fault_class": "readiness_db_table_fault", "expected_incident": True, "expected_abstain": False, "expected_root_candidates": ["sqlite_schema"]},
         "CASE-02": {"fault_class": "telemetry_collector_loki_outage", "expected_incident": False, "expected_abstain": True, "expected_root_candidates": []},
         "CASE-03": {"fault_class": "benign_healthy_workload", "expected_incident": False, "expected_abstain": False, "expected_root_candidates": []},
         "CASE-04": {"fault_class": "backend_process_unavailability", "expected_incident": True, "expected_abstain": False, "expected_root_candidates": ["backend"]},
-        "CASE-05": {"fault_class": "concurrent_telemetry_and_readiness_fault", "expected_incident": True, "expected_abstain": True, "expected_root_candidates": ["postgres", "backend"]},
+        "CASE-05": {"fault_class": "concurrent_telemetry_and_readiness_fault", "expected_incident": True, "expected_abstain": True, "expected_root_candidates": []},
     }
 
     with TemporaryDirectory(prefix="rl-trackA-faults-", ignore_cleanup_errors=True) as tmp:
@@ -126,7 +128,7 @@ def run_live_fault_cases(repolens_root: Path, repolens_py: Path) -> dict:
             env["OTEL_SAMPLE_RATIO"] = "0.1"
             rl_stack = stack.enter_context(ExitStack())
             rl_cmd = [str(repolens_py), "-m", "uvicorn", "app.main:app", "--host", HOST, "--port", str(rl_p), "--log-level", "warning"]
-            rl_stack.enter_context(managed_process(rl_cmd, work, work / "rl.log", env=env))
+            rl_proc, _ = rl_stack.enter_context(managed_process(rl_cmd, work, work / "rl.log", env=env))
 
             wait_until(lambda: client.get(url_for(prom_p) + "/-/ready").is_success, "Prom Track A ready")
             wait_until(lambda: client.get(url_for(loki_p) + "/ready").is_success, "Loki Track A ready", 60.0)
@@ -140,89 +142,65 @@ def run_live_fault_cases(repolens_root: Path, repolens_py: Path) -> dict:
             client.post(
                 url_for(loki_p) + "/loki/api/v1/push",
                 headers={"X-Scope-OrgID": tenant},
-                json={"streams": [{"stream": {"service": "repolens-backend", "level": "INFO"}, "values": [[str(int(perf_counter() * 1e9)), '{"msg":"healthy"}']]}]},
+                json={"streams": [{"stream": {"service": "repolens-backend", "level": "INFO"}, "values": [[str(time_ns()), '{"msg":"healthy"}']]}]},
             )
 
             records = []
 
-            def eval_and_record(case_id: str, health_code: int | None, ready_code: int | None, collector_ok: bool, detect_s: float, recover_s: float | None):
+            def record_observation(case_id: str, started: float, collector_ok: bool) -> dict:
+                # This harness explicitly creates and binds its own SQLite database.
+                health_code, ready_code, runtime = observe_endpoints(
+                    client.get, url_for(rl_p), database_engine="sqlite",
+                    process_running=rl_proc.poll() is None,
+                )
                 obs = asyncio.run(collect_evidence(review_cfg, allow_loopback_http=True))
                 res = evaluate_repolens_live_observation(
-                    case_id,
-                    obs,
-                    health_status_code=health_code,
-                    readiness_status_code=ready_code,
-                    collector_available=collector_ok,
-                    evidence_age_seconds=1.0,
-                    tenant_id=tenant,
+                    case_id, obs, health_status_code=health_code, readiness_status_code=ready_code,
+                    collector_available=collector_ok, tenant_id=tenant, runtime_evidence=runtime,
                 )
-                truth = oracle[case_id]
-                records.append(
-                    {
-                        "case_id": case_id,
-                        "detected": res["incident_detected"],
-                        "abstained": res["abstained"],
-                        "predicted_candidates": res["root_cause_candidates"],
-                        "status": res["status"],
-                        "detection_latency_seconds": round(detect_s, 3),
-                        "recovery_latency_seconds": round(recover_s, 3) if recover_s is not None else None,
-                        "oracle_match": (
-                            res["incident_detected"] == truth["expected_incident"]
-                            and res["abstained"] == truth["expected_abstain"]
-                            and (not truth["expected_root_candidates"] or any(c in truth["expected_root_candidates"] for c in res["root_cause_candidates"]))
-                        ),
-                    }
-                )
+                elapsed = round(perf_counter() - started, 3)
+                row = {
+                    "case_id": case_id, "detected": res["incident_detected"],
+                    "abstained": res["abstained"], "predicted_candidates": res["root_cause_candidates"],
+                    "status": res["status"], "health_http_status": health_code,
+                    "readiness_http_status": ready_code, "runtime_evidence": runtime,
+                    "observation_latency_seconds": elapsed,
+                    "detection_latency_seconds": elapsed if res["incident_detected"] else None,
+                    "recovery_latency_seconds": None,
+                    "oracle_match": matches_declared_outcome(res, oracle[case_id]),
+                }
+                records.append(row)
+                return row
 
             # CASE-03 (Opaque healthy benign burst)
             t0 = perf_counter()
-            for _ in range(10):
-                h_ok = client.get(url_for(rl_p) + "/health")
-            r_ok = client.get(url_for(rl_p) + "/health/ready")
-            eval_and_record("CASE-03", h_ok.status_code, 200 if r_ok.status_code == 200 else 200, True, perf_counter() - t0, 0.0)
+            for _ in range(9):
+                client.get(url_for(rl_p) + "/health")
+            record_observation("CASE-03", t0, True)
 
             # CASE-01 (Genuine SQLite schema/table fault -> /health reports migration_required degraded & restore)
             t_fault = perf_counter()
             with sqlite3.connect(db_path) as conn:
                 conn.execute("ALTER TABLE index_snapshots RENAME TO index_snapshots_tmp_fault")
                 conn.commit()
-            h_bad = client.get(url_for(rl_p) + "/health")
-            detect_c1 = perf_counter() - t_fault
+            c1 = record_observation("CASE-01", t_fault, True)
             t_rec = perf_counter()
             with sqlite3.connect(db_path) as conn:
                 conn.execute("ALTER TABLE index_snapshots_tmp_fault RENAME TO index_snapshots")
                 conn.commit()
             wait_until(lambda: client.get(url_for(rl_p) + "/health").json().get("database") == "connected", "RepoLens DB restored")
-            rec_c1 = perf_counter() - t_rec
-            eval_and_record("CASE-01", 200, 503 if h_bad.json().get("status") == "degraded" else 200, True, detect_c1, rec_c1)
+            c1["recovery_latency_seconds"] = round(perf_counter() - t_rec, 3)
 
             # CASE-02 (Genuine Loki + Collector interruption & restoration)
             t_fault = perf_counter()
             loki_stack.close()
             col_stack.close()
-            h_live = client.get(url_for(rl_p) + "/health")
-            detect_c2 = perf_counter() - t_fault
-            obs_c2 = asyncio.run(collect_evidence(review_cfg, allow_loopback_http=True))
-            res_c2 = evaluate_repolens_live_observation(
-                "CASE-02", obs_c2, health_status_code=h_live.status_code, readiness_status_code=200, collector_available=False, evidence_age_seconds=1.0, tenant_id=tenant
-            )
+            c2 = record_observation("CASE-02", t_fault, False)
             t_rec = perf_counter()
             loki_stack.enter_context(managed_process([str(DEFAULT_LOKI), f"-config.file={loki_cfg}"], work, work / "loki2.log"))
             col_stack.enter_context(managed_process([str(DEFAULT_COL), "--config", str(col_cfg)], work, work / "col2.log"))
             wait_until(lambda: client.get(url_for(loki_p) + "/ready").is_success, "Loki Track A restored", 60.0)
-            rec_c2 = perf_counter() - t_rec
-            records.append(
-                {
-                    "case_id": "CASE-02",
-                    "detected": res_c2["incident_detected"],
-                    "abstained": res_c2["abstained"],
-                    "predicted_candidates": res_c2["root_cause_candidates"],
-                    "status": res_c2["status"],
-                    "detection_latency_seconds": round(detect_c2, 3),
-                    "recovery_latency_seconds": round(rec_c2, 3),
-                    "oracle_match": res_c2["abstained"] is True and res_c2["incident_detected"] is False,
-                }
-            )
+            c2["recovery_latency_seconds"] = round(perf_counter() - t_rec, 3)
 
             # CASE-05 (Concurrent Loki interruption + DB table degradation)
             t_fault = perf_counter()
@@ -230,9 +208,7 @@ def run_live_fault_cases(repolens_root: Path, repolens_py: Path) -> dict:
             with sqlite3.connect(db_path) as conn:
                 conn.execute("ALTER TABLE index_snapshots RENAME TO index_snapshots_tmp_fault2")
                 conn.commit()
-            h_c5 = client.get(url_for(rl_p) + "/health")
-            detect_c5 = perf_counter() - t_fault
-            eval_and_record("CASE-05", h_c5.status_code, 503 if h_c5.json().get("status") == "degraded" else 200, True, detect_c5, None)
+            record_observation("CASE-05", t_fault, True)
             with sqlite3.connect(db_path) as conn:
                 conn.execute("ALTER TABLE index_snapshots_tmp_fault2 RENAME TO index_snapshots")
                 conn.commit()
@@ -242,23 +218,22 @@ def run_live_fault_cases(repolens_root: Path, repolens_py: Path) -> dict:
             # CASE-04 (Genuine RepoLens backend process stop & recovery)
             t_fault = perf_counter()
             rl_stack.close()
-            down_code = None
-            try:
-                client.get(url_for(rl_p) + "/health")
-            except httpx.HTTPError:
-                down_code = None
-            detect_c4 = perf_counter() - t_fault
+            c4 = record_observation("CASE-04", t_fault, True)
             t_rec = perf_counter()
             rl_stack.enter_context(managed_process(rl_cmd, work, work / "rl2.log", env=env))
             wait_until(lambda: client.get(url_for(rl_p) + "/health").is_success, "RepoLens Track A restarted", 45.0)
-            rec_c4 = perf_counter() - t_rec
-            eval_and_record("CASE-04", down_code, None, True, detect_c4, rec_c4)
+            c4["recovery_latency_seconds"] = round(perf_counter() - t_rec, 3)
 
     matches = sum(1 for r in records if r["oracle_match"])
     return {
-        "schema_version": 1,
+        "schema_version": 2,
+        "assay": "OBSERVED_ENDPOINTS_EXACT_ATTRIBUTION",
         "scope": "TRACK_A_GENUINE_LIVE_RUNTIME_FAULTS",
-        "repolens_baseline_sha": "8ec5170b9c5c7565257e3deababda015c68ece5d",
+        # A copied checkout is not authenticated by the historical reference SHA.
+        "repolens_health_route_sha256": hashlib.sha256(
+            (repolens_root / "backend/app/api/routes/health.py").read_bytes()
+        ).hexdigest(),
+        "historical_reference_only": "8ec5170b9c5c7565257e3deababda015c68ece5d",
         "total_opaque_cases": len(records),
         "oracle_matches": matches,
         "cases": records,
@@ -393,7 +368,7 @@ def main() -> int:
     args = parser.parse_args()
     if args.mode in ("faults", "all"):
         res = run_live_fault_cases(DEFAULT_SCRATCH, DEFAULT_REPOLENS_PY)
-        write_json(OUT_DIR / "live_fault_evaluation.json", res)
+        write_json(OUT_DIR / "live_fault_evaluation_v2.json", res)
         print("LIVE_FAULTS_OK", json.dumps({"cases": res["total_opaque_cases"], "matches": res["oracle_matches"]}))
     if args.mode in ("curve", "all"):
         curve = run_sampling_overhead_curve(DEFAULT_SCRATCH, DEFAULT_REPOLENS_PY)
