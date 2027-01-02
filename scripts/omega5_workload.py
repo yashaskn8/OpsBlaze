@@ -12,6 +12,7 @@ from unittest.mock import patch
 from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.sdk.trace.export.in_memory_span_exporter import InMemorySpanExporter
+from opentelemetry.sdk.trace.sampling import ALWAYS_ON
 
 from backend import telemetry
 
@@ -24,7 +25,7 @@ REPEATS = 40
 def capture():
     """Use only an in-memory SDK in a dedicated benchmark process."""
     collector = InMemorySpanExporter()
-    provider = TracerProvider()
+    provider = TracerProvider(sampler=ALWAYS_ON)
     provider.add_span_processor(SimpleSpanProcessor(collector))
     try:
         with patch.object(telemetry, "TRACER", provider.get_tracer("local")):

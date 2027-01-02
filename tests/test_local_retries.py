@@ -4,6 +4,7 @@ import pytest
 
 from backend.evaluation.exception_flow import Relation
 from backend.evaluation.repeated_translation import (
+    FallbackGroup,
     RepeatedFrame,
     attempt_markers,
     collapse_retries,
@@ -62,8 +63,9 @@ def test_attempt_budget_precedes_grouping(monkeypatch):
         attempt_markers([None, None])
 
 
-def test_failed_attempt_followed_by_an_unmarked_alternative_is_not_total_failure():
-    rows = [
+def rows_for_attempts(parent_status="UNSET"):
+    return [
+        ("t", "p", None, "gateway", "call", 0, 6_000_000, parent_status),
         ("t", "1", "p", "s", "read", 1, 2, "ERROR"),
         ("t", "2", "p", "s", "read", 2, 2, "UNSET"),
         ("t", "3", "p", "s", "other", 2, 2, "ERROR"),
@@ -71,7 +73,25 @@ def test_failed_attempt_followed_by_an_unmarked_alternative_is_not_total_failure
         ("u", "1", "p", "s", "read", 1, 2, "ERROR"),
         ("u", "2", "p", "s", "read", 2, 2, "ERROR"),
     ]
-    assert [r[7] for r in attempt_markers(rows)] == [
+
+
+GROUP = FallbackGroup((("t", "1"), ("t", "2")), ("t", "2"))
+
+
+def test_no_plan_keeps_required_and_recovered_attempts_unchanged():
+    rows = rows_for_attempts("ERROR")
+    assert attempt_markers(rows) == rows
+    with pytest.raises(ValueError):
+        attempt_markers(rows + [(*rows[1][:-1], "UNSET")])
+    with pytest.raises(ValueError):
+        attempt_markers([(*rows[1][:-1], None)])
+
+
+def test_failed_attempt_followed_by_an_observed_alternative_is_not_total_failure():
+    rows = rows_for_attempts()
+    projected = attempt_markers(rows, fallback_groups=[GROUP])
+    assert [r[7] for r in projected] == [
+        "UNSET",
         "UNSET",
         "UNSET",
         "ERROR",
@@ -79,8 +99,52 @@ def test_failed_attempt_followed_by_an_unmarked_alternative_is_not_total_failure
         "ERROR",
         "ERROR",
     ]
-    assert rows[0][7] == "ERROR"
+    assert rows[1][7] == "ERROR"
+
+
+@pytest.mark.parametrize(
+    "relation",
+    [
+        None,
+        Relation.SAME,
+        Relation.EXPLICIT,
+        Relation.SUPPRESSED,
+        Relation.UNKNOWN,
+        Relation.LOCAL_PLAIN,
+        Relation.LOCAL_SUPPRESSED,
+        Relation.AMBIENT,
+    ],
+)
+def test_failed_parent_requires_explicit_recovery_and_retains_continuity(relation):
+    rows = rows_for_attempts("ERROR")
+    observed = {} if relation is None else {("t", "1"): relation}
+    assert attempt_markers(rows, fallback_groups=[GROUP], links=observed) == rows
+    assert (
+        attempt_markers(
+            rows, fallback_groups=[GROUP], links={("t", "1"): Relation.RECOVERED}
+        )[1][7]
+        == "UNSET"
+    )
+
+
+@pytest.mark.parametrize(
+    "group",
+    [
+        FallbackGroup((("t", "1"), ("u", "2")), ("u", "2")),
+        FallbackGroup((("t", "1"), ("t", "3")), ("t", "3")),
+        FallbackGroup((("t", "1"), ("t", "1")), ("t", "1")),
+        FallbackGroup((("t", "1"), ("t", "none")), ("t", "none")),
+    ],
+)
+def test_contradictory_group_is_rejected(group):
     with pytest.raises(ValueError):
-        attempt_markers(rows + [(*rows[0][:-1], "UNSET")])
+        attempt_markers(rows_for_attempts(), fallback_groups=[group])
+
+
+def test_overlapping_groups_and_attempt_times_are_rejected():
+    rows = rows_for_attempts()
     with pytest.raises(ValueError):
-        attempt_markers([(*rows[0][:-1], None)])
+        attempt_markers(rows, fallback_groups=[GROUP, GROUP])
+    rows[2] = (*rows[2][:5], 1.000001, 2, rows[2][7])
+    with pytest.raises(ValueError):
+        attempt_markers(rows, fallback_groups=[GROUP])

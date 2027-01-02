@@ -8,7 +8,11 @@ from contextlib import ExitStack
 from unittest.mock import patch
 
 from backend import telemetry
-from backend.evaluation.repeated_translation import RepeatedFrame, attempt_markers
+from backend.evaluation.repeated_translation import (
+    FallbackGroup,
+    RepeatedFrame,
+    attempt_markers,
+)
 from scripts.omega4_score import credit, digest
 from scripts.omega5_workload import _rows, capture
 from scripts.omega6_eval import observe, summary
@@ -25,13 +29,16 @@ def trial(collector, kind, group, seed):
     rng = random.Random(seed)
     gateway, decoder = rng.sample(sorted(telemetry.OPERATIONS), 2)
     parse = getattr(ipaddress, "ip_" + kind.lower())
-    windows = []
+    windows, plans = [], []
+    successful_attempts = []
+    current_attempts = []
     primary_share = rng.random()
     incident_rate = rng.uniform(0.18, 0.66)
 
     def trace_attempt(fn):
         def call(*args, **kwargs):
-            with telemetry.trace_operation(decoder):
+            with telemetry.trace_operation(decoder) as span:
+                current_attempts.append(span.get_span_context().span_id)
                 return fn(*args, **kwargs)
 
         return call
@@ -54,16 +61,40 @@ def trial(collector, kind, group, seed):
                 check = "?" if faulty and group == "validation" else "1"
                 try:
                     with telemetry.trace_operation(gateway):
+                        current_attempts.clear()
                         parse(data)
+                        # Only a normally returned, explicitly wrapped parse invocation
+                        # identifies its two actual alternatives. No name-based grouping.
+                        if len(current_attempts) > 1:
+                            successful_attempts.append(tuple(current_attempts))
                         int(check)
                 except ValueError:
                     if not faulty or group not in ("failed", "validation"):
                         raise
                     failed += 1
-            windows.append(_rows(collector, rng, "post" if post else "pre", False))
+            spans = collector.get_finished_spans()
+            # _rows uses completion-order span IDs and trace-first-seen labels.
+            trace_ids = {}
+            keys = {}
+            prefix = "post" if post else "pre"
+            for index, span in enumerate(spans):
+                trace = trace_ids.setdefault(
+                    span.context.trace_id, prefix + str(len(trace_ids))
+                )
+                keys[span.context.span_id] = (trace, str(index))
+            plans.append(
+                [
+                    FallbackGroup(
+                        tuple(keys[sid] for sid in attempt), keys[attempt[-1]]
+                    )
+                    for attempt in successful_attempts
+                ]
+            )
+            successful_attempts.clear()
+            windows.append(_rows(collector, rng, prefix, False))
     if bool(failed) != (group in ("failed", "validation")):
         raise ValueError("unexpected intervention")
-    return windows, {"failed": decoder, "validation": gateway}.get(group)
+    return windows, plans, {"failed": decoder, "validation": gateway}.get(group)
 
 
 def main():
@@ -75,15 +106,34 @@ def main():
         for kind in ("Network", "Interface"):
             for group in GROUPS:
                 for _ in range(32):
-                    windows, truth = trial(collector, kind, group, SEED + len(records))
-                    observations.append(digest([structural(windows), evidence]))
+                    windows, plans, truth = trial(
+                        collector, kind, group, SEED + len(records)
+                    )
+                    plan_receipts = [
+                        [(g.members, g.successful) for g in plan] for plan in plans
+                    ]
+                    observations.append(
+                        digest([structural(windows), evidence, plan_receipts])
+                    )
                     links = [
                         views(w, p)[1] for w, p in zip(windows, evidence, strict=True)
                     ]
                     ranks = {}
                     for method, data in (
                         ("any", windows),
-                        ("all", [attempt_markers(w) for w in windows]),
+                        (
+                            "all",
+                            [
+                                attempt_markers(
+                                    w,
+                                    fallback_groups=plan,
+                                    links={(r[0], r[1]): observed.get(r[1]) for r in w},
+                                )
+                                for w, plan, observed in zip(
+                                    windows, plans, links, strict=True
+                                )
+                            ],
+                        ),
                     ):
                         ranks[method], ranks[method + "_leaf"] = grade(
                             data, links, POLICIES["permissive"]
