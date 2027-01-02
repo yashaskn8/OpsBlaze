@@ -1,0 +1,178 @@
+/* The landing unfolds as a single full-bleed, scroll-directed incident
+   illustration. The actual observation and uncertainty are normal DOM. */
+.ol-journey .ol-hero{--journey-progress:0;display:block;min-height:0;overflow:visible;border:0;background:#080809}
+.ol-journey .ol-journey-pin{isolation:isolate;position:relative;overflow:hidden;min-height:clamp(690px,56vw,900px);background:#080809}
+.ol-journey .ol-hero-media{z-index:-1}
+.ol-journey .ol-photo-viewport{opacity:1}
+.ol-journey .ol-photo-world{
+ left:51%;top:50%;width:max(100%,calc(100cqh * 1.776833));--photo-x:-50%;--photo-y:-50%;transform-origin:70% 50%;
+ transform:translate3d(-50%,-50%,0) scale(1.015);
+}
+.ol-journey .ol-photo-world::after{display:none}
+.ol-journey .ol-photo-world>img{opacity:1}
+.ol-journey .ol-room-glow{opacity:.38}
+.ol-journey .ol-atmosphere{opacity:.18}
+.ol-journey .ol-hero-media .ol-hero-scrim{background:linear-gradient(90deg,#080809f9 0%,#080809f0 18%,#080809c0 31%,#08080935 48%,transparent 69%),linear-gradient(0deg,#080809 0%,#080809e6 10%,#08080962 23%,transparent 51%),linear-gradient(180deg,#08080962 0%,transparent 18%)}
+.ol-journey .ol-hero-content{
+ position:relative;min-height:inherit;padding-block:clamp(116px,12vh,156px) 175px;
+ display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:20px;
+}
+.ol-journey .ol-hero-copy{width:min(52%,660px);max-width:660px;align-self:flex-start;position:relative;z-index:4}
+.ol-journey .ol-hero .ol-hero-content h1{font-weight:580;font-size:clamp(54px,5.4vw,86px);letter-spacing:-.069em;line-height:.99;margin:0 0 24px;max-width:660px}
+.ol-journey .ol-hero h1 em{font-style:normal;color:#d6cfca}
+.ol-journey .ol-hero-intro{font-size:clamp(16px,1.25vw,18px);max-width:38ch;line-height:1.63}
+.ol-journey .ol-kicker{font-size:10px;letter-spacing:.1em;margin:0 0 24px}
+.ol-journey .ol-journey-boundary{font:500 11px/1.5 var(--ol-mono);color:#c0afa0;margin-top:24px}
+.ol-journey .ol-actions{margin-top:31px}
+.ol-journey-chapter{position:absolute;right:clamp(30px,6vw,90px);bottom:70px;width:min(41%,510px);z-index:4;padding-top:15px;border-top:1px solid #a76f43;background:linear-gradient(180deg,#08080900,#080809b3);text-shadow:0 2px 8px #000}
+.ol-journey-chapter-top{display:flex;justify-content:space-between;gap:10px;color:#d6b594;font:500 10px/1.5 var(--ol-mono);letter-spacing:.095em;margin-bottom:12px}
+.ol-journey-chapter-top i{display:inline-block;width:6px;height:6px;background:#ffae69;margin-right:7px;border-radius:50%;box-shadow:0 0 8px #ff7120}
+.ol-journey-chapter-copy{min-height:125px}
+.ol-journey-chapter-type{color:#bfa389;font:500 10px/1.4 var(--ol-mono);text-transform:uppercase}
+.ol-journey .ol-journey-chapter h2{font-size:clamp(21px,2.05vw,32px);line-height:1.12;letter-spacing:-.045em;font-weight:590;margin:4px 0 8px;color:#fff5ec}
+.ol-journey-chapter p{font-size:13px;line-height:1.5;color:#d6cdc4}
+.ol-journey-chapter p.ol-journey-insight{color:#f1bc94;margin-top:6px}
+.ol-journey-tracks{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:15px}
+.ol-journey .ol-journey-tracks button{display:grid;grid-template-columns:auto 1fr;align-items:center;text-align:left;column-gap:6px;row-gap:7px;min-height:43px;color:#ccc0b5;font-size:12px;line-height:1.4}
+.ol-journey-tracks button[aria-pressed=true]{color:#ffcfaa}
+.ol-journey-tracks button small{font:500 10px/1.4 var(--ol-mono)}
+.ol-journey-bar{height:2px;background:#777069;grid-column:1/-1;position:relative;overflow:hidden}
+.ol-journey-bar::after{content:"";position:absolute;inset:0;background:#ffae69;transform:scaleX(0);transform-origin:left;transition:transform .35s}
+.ol-journey-tracks button[aria-pressed=true] .ol-journey-bar::after{transform:scaleX(1)}
+.ol-journey-instruction{font:500 10px/1.5 var(--ol-mono);color:#bda994;display:inline-flex;gap:9px;align-items:center;margin-top:12px;text-transform:uppercase;letter-spacing:.07em}
+.ol-journey .ol-hero-pause{right:clamp(24px,6vw,90px);bottom:18px;background:#101011cc}
+.ol-journey .ol-hero[data-scene-ready=true] .ol-stage-target{inset:5% 0 22% 40%;z-index:2}
+.ol-journey .ol-hero[data-scene-ready=true] .ol-photo-viewport{visibility:hidden}
+.ol-journey .ol-strip-product a{color:#e7cbb0;text-decoration:underline;text-underline-offset:3px}
+.ol-journey .ol-strip-product a:hover{color:#ffb05d}
+.ol-journey .ol-journey-art-overlay{position:absolute;inset:0;pointer-events:none}
+.ol-journey-light{position:absolute;width:22%;height:25%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,#ff8c333f 0,#ff781b16 35%,transparent 69%);opacity:0;transition:opacity 700ms ease}
+.ol-journey-light-a{left:57%;top:61%}
+.ol-journey-light-b{left:75%;top:48%}
+.ol-journey-light-c{left:87%;top:30%}
+.ol-journey .ol-hero[data-stage="0"] .ol-journey-light-a,.ol-journey .ol-hero[data-stage="1"] .ol-journey-light-b,.ol-journey .ol-hero[data-stage="2"] .ol-journey-light-c{opacity:1}
+.ol-journey .ol-walk,.ol-journey .ol-preview,.ol-journey .ol-fields{padding-top:clamp(75px,9vw,145px);padding-bottom:clamp(75px,9vw,145px)}
+.ol-journey .ol-section-head h2{line-height:1.04;letter-spacing:-.06em}
+.ol-journey .ol-preview{background:radial-gradient(ellipse at 62% 60%,#26150c 0%,transparent 60%),#0b0b0c}
+.ol-journey .ol-preview-frame>a{border-radius:12px;box-shadow:0 40px 100px #000c,0 1px #ffffff30}
+@media(min-width:1024px) and (min-height:650px) and (prefers-reduced-motion:no-preference){
+ .ol-journey .ol-hero{height:205svh}
+ .ol-journey .ol-hero .ol-journey-pin{position:sticky;top:0;min-height:100svh;height:100svh}
+ /* Existing Scrolltide timeline is replaced by the event-coalesced pinned
+    journey, preserving a single camera transform and exact reverse travel. */
+ .ol-journey .ol-hero[data-running=true]:not([data-scene-ready=true]) .ol-photo-viewport[data-available=true] .ol-photo-world {
+  animation:none;transform:translate3d(calc(-50% - var(--journey-progress) * 6%),calc(-50% + var(--journey-progress) * 4%),0) scale(calc(1.015 + var(--journey-progress) * .24));
+ }
+ .ol-journey .ol-hero[data-stage="1"] .ol-journey-chapter-copy,.ol-journey .ol-hero[data-stage="2"] .ol-journey-chapter-copy{animation:journey-copy-in 400ms cubic-bezier(.22,.78,.24,1) both}
+ @keyframes journey-copy-in{from{transform:translateY(9px);opacity:.2}to{transform:none;opacity:1}}
+ @supports(animation-timeline:view()){
+  .ol-journey .ol-preview {view-timeline-name:--journey-workbench;view-timeline-axis:block}
+  .ol-journey .ol-preview-frame{animation:journey-show-workbench 1s linear both;animation-timeline:--journey-workbench;animation-range:entry 0% entry 90%;transform-origin:50% 85%}
+  @keyframes journey-show-workbench{from{transform:perspective(1600px) rotateX(10deg) translateY(45px) scale(.96)}to{transform:none}}
+ }
+}
+@media(max-width:1023px),(max-height:649px){
+ .ol-journey .ol-journey-pin{min-height:0}
+ .ol-journey .ol-hero-content{min-height:680px;padding-block:110px 55px;display:flex;gap:0}
+ .ol-journey .ol-hero-copy{width:100%;max-width:590px;margin:0}
+ .ol-journey .ol-hero .ol-hero-content h1{font-size:clamp(46px,7vw,63px)!important}
+ .ol-journey .ol-journey-chapter{position:relative;right:auto;bottom:auto;margin-top:clamp(210px,38vw,380px);width:100%;max-width:650px}
+ .ol-journey .ol-photo-viewport{inset:26% 0 16%;height:auto}
+ .ol-journey .ol-photo-world{left:49%;top:48%;width:max(100%,calc(100cqh * 1.776833));--photo-x:-50%;--photo-y:-50%}
+ .ol-journey .ol-hero-media .ol-hero-scrim{background:linear-gradient(180deg,#080809 0%,#080809 27%,#080809bc 36%,transparent 53%,#08080914 66%,#080809 79%)}
+}
+@media(max-width:760px){
+ .ol-journey .ol-hero-content{padding-block:126px 59px}
+ .ol-journey .ol-hero .ol-hero-content h1{font-size:clamp(41px,8.6vw,57px)!important}
+ .ol-journey .ol-hero .ol-hero-content h1 br:first-of-type{display:none}
+ .ol-journey .ol-kicker{font-size:9px;letter-spacing:.06em;margin-bottom:19px}
+ .ol-journey .ol-hero-intro{font-size:15px;line-height:1.55}
+ .ol-journey .ol-actions{gap:14px;margin-top:19px}
+ .ol-journey .ol-journey-boundary{font-size:10px;margin-top:14px}
+ .ol-journey .ol-journey-chapter{margin-top:clamp(210px,65vw,320px)}
+ .ol-journey .ol-photo-viewport{inset:29% 0 19%;height:auto}
+ .ol-journey .ol-photo-world{left:42%;--photo-x:-64%;top:44%;--photo-y:-50%;width:max(100%,calc(100cqh * 1.776833))}
+ .ol-journey .ol-hero[data-running=true]:not([data-scene-ready=true]) .ol-photo-viewport[data-available=true] .ol-photo-world{animation:none}
+ .ol-journey .ol-journey-chapter-copy{min-height:0}
+ .ol-journey .ol-journey-chapter h2{font-size:23px}
+ .ol-journey .ol-journey-tracks button{min-height:44px}
+ .ol-journey .ol-hero-pause{right:18px;bottom:15px}
+}
+@media(prefers-reduced-motion:reduce){.ol-journey .ol-journey-light,.ol-journey .ol-journey-bar::after{transition:none}.ol-journey .ol-photo-world{transform:translate3d(var(--photo-x),var(--photo-y),0) scale(1.015)}}
+@media(forced-colors:active){.ol-journey-tracks button[aria-pressed=true]{outline:2px solid Highlight}.ol-journey .ol-journey-chapter{border-color:CanvasText;background:Canvas}.ol-journey .ol-journey-light{display:none}}
+/* Labels and observed/possible paths are rendered independently of the
+   generated material illustration, not rasterized claims. */
+.ol-journey-ink{display:block;position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.ol-journey-ink path{vector-effect:non-scaling-stroke;stroke-linecap:round}
+.ol-journey-observed{stroke:#ffc382;stroke-width:1.2;opacity:.6}
+.ol-journey-trace-pulse{stroke:#fff2cf;stroke-width:3.1;stroke-dasharray:9 91;opacity:0}
+.ol-journey-uncertain{stroke:#debb99;stroke-width:1.3;stroke-dasharray:5 6;opacity:0;transition:opacity .4s}
+.ol-journey .ol-hero[data-stage="1"] .ol-journey-uncertain{opacity:1}
+.ol-journey .ol-hero[data-stage="0"][data-running=true] .ol-journey-trace-pulse{opacity:1;animation:journey-packet 3.25s linear infinite}
+@keyframes journey-packet{from{stroke-dashoffset:0}to{stroke-dashoffset:-100}}
+.ol-journey-node{position:absolute;display:grid;gap:1px;transform:translate(-50%,-50%);text-align:center;text-shadow:0 1px 7px #000,0 2px 15px #000;color:#ffead7;white-space:nowrap;font-family:var(--ol-sans);font-size:clamp(10px,1.05vw,15px);z-index:3}
+.ol-journey-node small{font:500 8px/1.4 var(--ol-mono);letter-spacing:.09em;color:#d4ac86}
+.ol-journey-node strong{font-size:1.24em;font-weight:620}
+.ol-journey-node span{font:500 .75em/1.4 var(--ol-mono);color:#d1c3b5}
+.ol-journey-node-a{left:54%;top:64%}
+.ol-journey-node-b{left:79%;top:34.8%}
+.ol-journey-node-c{left:91.5%;top:16.3%;opacity:.83;font-size:clamp(9px,.85vw,12px)}
+.ol-journey-light-a{left:54%;top:66%}
+.ol-journey-light-b{left:79%;top:43%}
+.ol-journey-light-c{left:79%;top:43%}
+.ol-journey .ol-hero[data-stage="1"] .ol-journey-node-c strong{color:#ffe5c9}
+.ol-journey .ol-hero[data-stage="2"] .ol-journey-node-b strong{color:#ffbd78}
+@media(min-width:1024px) and (min-height:650px) and (prefers-reduced-motion:no-preference){
+ .ol-journey .ol-hero[data-journey-scroll=true]:not([data-scene-ready=true]) .ol-photo-viewport[data-available=true] .ol-photo-world{
+  animation:none;transform:translate3d(calc(-50% - var(--journey-progress) * 4%),calc(-50% + var(--journey-progress) * 3%),0) scale(calc(1.015 + var(--journey-progress) * .18));
+ }
+}
+.ol-journey .ol-page[data-motion-paused=true] .ol-journey-trace-pulse{animation:none}
+@media(max-width:760px){.ol-journey-node{font-size:11px}.ol-journey-node small{font-size:7px}.ol-journey-node-c{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.ol-journey-ink path{animation:none!important;transition:none!important}}
+
+/* Keep the entire far service and its uncertainty label in frame; the
+   lower case caption sits in the scene's reserved dark apron. */
+@media(min-width:1024px) and (min-height:650px){
+ .ol-journey .ol-photo-world{left:50%;top:42%;width:min(100%,calc(100cqh * 1.776833));transform-origin:82% 40%}
+ .ol-journey .ol-journey-chapter{width:min(37%,480px);bottom:66px}
+ .ol-journey .ol-hero-media .ol-hero-scrim{background:linear-gradient(90deg,#080809f9 0%,#080809f0 18%,#080809c0 31%,#08080925 50%,transparent 70%),linear-gradient(0deg,#080809 0%,#080809e8 10%,#08080962 27%,transparent 51%),linear-gradient(180deg,#08080932 0%,transparent 18%)}
+}
+@media(min-width:1024px) and (min-height:650px) and (prefers-reduced-motion:no-preference){
+ .ol-journey .ol-hero[data-journey-scroll=true]:not([data-scene-ready=true]) .ol-photo-viewport[data-available=true] .ol-photo-world{
+  transform:translate3d(calc(-50% - var(--journey-progress) * 3%),calc(-50% + var(--journey-progress) * 2%),0) scale(calc(1.015 + var(--journey-progress) * .17));
+ }
+}
+@media(max-width:760px){
+ .ol-journey .ol-photo-world{left:auto;right:0;top:52%;width:153%;--photo-x:0%;--photo-y:-50%;transform-origin:76% 40%;transform:translate3d(0,-50%,0)}
+ .ol-journey .ol-hero[data-running=true]:not([data-scene-ready=true]) .ol-photo-viewport[data-available=true] .ol-photo-world{transform:translate3d(0,-50%,0)}
+ .ol-journey .ol-journey-node{font-size:10px}
+ .ol-journey .ol-journey-node-c{font-size:9px}
+}
+.ol-journey .ol-strip-product{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#dbc8b7;font-size:12px}
+.ol-journey .ol-strip-product i{width:15px;height:1px;background:#a16d45}
+@media(min-width:1024px) and (min-height:650px){
+ .ol-journey .ol-photo-world{top:46%}
+ .ol-journey .ol-journey-node-c{top:18%}
+}
+.ol-journey-select-hint{display:none}
+@media(max-width:1023px),(max-height:649px),(prefers-reduced-motion:reduce){
+ .ol-journey-scroll-hint{display:none}.ol-journey-select-hint{display:inline}
+}
+@media(max-width:760px){
+ .ol-journey .ol-photo-world{top:62%}
+ .ol-journey .ol-journey-chapter{margin-top:clamp(260px,74vw,365px)}
+}
+@media(min-width:1024px) and (min-height:650px) and (max-height:760px){
+ .ol-journey .ol-photo-world{top:49%}
+}
+@media(min-width:1024px) and (min-height:650px) and (max-height:760px){
+ .ol-journey .ol-hero-content{height:100%;min-height:0;padding-block:91px 101px}
+}
+/* Phones use the same chapters and artwork without a perpetual paint loop.
+   Stage selectors still change the actual evidence and highlight. */
+@media(max-width:760px){
+ .ol-journey .ol-atmosphere,.ol-journey .ol-room-glow{display:none}
+ .ol-journey .ol-hero[data-stage="0"][data-running=true] .ol-journey-trace-pulse{animation:none;opacity:0}
+ .ol-journey .ol-mast-inner{backdrop-filter:none;background:#161618}
+}

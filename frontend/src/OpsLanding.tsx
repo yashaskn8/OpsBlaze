@@ -3,6 +3,7 @@ import {OverviewFlame,OverviewIcon,OverviewLighting} from "./overviewArt";
 import SignalCutaway from "./SignalCutaway";
 import "./opsLanding.css";
 import "./cinematicMotion.css";
+import "./journey.css";
 import {publicHeroImage} from "./publicRoute";
 type SceneProps={step:number;angle:number;moving:boolean;onReady?:(ready:boolean)=>void};
 function UnavailableScene({onReady}:SceneProps) {
@@ -46,6 +47,8 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
   const [sceneRequested,setSceneRequested]=useState(false);
   const [sceneReady,setSceneReady]=useState<boolean|null>(null);
   const hero=useRef<HTMLElement>(null);
+  const lastScrollBeat=useRef(-1);
+  const heroProgress=useRef(0);
   const scenario=useRef<HTMLDivElement>(null);
   useEffect(()=>{
     const preference=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -65,9 +68,42 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
     return ()=>{document.removeEventListener("visibilitychange",visibility);preference.removeEventListener("change",sync);observer?.disconnect();};
   },[]);
   const activeMotion=pageVisible&&!reduce&&!paused;
+  // One passive scroll listener, one scheduled frame, no continuous loop.
+  // Only meaningful beat changes enter React state. Pause/reduced motion,
+  // short viewports and native inspection retain manual direct navigation.
+  useEffect(()=>{
+    const el=hero.current;
+    if(!el||!activeMotion||sceneRequested)return;
+    const wide=window.matchMedia("(min-width:1024px) and (min-height:650px)");
+    let frame=0;
+    const update=()=>{
+      frame=0;
+      if(!wide.matches)return;
+      const r=el.getBoundingClientRect();
+      if(r.bottom<=0||r.top>=window.innerHeight)return;
+      const track=Math.max(1,r.height-window.innerHeight);
+      const p=Math.max(0,Math.min(1,-r.top/track));
+      heroProgress.current=p;
+      el.style.setProperty("--journey-progress",p.toFixed(4));
+      const beat=p<.30?0:p<.67?1:2;
+      // The first beat stays manual after a click until a new threshold is crossed.
+      if(beat!==lastScrollBeat.current){
+        lastScrollBeat.current=beat;
+        setStep(beat);setProbe(beat);
+      }
+    };
+    const request=()=>{if(!frame)frame=requestAnimationFrame(update)};
+    window.addEventListener("scroll",request,{passive:true});
+    window.addEventListener("resize",request,{passive:true});
+    wide.addEventListener("change",request);
+    request();
+    return ()=>{if(frame)cancelAnimationFrame(frame);window.removeEventListener("scroll",request);window.removeEventListener("resize",request);wide.removeEventListener("change",request);};
+  },[activeMotion,sceneRequested]);
+
   const workspace=(name:string)=>workspaceHref.split("#")[0]+"#"+name;
   const selected=probes[probe];
   const selectStage=(i:number)=>{setStep(i);setProbe(i);};
+  const selectHeroStage=(i:number)=>{selectStage(i);lastScrollBeat.current=heroProgress.current<.30?0:heroProgress.current<.67?1:2;};
   const rotate=(direction:number)=>setAngle(v=>Math.max(-24,Math.min(24,v+direction*12)));
   const toggleNative=()=>{
     if(!sceneRequested && hero.current && window.matchMedia("(min-width: 1024px)").matches) {
@@ -78,7 +114,7 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
     }
     setSceneReady(null);setSceneRequested(v=>!v);
   };
-  return <main className="ol-page" id="ol-top">
+  return <main className="ol-page ol-journey" id="ol-top" data-motion-paused={paused||reduce}>
     <button className="ol-skip" type="button" onClick={()=>goTo("ol-hero-title")}>Skip to product overview</button>
     <header className="ol-mast">
       <div className="ol-wrap ol-mast-inner">
@@ -87,32 +123,56 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
         <a className="ol-mast-launch" href={workspaceHref}>Open workbench <LinkArrow/></a>
       </div>
     </header>
-    <section className="ol-hero" ref={hero} data-running={activeMotion&&heroView} data-scene-ready={sceneReady===true} data-stage={step} aria-labelledby="ol-hero-title">
+    <section className="ol-hero" ref={hero} data-journey-scroll={!reduce} data-running={activeMotion&&heroView} data-scene-ready={sceneReady===true} data-stage={step} aria-labelledby="ol-hero-title">
+      <div className="ol-journey-pin">
       <div className="ol-hero-media" aria-hidden="true">
         <div className="ol-hero-fallback"/>
         <div className="ol-photo-viewport" data-available={heroAvailable}><div className="ol-photo-world">
           {heroAvailable&&<img src={heroImage.full} srcSet={heroImage.srcSet} sizes={heroImage.sizes} alt="" fetchPriority="high" loading="eager" decoding="async" width={1672} height={941} onError={()=>setHeroAvailable(false)}/>}
-          <span className="ol-beam-pulse"/><span className="ol-optic-response"><i/><i/><i/></span><span className="ol-specular-sweep"/>
+          <div className="ol-journey-art-overlay">
+            <svg className="ol-journey-ink" viewBox="0 0 1672 941" aria-hidden="true" focusable="false">
+              <path className="ol-journey-observed" d="M1014 553 C1067 495 1131 488 1196 459 C1248 438 1254 420 1278 407" fill="none" pathLength="100"/>
+              <path className="ol-journey-trace-pulse" d="M1014 553 C1067 495 1131 488 1196 459 C1248 438 1254 420 1278 407" fill="none" pathLength="100"/>
+              <path className="ol-journey-uncertain" d="M1388 303 C1428 283 1478 278 1482 242 Q1490 216 1505 204" fill="none" pathLength="100"/>
+            </svg>
+            <div className="ol-journey-node ol-journey-node-a"><small>OBSERVED</small><strong>Checkout</strong><span>35 ms own work</span></div>
+            <div className="ol-journey-node ol-journey-node-b"><small>OBSERVED</small><strong>Inventory</strong><span>480 ms wait</span></div>
+            <div className="ol-journey-node ol-journey-node-c"><small>POSSIBLE CAUSE</small><strong>Shared host</strong><span>{step===0?"Untested":"CPU below limit"}</span></div>
+            <span className="ol-journey-light ol-journey-light-a"/><span className="ol-journey-light ol-journey-light-b"/><span className="ol-journey-light ol-journey-light-c"/>
+          </div>
         </div></div>
         <div className="ol-room-glow"/>
         <div className="ol-atmosphere"><OverviewLighting/></div>
+
         <div className="ol-stage-target" id="ol-native-scene">{sceneRequested&&<Suspense fallback={null}><CausalScene step={step} angle={angle} moving={activeMotion&&heroView} onReady={setSceneReady}/></Suspense>}</div>
         <div className="ol-hero-scrim"/>
       </div>
       <div className="ol-wrap ol-hero-content">
         <div className="ol-hero-copy">
-          <p className="ol-kicker"><span/> Incident intelligence / Community edition</p>
-          <h1 id="ol-hero-title" tabIndex={-1}>Trace the cause.<br/> <em>Verify recovery.</em></h1>
-          <p className="ol-hero-intro">Connect incident signals, examine competing explanations, and evaluate recovery actions in a controlled local simulator.</p>
-          <div className="ol-actions"><a className="ol-primary" href={workspaceHref}>Open workbench <LinkArrow direction="forward"/></a><button className="ol-text-action" type="button" onClick={()=>goTo("ol-walkthrough")}>Explore a case <LinkArrow direction="down"/></button></div>
+          <p className="ol-kicker"><span/> INCIDENT INVESTIGATION & RECOVERY / COMMUNITY EDITION</p>
+          <h1 id="ol-hero-title" tabIndex={-1}>Investigate<br/> incidents.<br/> <em>Rehearse recovery.</em></h1>
+          <p className="ol-hero-intro">OpsBlaze is a local simulator for reliability engineers to investigate software incidents, evaluate competing causes, and replay recovery plans against evidence.</p>
+          <div className="ol-actions"><button className="ol-primary" type="button" onClick={()=>goTo("ol-walkthrough")}>Explore a sample incident <LinkArrow direction="forward"/></button><a className="ol-text-action" href={workspaceHref}>Open workbench <LinkArrow/></a></div>
+          <p className="ol-journey-boundary">Community edition · Local simulator, not production operations</p>
+        </div>
+        <div className="ol-journey-chapter">
+          <div className="ol-journey-chapter-top"><span><i/> CONTROLLED CHECKOUT CASE</span><span>0{step+1} / 03</span></div>
+          <div className="ol-journey-chapter-copy" key={step}>
+            <span className="ol-journey-chapter-type">{selected.kind}</span>
+            <h2>{selected.headline}</h2>
+            <p>{selected.reading}</p><p className="ol-journey-insight">{selected.conclusion}</p>
+          </div>
+          <div className="ol-journey-tracks" role="group" aria-label="Hero evidence stages">{layers.map((layer,i)=><button key={layer.name} type="button" aria-pressed={step===i} onClick={()=>selectHeroStage(i)}><span className="ol-journey-bar" aria-hidden="true"/><small>0{i+1}</small><span>{layer.name}</span></button>)}</div>
+          <span className="ol-journey-instruction"><span aria-hidden="true">↓</span><span className="ol-journey-scroll-hint">Scroll the case or select a stage</span><span className="ol-journey-select-hint">Select a stage to inspect the evidence</span></span>
         </div>
         {!reduce&&<button className="ol-hero-pause" type="button" aria-label={paused?"Resume signal motion":"Pause signal motion"} onClick={()=>setPaused(v=>!v)}><span aria-hidden="true" className={paused?"ol-play-icon":"ol-pause-icon"}/>{paused?"Resume signal motion":"Pause signal motion"}</button>}
+      </div>
       </div>
     </section>
     <section className="ol-instrument-strip" aria-label="Illustrative evidence instrument">
       <div className="ol-wrap ol-strip-grid">
-        <div className="ol-strip-caption"><span>{sceneReady===true?"Interactive 3D":reduce||paused?"Concept illustration":"Concept animation"}</span><small>Illustrative checkout case</small></div>
-        <div className="ol-hero-steps" role="group" aria-label="Hero evidence stages">{layers.map((layer,i)=><button key={layer.name} type="button" aria-pressed={step===i} onClick={()=>selectStage(i)}><small>0{i+1}</small><span>{layer.name}</span><i aria-hidden="true"/></button>)}</div>
+        <div className="ol-strip-caption"><span>{sceneReady===true?"Interactive 3D":"Evidence workbench"}</span><small>Illustrative checkout case</small></div>
+        <div className="ol-strip-product"><a href={workspace("investigations")}>Investigate</a><i/> <a href={workspace("approvals")}>Review recovery</a><i/> <a href={workspace("replay-lab")}>Verify outcome</a></div>
         <div className="ol-visual-tools" role="group" aria-label="Hero viewing controls">
           <button type="button" className="ol-view-mode" aria-expanded={sceneRequested} aria-controls="ol-native-scene" onClick={toggleNative}><OverviewIcon name="layers"/>{sceneRequested?"Return to artwork":"Inspect in 3D"}</button>
           {sceneReady&&<>
@@ -128,7 +188,12 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
     <div className="ol-body">
       <section className="ol-wrap ol-walk" aria-labelledby="ol-walkthrough">
         <div className="ol-running-title"><span>01 / Investigation</span><span>Interactive worked example · illustrative data</span></div>
-        <div className="ol-section-head"><h2 id="ol-walkthrough" tabIndex={-1}>From symptom<br/> to supported decision.</h2><p>Consider a slow checkout. Inspect evidence one step at a time to see what can be concluded and what remains uncertain.</p></div>
+        <div className="ol-section-head"><h2 id="ol-walkthrough" tabIndex={-1}>Follow the evidence.<br/> Challenge the cause.</h2><p>Consider a slow checkout. Inspect evidence one step at a time to see what can be concluded and what remains uncertain.</p></div>
+        <svg className="ol-scroll-route" viewBox="0 0 900 22" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path className="ol-route-base" d="M150 11 H750" fill="none" strokeWidth="1.1" strokeDasharray="3 5"/>
+          <path className="ol-route-ink" d="M150 11 H750" pathLength="1" fill="none" strokeWidth="1.6" strokeLinecap="round"/>
+          {[150,450,750].map(x=><circle key={x} cx={x} cy="11" r="3.5"/>)}
+        </svg>
         <div className="ol-layer-controls" role="group" aria-label="Inspect a layer">{layers.map((l,i)=><button key={l.name} type="button" aria-pressed={step===i} onClick={()=>selectStage(i)}><small>0{i+1}</small><span>{l.name}</span><LinkArrow direction="forward"/></button>)}</div>
         <div className="ol-case-grid" ref={scenario}>
           <figure className="ol-diagram">
@@ -155,7 +220,7 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
       <section className="ol-preview" aria-labelledby="ol-preview-title">
         <div className="ol-wrap">
           <div className="ol-running-title"><span>02 / Workbench</span><span>Local simulator fixture</span></div>
-          <div className="ol-section-head"><h2 id="ol-preview-title" tabIndex={-1}>From observation<br/> to action.</h2><div><p>Open the incident register. Follow the evidence trail. Review the authorized recovery path.</p><a className="ol-inline-link" href={workspaceHref}>Open workbench <LinkArrow/></a></div></div>
+          <div className="ol-section-head"><h2 id="ol-preview-title" tabIndex={-1}>One workspace.<br/> From incident to replay.</h2><div><p>Open the incident register. Follow the evidence trail. Review the authorized recovery path.</p><a className="ol-inline-link" href={workspaceHref}>Open workbench <LinkArrow/></a></div></div>
           <figure className="ol-preview-frame">
             <a href={workspaceHref} aria-label="Open the operational workbench"><img src={previewUrl} loading="lazy" decoding="async" width={1440} height={900} alt="Actual OpsBlaze simulator overview with one test incident and an unavailable service inventory."/></a>
             <figcaption><span>01 — Operations overview</span><span>Browser capture from the disposable integration-test tenant, not live production telemetry.</span></figcaption>
