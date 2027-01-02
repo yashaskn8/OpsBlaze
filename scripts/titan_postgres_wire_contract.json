@@ -1,0 +1,903 @@
+{
+  "authorized_probes": {
+    "application_logs": 2,
+    "deployment_config_change": 2,
+    "distributed_traces": 3,
+    "resource_queue_metrics": 2,
+    "runtime_diagnostics": 2,
+    "service_dependencies": 1,
+    "service_health": 1,
+    "timeseries_metrics": 2
+  },
+  "baseline_revision": "0f5cade3518046eb1b0f0bba695fe6ac9f6e6a00",
+  "cases": [
+    [
+      "ordinary_clean",
+      "ordinary",
+      {},
+      [],
+      []
+    ],
+    [
+      "actual_nowait_terminal",
+      "ordinary",
+      {
+        "inventory_db": "lock"
+      },
+      [],
+      [
+        "inventory_db"
+      ]
+    ],
+    [
+      "actual_serialization_failure",
+      "ordinary",
+      {
+        "inventory_db": "serialization"
+      },
+      [],
+      [
+        "inventory_db"
+      ]
+    ],
+    [
+      "native_retry_recovers",
+      "ordinary",
+      {
+        "inventory_db": "retry"
+      },
+      [],
+      []
+    ],
+    [
+      "generic_constraint_rejection",
+      "ordinary",
+      {
+        "inventory_db": "constraint"
+      },
+      [],
+      []
+    ],
+    [
+      "quote_dot_wrong",
+      "ordinary",
+      {
+        "quote_dot": "wrong"
+      },
+      [],
+      [
+        "quote"
+      ]
+    ],
+    [
+      "quote_share_wrong",
+      "ordinary",
+      {
+        "quote_share": "wrong"
+      },
+      [],
+      [
+        "quote"
+      ]
+    ],
+    [
+      "quote_two_wrong",
+      "ordinary",
+      {
+        "quote_dot": "wrong",
+        "quote_sum": "wrong"
+      },
+      [],
+      [
+        "quote"
+      ]
+    ],
+    [
+      "ordinary_clean_runtime_missing",
+      "ordinary",
+      {},
+      [
+        [
+          "inventory_db",
+          "runtime_diagnostics"
+        ]
+      ],
+      []
+    ],
+    [
+      "lock_runtime_missing",
+      "ordinary",
+      {
+        "inventory_db": "lock"
+      },
+      [
+        [
+          "inventory_db",
+          "runtime_diagnostics"
+        ]
+      ],
+      [
+        "inventory_db"
+      ]
+    ],
+    [
+      "mixed_clean",
+      "mixed",
+      {},
+      [],
+      []
+    ],
+    [
+      "mixed_native_lock_and_queue",
+      "mixed",
+      {
+        "inventory_db": "lock",
+        "mail_queue": "full"
+      },
+      [],
+      [
+        "inventory_db",
+        "mail_queue"
+      ]
+    ],
+    [
+      "mixed_retry_queue_fault",
+      "mixed",
+      {
+        "inventory_db": "retry",
+        "mail_queue": "full"
+      },
+      [],
+      [
+        "mail_queue"
+      ]
+    ],
+    [
+      "mixed_wrong_quote_queue",
+      "mixed",
+      {
+        "mail_queue": "full",
+        "quote_dot": "wrong"
+      },
+      [],
+      [
+        "quote",
+        "mail_queue"
+      ]
+    ],
+    [
+      "mixed_queue_cell_missing",
+      "mixed",
+      {
+        "mail_queue": "full"
+      },
+      [
+        [
+          "mail_queue",
+          "resource_queue_metrics"
+        ]
+      ],
+      [
+        "mail_queue"
+      ]
+    ],
+    [
+      "config_clean",
+      "config",
+      {},
+      [],
+      []
+    ],
+    [
+      "config_current_wrong",
+      "config",
+      {
+        "config": "wrong"
+      },
+      [],
+      [
+        "config"
+      ]
+    ],
+    [
+      "config_old_wrong_new_restored",
+      "config",
+      {
+        "config": "restored"
+      },
+      [],
+      []
+    ],
+    [
+      "config_new_current_missing",
+      "config",
+      {
+        "config": "restored"
+      },
+      [
+        [
+          "config",
+          "deployment_config_change"
+        ]
+      ],
+      []
+    ],
+    [
+      "config_old_stale_wrong",
+      "config",
+      {
+        "config": "stale"
+      },
+      [],
+      []
+    ],
+    [
+      "overbudget_clean",
+      "overbudget",
+      {},
+      [],
+      []
+    ],
+    [
+      "overbudget_lock_queue_config",
+      "overbudget",
+      {
+        "config": "wrong",
+        "inventory_db": "lock",
+        "mail_queue": "full"
+      },
+      [],
+      [
+        "inventory_db",
+        "mail_queue",
+        "config"
+      ]
+    ],
+    [
+      "config_and_quote_wrong",
+      "config",
+      {
+        "config": "wrong",
+        "quote_sum": "wrong"
+      },
+      [],
+      [
+        "config"
+      ]
+    ]
+  ],
+  "operations": [
+    [
+      "inventory_db",
+      "reserve",
+      "identity",
+      [
+        1
+      ]
+    ],
+    [
+      "quote",
+      "quote_sum",
+      "sum",
+      [
+        7,
+        4
+      ]
+    ],
+    [
+      "quote",
+      "quote_dot",
+      "dot_product",
+      [
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    [
+      "quote",
+      "quote_share",
+      "quotient_trunc",
+      [
+        -17,
+        5
+      ]
+    ]
+  ],
+  "profiles": {
+    "config": {
+      "budget": {
+        "max_cost_units": 7,
+        "max_probes": 4
+      },
+      "fixed_alt": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "deployment_config_change"
+      ],
+      "fixed_primary": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "deployment_config_change"
+      ],
+      "observation_roster": {
+        "deployment_config_change": [
+          [
+            "config",
+            "ops.config",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "config_version",
+              "v1"
+            ]
+          ]
+        ],
+        "runtime_diagnostics": [
+          [
+            "inventory_db",
+            "ops.runtime",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "postgres_terminal",
+              "reserve"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "pgwire:service_health:gateway",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "inventory_db",
+            "pgwire:service_health:inventory_db",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "quote",
+            "pgwire:service_health:quote",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "config",
+            "pgwire:service_health:config",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "inventory_db",
+            "pgwire:timeseries_metrics:inventory_db",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "quote",
+            "pgwire:timeseries_metrics:quote",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "inventory_db",
+            "reserve",
+            "identity",
+            [
+              1
+            ]
+          ],
+          [
+            "quote",
+            "quote_sum",
+            "sum",
+            [
+              7,
+              4
+            ]
+          ],
+          [
+            "quote",
+            "quote_dot",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            "quote",
+            "quote_share",
+            "quotient_trunc",
+            [
+              -17,
+              5
+            ]
+          ]
+        ]
+      },
+      "services": [
+        "inventory_db",
+        "quote",
+        "config"
+      ]
+    },
+    "mixed": {
+      "budget": {
+        "max_cost_units": 7,
+        "max_probes": 4
+      },
+      "fixed_alt": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "resource_queue_metrics"
+      ],
+      "fixed_primary": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "resource_queue_metrics"
+      ],
+      "observation_roster": {
+        "resource_queue_metrics": [
+          [
+            "mail_queue",
+            "pgwire:resource_queue_metrics:mail_queue",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "queue_admission"
+            ]
+          ]
+        ],
+        "runtime_diagnostics": [
+          [
+            "inventory_db",
+            "ops.runtime",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "postgres_terminal",
+              "reserve"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "pgwire:service_health:gateway",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "inventory_db",
+            "pgwire:service_health:inventory_db",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "quote",
+            "pgwire:service_health:quote",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "mail_queue",
+            "pgwire:service_health:mail_queue",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "inventory_db",
+            "pgwire:timeseries_metrics:inventory_db",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "quote",
+            "pgwire:timeseries_metrics:quote",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "inventory_db",
+            "reserve",
+            "identity",
+            [
+              1
+            ]
+          ],
+          [
+            "quote",
+            "quote_sum",
+            "sum",
+            [
+              7,
+              4
+            ]
+          ],
+          [
+            "quote",
+            "quote_dot",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            "quote",
+            "quote_share",
+            "quotient_trunc",
+            [
+              -17,
+              5
+            ]
+          ]
+        ]
+      },
+      "services": [
+        "inventory_db",
+        "quote",
+        "mail_queue"
+      ]
+    },
+    "ordinary": {
+      "budget": {
+        "max_cost_units": 5,
+        "max_probes": 3
+      },
+      "fixed_alt": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics"
+      ],
+      "fixed_primary": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics"
+      ],
+      "observation_roster": {
+        "runtime_diagnostics": [
+          [
+            "inventory_db",
+            "ops.runtime",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "postgres_terminal",
+              "reserve"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "pgwire:service_health:gateway",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "inventory_db",
+            "pgwire:service_health:inventory_db",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "quote",
+            "pgwire:service_health:quote",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "inventory_db",
+            "pgwire:timeseries_metrics:inventory_db",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "quote",
+            "pgwire:timeseries_metrics:quote",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "inventory_db",
+            "reserve",
+            "identity",
+            [
+              1
+            ]
+          ],
+          [
+            "quote",
+            "quote_sum",
+            "sum",
+            [
+              7,
+              4
+            ]
+          ],
+          [
+            "quote",
+            "quote_dot",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            "quote",
+            "quote_share",
+            "quotient_trunc",
+            [
+              -17,
+              5
+            ]
+          ]
+        ]
+      },
+      "services": [
+        "inventory_db",
+        "quote"
+      ]
+    },
+    "overbudget": {
+      "budget": {
+        "max_cost_units": 8,
+        "max_probes": 4
+      },
+      "fixed_alt": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "deployment_config_change"
+      ],
+      "fixed_primary": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "resource_queue_metrics"
+      ],
+      "observation_roster": {
+        "deployment_config_change": [
+          [
+            "config",
+            "ops.config",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "config_version",
+              "v1"
+            ]
+          ]
+        ],
+        "resource_queue_metrics": [
+          [
+            "mail_queue",
+            "pgwire:resource_queue_metrics:mail_queue",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "queue_admission"
+            ]
+          ]
+        ],
+        "runtime_diagnostics": [
+          [
+            "inventory_db",
+            "ops.runtime",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "postgres_terminal",
+              "reserve"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "pgwire:service_health:gateway",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "inventory_db",
+            "pgwire:service_health:inventory_db",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "quote",
+            "pgwire:service_health:quote",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "mail_queue",
+            "pgwire:service_health:mail_queue",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "config",
+            "pgwire:service_health:config",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "inventory_db",
+            "pgwire:timeseries_metrics:inventory_db",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "quote",
+            "pgwire:timeseries_metrics:quote",
+            "pgwire-v1",
+            "pgwire-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "inventory_db",
+            "reserve",
+            "identity",
+            [
+              1
+            ]
+          ],
+          [
+            "quote",
+            "quote_sum",
+            "sum",
+            [
+              7,
+              4
+            ]
+          ],
+          [
+            "quote",
+            "quote_dot",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            "quote",
+            "quote_share",
+            "quotient_trunc",
+            [
+              -17,
+              5
+            ]
+          ]
+        ]
+      },
+      "services": [
+        "inventory_db",
+        "quote",
+        "mail_queue",
+        "config"
+      ]
+    }
+  },
+  "protocol": "titan-native-postgres-terminal-wire-09",
+  "queue_timeout_ms": 35,
+  "requests": 3,
+  "scope": "Actual owner-controlled local PostgreSQL 16 derived native terminal operations, separate current config reads and queue/arithmetic sibling loopback HTTP operations; no real enterprise causal certainty.",
+  "score": "Compare actual service-site fault detection and explicit complete declared scope status; approved constraint rejection is unscoped non-fault guard, never count as physical clean based on unsupported outcome; recovered retry not terminal fault. Complete scope requires paid current specified cells and no global certification. Explicit missing current config, true aged/expired prior and new matching head. Vary physical caps by static profile; record exact modeled evidence costs."
+}

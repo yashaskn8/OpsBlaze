@@ -164,7 +164,9 @@ def project_hypotheses(
             observed_scope = (
                 (cause == "application_failure" and scope == "observed_operation_given_realized_inputs")
                 or (cause == "configuration_mismatch" and scope == "observed_local_loaded_revision_mismatch")
-                or (cause == "database_contention" and scope == "observed_local_database_concurrency_failure")
+                or (cause == "database_contention" and scope in (
+                    "observed_local_database_concurrency_failure", "observed_local_postgresql_concurrency_failure",
+                ))
                 or (cause == "resource_pressure" and scope in (
                     "observed_local_database_capacity_failure", "observed_local_queue_admission_failure",
                 ))

@@ -35,7 +35,9 @@ _SUPPORTED = {
     "postgresql_observation": frozenset({"postgres_lock"}),
     "deployment_config_change": frozenset({"config_version"}),
     "timeseries_metrics": frozenset({"integer_operation", "sqlite_terminal"}),
-    "runtime_diagnostics": frozenset({"integer_operation", "sqlite_terminal"}),
+    "runtime_diagnostics": frozenset(
+        {"integer_operation", "sqlite_terminal", "postgres_terminal"}
+    ),
 }
 
 
@@ -84,7 +86,10 @@ def validate_roster(
             ):
                 raise ValueError("invalid declared measurement or source")
             if len(measurement) != (
-                2 if measurement[0] in {"config_version", "sqlite_terminal"} else 1
+                2
+                if measurement[0]
+                in {"config_version", "sqlite_terminal", "postgres_terminal"}
+                else 1
             ):
                 raise ValueError("declared measurement parameters do not match scope")
             if kind == "runtime_diagnostics" and source != "ops.runtime":
@@ -321,6 +326,101 @@ def _compact_terminal_trace_consistent(key, seen, sites):
     )
 
 
+def _postgres_terminal_result(
+    result, head, refs, parsed, postgres, compact_scopes, seen, sites
+):
+    """Only the exact registered, current native invocation is in this scope.
+
+    A RETURNED terminal event is a measured completion, not a proof of the
+    correctness of its value or the absence of contention elsewhere. A known
+    exception classification must be independently replayed by the shared
+    native terminal witness checker, not merely copied from the marker.
+    """
+    p = head.payload
+    tid = p.get("postgres_terminal_trial_id")
+    operation = result["measurement"][1]
+    service = result["service"]
+    state = p.get("postgres_terminal_sqlstate")
+    exception = p.get("postgres_terminal_exception_type")
+    if (
+        head.source_kind != "runtime_diagnostics"
+        or head.source_id != "ops.runtime"
+        or p.get("database_engine") != "postgres"
+        or p.get("postgres_terminal_observation_available") is not True
+        or not _name(tid)
+        or p.get("postgres_terminal_operation") != operation
+        or "postgres_terminal_sqlstate" not in p
+        or "postgres_terminal_exception_type" not in p
+        or len(compact_scopes.get(tid, ())) != 1
+        or any(other != service for other, trial_id in parsed if trial_id == tid)
+        or any(other != service for other, trial_id in seen if trial_id == tid)
+    ):
+        return result
+    key = service, tid
+    if p.get("postgres_terminal_outcome") == "RETURNED":
+        if (
+            state is not None
+            or exception is not None
+            or "execution_observations" in p
+            or key in parsed
+            or not _compact_terminal_trace_consistent(key, seen, sites)
+        ):
+            return result
+        result.update(
+            terminal_trials=[{"trial_id": tid, "status": "OBSERVED_MATCH"}],
+            status="OBSERVED_MATCH",
+            observation_complete=True,
+            supporting_evidence_ids=sorted(refs),
+        )
+        return result
+    if p.get("postgres_terminal_outcome") != "EXCEPTION":
+        return result
+    raw = p.get("execution_observations")
+    # The registered operation profile describes a single actual invocation.
+    # Explicit duplicated marker and native execution must agree exactly.
+    if not isinstance(raw, list) or len(raw) != 1 or not isinstance(raw[0], dict):
+        return result
+    row = raw[0]
+    current = parsed.get(key)
+    if (
+        row.get("trial_id") != tid
+        or row.get("operation") != operation
+        or row.get("outcome") != "EXCEPTION"
+        or row.get("database_engine") != "postgres"
+        or row.get("sqlstate") != state
+        or row.get("exception_type") != exception
+        or row.get("dependency_attempts") != []
+        or current is None
+        or not refs.intersection(current[1])
+    ):
+        return result
+    witnesses = [
+        witness
+        for witness in postgres.get(service, ())
+        if witness["trial_id"] == tid
+        and witness["sqlstate"] == state
+        and refs.intersection(witness["supporting_evidence_ids"])
+    ]
+    if len(witnesses) != 1:
+        return result
+    witness = witnesses[0]
+    result.update(
+        terminal_trials=[
+            {
+                "trial_id": tid,
+                "status": "OBSERVED_MISMATCH",
+                "fault_class": witness["fault_class"],
+                "sqlstate": state,
+            }
+        ],
+        status="OBSERVED_MISMATCH",
+        observation_complete=True,
+        supporting_evidence_ids=sorted(witness["supporting_evidence_ids"]),
+        fault_class=witness["fault_class"],
+    )
+    return result
+
+
 def _evaluate_cell(
     kind,
     cell,
@@ -330,7 +430,9 @@ def _evaluate_cell(
     verified,
     terminal_returns,
     sqlite,
+    postgres,
     compact_scopes,
+    postgres_compact_scopes,
     seen,
     sites,
     now,
@@ -428,6 +530,10 @@ def _evaluate_cell(
         if mismatch:
             result["fault_class"] = "functional_contract_mismatch"
         return result
+    elif name == "postgres_terminal":
+        return _postgres_terminal_result(
+            result, head, refs, parsed, postgres, postgres_compact_scopes, seen, sites
+        )
     elif name == "sqlite_terminal":
         operation = measurement[1]
         if (
@@ -556,7 +662,20 @@ def assess_roster(report, roster, required, records, now, proof_dependencies=Non
     sqlite = direct.typed_sqlite_failures(
         valid, records, now=now, request_origins=origins
     )
+    # Only run the new lane when declared; legacy roster outputs and costs
+    # remain unchanged. PG compact IDs must not alias another native scope.
+    postgres_declared = any(
+        cell[4][0] == "postgres_terminal" for cells in roster.values() for cell in cells
+    )
+    postgres = (
+        direct.typed_postgresql_failures(
+            valid, records, now=now, request_origins=origins
+        )
+        if postgres_declared
+        else {}
+    )
     compact_scopes: dict[str, set[tuple[str, str, str | None]]] = {}
+    postgres_compact_scopes: dict[str, set[tuple[str, str, str | None, str, str]]] = {}
     for row in valid:
         trial_id = row.payload.get("sqlite_terminal_trial_id")
         if (
@@ -567,6 +686,23 @@ def assess_roster(report, roster, required, records, now, proof_dependencies=Non
             compact_scopes.setdefault(trial_id, set()).add(
                 (row.target_service, row.source_id, row.target_version)
             )
+        if (
+            postgres_declared
+            and row.source_kind == "runtime_diagnostics"
+            and row.source_id == "ops.runtime"
+        ):
+            for engine in ("postgres", "sqlite"):
+                identity = row.payload.get(f"{engine}_terminal_trial_id")
+                if _name(identity):
+                    postgres_compact_scopes.setdefault(identity, set()).add(
+                        (
+                            row.target_service,
+                            row.source_id,
+                            row.target_version,
+                            row.source_version,
+                            engine,
+                        )
+                    )
     seen, _ = direct._observed_trace_results(valid, now)
     traces, _ = (
         direct._complete_traces(valid, origins) if origins is not None else ({}, {})
@@ -591,7 +727,9 @@ def assess_roster(report, roster, required, records, now, proof_dependencies=Non
                 verified,
                 terminal_returns,
                 sqlite,
+                postgres,
                 compact_scopes,
+                postgres_compact_scopes,
                 seen,
                 sites,
                 now,

@@ -42,4 +42,13 @@ def incomplete_scope_reasons(summary: object) -> tuple[str, ...]:
     if (summary.get("root_set_scope") == "unresolved_current_direct_measurements"
             or summary.get("unresolved_direct_measurement_heads")):
         reasons.append("UNRESOLVED_CURRENT_DIRECT_MEASUREMENTS")
+    if (summary.get("root_set_scope") == "observed_local_postgresql_failures"
+            or summary.get("postgresql_terminal_observations")):
+        reasons.append("POSTGRESQL_TERMINAL_OBSERVATION_NOT_WHOLE_INCIDENT")
+    # An admitted attempt whose final request disposition is unresolved cannot
+    # be reinterpreted as incident-level recovery or evidence of good health.
+    if summary.get("unresolved_postgresql_attempts"):
+        reasons.append("UNRESOLVED_POSTGRESQL_TERMINAL_ATTEMPTS")
+    if summary.get("recovered_postgresql_attempts"):
+        reasons.append("RECOVERED_POSTGRESQL_ATTEMPTS_NOT_WHOLE_INCIDENT")
     return tuple(reasons)

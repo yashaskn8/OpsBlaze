@@ -14,7 +14,10 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from backend.investigator.evidence_model import OperationalEvidenceRecord as Receipt
-from backend.investigator.local_measurements import classify_pinned_local_measurement
+from backend.investigator.local_measurements import (
+    classify_explicit_legacy_config_point,
+    classify_pinned_local_measurement,
+)
 
 
 class _Hypothesis(Protocol):
@@ -159,7 +162,11 @@ def _current_witnesses(valid: Sequence[Receipt], original: Sequence[Receipt], no
         # historical and must not replace the latest observed sample.
         scope_blocked = False
         for source, current in streams.items():
-            if not any(classify_pinned_local_measurement(row) is not None for row in current):
+            # The same rule applies to an explicit legacy named config
+            # comparison; Boolean-only legacy hints are still unchanged.
+            if not any(classify_pinned_local_measurement(row) is not None
+                       or classify_explicit_legacy_config_point(row) is not None
+                       for row in current):
                 continue
             latest_delivery = max(row.ingested_at for row in current)
             identity = {(row.source_version, row.target_version) for row in current}
@@ -174,8 +181,10 @@ def _current_witnesses(valid: Sequence[Receipt], original: Sequence[Receipt], no
                     break
                 if stamp >= latest_delivery:
                     measured = classify_pinned_local_measurement(old) if id(old) in admitted else None
-                    if (measured is None or measured.status not in {"POSITIVE", "NEGATIVE"}
-                            or (old.source_version, old.target_version) not in identity):
+                    explicit_legacy = classify_explicit_legacy_config_point(old) if id(old) in admitted else None
+                    coherent = ((measured is not None and measured.status in {"POSITIVE", "NEGATIVE"})
+                                or explicit_legacy in {"positive", "negative"})
+                    if (not coherent or (old.source_version, old.target_version) not in identity):
                         scope_blocked = True
                         break
             if scope_blocked:

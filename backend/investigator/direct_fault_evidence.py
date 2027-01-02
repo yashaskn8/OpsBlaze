@@ -24,6 +24,7 @@ from backend.investigator.local_measurements import (
     classify_pinned_local_measurement as classify_pinned_local_measurement,
 )
 from backend.investigator.partial_findings import _Execution, _Functional, _execution_payload, _functional_payload
+from backend.native_database_terminal import postgres_terminal_mechanism
 
 
 # Primary and documented extended SQLite busy/locked result codes. These
@@ -39,9 +40,22 @@ def _sqlite_terminal_failure_code(raw: Mapping[str,Any], execution: _Execution) 
     code=raw.get("sqlite_errorcode")
     if (type(code) is int and code in _SQLITE_CONCURRENCY_CODES | _SQLITE_CAPACITY_CODES
             and raw.get("database_engine")=="sqlite" and execution.outcome=="EXCEPTION"
-            and execution.exception=="OperationalError" and not execution.child_failed):
+            and execution.exception=="OperationalError" and raw.get("sqlstate") is None
+            and not execution.child_failed):
         return code
     return None
+
+
+def _postgres_terminal_failure(raw: Mapping[str,Any], execution: _Execution) -> tuple[str,str] | None:
+    # An actual native engine terminal code is required. An enclosing
+    # dependency rejection, other generic error, or contradictory engine
+    # identity cannot become a local transaction mechanism.
+    state=raw.get("sqlstate")
+    if (raw.get("database_engine")!="postgres" or execution.outcome!="EXCEPTION"
+            or execution.child_failed or raw.get("sqlite_errorcode") is not None):
+        return None
+    mechanism=postgres_terminal_mechanism(state,execution.exception)
+    return (state,mechanism) if mechanism is not None else None
 
 
 @dataclass(frozen=True)
@@ -77,6 +91,8 @@ class _Trial:
     version: str | None
     enclosing: _EnclosingSpan | None
     sqlite_terminal_failure_code: int | None
+    postgres_terminal_failure: tuple[str,str] | None
+    postgres_returned: bool
 
 
 def _current_streams(valid: Sequence[Receipt], original: Sequence[Receipt], now: datetime):
@@ -144,7 +160,12 @@ def _current_trials(valid: Sequence[Receipt], original: Sequence[Receipt], now: 
             if not _integer(elapsed) or not _integer(limit) or elapsed < 0 or limit <= 0:
                 elapsed, limit = None,None
             alternatives[(svc,tid)][_Trial(sample,exe,violation,checked,identity,elapsed,limit,record.target_version,enclosing,
-                                           _sqlite_terminal_failure_code(raw_execution,exe))].update(refs)
+                                           _sqlite_terminal_failure_code(raw_execution,exe),
+                                           _postgres_terminal_failure(raw_execution,exe),
+                                           raw_execution.get("database_engine")=="postgres"
+                                           and exe.outcome=="RETURNED" and not exe.child_failed
+                                           and raw_execution.get("sqlstate") is None
+                                           and raw_execution.get("sqlite_errorcode") is None)].update(refs)
     # An attempt ID cannot represent multiple unrelated logical invocations.
     groups: dict[str,set[tuple[str,str]]] = defaultdict(set)
     spans: dict[str,set[tuple[str,str]]] = defaultdict(set)
@@ -403,11 +424,70 @@ def direct_failure_witnesses(
     return {"confirmed":dict(confirmed),"unresolved":unresolved}
 
 
-def typed_sqlite_failures(
+def _unresolved_pg_attempt(service,tid,trial,refs,reason="MIXED_OPERATION_ATTEMPTS_WITHOUT_BOUND_FINAL_OUTCOME"):
+    return {"service":service,"trial_id":tid,"operation":trial.execution.operation,
+            "sqlstate":trial.postgres_terminal_failure[0],
+            "scope":"observed_local_attempt_terminal_outcome_unresolved",
+            "reason":reason,
+            "supporting_evidence_ids":sorted(refs)}
+
+
+def _verified_pg_retry_lineage(trials,traces,trace_refs,sites,seen_results):
+    """Actually observed final successful attempt in the same native logical call."""
+    recovered={}
+    for (caller,parent_id),(parent_trial,parent_refs) in trials.items():
+        parent_sites=sites.get((caller,parent_id),[])
+        if len(parent_sites)!=1:
+            continue
+        parent,trace=parent_sites[0]
+        if (not _agrees(parent_trial.execution,parent,trace)
+                or seen_results.get((caller,parent_id)) != {(parent["trace_id"],parent["outcome"])}):
+            continue
+        for gid,callee,attempts in parent_trial.execution.groups:
+            if len(attempts)<2 or attempts[-1][1]!="RETURNED":
+                continue
+            final_id=attempts[-1][0]
+            final=trials.get((callee,final_id))
+            final_site=trace.get(final_id)
+            if (final is None or not final[0].postgres_returned or final_site is None
+                    or len(sites.get((callee,final_id),[]))!=1
+                    or final_site["parent_span_id"]!=parent_id
+                    or not _agrees(final[0].execution,final_site,trace)
+                    or seen_results.get((callee,final_id)) != {(parent["trace_id"],"success")}
+                    or any(sid in parent["failed_dependency_span_ids"] for sid,_ in attempts)):
+                continue
+            # Same logical call, same actual local engine/operation, distinct
+            # observed attempt and actual later successful child return.
+            for failed_id,outcome in attempts[:-1]:
+                failed=trials.get((callee,failed_id))
+                failed_site=trace.get(failed_id)
+                if (outcome!="FAILED" or failed is None or failed[0].postgres_terminal_failure is None
+                        or failed[0].execution.operation!=final[0].execution.operation
+                        or failed_site is None or len(sites.get((callee,failed_id),[]))!=1
+                        or failed_site["parent_span_id"]!=parent_id
+                        or not _agrees(failed[0].execution,failed_site,trace)
+                        or seen_results.get((callee,failed_id)) != {(parent["trace_id"],"local_exception")}
+                        or failed_site["ended_ns"]>final_site["started_ns"]):
+                    continue
+                recovery={"service":callee,"trial_id":failed_id,"caller":caller,
+                          "operation":failed[0].execution.operation,"returned_trial_id":final_id,
+                          "parent_trial_id":parent_id,"call_id":gid,"trace_id":parent["trace_id"],
+                          "attempt_ids":[sid for sid,_ in attempts],
+                          "scope":"observed_same_native_call_returned_after_failed_attempt",
+                          "supporting_evidence_ids":sorted(parent_refs | failed[1] | final[1] | trace_refs[parent["trace_id"]])}
+                key=(callee,failed_id)
+                if key not in recovered:
+                    recovered[key]=recovery
+    return recovered
+
+
+def assess_native_database_attempts(
     valid: Sequence[Receipt], original: Sequence[Receipt], *,
     now: datetime, request_origins: Mapping[str,Any] | None,
-) -> dict[str,list[dict[str,Any]]]:
-    """Direct local SQLite concurrency/capacity failures, not recovered attempts."""
+) -> dict[str,Any]:
+    """Separate observed native terminal failures, recovered attempts and unresolved attempts."""
+
+
     trials=_current_trials(valid,original,now)
     seen_results,_=_observed_trace_results(valid,now)
     traces, trace_refs=(_complete_traces(valid,request_origins) if request_origins is not None else ({},{}))
@@ -415,24 +495,95 @@ def typed_sqlite_failures(
     recovered={(callee,sid) for (trial,_refs) in trials.values()
                for _,callee,attempts in trial.execution.groups if attempts[-1][1]=="RETURNED"
                for sid,outcome in attempts[:-1] if outcome=="FAILED"}
+    # Aggregate instrumentation may record several attempts of the same
+    # local operation. A returned database attempt in that same actual
+    # receipt creates unresolved terminal-vs-attempt scope, not evidence
+    # that a particular failed attempt recovered. Distinct independent
+    # receipts/operations are deliberately not such a relation.
+    returned_aggregate_refs: dict[tuple[str,str],set[str]]=defaultdict(set)
+    for (svc,_),(trial,refs) in trials.items():
+        if trial.postgres_returned:
+            returned_aggregate_refs[(svc,trial.execution.operation)].update(refs)
+    resolved_retries = _verified_pg_retry_lineage(trials,traces,trace_refs,sites,seen_results)
+    unresolved: list[dict[str,Any]]=[]
     confirmed: dict[str,list[dict[str,Any]]]=defaultdict(list)
     for (service,tid),(trial,refs) in sorted(trials.items()):
         code=trial.sqlite_terminal_failure_code
-        if code is None or (service,tid) in recovered:
+        postgres=trial.postgres_terminal_failure
+        if code is None and postgres is None:
             continue
+        mixed_refs = refs.intersection(returned_aggregate_refs[(service,trial.execution.operation)]) if postgres else set()
+        if (service,tid) in recovered:
+            if postgres is not None and (service,tid) not in resolved_retries:
+                unresolved.append(_unresolved_pg_attempt(
+                    service,tid,trial,refs,"CLAIMED_RETRY_WITHOUT_BOUND_FINAL_OUTCOME",
+                ))
+            continue
+        # A standalone trial ID is service-local. A same-text span belonging
+        # to another service is neither a witness nor a contradiction of this
+        # measured native operation; never borrow that other service's refs.
         observations=seen_results.get((service,tid),set())
         containing=sites.get((service,tid),[])
         if (len(observations)>1 or any(outcome!="local_exception" for _,outcome in observations)
                 or len(containing)>1 or any(not _agrees(trial.execution,site,trace) for site,trace in containing)):
             continue
+        if mixed_refs:
+            # Only explicitly observed final failed lineage proves which
+            # mixed attempt remained a failed operation. Do not invent an
+            # eventual result from a different returned trial or inspect an
+            # unacquired parent receipt to decide.
+            if len(containing)!=1:
+                unresolved.append(_unresolved_pg_attempt(service,tid,trial,refs))
+                continue
+            site,trace=containing[0]
+            lineage=_failed_request_lineage(site,trace,trials)
+            if lineage is None:
+                unresolved.append(_unresolved_pg_attempt(service,tid,trial,refs))
+                continue
+            refs=refs | lineage
         for site,_trace in containing:
             refs=refs | trace_refs[site["trace_id"]]
-        capacity = code in _SQLITE_CAPACITY_CODES
+        if postgres is not None:
+            sqlstate,mechanism=postgres
+            native={"fault_class":"database_contention","mechanism":mechanism,"sqlstate":sqlstate}
+        else:
+            capacity = code in _SQLITE_CAPACITY_CODES
+            native={"fault_class":"resource_pressure" if capacity else "database_contention",
+                    "mechanism":"observed_sqlite_capacity_result" if capacity else "observed_sqlite_concurrency_result",
+                    "sqlite_errorcode":code}
         confirmed[service].append({
-            "service":service,"trial_id":tid,
-            "fault_class":"resource_pressure" if capacity else "database_contention",
-            "mechanism":"observed_sqlite_capacity_result" if capacity else "observed_sqlite_concurrency_result",
+            "service":service,"trial_id":tid,**native,
             "scope":"observed_local_database_operation",
-            "sqlite_errorcode":code,"supporting_evidence_ids":sorted(refs),
+            "supporting_evidence_ids":sorted(refs),
         })
-    return dict(confirmed)
+    return {"confirmed":dict(confirmed),"unresolved":unresolved,
+            "recovered":[v for _,v in sorted(resolved_retries.items())]}
+
+
+
+
+def typed_native_database_failures(
+    valid: Sequence[Receipt], original: Sequence[Receipt], *,
+    now: datetime, request_origins: Mapping[str,Any] | None,
+) -> dict[str,list[dict[str,Any]]]:
+    return assess_native_database_attempts(valid,original,now=now,request_origins=request_origins)["confirmed"]
+
+
+def typed_sqlite_failures(
+    valid: Sequence[Receipt], original: Sequence[Receipt], *,
+    now: datetime, request_origins: Mapping[str,Any] | None,
+) -> dict[str,list[dict[str,Any]]]:
+    """Existing SQLite-only projection of the shared native measurement gate."""
+    rows=typed_native_database_failures(valid,original,now=now,request_origins=request_origins)
+    return {svc: filtered for svc,events in rows.items()
+            if (filtered:=[event for event in events if "sqlite_errorcode" in event])}
+
+
+def typed_postgresql_failures(
+    valid: Sequence[Receipt], original: Sequence[Receipt], *,
+    now: datetime, request_origins: Mapping[str,Any] | None,
+) -> dict[str,list[dict[str,Any]]]:
+    """PostgreSQL-only projection; no transaction or recovery authority."""
+    rows=typed_native_database_failures(valid,original,now=now,request_origins=request_origins)
+    return {svc: filtered for svc,events in rows.items()
+            if (filtered:=[event for event in events if "sqlstate" in event])}

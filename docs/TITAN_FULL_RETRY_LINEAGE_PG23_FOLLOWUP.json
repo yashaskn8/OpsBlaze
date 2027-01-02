@@ -1,0 +1,1682 @@
+{
+  "adverse_residuals": [
+    "generic_constraint_rejection: expected native 23505 UniqueViolationError protective guard still triggers generic application_failure referral at inventory_db, false under frozen workload specification. Not solved by the retry lineage guard.",
+    "config_and_quote_wrong: actual additional quote mismatch omitted in original frozen oracle; raw score remains immutable; separate sensitivity only.",
+    "Previously adjudicated aggregate-native scope ineligible for exact registered compact single-invocation terminal cell. Scope-clean count remains zero in roster; do not infer failure of registered compact profile.",
+    "Default health-only mode still produces raw false or incomplete clears (18); not addressed in this follow-up. Diversified and roster scopes remain conservative, bounded evidence and recovery not certified.",
+    "Fixed transparent same-budget comparator remains stronger than diversified lane on this cohort."
+  ],
+  "annotation_sensitivity_note": "Original immutable labels are not altered. Separate post-scoring sensitivity adds observed quote correction in config_and_quote_wrong only, where measured quote_sum 11\u219212 and independently recorded loaded version v2 rather than declared v1. Not an unseen cohort or independent relabeling.",
+  "cases_sha256": "060085148e825539aa08c960213f8a9f8fc947c114b21e092e239a07b390f10a",
+  "fault_cases_original_labels": 13,
+  "full_evidence": {
+    "final_retry_guard": {
+      "annotation_sensitivity_only": {
+        "FN": 0,
+        "FP": 1,
+        "TP": 18,
+        "abstain": 4,
+        "exact_nonabstained": 18,
+        "f1": 0.972972972972973,
+        "false_fault_clear": 0,
+        "fault_exact_nonabstained": 13,
+        "precision": 0.9473684210526315,
+        "recall": 1.0,
+        "site_set_exact_including_abstentions": 22
+      },
+      "predictions": [
+        {
+          "case": "ordinary_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "actual_nowait_terminal",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": [
+            "inventory_db"
+          ]
+        },
+        {
+          "case": "actual_serialization_failure",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": [
+            "inventory_db"
+          ]
+        },
+        {
+          "case": "native_retry_recovers",
+          "classes": [],
+          "decision": "ABSTAIN",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "generic_constraint_rejection",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": []
+        },
+        {
+          "case": "quote_dot_wrong",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "quote"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "quote_share_wrong",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "quote"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "quote_two_wrong",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "quote"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "ordinary_clean_runtime_missing",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "lock_runtime_missing",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": [
+            "inventory_db"
+          ]
+        },
+        {
+          "case": "mixed_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "mixed_native_lock_and_queue",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db",
+            "mail_queue"
+          ],
+          "truth": [
+            "inventory_db",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_retry_queue_fault",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_wrong_quote_queue",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "mail_queue",
+            "quote"
+          ],
+          "truth": [
+            "quote",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_cell_missing",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "mail_queue"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "config_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "config_current_wrong",
+          "classes": [
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config"
+          ],
+          "truth": [
+            "config"
+          ]
+        },
+        {
+          "case": "config_old_wrong_new_restored",
+          "classes": [],
+          "decision": "ABSTAIN",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "config_new_current_missing",
+          "classes": [],
+          "decision": "ABSTAIN",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "config_old_stale_wrong",
+          "classes": [],
+          "decision": "ABSTAIN",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "overbudget_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "overbudget_lock_queue_config",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            },
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config",
+            "inventory_db",
+            "mail_queue"
+          ],
+          "truth": [
+            "inventory_db",
+            "mail_queue",
+            "config"
+          ]
+        },
+        {
+          "case": "config_and_quote_wrong",
+          "classes": [
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            },
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config",
+            "quote"
+          ],
+          "truth": [
+            "config"
+          ]
+        }
+      ],
+      "raw_original_labels": {
+        "FN": 0,
+        "FP": 2,
+        "TP": 17,
+        "abstain": 4,
+        "exact_nonabstained": 17,
+        "f1": 0.9444444444444444,
+        "false_fault_clear": 0,
+        "fault_exact_nonabstained": 12,
+        "precision": 0.8947368421052632,
+        "recall": 1.0,
+        "site_set_exact_including_abstentions": 21
+      },
+      "source_sha256": {
+        "backend.investigator.causal_engine": "1f4b44e4cb963dda5f28bc59be879d5ecf7449574e452b722c71242c2caadf8d",
+        "backend.investigator.direct_fault_evidence": "07c91767541c919d35257d5a253d3b4e92e96d411635c5f6f8b634bd7220bbea",
+        "backend.investigator.observation_roster": "ffbc7e543ee1c766f7eff8efd196b5304e0b88ac29a7c8f14815b2778e0e589d",
+        "backend.investigator.runtime_causal": "f397eba57ab21f56771189bf546897fe818728415a6900f518f783e792aea4c0"
+      }
+    },
+    "immediate_preguard": {
+      "annotation_sensitivity_only": {
+        "FN": 0,
+        "FP": 3,
+        "TP": 18,
+        "abstain": 3,
+        "exact_nonabstained": 17,
+        "f1": 0.9230769230769231,
+        "false_fault_clear": 0,
+        "fault_exact_nonabstained": 12,
+        "precision": 0.8571428571428571,
+        "recall": 1.0,
+        "site_set_exact_including_abstentions": 20
+      },
+      "predictions": [
+        {
+          "case": "ordinary_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "actual_nowait_terminal",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": [
+            "inventory_db"
+          ]
+        },
+        {
+          "case": "actual_serialization_failure",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": [
+            "inventory_db"
+          ]
+        },
+        {
+          "case": "native_retry_recovers",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": []
+        },
+        {
+          "case": "generic_constraint_rejection",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": []
+        },
+        {
+          "case": "quote_dot_wrong",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "quote"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "quote_share_wrong",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "quote"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "quote_two_wrong",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "quote"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "ordinary_clean_runtime_missing",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "lock_runtime_missing",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": [
+            "inventory_db"
+          ]
+        },
+        {
+          "case": "mixed_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "mixed_native_lock_and_queue",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db",
+            "mail_queue"
+          ],
+          "truth": [
+            "inventory_db",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_retry_queue_fault",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db",
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_wrong_quote_queue",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "mail_queue",
+            "quote"
+          ],
+          "truth": [
+            "quote",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_cell_missing",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "mail_queue"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "config_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "config_current_wrong",
+          "classes": [
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config"
+          ],
+          "truth": [
+            "config"
+          ]
+        },
+        {
+          "case": "config_old_wrong_new_restored",
+          "classes": [],
+          "decision": "ABSTAIN",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "config_new_current_missing",
+          "classes": [],
+          "decision": "ABSTAIN",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "config_old_stale_wrong",
+          "classes": [],
+          "decision": "ABSTAIN",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "overbudget_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "overbudget_lock_queue_config",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            },
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config",
+            "inventory_db",
+            "mail_queue"
+          ],
+          "truth": [
+            "inventory_db",
+            "mail_queue",
+            "config"
+          ]
+        },
+        {
+          "case": "config_and_quote_wrong",
+          "classes": [
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            },
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config",
+            "quote"
+          ],
+          "truth": [
+            "config"
+          ]
+        }
+      ],
+      "raw_original_labels": {
+        "FN": 0,
+        "FP": 4,
+        "TP": 17,
+        "abstain": 3,
+        "exact_nonabstained": 16,
+        "f1": 0.8947368421052632,
+        "false_fault_clear": 0,
+        "fault_exact_nonabstained": 11,
+        "precision": 0.8095238095238095,
+        "recall": 1.0,
+        "site_set_exact_including_abstentions": 19
+      },
+      "source_sha256": {
+        "backend.investigator.causal_engine": "4e869c45c7575afe145a52e67c00ec20ac57c3dd8915aa9027e72bfc1a2fd1f2",
+        "backend.investigator.direct_fault_evidence": "0d536eba63b9463115629c12123f59e9e72febb1e7ea02b41ae61527e23d84bb",
+        "backend.investigator.observation_roster": "ffbc7e543ee1c766f7eff8efd196b5304e0b88ac29a7c8f14815b2778e0e589d",
+        "backend.investigator.runtime_causal": "f397eba57ab21f56771189bf546897fe818728415a6900f518f783e792aea4c0"
+      }
+    },
+    "published_original": {
+      "annotation_sensitivity_only": {
+        "FN": 0,
+        "FP": 4,
+        "TP": 18,
+        "abstain": 1,
+        "exact_nonabstained": 18,
+        "f1": 0.9,
+        "false_fault_clear": 0,
+        "fault_exact_nonabstained": 12,
+        "precision": 0.8181818181818182,
+        "recall": 1.0,
+        "site_set_exact_including_abstentions": 19
+      },
+      "predictions": [
+        {
+          "case": "ordinary_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "actual_nowait_terminal",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": [
+            "inventory_db"
+          ]
+        },
+        {
+          "case": "actual_serialization_failure",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": [
+            "inventory_db"
+          ]
+        },
+        {
+          "case": "native_retry_recovers",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": []
+        },
+        {
+          "case": "generic_constraint_rejection",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": []
+        },
+        {
+          "case": "quote_dot_wrong",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "quote"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "quote_share_wrong",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "quote"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "quote_two_wrong",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "quote"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "ordinary_clean_runtime_missing",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "lock_runtime_missing",
+          "classes": [
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db"
+          ],
+          "truth": [
+            "inventory_db"
+          ]
+        },
+        {
+          "case": "mixed_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "mixed_native_lock_and_queue",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db",
+            "mail_queue"
+          ],
+          "truth": [
+            "inventory_db",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_retry_queue_fault",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "inventory_db",
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_wrong_quote_queue",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "mail_queue",
+            "quote"
+          ],
+          "truth": [
+            "quote",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_cell_missing",
+          "classes": [
+            {
+              "class": "application_failure",
+              "site": "mail_queue"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "mail_queue"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "config_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "config_current_wrong",
+          "classes": [
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config"
+          ],
+          "truth": [
+            "config"
+          ]
+        },
+        {
+          "case": "config_old_wrong_new_restored",
+          "classes": [],
+          "decision": "ABSTAIN",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "config_new_current_missing",
+          "classes": [
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config"
+          ],
+          "truth": []
+        },
+        {
+          "case": "config_old_stale_wrong",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "overbudget_clean",
+          "classes": [],
+          "decision": "NO_FAULT_CONFIRMED",
+          "sites": [],
+          "truth": []
+        },
+        {
+          "case": "overbudget_lock_queue_config",
+          "classes": [
+            {
+              "class": "resource_pressure",
+              "site": "mail_queue"
+            },
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            },
+            {
+              "class": "database_contention",
+              "site": "inventory_db"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config",
+            "inventory_db",
+            "mail_queue"
+          ],
+          "truth": [
+            "inventory_db",
+            "mail_queue",
+            "config"
+          ]
+        },
+        {
+          "case": "config_and_quote_wrong",
+          "classes": [
+            {
+              "class": "configuration_mismatch",
+              "site": "config"
+            },
+            {
+              "class": "application_failure",
+              "site": "quote"
+            }
+          ],
+          "decision": "RECOMMEND_RECOVERY",
+          "sites": [
+            "config",
+            "quote"
+          ],
+          "truth": [
+            "config"
+          ]
+        }
+      ],
+      "raw_original_labels": {
+        "FN": 0,
+        "FP": 5,
+        "TP": 17,
+        "abstain": 1,
+        "exact_nonabstained": 17,
+        "f1": 0.8717948717948718,
+        "false_fault_clear": 0,
+        "fault_exact_nonabstained": 11,
+        "precision": 0.7727272727272727,
+        "recall": 1.0,
+        "site_set_exact_including_abstentions": 18
+      },
+      "source_sha256": {
+        "backend.investigator.causal_engine": "26367bba9bbe4d6ef31ad890eaa8fc87c591b6b7f201ffb9220728b8b9a952dc",
+        "backend.investigator.direct_fault_evidence": "566871999c317ac83131a7972df03e407f86d7e5a849f51bfb1bf257bd4c2897",
+        "backend.investigator.observation_roster": "6b0a08d2e9bca36163ce1580adaa4f794277db8340269d7cbb6fde7a014c26dd",
+        "backend.investigator.runtime_causal": "8c95dbcbec6c64ebb664b029f0788e6111370327fb1591795b41c4d77ca4f1d8"
+      }
+    }
+  },
+  "full_immediate_to_final_changes": [
+    {
+      "after_decision": "ABSTAIN",
+      "after_sites": [],
+      "before_decision": "RECOMMEND_RECOVERY",
+      "before_sites": [
+        "inventory_db"
+      ],
+      "case": "native_retry_recovers",
+      "frozen_truth": []
+    },
+    {
+      "after_decision": "RECOMMEND_RECOVERY",
+      "after_sites": [
+        "mail_queue"
+      ],
+      "before_decision": "RECOMMEND_RECOVERY",
+      "before_sites": [
+        "inventory_db",
+        "mail_queue"
+      ],
+      "case": "mixed_retry_queue_fault",
+      "frozen_truth": [
+        "mail_queue"
+      ]
+    }
+  ],
+  "immediate_to_final_paid_predictions_and_cost_identical": {
+    "default": true,
+    "diversified": true,
+    "fixed_alt": true,
+    "fixed_primary": true,
+    "profile_optimized": true,
+    "roster": true
+  },
+  "n": 23,
+  "new_retry_guard_source_sha256": "1606612150b284f876976d195ea408e390e75b41e72173d0c4fff26396bbd6c1",
+  "original_published_baseline_commit": "0f5cade3518046eb1b0f0bba695fe6ac9f6e6a00",
+  "paid_evidence": {
+    "final_retry_guard": {
+      "annotation_sensitivity_only": {
+        "default": {
+          "FN": 18,
+          "FP": 0,
+          "TP": 0,
+          "abstentions": 0,
+          "exact_nonabstained": 10,
+          "f1": 0.0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "diversified": {
+          "FN": 4,
+          "FP": 0,
+          "TP": 14,
+          "abstentions": 14,
+          "exact_nonabstained": 9,
+          "f1": 0.875,
+          "precision": 1.0,
+          "recall": 0.7777777777777778
+        },
+        "fixed_alt": {
+          "FN": 3,
+          "FP": 0,
+          "TP": 15,
+          "abstentions": 12,
+          "exact_nonabstained": 10,
+          "f1": 0.9090909090909091,
+          "precision": 1.0,
+          "recall": 0.8333333333333334
+        },
+        "fixed_primary": {
+          "FN": 3,
+          "FP": 0,
+          "TP": 15,
+          "abstentions": 12,
+          "exact_nonabstained": 10,
+          "f1": 0.9090909090909091,
+          "precision": 1.0,
+          "recall": 0.8333333333333334
+        },
+        "profile_optimized": {
+          "FN": 7,
+          "FP": 0,
+          "TP": 11,
+          "abstentions": 14,
+          "exact_nonabstained": 7,
+          "f1": 0.7586206896551724,
+          "precision": 1.0,
+          "recall": 0.6111111111111112
+        },
+        "roster": {
+          "FN": 7,
+          "FP": 0,
+          "TP": 11,
+          "abstentions": 14,
+          "exact_nonabstained": 7,
+          "f1": 0.7586206896551724,
+          "precision": 1.0,
+          "recall": 0.6111111111111112
+        }
+      },
+      "blocked_lanes": {},
+      "raw_original_labels": {
+        "default": {
+          "FN": 17,
+          "FP": 0,
+          "TP": 0,
+          "abstentions": 0,
+          "cost_total": 23,
+          "exact": 10,
+          "f1": 0.0,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 0,
+          "max_analysis_ms": 0.777826,
+          "max_cost": 1,
+          "median_analysis_ms": 0.421538,
+          "n": 23,
+          "precision": null,
+          "raw_false_or_incomplete_clear": 18,
+          "reads": 23,
+          "recall": 0.0,
+          "scoped_fault_exact": 0,
+          "verified_scope_clean": 0
+        },
+        "diversified": {
+          "FN": 4,
+          "FP": 1,
+          "TP": 13,
+          "abstentions": 14,
+          "cost_total": 141,
+          "exact": 8,
+          "f1": 0.8387096774193549,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 8,
+          "max_analysis_ms": 27.871039,
+          "max_cost": 7,
+          "median_analysis_ms": 10.56942,
+          "n": 23,
+          "precision": 0.9285714285714286,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.7647058823529411,
+          "scoped_fault_exact": 0,
+          "verified_scope_clean": 0
+        },
+        "fixed_alt": {
+          "FN": 3,
+          "FP": 1,
+          "TP": 14,
+          "abstentions": 12,
+          "cost_total": 141,
+          "exact": 9,
+          "f1": 0.875,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 9,
+          "max_analysis_ms": 0.139331,
+          "max_cost": 7,
+          "median_analysis_ms": 0.071664,
+          "n": 23,
+          "precision": 0.9333333333333333,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.8235294117647058,
+          "scoped_fault_exact": 9,
+          "verified_scope_clean": 5
+        },
+        "fixed_primary": {
+          "FN": 3,
+          "FP": 1,
+          "TP": 14,
+          "abstentions": 12,
+          "cost_total": 141,
+          "exact": 9,
+          "f1": 0.875,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 9,
+          "max_analysis_ms": 0.147967,
+          "max_cost": 7,
+          "median_analysis_ms": 0.105267,
+          "n": 23,
+          "precision": 0.9333333333333333,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.8235294117647058,
+          "scoped_fault_exact": 9,
+          "verified_scope_clean": 5
+        },
+        "profile_optimized": {
+          "FN": 7,
+          "FP": 1,
+          "TP": 10,
+          "abstentions": 14,
+          "cost_total": 141,
+          "exact": 6,
+          "f1": 0.7142857142857143,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 6,
+          "max_analysis_ms": 29.025169,
+          "max_cost": 7,
+          "median_analysis_ms": 14.499104,
+          "n": 23,
+          "precision": 0.9090909090909091,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.5882352941176471,
+          "scoped_fault_exact": 6,
+          "verified_scope_clean": 0
+        },
+        "roster": {
+          "FN": 7,
+          "FP": 1,
+          "TP": 10,
+          "abstentions": 14,
+          "cost_total": 141,
+          "exact": 6,
+          "f1": 0.7142857142857143,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 6,
+          "max_analysis_ms": 28.284986,
+          "max_cost": 7,
+          "median_analysis_ms": 14.463947,
+          "n": 23,
+          "precision": 0.9090909090909091,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.5882352941176471,
+          "scoped_fault_exact": 6,
+          "verified_scope_clean": 0
+        }
+      }
+    },
+    "immediate_preguard": {
+      "annotation_sensitivity_only": {
+        "default": {
+          "FN": 18,
+          "FP": 0,
+          "TP": 0,
+          "abstentions": 0,
+          "exact_nonabstained": 10,
+          "f1": 0.0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "diversified": {
+          "FN": 4,
+          "FP": 0,
+          "TP": 14,
+          "abstentions": 14,
+          "exact_nonabstained": 9,
+          "f1": 0.875,
+          "precision": 1.0,
+          "recall": 0.7777777777777778
+        },
+        "fixed_alt": {
+          "FN": 3,
+          "FP": 0,
+          "TP": 15,
+          "abstentions": 12,
+          "exact_nonabstained": 10,
+          "f1": 0.9090909090909091,
+          "precision": 1.0,
+          "recall": 0.8333333333333334
+        },
+        "fixed_primary": {
+          "FN": 3,
+          "FP": 0,
+          "TP": 15,
+          "abstentions": 12,
+          "exact_nonabstained": 10,
+          "f1": 0.9090909090909091,
+          "precision": 1.0,
+          "recall": 0.8333333333333334
+        },
+        "profile_optimized": {
+          "FN": 7,
+          "FP": 0,
+          "TP": 11,
+          "abstentions": 14,
+          "exact_nonabstained": 7,
+          "f1": 0.7586206896551724,
+          "precision": 1.0,
+          "recall": 0.6111111111111112
+        },
+        "roster": {
+          "FN": 7,
+          "FP": 0,
+          "TP": 11,
+          "abstentions": 14,
+          "exact_nonabstained": 7,
+          "f1": 0.7586206896551724,
+          "precision": 1.0,
+          "recall": 0.6111111111111112
+        }
+      },
+      "blocked_lanes": {},
+      "raw_original_labels": {
+        "default": {
+          "FN": 17,
+          "FP": 0,
+          "TP": 0,
+          "abstentions": 0,
+          "cost_total": 23,
+          "exact": 10,
+          "f1": 0.0,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 0,
+          "max_analysis_ms": 0.775855,
+          "max_cost": 1,
+          "median_analysis_ms": 0.361328,
+          "n": 23,
+          "precision": null,
+          "raw_false_or_incomplete_clear": 18,
+          "reads": 23,
+          "recall": 0.0,
+          "scoped_fault_exact": 0,
+          "verified_scope_clean": 0
+        },
+        "diversified": {
+          "FN": 4,
+          "FP": 1,
+          "TP": 13,
+          "abstentions": 14,
+          "cost_total": 141,
+          "exact": 8,
+          "f1": 0.8387096774193549,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 8,
+          "max_analysis_ms": 21.428024,
+          "max_cost": 7,
+          "median_analysis_ms": 7.016444,
+          "n": 23,
+          "precision": 0.9285714285714286,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.7647058823529411,
+          "scoped_fault_exact": 0,
+          "verified_scope_clean": 0
+        },
+        "fixed_alt": {
+          "FN": 3,
+          "FP": 1,
+          "TP": 14,
+          "abstentions": 12,
+          "cost_total": 141,
+          "exact": 9,
+          "f1": 0.875,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 9,
+          "max_analysis_ms": 0.128862,
+          "max_cost": 7,
+          "median_analysis_ms": 0.07479,
+          "n": 23,
+          "precision": 0.9333333333333333,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.8235294117647058,
+          "scoped_fault_exact": 9,
+          "verified_scope_clean": 5
+        },
+        "fixed_primary": {
+          "FN": 3,
+          "FP": 1,
+          "TP": 14,
+          "abstentions": 12,
+          "cost_total": 141,
+          "exact": 9,
+          "f1": 0.875,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 9,
+          "max_analysis_ms": 0.183845,
+          "max_cost": 7,
+          "median_analysis_ms": 0.097062,
+          "n": 23,
+          "precision": 0.9333333333333333,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.8235294117647058,
+          "scoped_fault_exact": 9,
+          "verified_scope_clean": 5
+        },
+        "profile_optimized": {
+          "FN": 7,
+          "FP": 1,
+          "TP": 10,
+          "abstentions": 14,
+          "cost_total": 141,
+          "exact": 6,
+          "f1": 0.7142857142857143,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 6,
+          "max_analysis_ms": 18.313991,
+          "max_cost": 7,
+          "median_analysis_ms": 11.774792,
+          "n": 23,
+          "precision": 0.9090909090909091,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.5882352941176471,
+          "scoped_fault_exact": 6,
+          "verified_scope_clean": 0
+        },
+        "roster": {
+          "FN": 7,
+          "FP": 1,
+          "TP": 10,
+          "abstentions": 14,
+          "cost_total": 141,
+          "exact": 6,
+          "f1": 0.7142857142857143,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 6,
+          "max_analysis_ms": 23.587145,
+          "max_cost": 7,
+          "median_analysis_ms": 11.872315,
+          "n": 23,
+          "precision": 0.9090909090909091,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.5882352941176471,
+          "scoped_fault_exact": 6,
+          "verified_scope_clean": 0
+        }
+      }
+    },
+    "published_original": {
+      "annotation_sensitivity_only": {
+        "default": {
+          "FN": 18,
+          "FP": 0,
+          "TP": 0,
+          "abstentions": 0,
+          "exact_nonabstained": 10,
+          "f1": 0.0,
+          "precision": null,
+          "recall": 0.0
+        },
+        "diversified": {
+          "FN": 9,
+          "FP": 1,
+          "TP": 9,
+          "abstentions": 16,
+          "exact_nonabstained": 4,
+          "f1": 0.6428571428571429,
+          "precision": 0.9,
+          "recall": 0.5
+        },
+        "fixed_alt": {
+          "FN": 3,
+          "FP": 0,
+          "TP": 15,
+          "abstentions": 12,
+          "exact_nonabstained": 10,
+          "f1": 0.9090909090909091,
+          "precision": 1.0,
+          "recall": 0.8333333333333334
+        },
+        "fixed_primary": {
+          "FN": 3,
+          "FP": 0,
+          "TP": 15,
+          "abstentions": 12,
+          "exact_nonabstained": 10,
+          "f1": 0.9090909090909091,
+          "precision": 1.0,
+          "recall": 0.8333333333333334
+        }
+      },
+      "blocked_lanes": {
+        "profile_optimized": 23,
+        "roster": 23
+      },
+      "raw_original_labels": {
+        "default": {
+          "FN": 17,
+          "FP": 0,
+          "TP": 0,
+          "abstentions": 0,
+          "cost_total": 23,
+          "exact": 10,
+          "f1": 0.0,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 0,
+          "max_analysis_ms": 4.375367,
+          "max_cost": 1,
+          "median_analysis_ms": 0.471232,
+          "n": 23,
+          "precision": null,
+          "raw_false_or_incomplete_clear": 18,
+          "reads": 23,
+          "recall": 0.0,
+          "scoped_fault_exact": 0,
+          "verified_scope_clean": 0
+        },
+        "diversified": {
+          "FN": 9,
+          "FP": 2,
+          "TP": 8,
+          "abstentions": 16,
+          "cost_total": 141,
+          "exact": 3,
+          "f1": 0.5925925925925926,
+          "false_scope_clean": 0,
+          "false_shams": 1,
+          "fault_exact": 3,
+          "max_analysis_ms": 46.448463,
+          "max_cost": 7,
+          "median_analysis_ms": 16.701801,
+          "n": 23,
+          "precision": 0.8,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.47058823529411764,
+          "scoped_fault_exact": 0,
+          "verified_scope_clean": 0
+        },
+        "fixed_alt": {
+          "FN": 3,
+          "FP": 1,
+          "TP": 14,
+          "abstentions": 12,
+          "cost_total": 141,
+          "exact": 9,
+          "f1": 0.875,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 9,
+          "max_analysis_ms": 0.130664,
+          "max_cost": 7,
+          "median_analysis_ms": 0.083677,
+          "n": 23,
+          "precision": 0.9333333333333333,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.8235294117647058,
+          "scoped_fault_exact": 9,
+          "verified_scope_clean": 5
+        },
+        "fixed_primary": {
+          "FN": 3,
+          "FP": 1,
+          "TP": 14,
+          "abstentions": 12,
+          "cost_total": 141,
+          "exact": 9,
+          "f1": 0.875,
+          "false_scope_clean": 0,
+          "false_shams": 0,
+          "fault_exact": 9,
+          "max_analysis_ms": 1.281207,
+          "max_cost": 7,
+          "median_analysis_ms": 0.109785,
+          "n": 23,
+          "precision": 0.9333333333333333,
+          "raw_false_or_incomplete_clear": 0,
+          "reads": 82,
+          "recall": 0.8235294117647058,
+          "scoped_fault_exact": 9,
+          "verified_scope_clean": 5
+        }
+      }
+    }
+  },
+  "physical_measurements": "390 actual business spans,84 actual health GETs,9 actual config GETs already frozen; native retry and concurrent queue workload results reproduced without recapture. Costs model paid probe-type units, not charges.",
+  "positive_controls_retained": [
+    "actual_nowait_terminal",
+    "actual_serialization_failure",
+    "lock_runtime_missing",
+    "mixed_native_lock_and_queue",
+    "overbudget_lock_queue_config"
+  ],
+  "predicted_site_metric": "Exact reported service sets including empty abstentions is a site-identification metric, not complete successful operational conclusions. Nonabstaining exact site decisions also shown. All abstentions count as incomplete. No physical whole-incident or recovery certification.",
+  "protocol_sha256": "b6fbde9e24974754b86272a7b3325be238fe5f31ad0b4f79636548bd376574c1",
+  "qualification_scope": "Disclosed owner-controlled native PostgreSQL 16.2 and loopback HTTP development workload frozen previously. Exact same observations, not new/fresh independent or natural enterprise accuracy."
+}

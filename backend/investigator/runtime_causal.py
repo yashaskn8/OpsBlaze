@@ -57,6 +57,7 @@ from backend.models import (
     Incident,
     ProbeCall,
 )
+from backend.native_database_terminal import postgres_terminal_mechanism
 from backend.probes.gateway import ProbeDenied, ProbeResult
 from backend.probes.operational_gateway import (
     BLOCKED_INCIDENT_STATES,
@@ -70,6 +71,7 @@ from backend.probes.operational_targets import (
     OperationalTargetConfig,
     bounded_queue_measurement,
     get_operational_target,
+    parse_compact_postgres_terminal,
     parse_compact_runtime_trial,
     parse_compact_sqlite_terminal,
     parse_loaded_revision,
@@ -425,6 +427,39 @@ def _runtime_sqlite_payload(
     return payload
 
 
+def _runtime_postgres_payload(
+    body: dict[str, Any], config: OperationalTargetConfig | None,
+) -> dict[str, Any]:
+    source = config.runtime_diagnostics if config is not None else None
+    profile = source.postgres_operation_profile if source is not None else None
+    if profile is None:
+        return {}
+    terminal = parse_compact_postgres_terminal(body.get("postgres_terminal"))
+    if terminal is None:
+        return {"postgres_terminal_observation_available": False}
+    payload: dict[str, Any] = {
+        "postgres_terminal_observation_available": True,
+        "postgres_terminal_outcome": terminal.outcome,
+        "postgres_terminal_operation": profile.operation,
+        "postgres_terminal_trial_id": terminal.trial_id,
+        "postgres_terminal_sqlstate": terminal.sqlstate,
+        "postgres_terminal_exception_type": terminal.exception_type,
+    }
+    if (terminal.outcome == "EXCEPTION"
+            and postgres_terminal_mechanism(terminal.sqlstate, terminal.exception_type) is not None):
+        payload.update({
+            "attempted_sample_count": 1, "completed_sample_count": 0,
+            "contract_failures": 0, "functional_observations": [],
+            "execution_observations": [{
+                "trial_id": terminal.trial_id, "operation": profile.operation,
+                "outcome": "EXCEPTION", "exception_type": terminal.exception_type,
+                "dependency_attempts": [], "database_engine": "postgres",
+                "sqlstate": terminal.sqlstate,
+            }],
+        })
+    return payload
+
+
 def _registered_config_payload(body: dict[str, Any], config: OperationalTargetConfig | None) -> dict[str, Any] | None:
     """Replay loaded-revision equality from the exact registry-bound receipt."""
     profile = config.config_measurement_profile if config is not None else None
@@ -456,7 +491,8 @@ def _registered_missing_cell(
             return config.config_measurement_profile.service, config.revision
         if (row.source == "ops.runtime" and config.runtime_diagnostics is not None
                 and (config.runtime_diagnostics.functional_contract is not None
-                     or config.runtime_diagnostics.sqlite_operation_profile is not None)):
+                     or config.runtime_diagnostics.sqlite_operation_profile is not None
+                     or config.runtime_diagnostics.postgres_operation_profile is not None)):
             return config.runtime_diagnostics.service, config.revision
         if row.source == "ops.resources" and config.resource_measurement_profile is not None:
             return config.resource_measurement_profile.service, config.revision
@@ -568,10 +604,13 @@ def _evidence_rows_to_records(
                 functional_payload = {
                     **_runtime_functional_payload(body, expected_target_config),
                     **_runtime_sqlite_payload(body, expected_target_config),
+                    **_runtime_postgres_payload(body, expected_target_config),
                 }
                 if ((body.get("trial") is not None and not functional_payload.get("functional_observation_available"))
                     or (body.get("sqlite_terminal") is not None
-                        and not functional_payload.get("sqlite_terminal_observation_available"))):
+                        and not functional_payload.get("sqlite_terminal_observation_available"))
+                    or (body.get("postgres_terminal") is not None
+                        and not functional_payload.get("postgres_terminal_observation_available"))):
                     corrupted_ids.append(ev_id)
                     continue
             if kind == "deployment_config_change":
@@ -595,6 +634,7 @@ def _evidence_rows_to_records(
                 kind, body, registered_trial=(
                     functional_payload.get("functional_observation_available") is True
                     or functional_payload.get("sqlite_terminal_observation_available") is True
+                    or functional_payload.get("postgres_terminal_observation_available") is True
                 ),
                 registered_queue=queue_payload.get("queue_measurement_available") is True,
             )
@@ -946,6 +986,7 @@ def _report_to_workbench_hypotheses(
         local_scope = {
             "verified_conditional_local_operation_failure": "observed_operation_given_realized_inputs",
             "verified_local_database_concurrency_failure": "observed_local_database_concurrency_failure",
+            "verified_local_postgresql_concurrency_failure": "observed_local_postgresql_concurrency_failure",
             "verified_local_database_capacity_failure": "observed_local_database_capacity_failure",
             "verified_local_queue_admission_failure": "observed_local_queue_admission_failure",
             "verified_local_loaded_revision_mismatch": "observed_local_loaded_revision_mismatch",
@@ -1356,7 +1397,7 @@ async def inspect_operational_incident(
             recs, now=now_utc, onset_time=None,
             runtime_diagnostics_service=source.service if source is not None else None,
             include_compositional_findings=bool(
-                (source and (source.functional_contract or source.sqlite_operation_profile)) or target_cfg.resource_measurement_profile
+                (source and (source.functional_contract or source.sqlite_operation_profile or source.postgres_operation_profile)) or target_cfg.resource_measurement_profile
                 or target_cfg.config_measurement_profile
             ),
         )
@@ -1373,7 +1414,8 @@ async def inspect_operational_incident(
 
     required_sqlite = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.sqlite_operation_profile)
     required_trial = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.functional_contract)
-    required_runtime = required_trial or required_sqlite
+    required_postgres = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.postgres_operation_profile)
+    required_runtime = required_trial or required_sqlite or required_postgres
     required_queue = target_cfg.resource_measurement_profile is not None
     required_config = target_cfg.config_measurement_profile is not None
     timed_out_health = _health_collection_timed_out(health_res)
@@ -1546,9 +1588,9 @@ async def inspect_operational_incident(
             assessment_reason = "STALE_EVIDENCE"
             step_decision = "ABSTAINED_STALE"
         elif (((required_trial and not functional_trial_observed) or (required_queue and not queue_trial_observed)
-               or required_sqlite or required_config)
+               or required_sqlite or required_postgres or required_config)
                 and final_report.decision == "NO_FAULT_CONFIRMED"):
-            # A terminal SQLite success or the match of one loaded revision
+            # A terminal database success or the match of one loaded revision
             # cannot establish whole-incident health.
             assessment_reason = "INSUFFICIENT_EVIDENCE"
             step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"

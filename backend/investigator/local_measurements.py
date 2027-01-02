@@ -155,3 +155,30 @@ def classify_pinned_local_measurement(record: Receipt) -> TypedLocalMeasurement 
     if record.source_kind=="deployment_config_change":
         return _config_measurement(record)
     return None
+
+
+_LEGACY_NAMED_REVISION = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+@-]{0,255}")
+
+
+def classify_explicit_legacy_config_point(record: Receipt) -> str | None:
+    """Coherent named legacy expected/observed config point for head admission.
+
+    Only the bounded actual comparison participates in current-head correction.
+    Boolean-only legacy hints retain their old semantics. A loaded revision
+    profile is evaluated by its own stronger pinned contract, never here.
+    """
+    if record.source_kind != "deployment_config_change" or record.availability != "OBSERVED":
+        return None
+    payload = record.payload
+    if not isinstance(payload, dict) or _CONFIG_MEASUREMENT_KEYS.intersection(payload):
+        return None
+    expected, observed = payload.get("expected_version"), payload.get("observed_version")
+    if not all(isinstance(value, str) and _LEGACY_NAMED_REVISION.fullmatch(value)
+               for value in (expected, observed)):
+        return None
+    if payload.get("config_mismatch") is True and expected != observed:
+        return "positive"
+    if (payload.get("config_mismatch") is False and expected == observed
+            and payload.get("change_detected") is False):
+        return "negative"
+    return None

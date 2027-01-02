@@ -147,13 +147,56 @@ def parse_compact_sqlite_terminal(value: object) -> RuntimeSQLiteTerminalResult 
     return RuntimeSQLiteTerminalResult(trial, outcome, code, exception)
 
 
-def parse_sqlite_operation_profile(value: object) -> RuntimeSQLiteOperationProfile | None:
+def _terminal_profile_operation(value: object, expected_profile: str) -> str | None:
     if (not isinstance(value, dict) or set(value) != {"profile", "operation"}
-            or value["profile"] != "sqlite_terminal_v1"
+            or value["profile"] != expected_profile
             or not isinstance(value["operation"], str)
             or not re.fullmatch(r"[A-Za-z][A-Za-z0-9._-]{0,31}", value["operation"])):
         return None
-    return RuntimeSQLiteOperationProfile(value["operation"])
+    return value["operation"]
+
+
+def parse_sqlite_operation_profile(value: object) -> RuntimeSQLiteOperationProfile | None:
+    operation = _terminal_profile_operation(value, "sqlite_terminal_v1")
+    return RuntimeSQLiteOperationProfile(operation) if operation is not None else None
+
+
+@dataclass(frozen=True)
+class RuntimePostgresOperationProfile:
+    operation: str
+
+
+@dataclass(frozen=True)
+class RuntimePostgresTerminalResult:
+    trial_id: str
+    outcome: str
+    sqlstate: str | None
+    exception_type: str | None
+
+
+def parse_postgres_operation_profile(value: object) -> RuntimePostgresOperationProfile | None:
+    operation = _terminal_profile_operation(value, "postgres_terminal_v1")
+    return RuntimePostgresOperationProfile(operation) if operation is not None else None
+
+
+def parse_compact_postgres_terminal(value: object) -> RuntimePostgresTerminalResult | None:
+    """Exact terminal SQLSTATE observation, not a command, message or DSN."""
+    if not isinstance(value, dict) or set(value) != {"id", "outcome", "sqlstate", "exception_type"}:
+        return None
+    trial, outcome, sqlstate, exception = (value[k] for k in ("id", "outcome", "sqlstate", "exception_type"))
+    if not valid_runtime_trial_id(trial):
+        return None
+    if outcome == "RETURNED":
+        if sqlstate is not None or exception is not None:
+            return None
+    elif outcome == "EXCEPTION":
+        if (not isinstance(sqlstate, str) or not re.fullmatch(r"[0-9A-Z]{5}", sqlstate)
+                or sqlstate == "00000" or not isinstance(exception, str)
+                or not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]{0,63}", exception)):
+            return None
+    else:
+        return None
+    return RuntimePostgresTerminalResult(trial, outcome, sqlstate, exception)
 
 
 def runtime_diagnostic_fields_valid(running: object, schema: object, engine: object) -> bool:
@@ -173,6 +216,7 @@ class RuntimeDiagnosticsSource:
     source_location: RuntimeSourceLocation | None = None
     functional_contract: RuntimeFunctionalContract | None = None
     sqlite_operation_profile: RuntimeSQLiteOperationProfile | None = None
+    postgres_operation_profile: RuntimePostgresOperationProfile | None = None
 
 
 @dataclass(frozen=True)
@@ -359,7 +403,7 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
     runtime = None
     if entry.get("runtime_diagnostics") is not None:
         source = entry["runtime_diagnostics"]
-        if not isinstance(source, dict) or set(source) - {"service", "endpoint", "database_engine", "source_location", "functional_contract", "sqlite_operation_profile"}:
+        if not isinstance(source, dict) or set(source) - {"service", "endpoint", "database_engine", "source_location", "functional_contract", "sqlite_operation_profile", "postgres_operation_profile"}:
             raise ValueError("invalid runtime diagnostics source")
         service = _service_name(source.get("service"))
         engine = source.get("database_engine")
@@ -377,7 +421,14 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
         sqlite_profile = parse_sqlite_operation_profile(source.get("sqlite_operation_profile"))
         if "sqlite_operation_profile" in source and (sqlite_profile is None or engine != "sqlite" or contract is not None):
             raise ValueError("invalid SQLite terminal operation profile")
-        runtime = RuntimeDiagnosticsSource(service, endpoint, engine, location, contract, sqlite_profile)
+        postgres_profile = parse_postgres_operation_profile(source.get("postgres_operation_profile"))
+        if "postgres_operation_profile" in source and (
+            postgres_profile is None or engine != "postgres" or contract is not None or sqlite_profile is not None
+        ):
+            raise ValueError("invalid PostgreSQL terminal operation profile")
+        runtime = RuntimeDiagnosticsSource(
+            service, endpoint, engine, location, contract, sqlite_profile, postgres_profile,
+        )
     canonical = json.dumps(entry, sort_keys=True, separators=(",", ":"))
     return OperationalTargetConfig(
         tenant_id=tenant_id, target_id=target_id, service_archetype=archetype,

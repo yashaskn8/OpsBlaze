@@ -25,10 +25,12 @@ from backend.investigator import evidence_admission, evidence_model
 from backend.investigator.direct_fault_evidence import (
     classify_pinned_local_measurement,
     direct_failure_witnesses,
-    typed_sqlite_failures,
+    assess_native_database_attempts,
 )
 from backend.investigator.evidence_admission import AdmissionState, classify_evidence_records
 from backend.investigator.evidence_model import EvidenceSourceKind, OperationalEvidenceRecord, named_dependency_edges
+from backend.investigator.local_measurements import classify_explicit_legacy_config_point
+from backend.investigator.retry_lineage import recovered_postgresql_log_scopes
 
 # Compatibility exports share the exact admission implementation.
 _conflicting_citations = evidence_admission._conflicting_citations
@@ -1102,10 +1104,8 @@ def _direct_point_polarity(record: OperationalEvidenceRecord) -> str | None:
         # Merely reporting that a version changed does not establish the
         # desired version. Require explicit desired/observed comparison
         # rather than supersede an older clear with an aggregate assertion.
-        if p.get("config_mismatch") is True:
-            wanted, actual = p.get("expected_version"), p.get("observed_version")
-            if all(isinstance(v, str) and v for v in (wanted, actual)) and wanted != actual:
-                return "positive"
+        if classify_explicit_legacy_config_point(record) == "positive":
+            return "positive"
         if p.get("config_mismatch") is False and p.get("change_detected") is False:
             return "negative"
     elif record.source_kind == "postgresql_observation" and p.get("reachable") is True:
@@ -1137,11 +1137,7 @@ def _quantified_direct_clear(record: OperationalEvidenceRecord) -> bool:
             and _finite_observed_number(wait) and wait == 0
         )
     if record.source_kind == "deployment_config_change":
-        expected, observed = p.get("expected_version"), p.get("observed_version")
-        return (
-            p.get("config_mismatch") is False and p.get("change_detected") is False
-            and isinstance(expected, str) and bool(expected) and expected == observed
-        )
+        return classify_explicit_legacy_config_point(record) == "negative"
     # A legacy saturation flag does not prove a successful bounded admission.
     return False
 
@@ -1206,7 +1202,8 @@ def _earlier_direct_epochs(
             continue
         newest_ingestion = max(rec.ingested_at for rec in heads)
         pinned_stream = any(
-            id(rec) in admitted_ids and classify_pinned_local_measurement(rec) is not None
+            id(rec) in admitted_ids and (classify_pinned_local_measurement(rec) is not None
+                                         or classify_explicit_legacy_config_point(rec) is not None)
             for rec, _ in rows
         )
         if any(polarity is None and (
@@ -1274,16 +1271,24 @@ def _unresolved_pinned_direct_heads(
         except (TypeError, ValueError, OverflowError):
             return False
 
+    def measured_polarity(rec: OperationalEvidenceRecord) -> str | None:
+        typed = classify_pinned_local_measurement(rec)
+        if typed is not None:
+            return typed.status.lower() if typed.status in {"POSITIVE", "NEGATIVE"} else None
+        return classify_explicit_legacy_config_point(rec)
+
     excluded: set[int] = set()
     unresolved: list[dict[str, Any]] = []
     for key, rows in sorted(groups.items()):
-        # Explicit structured positive is the precondition. Do not silently
-        # change the established treatment of solely legacy aggregate cues.
+        # Explicit structured positive (or actual bounded named legacy
+        # revision comparison) is the precondition. A digest-valid stale
+        # positive is historical evidence of a coverage obligation, not a
+        # current fault vote. Solely legacy aggregate cues are unchanged.
         candidates = [
-            rec for rec, _ in rows
-            if id(rec) in admitted_ids and id(rec) not in superseded
-            and (typed := classify_pinned_local_measurement(rec)) is not None
-            and typed.status == "POSITIVE"
+            rec for rec, state in rows
+            if id(rec) not in superseded
+            and (id(rec) in admitted_ids or (state == "STALE" and current_clock(rec)))
+            and measured_polarity(rec) == "positive"
         ]
         if not candidates:
             continue
@@ -1293,9 +1298,9 @@ def _unresolved_pinned_direct_heads(
         for rec, _ in rows:
             if id(rec) in superseded:
                 continue
-            typed = classify_pinned_local_measurement(rec) if id(rec) in admitted_ids else None
-            if current_clock(rec) and typed is not None and typed.status in {"POSITIVE", "NEGATIVE"}:
-                comparable.append((rec, typed.status))
+            polarity = measured_polarity(rec) if id(rec) in admitted_ids else None
+            if current_clock(rec) and polarity is not None:
+                comparable.append((rec, polarity))
             else:
                 unknown.append(rec)
 
@@ -1324,7 +1329,7 @@ def _unresolved_pinned_direct_heads(
         # The earlier-epoch logic already handles a strict quantified clear.
         # Any remaining positive alongside a comparable negative head is
         # unresolved, not silently converted to a negative or healthy point.
-        opposing_head = bool(heads) and heads[0][1] != "POSITIVE"
+        opposing_head = bool(heads) and heads[0][1] != "positive"
         if not blockers and compatible_heads and not changed_profile and not opposing_head:
             continue
 
@@ -1334,7 +1339,9 @@ def _unresolved_pinned_direct_heads(
         keep = ({id(rec) for rec, _ in heads}
                 if not blockers and compatible_heads and not opposing_head else set())
         withheld = [rec for rec, _ in rows if id(rec) in admitted_ids and id(rec) not in keep]
-        if not withheld:
+        # A stale-only historical positive requires an incomplete scope
+        # even when there are no admitted rows to exclude from scoring.
+        if not withheld and not any(id(rec) not in admitted_ids for rec in candidates):
             continue
         excluded.update(id(rec) for rec in withheld)
         head_refs = sorted({rec.evidence_id for rec, _ in heads} | {rec.evidence_id for rec in blockers})
@@ -1597,6 +1604,17 @@ def analyze_operational_evidence(
     request_origins = infer_request_origins(valid_records, records, now=ref_now)
     if request_origins is not None:
         valid_records = [rec for rec in valid_records if not _is_request_trace(rec)]
+    native_assessment: dict[str,Any] = {"confirmed": {}, "unresolved": [], "recovered": []}
+    if any(r.source_kind in {"timeseries_metrics", "runtime_diagnostics"}
+           and "execution_observations" in r.payload for r in valid_records):
+        native_assessment = assess_native_database_attempts(
+            admitted_records, records, now=ref_now, request_origins=request_origins,
+        )
+    unresolved_postgresql_attempts = native_assessment["unresolved"]
+    recovered_postgresql_attempts = native_assessment["recovered"]
+    recovered_log_scopes = recovered_postgresql_log_scopes(
+        admitted_records, records, ref_now, recovered_postgresql_attempts, unresolved_postgresql_attempts,
+    )
 
     abstention_reasons: list[str] = []
     primary_kinds = {"service_health", "timeseries_metrics", "postgresql_observation"}
@@ -1653,6 +1671,16 @@ def analyze_operational_evidence(
             errors, calls = stats.get("errors"), stats.get("calls")
             if type(errors) is not int or type(calls) is not int or not 0 < errors <= calls:
                 continue
+            recovered_scope = recovered_log_scopes.get(edge[1])
+            if (recovered_scope is not None and rec.observed_at.isoformat() == recovered_scope["observed_at"]
+                    and rec.target_version == recovered_scope["target_version"]):
+                bound = (recovered_scope["unresolved_attempt_bounds"]
+                         or recovered_scope["caller_attempt_bounds"].get(edge[0]))
+                if bound is not None and errors <= bound["errors"] and calls <= bound["calls"]:
+                    # Compact counts include attempts, not independently
+                    # unresolved operation failures. Do not let a bounded
+                    # corroboration merely recount this proven recovered call.
+                    continue
             observation = (errors, rec.evidence_id)
             current = trace_error_edges.get(edge)
             # Snapshots can overlap. Keep one bounded corroboration per edge.
@@ -1673,10 +1701,29 @@ def analyze_operational_evidence(
     withheld_direct_heads, unresolved_direct_heads = _unresolved_pinned_direct_heads(
         classified, valid_records, earlier_direct_epochs, ref_now,
     )
+    if unresolved_direct_heads and "STALE_PRIMARY_TELEMETRY" in abstention_reasons:
+        covered_stale = {(h["service"], h["source_kind"], h["source_id"]) for h in unresolved_direct_heads}
+        unreplaced_primary = [
+            rec for rec in stale_records
+            if rec.source_kind in primary_kinds and (rec.target_service, rec.source_kind) not in fresh_pairs
+        ]
+        # An independently current fault must remain visible when the only
+        # stale primary source is now explicitly an unresolved local scope.
+        # Unrelated stale primary telemetry retains the established global
+        # abstention boundary.
+        if unreplaced_primary and all(
+            (rec.target_service, rec.source_kind, rec.source_id) in covered_stale for rec in unreplaced_primary
+        ):
+            abstention_reasons.remove("STALE_PRIMARY_TELEMETRY")
     by_service: dict[str, list[OperationalEvidenceRecord]] = {s: [] for s in services}
     for rec in valid_records:
+        recovered_scope = recovered_log_scopes.get(rec.target_service)
+        recovered_log = (rec.source_kind == "application_logs" and recovered_scope is not None
+                         and rec.evidence_id in recovered_scope["log_evidence_ids"]
+                         and rec.observed_at.isoformat() == recovered_scope["observed_at"]
+                         and rec.target_version == recovered_scope["target_version"])
         if (rec.target_service in by_service and id(rec) not in earlier_direct_epochs
-                and id(rec) not in withheld_direct_heads):
+                and id(rec) not in withheld_direct_heads and not recovered_log):
             by_service[rec.target_service].append(rec)
 
     signals = {
@@ -1687,6 +1734,12 @@ def analyze_operational_evidence(
         )
         for svc in services
     }
+
+    for svc, proof in recovered_log_scopes.items():
+        if svc in signals:
+            # Retain observed historical degradation without letting its
+            # independently handled attempts certify a current terminal root.
+            signals[svc]["degraded_ids"].extend(proof["log_evidence_ids"])
 
     direct_operation: dict[str, list[dict[str, Any]]] = {}
     if any(
@@ -1712,17 +1765,24 @@ def analyze_operational_evidence(
         direct_operation = {svc: witnesses for svc, witnesses in direct_operation.items()
                             if witnesses and svc in signals}
 
-    sqlite_operations: dict[str, list[dict[str, Any]]] = {}
-    if any(
-        r.source_kind in {"timeseries_metrics", "runtime_diagnostics"}
-        and "execution_observations" in r.payload
-        for r in valid_records
-    ):
-        sqlite_operations = {
-            svc: witnesses for svc, witnesses in typed_sqlite_failures(
-                admitted_records, records, now=ref_now, request_origins=request_origins,
-            ).items() if witnesses and svc in signals
-        }
+    native_database_operations = {
+        svc: witnesses for svc, witnesses in native_assessment["confirmed"].items()
+        if witnesses and svc in signals
+    }
+    sqlite_operations = {
+        svc: [w for w in witnesses if "sqlite_errorcode" in w]
+        for svc, witnesses in native_database_operations.items()
+        if any("sqlite_errorcode" in w for w in witnesses)
+    }
+    postgres_operations = {
+        svc: [w for w in witnesses if "sqlstate" in w]
+        for svc, witnesses in native_database_operations.items()
+        if any("sqlstate" in w for w in witnesses)
+    }
+    postgres_refs = {
+        svc: sorted({ref for witness in witnesses for ref in witness["supporting_evidence_ids"]})
+        for svc, witnesses in postgres_operations.items()
+    }
     sqlite_refs = {
         svc: {
             fault: sorted({ref for witness in witnesses if witness["fault_class"] == fault
@@ -1842,6 +1902,7 @@ def analyze_operational_evidence(
     # Identify each service's strongest local fault signal.
     primary_local: dict[str, tuple[FaultClass, float, list[str], list[str]]] = {}
     sqlite_scoped_primary: dict[str, FaultClass] = {}
+    postgres_scoped_primary: set[str] = set()
     queue_scoped_primary: set[str] = set()
     config_scoped_primary: set[str] = set()
     for svc, sig in signals.items():
@@ -1868,20 +1929,24 @@ def analyze_operational_evidence(
             ]
             if independently_measured:
                 best_fault, best_score = independently_measured[0]
-        if svc in sqlite_refs:
-            # Local SQLite result codes establish a database operation's
-            # concurrency failure, not the lock holder or an unrestricted
-            # PostgreSQL recovery diagnosis. Retain a stronger directly
-            # measured mechanism if there is one.
+        if svc in sqlite_refs or svc in postgres_refs:
+            # Native terminal codes establish a measured operation failure,
+            # not the lock holder or an unrestricted database recovery
+            # diagnosis. Preserve a stronger direct, independent mechanism.
             independent_typed = {
                 f for f in sig["direct_faults"]
                 if f not in disputed_direct.get(svc, ()) and sig["fault_strength"][f] >= 3.0
             }
             if not independent_typed:
-                local_fault = min(f for f, refs in sqlite_refs[svc].items() if refs)
-                primary_local[svc] = (local_fault, 5.0, sqlite_refs[svc][local_fault], [])
-                sqlite_scoped_primary[svc] = local_fault
-                sig["degraded_ids"].extend(sqlite_refs[svc][local_fault])
+                if svc in sqlite_refs:
+                    local_fault = min(f for f, refs in sqlite_refs[svc].items() if refs)
+                    primary_local[svc] = (local_fault, 5.0, sqlite_refs[svc][local_fault], [])
+                    sqlite_scoped_primary[svc] = local_fault
+                    sig["degraded_ids"].extend(sqlite_refs[svc][local_fault])
+                else:
+                    primary_local[svc] = ("database_contention", 5.0, postgres_refs[svc], [])
+                    postgres_scoped_primary.add(svc)
+                    sig["degraded_ids"].extend(postgres_refs[svc])
                 continue
         if best_score >= 3.0:
             # Verify local counter-evidence does not completely contradict a weak single signal.
@@ -1915,6 +1980,14 @@ def analyze_operational_evidence(
                 "witnesses": [w for w in witnesses if w["fault_class"] == fault],
                 "supporting_evidence_ids": refs,
             })
+    for svc, witnesses in sorted(postgres_operations.items()):
+        temporal_relations.append({
+            "relation": "OBSERVED_LOCAL_POSTGRESQL_CONCURRENCY_FAILURE",
+            "service": svc,
+            "scope": "observed_local_postgresql_concurrency_failure",
+            "witnesses": witnesses,
+            "supporting_evidence_ids": postgres_refs[svc],
+        })
     temporal_relations.extend(
         {"relation": "OBSERVED_DIRECT_MEASUREMENT_TRANSITION", **transition}
         for transition in unresolved_direct_transitions
@@ -1926,7 +1999,8 @@ def analyze_operational_evidence(
     unresolved_head_services = set(unresolved_faults)
     blocked_primary = {
         svc for svc, (fault, _, _, _) in primary_local.items()
-        if svc not in sqlite_scoped_primary and lacks_independent_current_support(svc, fault)
+        if svc not in sqlite_scoped_primary and svc not in postgres_scoped_primary
+        and lacks_independent_current_support(svc, fault)
     }
     # Only services with a local candidate enter the comparison. Paths may
     # still cross an unmeasured intermediate, so keep the full adjacency.
@@ -2149,7 +2223,8 @@ def analyze_operational_evidence(
     for svc in sorted(root_services):
         fault = primary_local[svc][0]
         if (
-            (fault in legacy_primary_conflicts.get(svc, ()) and svc not in sqlite_scoped_primary)
+            (fault in legacy_primary_conflicts.get(svc, ()) and svc not in sqlite_scoped_primary
+             and svc not in postgres_scoped_primary)
             or (fault == "application_failure" and svc in disputed_direct and svc not in direct_operation)
         ):
             service_roles[svc] = "INSUFFICIENT_EVIDENCE"
@@ -2212,6 +2287,8 @@ def analyze_operational_evidence(
                 precedence = "change_preceded_degradation"
             elif role == "ROOT_CAUSE" and svc in sqlite_scoped_primary:
                 precedence = sqlite_scopes[sqlite_scoped_primary[svc]][0]
+            elif role == "ROOT_CAUSE" and svc in postgres_scoped_primary:
+                precedence = "verified_local_postgresql_concurrency_failure"
             elif role == "ROOT_CAUSE" and svc in queue_scoped_primary:
                 precedence = "verified_local_queue_admission_failure"
             elif role == "ROOT_CAUSE" and svc in direct_operation and primary_fault == "application_failure":
@@ -2246,10 +2323,15 @@ def analyze_operational_evidence(
 
             scoped_operation = precedence == "verified_conditional_local_operation_failure"
             scoped_sqlite = precedence in {v[0] for v in sqlite_scopes.values()}
+            scoped_postgres = precedence == "verified_local_postgresql_concurrency_failure"
             scoped_queue = precedence == "verified_local_queue_admission_failure"
             scoped_config = precedence == "verified_local_loaded_revision_mismatch"
             if scoped_sqlite:
                 sup_ids = sqlite_refs[svc][primary_fault]
+                ctr_ids = []
+                final_score = 5.0
+            if scoped_postgres:
+                sup_ids = postgres_refs[svc]
                 ctr_ids = []
                 final_score = 5.0
             if scoped_queue:
@@ -2270,7 +2352,8 @@ def analyze_operational_evidence(
                 sup_ids = direct_operation_refs[svc]
                 ctr_ids = []
                 final_score = 4.5  # An uncalibrated direct-observation ordinal, not causal probability.
-            cal_prob = None if scoped_operation or scoped_sqlite or scoped_queue or scoped_config or svc in blocked_primary else calibrated_ordinal(final_score)
+            cal_prob = None if (scoped_operation or scoped_sqlite or scoped_postgres or scoped_queue
+                                or scoped_config or svc in blocked_primary) else calibrated_ordinal(final_score)
             hypotheses.append(CompetingHypothesis(
                 hypothesis_id=f"hyp-{svc}-{primary_fault}",
                 service=svc,
@@ -2300,6 +2383,8 @@ def analyze_operational_evidence(
                     if precedence == "verified_local_database_concurrency_failure"
                     else f"SQLite returned a measured capacity rejection at {svc}; host resource cause and complete incident cause are not established."
                     if precedence == "verified_local_database_capacity_failure"
+                    else f"PostgreSQL returned an observed terminal concurrency failure at {svc}; the competing transaction and complete incident cause are not established."
+                    if precedence == "verified_local_postgresql_concurrency_failure"
                     else f"A bounded local queue refused an actual enqueue at {svc}; this is a local admission failure, not proof of the complete incident cause."
                     if precedence == "verified_local_queue_admission_failure"
                     else f"The observed loaded revision at {svc} differs from its registered expected revision; the complete incident cause is not established."
@@ -2333,6 +2418,21 @@ def analyze_operational_evidence(
                             f"A local SQLite invocation at {svc} returned an actual {alt_fault} result. "
                             f"The separate {primary_fault} diagnosis remains; incident contribution is unproven."
                         ),
+                    ))
+                    continue
+                if alt_fault == "database_contention" and svc in postgres_refs:
+                    hypotheses.append(CompetingHypothesis(
+                        hypothesis_id=f"hyp-{svc}-{alt_fault}",
+                        service=svc,
+                        fault_class=alt_fault,
+                        role="INSUFFICIENT_EVIDENCE",
+                        ordinal_score=5.0,
+                        supporting_evidence_ids=tuple(postgres_refs[svc]),
+                        contradictory_evidence_ids=(),
+                        missing_evidence_kinds=missing_kinds,
+                        temporal_precedence="verified_local_postgresql_concurrency_failure",
+                        rationale=(f"A local PostgreSQL invocation at {svc} returned a native terminal "
+                                   "concurrency failure; incident contribution is not established."),
                     ))
                     continue
                 if alt_fault == "resource_pressure" and svc in governed_queue_refs:
@@ -2550,6 +2650,10 @@ def analyze_operational_evidence(
         abstention_reasons.append("DIRECT_MEASUREMENT_TRANSITION_UNRESOLVED")
     if demoted_dependency_callers and not root_hyps:
         abstention_reasons.append("UNRESOLVED_PROPAGATION_ORIGIN")
+    if unresolved_postgresql_attempts and not root_hyps:
+        abstention_reasons.append("UNRESOLVED_POSTGRESQL_ATTEMPT_OUTCOME")
+    if recovered_postgresql_attempts and not root_hyps:
+        abstention_reasons.append("OBSERVED_RECOVERED_ATTEMPTS_INCOMPLETE_CAUSE")
     symptom_hyps = [h for h in hypotheses_sorted if h.role == "SYMPTOM"]
 
     if abstention_reasons:
@@ -2569,6 +2673,8 @@ def analyze_operational_evidence(
                    if h.fault_class == "application_failure" and h.service in direct_operation else {}),
                 **({"scope": sqlite_scopes[h.fault_class][1], "incident_cause_certificate": False}
                    if h.fault_class == sqlite_scoped_primary.get(h.service) else {}),
+                **({"scope": "observed_local_postgresql_concurrency_failure", "incident_cause_certificate": False}
+                   if h.fault_class == "database_contention" and h.service in postgres_scoped_primary else {}),
                 **({"scope": "observed_local_queue_admission_failure", "incident_cause_certificate": False}
                    if h.fault_class == "resource_pressure" and h.service in queue_scoped_primary else {}),
                 **({"scope": "observed_local_loaded_revision_mismatch", "incident_cause_certificate": False}
@@ -2581,6 +2687,7 @@ def analyze_operational_evidence(
             tmpl = RECOVERY_TEMPLATES.get(h.fault_class)
             if (h.fault_class == "application_failure" and h.service in direct_operation
                     or h.fault_class == sqlite_scoped_primary.get(h.service)
+                    or h.fault_class == "database_contention" and h.service in postgres_scoped_primary
                     or h.fault_class == "resource_pressure" and h.service in queue_scoped_primary
                     or h.fault_class == "configuration_mismatch" and h.service in config_scoped_primary):
                 # Replayed operation evidence diagnoses a fault; it has not
@@ -2597,7 +2704,9 @@ def analyze_operational_evidence(
                     postcondition_checks=tuple(tmpl["postcondition_checks"]),
                     auto_execute=False,
                 ))
-        recommendations = () if demoted_dependency_callers or unresolved_direct_transitions or unresolved_direct_heads else tuple(recs)
+        recommendations = () if (demoted_dependency_callers or unresolved_direct_transitions
+                                 or unresolved_direct_heads or postgres_operations
+                                 or unresolved_postgresql_attempts or recovered_postgresql_attempts) else tuple(recs)
     elif not any_degraded and any(sig["healthy_ids"] for sig in signals.values()) and not unavailable_records:
         if missing_primary:
             decision = "ABSTAIN"
@@ -2658,6 +2767,12 @@ def analyze_operational_evidence(
                                    if any("resource_pressure" in faults for faults in sqlite_refs.values())
                                    else "observed_local_database_concurrency_failures")}
                if sqlite_operations and not direct_operation and not disputed_direct else {}),
+            **({"root_set_complete": False, "postgresql_terminal_observations": [
+                w for _, witnesses in sorted(postgres_operations.items()) for w in witnesses
+            ]} if postgres_operations else {}),
+            **({"root_set_scope": "observed_local_postgresql_failures"}
+               if postgres_operations and not sqlite_operations and not governed_queue_refs
+               and not governed_config_refs and not direct_operation and not disputed_direct else {}),
             **({"root_set_complete": False, "root_set_scope": "observed_local_queue_admission_failures"}
                if governed_queue_refs and not sqlite_operations and not direct_operation and not disputed_direct else {}),
             **({"root_set_complete": False, "root_set_scope": "observed_local_loaded_revision_mismatches"}
@@ -2675,6 +2790,14 @@ def analyze_operational_evidence(
             **({"root_set_complete": False, "root_set_scope": "unresolved_current_direct_measurements",
                 "unresolved_direct_measurement_heads": unresolved_direct_heads}
                if unresolved_direct_heads else {}),
+            **({"root_set_complete": False, "root_set_scope": "observed_recovered_postgresql_attempts",
+                "recovered_postgresql_attempts": recovered_postgresql_attempts}
+               if recovered_postgresql_attempts else {}),
+            **({"recovered_postgresql_log_scopes": list(recovered_log_scopes.values())}
+               if recovered_log_scopes or recovered_postgresql_attempts else {}),
+            **({"root_set_complete": False, "root_set_scope": "unresolved_postgresql_attempt_outcomes",
+                "unresolved_postgresql_attempts": unresolved_postgresql_attempts}
+               if unresolved_postgresql_attempts else {}),
             "total_records": len(records),
             "fresh_valid": len(valid_records),
             "stale": len(stale_records),
