@@ -69,9 +69,28 @@ async def deliver_intent(client: Client, intent: tuple[int, str, str, str, dict 
             # Covers an acknowledgment lost after a successful Temporal start.
             pass
     elif kind == "CANCEL_WORKFLOW":
-        await client.get_workflow_handle(wid).signal(
-            IncidentWorkflow.request_cancel
-        )
+        handle = client.get_workflow_handle(wid)
+        try:
+            await handle.signal(IncidentWorkflow.request_cancel)
+        except RPCError as exc:
+            if exc.status != RPCStatusCode.NOT_FOUND:
+                raise
+            # Projection may have already resolved the durable cancellation
+            # before the signal was delivered (or its acknowledgement was lost).
+            # Acknowledge only the exact completed workflow run, never a
+            # missing workflow, an unrelated terminal result, or a successor.
+            execution = await handle.describe()
+            if (
+                execution.id != wid
+                or execution.workflow_type != "IncidentWorkflow"
+                or execution.status != WorkflowExecutionStatus.COMPLETED
+                or not isinstance(execution.run_id, str)
+                or not execution.run_id
+                or await client.get_workflow_handle(wid, run_id=execution.run_id).result(
+                    follow_runs=False,
+                ) != "CANCELLED"
+            ):
+                raise
     elif kind == "ACKNOWLEDGE_REVIEW":
         await client.get_workflow_handle(wid).signal(
             IncidentWorkflow.acknowledge_review

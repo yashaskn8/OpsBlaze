@@ -232,7 +232,7 @@ async def capture_capsule(
                 select(ExperienceCapsule).where(
                     ExperienceCapsule.incident_id == incident_id,
                     ExperienceCapsule.outcome_revision_id == outcome.id,
-                )
+                ).execution_options(populate_existing=True)
             )
             if existing is not None:
                 if (
@@ -247,21 +247,27 @@ async def capture_capsule(
                     or (existing.source_step_key not in {step_key, "outcome"} and step_key != "outcome")
                 ):
                     raise ConsentConflict("stale, altered or revoked capsule cannot be reused")
+                if not await capsule_evidence_intact(session, existing, incident.target_id):
+                    raise ConsentConflict("stale, altered or revoked capsule evidence cannot be reused")
                 return existing
+            # Materialize the same bounded evidence roster that is validated on
+            # retained reads. Returning VALID for an unreadable capsule would
+            # leave an immutable record that cannot be reused or displayed.
             evidence = (await session.scalars(
-                select(Evidence.id)
+                select(Evidence)
                 .where(
                     Evidence.tenant_id == tenant_id,
                     Evidence.incident_id == incident_id,
                     Evidence.validity == "VALID",
                 )
-                .order_by(Evidence.captured_at)
+                .order_by(Evidence.captured_at, Evidence.id)
                 .limit(25)
+                .execution_options(populate_existing=True)
             )).all()
             digest = hashlib.sha256(
                 f"{tenant_id}:{incident.target_id}".encode()
             ).hexdigest()
-            evidence_strs = [str(item) for item in evidence]
+            evidence_strs = [str(item.id) for item in evidence]
             capsule = ExperienceCapsule(
                 id=uuid4(), tenant_id=tenant_id, incident_id=incident_id,
                 outcome_revision_id=outcome.id, consent_epoch=consent.epoch,
@@ -277,6 +283,10 @@ async def capture_capsule(
                 ),
                 status="VALID", expires_at=now + timedelta(days=retention),
             )
+            if not capsule_evidence_matches(
+                capsule, incident.target_id, {record.id: record for record in evidence},
+            ):
+                raise ConsentConflict("capture evidence is expired, altered or out of scope")
             session.add(capsule)
     return capsule
 
@@ -341,7 +351,7 @@ async def capsule_evidence_intact(
             Evidence.id.in_(refs),
             Evidence.tenant_id == capsule.tenant_id,
             Evidence.incident_id == capsule.incident_id,
-        )
+        ).execution_options(populate_existing=True)
     )).all()
     return capsule_evidence_matches(
         capsule, target_id, {record.id: record for record in evidence},
@@ -413,6 +423,7 @@ async def scan_capsules_page(
         query = query.where(ExperienceCapsule.id > cursor)
     rows = (await session.execute(
         query.order_by(ExperienceCapsule.id).limit(limit + 1)
+        .execution_options(populate_existing=True)
     )).all()
     scanned = rows[:limit]
     # Batch up to 1,250 referenced rows so malformed stored JSON cannot
@@ -429,7 +440,7 @@ async def scan_capsules_page(
             select(Evidence).where(
                 Evidence.id.in_(ordered_ids[offset:offset + 400]),
                 Evidence.tenant_id == tenant_id,
-            )
+            ).execution_options(populate_existing=True)
         )).all()
         proofs.update({record.id: record for record in evidence})
     visible = [

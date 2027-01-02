@@ -199,6 +199,10 @@ async def summary_history(session: AsyncSession, tenant, source, window, *, limi
     end = datetime.now(UTC) if now is None else now
     if end.tzinfo is None or end.utcoffset() is None:
         raise ValueError("history requires an aware clock")
+    # Bind a UTC instant consistently. SQLite drops the offset from aware
+    # datetime parameters, so preserving the caller's wall clock here selects
+    # a different range even when the supplied instant is identical.
+    end = end.astimezone(UTC)
     start = end - durations[window]
     # The active configuration and tenant are checked on the same SQL statement.
     rows = (await session.scalars(_scoped_observations(tenant, source).where(

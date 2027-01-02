@@ -124,6 +124,9 @@ def assess_repair_frontier(
     different table rows these are exact bounds over arbitrary completions.
 
     Suggest only an unattempted comparison that can still be inclusion-minimal.
+    First settle the smallest evidence debt of measured successful repairs
+    (favoring comparisons shared by multiple proofs), then prioritize measured
+    restoration footprints for speculative repairs.
     An observed successful subset excludes all its supersets from MINIMALITY,
     not from success. An attempted unknown result is never retried implicitly.
     """
@@ -159,6 +162,11 @@ def assess_repair_frontier(
     aggregate = {key: _aggregate(value) for key, value in outcomes.items()}
     verified, possible = [], []
     ready: list[tuple[int, int, tuple[str, ...], Repair]] = []
+    # Evidence debt for already-observed successful repairs. A missing proper
+    # subset may certify that repair's minimality, refute its minimality by
+    # succeeding, or establish a smaller repair. Count how many such proofs
+    # each comparison can advance and their shortest remaining debt.
+    certificate_debt: dict[Repair, tuple[int, int]] = {}
     for repair in universe[1:]:
         if aggregate.get(repair) is False:
             continue
@@ -172,8 +180,20 @@ def assess_repair_frontier(
         if True in smaller:
             continue
         possible.append(repair)
-        if aggregate.get(repair) is True and all(value is False for value in smaller):
-            verified.append(repair)
+        if aggregate.get(repair) is True:
+            missing = [subset for subset in subsets if subset not in outcomes]
+            if all(value is False for value in smaller):
+                verified.append(repair)
+            elif missing and all(
+                subset not in outcomes or aggregate[subset] is False
+                for subset in subsets
+            ):
+                # Do not implicitly retry an attempted unknown observation.
+                # Such an observation still blocks a proof even if every
+                # unattempted subset is measured next.
+                for subset in missing:
+                    best, shared = certificate_debt.get(subset, (len(missing), 0))
+                    certificate_debt[subset] = (min(best, len(missing)), shared + 1)
         if repair not in outcomes and all(value is False for value in smaller):
             # Complementary measured restoration footprints are a scheduling
             # hint ONLY. The joint result must still be executed and observed:
@@ -218,6 +238,16 @@ def assess_repair_frontier(
             )
         )
     complete = verified == possible
+    # Prefer settling evidence debt for measured restorations to discovering
+    # speculative new restorations. The smallest-width missing subset of a
+    # debt-bearing repair is ready, since no attempted-unknown subset can
+    # participate in the debt calculation. Choose only ready comparisons so
+    # success also establishes minimality for the comparison itself.
+    debt_ready = [
+        (certificate_debt[entry[-1]][0], -certificate_debt[entry[-1]][1], *entry)
+        for entry in ready
+        if entry[-1] in certificate_debt
+    ]
     return RepairFrontier(
         status=("NO_BOUNDED_REPAIR" if not possible else "COMPLETE")
         if complete
@@ -226,7 +256,9 @@ def assess_repair_frontier(
         verified_minimal=tuple(verified),
         possible_minimal=tuple(possible),
         next_replay=(
-            min(ready)[-1]
+            min(debt_ready)[-1]
+            if debt_ready
+            else min(ready)[-1]
             if ready
             else next((repair for repair in possible if repair not in outcomes), None)
         ),

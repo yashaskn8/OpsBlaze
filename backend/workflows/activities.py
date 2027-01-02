@@ -2,7 +2,7 @@ from datetime import UTC, datetime
 from uuid import UUID
 
 from opentelemetry.context import Context
-from sqlalchemy import update
+from sqlalchemy import case, select, update
 from temporalio import activity
 
 from backend.database import get_session_maker
@@ -51,21 +51,35 @@ PREDECESSORS: dict[str, tuple[str, ...]] = {
     ),
 }
 
+# A committed cancellation precedes these requested projections. Resolve it
+# in the same guarded write, not by waiting for an outbox signal or trusting
+# a stale workflow-local flag. Never override a durable effect checkpoint.
+CANCEL_AWARE_PROJECTIONS = frozenset({
+    "INVESTIGATING", "AWAITING_APPROVAL", "EXECUTING", "NEEDS_REVIEW",
+})
+
 
 @activity.defn(name="project_incident_status")
 async def project_incident_status(
     tenant_id: str, incident_id: str, state: str,
-) -> None:
+) -> str | None:
     try:
         predecessors = PREDECESSORS[state]
     except KeyError as exc:
         raise ValueError("unsupported workflow projection") from exc
 
+    cancel_aware = state in CANCEL_AWARE_PROJECTIONS
+    if cancel_aware:
+        predecessors = (*predecessors, "CANCEL_REQUESTED")
+    projected_state = (
+        case((Incident.status_projection == "CANCEL_REQUESTED", "CANCELLED"), else_=state)
+        if cancel_aware else state
+    )
     parent = await _activity_parent(tenant_id, incident_id)
     with _trace_activity("opsblaze.incident.project", incident_id, parent):
         async with get_session_maker()() as session, session.begin():
             source_id = UUID(incident_id)
-            new_version = await session.scalar(
+            projected = (await session.execute(
                 update(Incident)
                 .where(
                     Incident.id == source_id,
@@ -73,20 +87,31 @@ async def project_incident_status(
                     Incident.status_projection.in_(predecessors),
                 )
                 .values(
-                    status_projection=state,
+                    status_projection=projected_state,
                     status_version=Incident.status_version + 1,
                     phase_entered_at=datetime.now(UTC),
                 )
-                .returning(Incident.status_version)
-            )
-            if new_version is not None:
+                .returning(Incident.status_projection, Incident.status_version)
+            )).one_or_none()
+            if projected is not None:
+                actual_state, new_version = projected
                 session.add(UIEvent(
                     tenant_id=tenant_id, incident_id=source_id,
-                    kind=state, projection_version=new_version,
+                    kind=actual_state, projection_version=new_version,
                 ))
                 await notify_ui_event(session, tenant_id, source_id)
-                # Duplicate deliveries, stale projections and cancellation races
-                # change neither status_version nor the event ledger.
+                if cancel_aware and actual_state == "CANCELLED":
+                    return "CANCELLED"
+            elif cancel_aware:
+                # The first activity may have committed before its Temporal
+                # acknowledgement was lost. Replay the terminal result without
+                # emitting another event or advancing the durable status version.
+                return await session.scalar(select(Incident.status_projection).where(
+                    Incident.id == source_id, Incident.tenant_id == tenant_id,
+                    Incident.status_projection == "CANCELLED",
+                ))
+            # Keep the historical null output for ordinary projections.
+            return None
 
 
 @activity.defn(name="inspect_incident_read_only")

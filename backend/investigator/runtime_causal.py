@@ -1065,6 +1065,7 @@ async def inspect_operational_incident(
             probe_denied = True
 
     requested_witnesses: set[str] = set()
+    observed_witnesses: set[str] = set()
 
     async def _evaluate_persisted(
         session: AsyncSession | None = None,
@@ -1081,8 +1082,12 @@ async def inspect_operational_incident(
             expected_target_config=target_cfg,
         )
         corrupted.extend(rejected)
+        observed_witnesses.clear()
         if not corrupted:
             requested_witnesses.update(health_witnesses(recs, now_utc))
+            observed_witnesses.update(
+                r.source_kind for r in recs if r.freshness(now_utc) == "FRESH"
+            )
         source = target_cfg.runtime_diagnostics
         rep = analyze_operational_evidence(
             # Admission and probe time are not verified degradation onset.
@@ -1108,7 +1113,17 @@ async def inspect_operational_incident(
         # clue. Only existing registered probes are eligible, including on resume.
         adaptive_queue = (_select_adaptive_queue(health_res.excerpt, target_cfg, lesson_rules)
                           if strategy != "FIXED_RUNBOOK" and not timed_out_health and not interim_corrupted else [])
-        witnesses = {p for p in adaptive_queue if OPS_KIND.get(p) in requested_witnesses}
+        # Spend the same finite probe budget on fresh health-derived obligations
+        # before discretionary runtime/memory hints. Stable partitioning preserves
+        # the preexisting order when priorities tie and on no-obligation runs.
+        def _prioritise(probes: list[str]) -> list[str]:
+            return sorted(probes, key=lambda p: OPS_KIND.get(p) not in requested_witnesses)
+
+        def _witnesses_observed() -> bool:
+            # Available registered witnesses must have *usable* observations;
+            # a failed or stale read still consumes budget but discharges nothing.
+            required = {OPS_KIND[p] for p in adaptive_queue if OPS_KIND.get(p) in requested_witnesses}
+            return required.issubset(observed_witnesses)
         healthy_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and interim_report.decision == "NO_FAULT_CONFIRMED"
@@ -1123,7 +1138,7 @@ async def inspect_operational_incident(
             if (
                 rep.decision != "RECOMMEND_RECOVERY"
                 or (target_cfg.dependencies and not rep.dependency_edges)
-                or not witnesses.issubset(already_probed)
+                or not _witnesses_observed()
             ):
                 return False
             if not rep.root_causes or not all(rc["fault_class"] != "application_failure" for rc in rep.root_causes):
@@ -1152,13 +1167,14 @@ async def inspect_operational_incident(
                     order = ("ops.runtime", *order)
                 next_probes = [p for p in order if p not in already_probed]
             else:
-                next_probes = [p for p in adaptive_queue if p not in already_probed]
+                next_probes = _prioritise([p for p in adaptive_queue if p not in already_probed])
         else:
             next_probes = []
 
-        for probe_id in next_probes:
-            if step_no >= max_probes:
-                break
+        while next_probes and step_no < max_probes:
+            if strategy != "FIXED_RUNBOOK" and not timed_out_health:
+                next_probes = _prioritise(next_probes)
+            probe_id = next_probes.pop(0)
             next_step = step_no + 1
             try:
                 res = await invoke_operational_probe(
@@ -1183,19 +1199,7 @@ async def inspect_operational_incident(
                 cur_report, current_corrupted, _, _ = await _evaluate_persisted()
                 if current_corrupted:
                     break
-                deps_done = (
-                    not target_cfg.dependencies
-                    or probe_id == "ops.dependencies"
-                    or bool(cur_report.dependency_edges)
-                )
-                if (
-                    cur_report.decision == "RECOMMEND_RECOVERY"
-                    and deps_done
-                    and all(rc["fault_class"] != "application_failure" for rc in cur_report.root_causes)
-                    and not any(h.role in {"SYMPTOM", "INSUFFICIENT_EVIDENCE"} for h in cur_report.hypotheses)
-                    and witnesses.issubset(already_probed)
-                    and step_no >= 2
-                ):
+                if step_no >= 2 and _report_ready(cur_report):
                     break
 
     final_step_no = max(1, step_no)

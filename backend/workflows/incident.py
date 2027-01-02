@@ -33,19 +33,24 @@ class IncidentWorkflow:
 
     @workflow.run
     async def run(self, tenant_id: str, incident_id: str) -> str:
-        async def project(state: str) -> None:
-            await workflow.execute_activity(
+        async def project(state: str) -> str | None:
+            return await workflow.execute_activity(
                 "project_incident_status",
                 args=[tenant_id, incident_id, state],
                 start_to_close_timeout=ACTIVITY_TIMEOUT,
                 retry_policy=RETRIES,
             )
 
-        if self.cancel_requested:
-            await project("CANCELLED")
-            return "CANCELLED"
+        async def finish(state: str) -> str:
+            # Legacy history contains null activity results; only the newly
+            # persisted, explicit CANCELLED result changes a workflow decision.
+            return "CANCELLED" if await project(state) == "CANCELLED" else state
 
-        await project("INVESTIGATING")
+        if self.cancel_requested:
+            return await finish("CANCELLED")
+
+        if await project("INVESTIGATING") == "CANCELLED":
+            return "CANCELLED"
         route = await workflow.execute_activity(
             "select_incident_route",
             args=[tenant_id, incident_id],
@@ -53,8 +58,7 @@ class IncidentWorkflow:
             retry_policy=RETRIES,
         )
         if route not in ("RUNBOOK", "AGENT_NO_MEMORY"):
-            await project("NEEDS_REVIEW")
-            return "NEEDS_REVIEW"
+            return await finish("NEEDS_REVIEW")
         probe_result = await workflow.execute_activity(
             "inspect_incident_read_only",
             args=[tenant_id, incident_id],
@@ -62,26 +66,24 @@ class IncidentWorkflow:
             retry_policy=RETRIES,
         )
         if self.cancel_requested:
-            await project("CANCELLED")
-            return "CANCELLED"
+            return await finish("CANCELLED")
         if probe_result != "SIMULATOR_REVIEW_REQUIRED":
-            await project("NEEDS_REVIEW")
-            return "NEEDS_REVIEW"
+            return await finish("NEEDS_REVIEW")
 
         # No unsupported production effect is performed by this baseline worker.
-        await project("AWAITING_APPROVAL")
+        if await project("AWAITING_APPROVAL") == "CANCELLED":
+            return "CANCELLED"
         await workflow.wait_condition(
             lambda: self.cancel_requested or self.review_acknowledged or self.plan_decision is not None
         )
         if self.cancel_requested:
-            await project("CANCELLED")
-            return "CANCELLED"
+            return await finish("CANCELLED")
         if self.plan_decision is not None:
             plan_id, approved = self.plan_decision
             if not approved:
-                await project("NEEDS_REVIEW")
-                return "NEEDS_REVIEW"
-            await project("EXECUTING")
+                return await finish("NEEDS_REVIEW")
+            if await project("EXECUTING") == "CANCELLED":
+                return "CANCELLED"
             result = await workflow.execute_activity(
                 "apply_approved_simulator_plan",
                 args=[tenant_id, incident_id, plan_id],
@@ -89,10 +91,8 @@ class IncidentWorkflow:
                 retry_policy=RETRIES,
             )
             final_state = "VERIFIED" if result == "VERIFIED" else "NEEDS_REVIEW"
-            await project(final_state)
-            return final_state
-        await project("NEEDS_REVIEW")
-        return "NEEDS_REVIEW"
+            return await finish(final_state)
+        return await finish("NEEDS_REVIEW")
 
 
 @workflow.defn
