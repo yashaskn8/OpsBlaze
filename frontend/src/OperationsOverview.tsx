@@ -181,6 +181,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
   const targets = incidents && affectedTargets(incidents);
   const activity = incidents?.slice(0, 4);
   const selected = authenticated ? investigation : null;
+  const selectedBudget = selected?.probe_budget;
   const timeline = selected?.steps.slice(-3);
   const queueWarnings = queue && queue.aged_active_incidents + queue.aged_pending_approvals + queue.aged_pending_outbox
     + queue.aged_unresolved_effects + queue.experience_dead_letters_unreviewed;
@@ -211,12 +212,12 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       workspaceRef.current?.focus();
     }}>Skip to workspace content</a>
     <aside className="ov-rail">
-      <div className="ov-brand-row"><a href="#operations-overview" className="ov-brand" aria-label="OpsBlaze overview">
+      <div className="ov-brand-row"><div className="desk-lockup"><a href="#operations-overview" className="ov-brand" aria-label="OpsBlaze overview">
         <OverviewFlame /><span>Ops<span>Blaze</span></span>
-      </a><button className="ov-icon-button ov-collapse" type="button" aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+      </a><small className="desk-product-role">Operations console</small></div><button className="ov-icon-button ov-collapse" type="button" aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
         aria-expanded={!collapsed} aria-controls="overview-navigation" onClick={() => setCollapsed(value => !value)}><OverviewIcon name="collapse" /></button></div>
       <WorkspaceSwitcher active={workspace} />
-      <p className="desk-rail-index" aria-hidden="true">Workspaces</p>
+      <p className="desk-rail-index" aria-hidden="true">WORKBENCH</p>
       <nav id="overview-navigation" aria-label="Workbench sections">
         <WorkspaceLinks active={workspace} incidentCount={queue?.active_incidents} approvalCount={queue?.pending_approvals} />
         <a href="#replay-lab" aria-current={workspace === "replay-lab" ? "location" : undefined}><OverviewIcon name="repeat" /><span>Replay lab</span></a>
@@ -235,7 +236,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       </section>
     </aside>
 
-    <main className="ov-main"><section id={workspace} ref={workspaceRef} tabIndex={-1} className="operations-overview"
+    <main className="ov-main"><section data-authenticated={authenticated} id={workspace} ref={workspaceRef} tabIndex={-1} className="operations-overview"
       aria-label={overview ? "Operations overview" : workspaceLabel + " workspace"}>
       <div className="ov-top">
         <form className="ov-search" onSubmit={submitSearch}>
@@ -254,9 +255,9 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
         </div>
       </div>
       {overview ? <><header className="ov-header">
-        <div><span className="ov-eyebrow">Command desk</span><h1 id="ov-title">Operations Overview</h1>
-          <p>{!authenticated ? "Connect your workspace to inspect incidents and recorded service signals." : queue?.pending_approvals ? "Review the pending simulator plans before moving on to current incidents." : "Start with active incidents. Follow the recorded evidence before taking action."}</p></div>
-        <div className="ov-head-actions"><span className="ov-filter-pill" role="status" title={snapshotTitle}><i />{authenticated ? refreshing ? "Refreshing" : data ? <span>Fetched {new Date(data.receivedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> : "No snapshot" : "Not connected"}</span>
+        <div><span className="ov-eyebrow"><span>WORKBENCH</span><span aria-hidden="true"> / </span> OVERVIEW</span><h1 id="ov-title">Operations Overview</h1>
+          <p>Incident coordination and service reliability, from recorded evidence.</p></div>
+        <div className="ov-head-actions">
           <label className="ov-period"><OverviewIcon name="calendar" /><span className="sr-only">Created within</span>
             <select value={period} onChange={e => { const value = incidentWindows.find(item => item === e.target.value); if (value) setPeriod(value); }}>
               <option value="all">All recent</option><option value="1h">Last 1 hour</option><option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option>
@@ -264,6 +265,21 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
           </label><a className="ov-primary" href={!authenticated ? "#workspace-access" : queue?.pending_approvals ? "#approvals" : "#incident-snapshot"}>{!authenticated ? "Connect workspace" : queue?.pending_approvals ? "Review approvals" : "Review incidents"}<OverviewIcon name="arrow" /></a>
         </div>
       </header>
+      <aside className="desk-operational-context" aria-label="Operational context">
+        <div className="desk-context-signal" data-state={authenticated ? health : "unavailable"}>
+          <span className="desk-context-symbol"><OverviewIcon name={authenticated ? "shield" : "layers"} /></span>
+          <div><span className="desk-context-label">{authenticated ? "Workspace snapshot" : "Workspace access"}</span>
+            <strong>{authenticated ? health === "current" ? "Current" : health === "partial" ? "Partial" : health === "stale" ? "Stale" : "Unavailable" : "Not connected"}</strong>
+            {!authenticated && <p>Sign in to load tenant-scoped records.</p>}
+          </div>
+        </div>
+        <dl className="desk-context-facts">
+          <div><dt>Scope</dt><dd>{authenticated ? tenant || "Tenant workspace" : "No session"}</dd></div>
+          <div><dt>Recorded source</dt><dd>{authenticated ? monitoring ? source : "No observation" : "Unavailable"}</dd></div>
+          <div><dt>Snapshot receipt</dt><dd title={snapshotTitle}>{authenticated ? data ? <span>Fetched {new Date(data.receivedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span> : refreshing ? "Loading" : "No snapshot" : "Not connected"}</dd></div>
+          <div><dt>Recovery scope</dt><dd><OverviewIcon name="shield" /> Simulator only</dd></div>
+        </dl>
+      </aside>
       {current?.error && <p role="alert" className="ov-notice">Snapshot unavailable. Use Refresh snapshot to retry.</p>}
       <div className="ov-kpis" aria-label="Operations indicators">
         <OverviewMetric tone="red" icon="alert" title="Active Incidents" value={queue?.active_incidents} samples={current?.samples.map(s => s.active)}>Tenant queue</OverviewMetric>
@@ -277,7 +293,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       </div>
 
       <div className="ov-lower">
-        <article className="ov-panel ov-incidents">
+        <div className="desk-incident-stack"><article className="ov-panel ov-incidents">
           <div className="ov-between">
             <div className="ov-panel-title"><OverviewIcon name="layers" /><div><h2 ref={resultsRef} tabIndex={-1}>Active Incidents</h2><p>Active incidents in the latest 50 tenant records</p></div></div>
             <div className="ov-table-actions">
@@ -305,13 +321,24 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
           </button>}
           {rows && <p className="sr-only" role="status">{rows.length} matching active incidents</p>}
         </article>
-
+        <article className="ov-panel ov-activity">
+          <Heading icon="bolt" title="Operational Activity">Recent incident admissions</Heading>
+          {activity?.length ? <ul className="ov-timeline">{activity.map((item, index) => <li key={item.id} data-index={index}>
+            <button type="button" aria-haspopup="dialog" onClick={() => chooseIncident(item)} title={item.target_id}>{item.target_id}</button>
+            <time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString()}>{relativeTime(item.created_at, now)}</time>
+          </li>)}</ul> : <p className="ov-empty">{activity ? "No recent incident activity." : "Recent activity unavailable."}</p>}
+        </article>
+        </div>
         <article className="ov-panel ov-investigation">
           <Heading icon="spark" title="AI Investigation">Recorded evidence, assessments and probe budget</Heading>
           <div className="ov-inv-summary"><OverviewIcon name="layers" /><div><strong>{selected ? selected.incident.target_id : "No selected investigation"}</strong>
             <p>{selected ? label(selected.incident.status_projection) : "Choose an incident to inspect its evidence."}</p></div>
-            {selected && <span>{selected.probe_budget.used}/{selected.probe_budget.limit}</span>}
+
           </div>
+          {selectedBudget && <div className="desk-probe">
+            <span>Probe budget</span><strong>{selectedBudget.used} / {selectedBudget.limit}</strong>
+            {selectedBudget.limit > 0 && <meter min={0} max={selectedBudget.limit} value={Math.min(selectedBudget.limit, selectedBudget.used)} aria-label="Recorded probe budget usage">{selectedBudget.used} of {selectedBudget.limit}</meter>}
+          </div>}
           {selected ? <ul className="ov-step-list">
             {timeline?.map(step => <li key={step.step_no}><i /><span>{label(step.decision)}</span><small>Step {step.step_no}</small></li>)}
             <li><i /><span>Latest assessment</span><small>{selected.latest_assessment ? label(selected.latest_assessment.outcome) : "Unavailable"}</small></li>
@@ -333,19 +360,16 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
       <div className="ov-telemetry">
         <article className="ov-panel ov-latency">
           <div className="ov-between"><Heading icon="pulse" title="Service Latency">Recorded latency percentiles by service</Heading><a className="ov-control" href="#queue-health">Queue health <OverviewIcon name="arrow" /></a></div>
-          {hasLatencyHistory && history?.data ? <MetricHistory history={history.data} kind="latency" /> : <div className="ov-plot" role="img" aria-label="Historical service latency telemetry is unavailable">
-            <div className="desk-chart-key" aria-hidden="true"><OverviewIcon name="pulse" /></div>
-            <div className="ov-plot-grid"><p>{!authenticated ? "Connect a monitoring source to view latency" : history?.failed ? "Latency history unavailable" : history?.data ? "No measured latency in this window" : "Loading recorded latency…"}</p></div>
-          </div>}
+          {hasLatencyHistory && history?.data ? <MetricHistory history={history.data} kind="latency" /> : <div className="desk-chart-empty"><OverviewIcon name="pulse" /><div><strong>{!authenticated ? "Monitoring not connected" : history?.failed ? "Latency history unavailable" : history?.data ? "No measured latency" : "Loading recorded latency…"}</strong><p>{!authenticated ? "Connect your workspace to query approved sources." : history?.failed ? "Refresh the snapshot to retry the recorded history query." : history?.data ? "There are no measured service observations in this time window." : "Waiting for the configured history source."}</p></div><a className="desk-inline-link" href={authenticated ? "#queue-health" : "#workspace-access"}>{authenticated ? "Telemetry" : "Source access"}<OverviewIcon name="arrow" /></a></div>}
         </article>
         <article className="ov-panel ov-service">
           <Heading icon="layers" title="Service Health" />
           <div className="ov-health-body">
-            <div className="ov-donut" data-measured={healthStops !== null} style={healthStops ? {
+            {healthStops !== null ? <div className="ov-donut" data-measured={healthStops !== null} style={healthStops ? {
               "--ov-healthy-stop": healthStops[0] + "%", "--ov-attention-stop": healthStops[1] + "%",
             } as CSSProperties : undefined}>
               <strong>{healthPercent === null ? "—" : healthPercent + "%"}</strong><span>{healthPercent === null ? monitoring && !currentObservation ? "Observation " + freshness : "Health inventory" : "Within thresholds"}</span>
-            </div>
+            </div> : <div className="desk-no-inventory"><OverviewIcon name="pulse"/><strong>No current inventory</strong><span>{monitoring && !currentObservation ? "Observation " + freshness : "Awaiting recorded measurements"}</span></div>}
             {services?.length ? <dl className="ov-lines ov-legend ov-health-legend">
               <div><dt><i />Within limits</dt><dd>{number(serviceHealthy)}</dd></div>
               <div><dt><i />Attention</dt><dd>{number(serviceAttention)}</dd></div>
@@ -356,13 +380,6 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
               <div><dt><i />Unmatched</dt><dd>{number(currentObservation?.summary.unmatched)}</dd></div>
             </dl>}
           </div>
-        </article>
-        <article className="ov-panel ov-activity">
-          <Heading icon="bolt" title="Operational Activity">Recent incident admissions</Heading>
-          {activity?.length ? <ul className="ov-timeline">{activity.map((item, index) => <li key={item.id} data-index={index}>
-            <button type="button" aria-haspopup="dialog" onClick={() => chooseIncident(item)} title={item.target_id}>{item.target_id}</button>
-            <time dateTime={item.created_at} title={new Date(item.created_at).toLocaleString()}>{relativeTime(item.created_at, now)}</time>
-          </li>)}</ul> : <p className="ov-empty">{activity ? "No recent incident activity." : "Recent activity unavailable."}</p>}
         </article>
       </div>
 
@@ -381,7 +398,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
             {monitoring && <p className="ov-bottom-note">{monitoring.summary.incomplete} incomplete · {freshness}</p>}
           </article>
           <article className="ov-panel ov-bottom-card ov-recovery"><Heading icon="bolt" title="Recovery Suggestion" />
-            <p>{selected ? "Review the simulator plan for " + selected.incident.target_id + "." : "Select an incident to review recovery."}</p>
+            <p>{selected ? "Review the simulator plan for " + selected.incident.target_id + "." : "Recovery needs a selected incident and an approved simulator action."}</p>
             <div className="ov-between"><span className="ov-safety-tag"><OverviewIcon name="shield" />Approval required</span>
               <a className="ov-primary" href={reviewSelected && selected ? incidentHref("operations-overview", selected.incident.id, true) : "#approvals"} onClick={event => {
                 if (!selected || !reviewSelected || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

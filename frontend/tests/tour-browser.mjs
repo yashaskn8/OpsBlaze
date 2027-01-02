@@ -26,6 +26,16 @@ try {
     const page=await context.newPage();
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
     await page.goto(origin+"#welcome");await page.getByRole("heading",{level:1}).waitFor();
+    const heroImage = page.locator(".ol-hero-media > img");
+    await heroImage.waitFor({state:"attached"});
+    await heroImage.evaluate(img=>img.decode());
+    assert.ok(await heroImage.evaluate(img=>img.complete && img.naturalWidth>0),"hero artwork decoded");
+    const previewImage=page.locator(".ol-preview-frame img");
+    await previewImage.scrollIntoViewIfNeeded();
+    await previewImage.evaluate(img=>img.decode());
+    assert.ok(await previewImage.evaluate(img=>img.complete && img.naturalWidth>0),"authentic workbench preview decoded");
+    await page.evaluate(()=>document.fonts.ready);
+    await page.evaluate(()=>window.scrollTo(0,0));
     if(evidence) await page.screenshot({path:evidence+"/landing-"+label+".png",animations:"disabled",fullPage:true});
     assert.equal(await page.locator(".ol-page").count(),1);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);

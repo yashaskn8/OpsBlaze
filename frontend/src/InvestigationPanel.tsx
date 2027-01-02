@@ -35,7 +35,8 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
 
   return <article className="audit-item casebook-step">
     <header className="casebook-step-head"><span className="casebook-marker" aria-hidden="true">{String(step.step_no).padStart(2, "0")}</span>
-      <div><strong>Step {step.step_no}</strong><span>{humanize(step.decision)}</span></div></header>
+      <div><strong>Step {step.step_no}</strong><span>{humanize(step.decision)}</span></div>
+      <small className="casebook-step-count">{step.evidence.length} {step.evidence.length === 1 ? "evidence record" : "evidence records"}</small></header>
     <p className="casebook-probe">Probe: <code>{step.probe_id}</code></p>
     {hypotheses.length > 0 ? <ul aria-label="Competing hypotheses">
       {hypotheses.map(hypothesis => {
@@ -69,7 +70,7 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
     {step.evidence.length > 0 && <details id={evidenceGroup} className="casebook-proof">
       <summary>Evidence for step {step.step_no}</summary>
       {step.evidence.map(item => <div id={`${evidenceGroup}-${item.id}`} tabIndex={-1} key={item.id} className="casebook-source">
-        <p>Evidence {evidenceOrder.get(item.id)} · {item.source} · {item.freshness === "EXPIRED" ? item.freshness : item.validity}</p>
+        <p className="casebook-source-meta"><span>Evidence {evidenceOrder.get(item.id)} · {item.source}</span>{" · "}<strong>{item.freshness === "EXPIRED" ? item.freshness : item.validity}</strong></p>
         {item.source_location?.status === "RUNTIME_LOCATION_ONLY" && <p>
           <a href={item.source_location.href} target="_blank" rel="noreferrer">
             {item.source_location.path}:{item.source_location.line} ({item.source_location.function})
@@ -141,14 +142,15 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
       <strong>Runbook fallback.</strong> {advisoryFallbackMessage(fallback)}
     </p>}
     <dl className="casebook-summary">
-      <dt>Probe budget</dt><dd>{budget.used} used · {budget.remaining} remaining of {budget.limit}</dd>
-      <dt>Assessment</dt><dd>{assessment
+      <div className="casebook-budget"><dt>Probe budget</dt><dd><span className="casebook-budget-num">{budget.used}</span> used · {budget.remaining} remaining of {budget.limit}
+        {Number.isFinite(budget.used) && Number.isFinite(budget.limit) && budget.limit > 0 && budget.used >= 0 && budget.used <= budget.limit && <meter className="casebook-gauge" aria-label="Probe budget used" value={budget.used} min={0} max={budget.limit}/>}</dd></div>
+      <div><dt>Assessment</dt><dd>{assessment
         ? `Step ${assessment.step_no}: ${humanize(assessment.outcome)} · ${humanize(assessment.reason)}`
-        : "Pending"}</dd>
-      <dt>Effect receipt</dt><dd>{effect ?? "No effect recorded"}</dd>
+        : "Pending"}</dd></div>
+      <div data-effect={effect??"UNRECORDED"}><dt>Effect receipt</dt><dd>{effect ?? "No effect recorded"}</dd></div>
     </dl>
     {unresolved && <p role="status" className="error">Effect is UNKNOWN. Independent confirmation is pending.</p>}
-    <section id="investigation-outcome" tabIndex={-1} aria-labelledby="investigation-outcome-title" className="audit-item casebook-outcome">
+    <section id="investigation-outcome" tabIndex={-1} aria-labelledby="investigation-outcome-title" className="audit-item casebook-outcome" data-adverse={adverse || undefined}>
       <h4 id="investigation-outcome-title">Outcome record</h4>
       <p role="status" className={adverse ? "error" : "muted"}>{outcome
         ? `${humanize(outcome)} · revision ${recovery?.latest_outcome_revision}`
@@ -168,10 +170,10 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
         {witnessTime != null && <><dt>Simulator witness</dt><dd>{(witnessTime / 1000).toFixed(2)} s after admission</dd></>}
       </dl>}
     </section>
-    {report.recommendations && report.recommendations.length > 0 && <section aria-label="Read-only recovery recommendations" className="audit-item">
-      <h4>Read-only recovery recommendations</h4>
+    {report.recommendations && report.recommendations.length > 0 && <section aria-label="Read-only recovery recommendations" className="audit-item casebook-recommendations">
+      <header><span className="casebook-kicker">Advisory</span><h4>Read-only recovery recommendations</h4></header>
       <p className="muted">Advisory only. External execution is disabled and requires explicit human approval.</p>
-      <ul>
+      <ul className="casebook-recommendation-list">
         {report.recommendations.map(rec => <li key={`${rec.target_service}:${rec.fault_class}`}>
           <strong>{rec.target_service} ({causeLabels[rec.fault_class] ?? humanize(rec.fault_class)})</strong>: {rec.action_objective}
           <details className="casebook-contract"><summary>Review basis and safeguards</summary>
@@ -182,8 +184,8 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
         </li>)}
       </ul>
     </section>}
-    {report.dependency_impact && report.dependency_impact.length > 0 && <section aria-label="Potential dependency impact" className="audit-item">
-      <h4>Potential dependency impact</h4>
+    {report.dependency_impact && report.dependency_impact.length > 0 && <section aria-label="Potential dependency impact" className="audit-item casebook-dependencies">
+      <header><span className="casebook-kicker">Recorded dependencies</span><h4>Potential dependency impact</h4></header>
       <p className="muted">These services depend on a recommended target. Health is shown separately; a dependency does not prove an outage or its cause.</p>
       {report.dependency_impact.map(group => <div className="casebook-impact" key={group.target_service}>
         <strong>If {group.target_service} is interrupted</strong>

@@ -1,3 +1,17 @@
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/geist-sans-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/geist-mono-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 /* Hallmark · v2.0.0 · scope: app · redesign: full · theme: custom · idea: Incident register and evidence-to-decision trace · vibe: precise quiet operational · posture: restrained · axes: light/display-condensed/warm */
 /* Hallmark · critique: Put the selected incident and current decision ahead of supporting diagnostics. */
 @font-face {
@@ -9,14 +23,14 @@
 }
 
 :root {
-  --canvas: #eff1ee;
-  --paper: #fafbf8;
-  --paper-strong: #ffffff;
-  --paper-muted: #e7ebe5;
-  --ink: #1e2825;
-  --ink-muted: #52625a;
-  --rule: #ccd4cc;
-  --control-rule: #77877e;
+  --canvas: #080809;
+  --paper: #101114;
+  --paper-strong: #17181a;
+  --paper-muted: #202124;
+  --ink: #f5f5f5;
+  --ink-muted: #b7b9bd;
+  --rule: #2a2c30;
+  --control-rule: #62656b;
   --rail: #1e2825;
   --rail-hover: #2c3934;
   --rail-active: #36463e;
@@ -35,14 +49,15 @@
   --danger-soft: #f7e9e6;
   --focus: #356b78;
   --transparent: transparent;
-  --font-body: "Segoe UI", Helvetica, sans-serif;
-  --font-display: "Barlow Semi Condensed", "Arial Narrow", "Segoe UI", sans-serif;
-  --font-code: Consolas, "Liberation Mono", monospace;
+  --font-body: "Geist", "Segoe UI", Helvetica, sans-serif;
+  --font-display: "Geist", "Segoe UI", Helvetica, sans-serif;
+  --font-code: "Geist Mono", Consolas, "Liberation Mono", monospace;
   --radius: 6px;
   --fast: 130ms;
   --ease: ease-out;
   color: var(--ink);
   background: var(--canvas);
+  color-scheme: dark;
   font-family: var(--font-body);
   font-size: 15px;
   line-height: 1.5;

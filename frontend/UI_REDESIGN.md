@@ -26,3 +26,7 @@ node frontend/tests/packaged-accessibility.mjs
 ```
 
 The tour browser test uses installed Playwright Chromium by default; set `OPSBLAZE_BROWSER_EXECUTABLE` to an explicitly compatible Chromium executable and `OPSBLAZE_TOUR_EVIDENCE` for screenshots. The existing packaged workbench tests use the genuine disposable backend fixture and require its locked runtime dependencies plus aiosqlite. These tests do not demonstrate external production readiness.
+
+## Premium visual iteration
+
+The second revision introduces original generated low-key optical-instrument artwork and a restrained photo-based hero. The artwork represents the idea of evidence inspection; it is not a product or sensor photograph. The interactive example remains actual front-end behavior and does not claim live measurements. The local workbench uses a tighter graphite workspace and self-hosted Geist Sans/Mono variable WOFF2 fonts from Vercel's official `geist@1.7.2` package (SIL OFL 1.1; license in `public/third-party/Geist-OFL.txt`). No runtime package changes.

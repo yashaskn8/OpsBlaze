@@ -1,0 +1,67 @@
+/* Cinema is in the light and composition, not in moving labels. Paint the
+   photographic hero once; animate only a bounded, soft illumination plane.
+   Both layers are inert decoration. Content/CTA are always visible. */
+.ol-hero-media > .ol-light-scan {
+  position: absolute;
+  inset: 5% -4% 7% 36%;
+  pointer-events: none;
+  user-select: none;
+  background:
+    radial-gradient(ellipse 40% 43% at 45% 53%, rgb(255 136 60 / .27), transparent 100%),
+    radial-gradient(ellipse 38% 42% at 89% 21%, rgb(254 214 166 / .14), transparent 100%);
+  opacity: .22;
+  transform-origin: 45% 53%;
+}
+.ol-record > .ol-evidence-lens {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #ffb05d, transparent);
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  transform-origin: left center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ol-hero[data-running="true"] .ol-light-scan {
+    animation: ob-photo-luminance 10s ease-in-out infinite;
+  }
+  .ol-record > .ol-evidence-lens {
+    animation: ob-evidence-install 440ms cubic-bezier(.22,.78,.24,1) both;
+  }
+  .ol-page :is(.ol-primary, .ol-text-action, .ol-record-link) svg {
+    transition: transform 180ms cubic-bezier(.22,.78,.24,1);
+  }
+  .ol-page :is(.ol-primary, .ol-text-action, .ol-record-link):is(:focus-visible,:active) svg {
+    transform: translateX(3px);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .ol-page :is(.ol-primary, .ol-text-action, .ol-record-link):hover svg {
+      transform: translateX(3px);
+    }
+  }
+}
+@keyframes ob-photo-luminance {
+  0%, 100% { opacity: .22; transform: translate3d(0,0,0) scale(1); }
+  50% { opacity: .68; transform: translate3d(-2%,1%,0) scale(1.045); }
+}
+@keyframes ob-evidence-install {
+  0% { opacity: .18; transform: scaleX(.46); }
+  36% { opacity: .75; transform: scaleX(.78); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+
+/* Camera-depth cue: pointer events on the art side only; image crop and
+   layout remain fixed. Individual transforms don't replace existing fit. */
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .ol-hero-media > img[data-ol-depth="true"] {
+    transition: translate 240ms cubic-bezier(.22,.78,.24,1), scale 320ms cubic-bezier(.22,.78,.24,1);
+  }
+  .ov-shell .desk-inline-link > svg {
+    transition: transform 150ms cubic-bezier(.22,.78,.24,1);
+  }
+  .ov-shell .desk-inline-link:is(:hover, :focus-visible, :active) > svg {
+    transform: translateX(3px);
+  }
+}
