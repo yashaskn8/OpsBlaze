@@ -1,0 +1,60 @@
+{
+  "base_revision": "de98995d3868f6a849185567f02de00e4efb6691",
+  "scope": "isolated local trace journal and research replay only",
+  "model": "gpt-6.2-astra",
+  "reasoning": "ultra",
+  "workers": 6,
+  "files": [
+    {
+      "path": "backend/investigator/local_timing_receipt.py",
+      "sha256": "63b57bab2b2f73a879899edaeef2086a67a99a64450439e8fd8bf2421f199266",
+      "git_blob": "f77b05f2866c5a29d5fc46a0d75d7fd5763ce003",
+      "bytes": 7576
+    },
+    {
+      "path": "backend/investigator/local_timing_codec.py",
+      "sha256": "3b91cb97dead7f2d9c4c6eea9c37a4af67b6731093e17e005457606d527ebb7f",
+      "git_blob": "9258ea6f4628454b9c4d35089f0a1854ae722586",
+      "bytes": 6745
+    },
+    {
+      "path": "backend/investigator/local_trace_journal.py",
+      "sha256": "2bbfcc92a084d6694111ce364fb9bf7c8973bf943af05bc853e46aa6bb0632e2",
+      "git_blob": "856db6cb97532b20e773c2cb2efe62e73c34d000",
+      "bytes": 16642
+    },
+    {
+      "path": "tests/test_local_timing_receipt.py",
+      "sha256": "263427add607625a9568c403d16d8cca17d74b3872604c28d1b23f96001e520d",
+      "git_blob": "dd56aba20c08e10fa65fc739576fc71094619bc4",
+      "bytes": 5337
+    },
+    {
+      "path": "tests/test_local_timing_codec.py",
+      "sha256": "93a9c854d9669140dbe1e538e4f2813ad2b63b950ea1a96de2cdfe7008e14cb2",
+      "git_blob": "6902c1eb521f1d001373356472bd5db044dee572",
+      "bytes": 7462
+    },
+    {
+      "path": "tests/test_local_trace_journal.py",
+      "sha256": "1e8f175b243169da5c94aff635da1a44603ddde61d09deb45c3688e6e721e5f9",
+      "git_blob": "2341b82c4995228455c45fad046249eabd13c369",
+      "bytes": 6574
+    }
+  ],
+  "tests": "61 integrated focused methods passed; separate independent actual 10 durability controls and 14 source/pin chronology controls",
+  "actual_sqlite_sha256": "d96f47700e964b52bea265eb03cc50a8e58ad6db3fe01f752162284bd522f19f",
+  "actual_source_archive_sha256": "cf36a50988524252f940ad50e38c814983da17175368786aeed695f6ad7253ef",
+  "actual_traces": 3,
+  "actual_spans": 18,
+  "normalized_payload_bytes": 6504,
+  "logical_retained_bytes": 10650,
+  "physical_sqlite_bytes": 20480,
+  "research_corpus_exact_bytes": 1624064,
+  "research_corpus_sha256": "e31bf12548e1fe613f03c42308ccff31890c12503729e87bddf9f3e7714f7625",
+  "research_exact_candidate_sets_before_after": "24/24 -> 24/24",
+  "production_ingress": "not established",
+  "source_authenticity": "NOT_ESTABLISHED_BY_LOCAL_JOURNAL",
+  "causal_certificates": 0,
+  "response_authority": false
+}
