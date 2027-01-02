@@ -1,0 +1,1074 @@
+{
+  "actual_request_spans": 216,
+  "candidate_source_sha256": {
+    "backend/investigator/causal_engine.py": "0ca82bb1a8c2a95aaccf1e86bafee9f6a8b7c25c5d5792ffa2518c13aeed4924",
+    "backend/investigator/partial_findings.py": "6a9614e18f536ee64e7af3314eee019e0d4ee00ff1c42c281eb88e7938a33150",
+    "backend/probes/read_only_collectors.py": "9b2bde6aa44de2830f6bb1d3eb6c4e8ff0cc809969bc8747bf4b1a36050c0ef1",
+    "scripts/titan_nested_workload.py": "2787b22c9536b5a360d422f60f266a33571a363e37fa5664fe53376130a25543"
+  },
+  "capture_wall_ms": 806.5434929999356,
+  "cases": 17,
+  "cases_sha256": "9e5ff0b55a0eb277161b6b6e006e6bc90c9652d709bec0fe3e13a98d7e97bb0f",
+  "comparator_predictions": [
+    {
+      "case": "nominal",
+      "decision": "NO_FAULT_CONFIRMED",
+      "ms": 0.025087,
+      "roots": [],
+      "truth": []
+    },
+    {
+      "case": "sql_integrity",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.018985,
+      "roots": [
+        "store"
+      ],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "case": "missing_table",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.017463,
+      "roots": [
+        "store"
+      ],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "case": "stored_value_drift",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.015069,
+      "roots": [
+        "store"
+      ],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "case": "relay_local_drift",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.016581,
+      "roots": [
+        "relay"
+      ],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "case": "quote_local_delay",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.016231,
+      "roots": [
+        "quote"
+      ],
+      "truth": [
+        "quote"
+      ]
+    },
+    {
+      "case": "relay_local_delay",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.018074,
+      "roots": [
+        "relay"
+      ],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "case": "relay_local_exception",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.017823,
+      "roots": [
+        "relay"
+      ],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "case": "gateway_local_exception",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.016571,
+      "roots": [
+        "gateway"
+      ],
+      "truth": [
+        "gateway"
+      ]
+    },
+    {
+      "case": "quote_recovered_retry",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.077295,
+      "roots": [
+        "quote"
+      ],
+      "truth": [
+        "quote"
+      ]
+    },
+    {
+      "case": "quote_exhausted_retry",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.017624,
+      "roots": [
+        "quote"
+      ],
+      "truth": [
+        "quote"
+      ]
+    },
+    {
+      "case": "store_and_quote",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.018024,
+      "roots": [
+        "quote",
+        "store"
+      ],
+      "truth": [
+        "store",
+        "quote"
+      ]
+    },
+    {
+      "case": "nested_value_and_independent_local_value",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.014517,
+      "roots": [
+        "relay",
+        "store"
+      ],
+      "truth": [
+        "store",
+        "relay"
+      ]
+    },
+    {
+      "case": "quote_and_gateway",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.016541,
+      "roots": [
+        "gateway",
+        "quote"
+      ],
+      "truth": [
+        "quote",
+        "gateway"
+      ]
+    },
+    {
+      "case": "missing_nested_source",
+      "decision": "ABSTAIN",
+      "ms": 0.013576,
+      "roots": [],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "case": "missing_relay_source",
+      "decision": "ABSTAIN",
+      "ms": 0.014828,
+      "roots": [],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "case": "missing_healthy_source",
+      "decision": "ABSTAIN",
+      "ms": 0.012343,
+      "roots": [],
+      "truth": []
+    }
+  ],
+  "default_predictions": [
+    {
+      "case": "nominal",
+      "decision": "NO_FAULT_CONFIRMED",
+      "ms": 1.498508,
+      "roots": [],
+      "truth": []
+    },
+    {
+      "case": "sql_integrity",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.277184,
+      "roots": [
+        "store"
+      ],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "case": "missing_table",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.027365,
+      "roots": [
+        "store"
+      ],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "case": "stored_value_drift",
+      "decision": "NO_FAULT_CONFIRMED",
+      "ms": 0.879488,
+      "roots": [],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "case": "relay_local_drift",
+      "decision": "NO_FAULT_CONFIRMED",
+      "ms": 0.821169,
+      "roots": [],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "case": "quote_local_delay",
+      "decision": "ABSTAIN",
+      "ms": 0.814827,
+      "roots": [],
+      "truth": [
+        "quote"
+      ]
+    },
+    {
+      "case": "relay_local_delay",
+      "decision": "ABSTAIN",
+      "ms": 0.881642,
+      "roots": [],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "case": "relay_local_exception",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.992591,
+      "roots": [
+        "relay"
+      ],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "case": "gateway_local_exception",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.858959,
+      "roots": [
+        "gateway"
+      ],
+      "truth": [
+        "gateway"
+      ]
+    },
+    {
+      "case": "quote_recovered_retry",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.980267,
+      "roots": [
+        "quote"
+      ],
+      "truth": [
+        "quote"
+      ]
+    },
+    {
+      "case": "quote_exhausted_retry",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.160645,
+      "roots": [
+        "quote"
+      ],
+      "truth": [
+        "quote"
+      ]
+    },
+    {
+      "case": "store_and_quote",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.261384,
+      "roots": [
+        "quote",
+        "store"
+      ],
+      "truth": [
+        "store",
+        "quote"
+      ]
+    },
+    {
+      "case": "nested_value_and_independent_local_value",
+      "decision": "NO_FAULT_CONFIRMED",
+      "ms": 0.804638,
+      "roots": [],
+      "truth": [
+        "store",
+        "relay"
+      ]
+    },
+    {
+      "case": "quote_and_gateway",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.020733,
+      "roots": [
+        "quote"
+      ],
+      "truth": [
+        "quote",
+        "gateway"
+      ]
+    },
+    {
+      "case": "missing_nested_source",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.753191,
+      "roots": [
+        "relay"
+      ],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "case": "missing_relay_source",
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 0.79496,
+      "roots": [
+        "gateway"
+      ],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "case": "missing_healthy_source",
+      "decision": "ABSTAIN",
+      "ms": 0.621585,
+      "roots": [],
+      "truth": []
+    }
+  ],
+  "final_matched_replay_all_arms": {
+    "comparator": {
+      "FN": 2,
+      "FP": 0,
+      "TP": 16,
+      "abstentions": 3,
+      "exact": 14,
+      "f1": 0.9411764705882353,
+      "false_shams": 0,
+      "max_analysis_ms": 0.0322,
+      "median_analysis_ms": 0.020247,
+      "n": 17,
+      "precision": 1.0,
+      "recall": 0.8888888888888888
+    },
+    "current": {
+      "FN": 9,
+      "FP": 2,
+      "TP": 9,
+      "abstentions": 3,
+      "exact": 8,
+      "f1": 0.6206896551724138,
+      "false_shams": 0,
+      "max_analysis_ms": 7.566017,
+      "median_analysis_ms": 1.540725,
+      "n": 17,
+      "precision": 0.8181818181818182,
+      "recall": 0.5
+    },
+    "request_origin": {
+      "FN": 2,
+      "FP": 0,
+      "TP": 16,
+      "abstentions": 3,
+      "exact": 14,
+      "f1": 0.9411764705882353,
+      "false_shams": 0,
+      "max_analysis_ms": 21.651582,
+      "median_analysis_ms": 1.97076,
+      "n": 17,
+      "precision": 1.0,
+      "recall": 0.8888888888888888
+    }
+  },
+  "matched_frozen_input_default_and_transparent_comparator": {
+    "comparator": {
+      "FN": 2,
+      "FP": 0,
+      "TP": 16,
+      "abstentions": 3,
+      "exact": 14,
+      "f1": 0.9411764705882353,
+      "false_shams": 0,
+      "max_analysis_ms": 0.077295,
+      "median_analysis_ms": 0.016581,
+      "n": 17,
+      "precision": 1.0,
+      "recall": 0.8888888888888888
+    },
+    "current": {
+      "FN": 9,
+      "FP": 2,
+      "TP": 9,
+      "abstentions": 3,
+      "exact": 8,
+      "f1": 0.6206896551724138,
+      "false_shams": 0,
+      "max_analysis_ms": 1.498508,
+      "median_analysis_ms": 0.881642,
+      "n": 17,
+      "precision": 0.8181818181818182,
+      "recall": 0.5
+    }
+  },
+  "origin_event_totals": {
+    "local_elapsed_budget_exceeded": 7,
+    "observed_local_contract_violation": 12,
+    "observed_local_exception": 39
+  },
+  "plan_sha256": "94ae5475145e68e905bbebee07649dec5b6af013978f60847d8852501ca84d82",
+  "predictions": [
+    {
+      "additional_local_findings": 0,
+      "additional_local_observations": 0,
+      "case": "nominal",
+      "causal_certificate_issued": false,
+      "decision": "NO_FAULT_CONFIRMED",
+      "ms": 21.651582,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 0,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [],
+      "truth": []
+    },
+    {
+      "additional_local_findings": 3,
+      "additional_local_observations": 9,
+      "case": "sql_integrity",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 2.441231,
+      "observed_dependency_rejections": 6,
+      "observed_origin_events": 3,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "store"
+      ],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "additional_local_findings": 3,
+      "additional_local_observations": 9,
+      "case": "missing_table",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 8.00025,
+      "observed_dependency_rejections": 6,
+      "observed_origin_events": 3,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "store"
+      ],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "additional_local_findings": 3,
+      "additional_local_observations": 0,
+      "case": "stored_value_drift",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.240343,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 3,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "store"
+      ],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "additional_local_findings": 3,
+      "additional_local_observations": 0,
+      "case": "relay_local_drift",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.97076,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 3,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "relay"
+      ],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "additional_local_findings": 0,
+      "additional_local_observations": 0,
+      "case": "quote_local_delay",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 2.068964,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 3,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "quote"
+      ],
+      "truth": [
+        "quote"
+      ]
+    },
+    {
+      "additional_local_findings": 0,
+      "additional_local_observations": 0,
+      "case": "relay_local_delay",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.562325,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 3,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "relay"
+      ],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "additional_local_findings": 3,
+      "additional_local_observations": 5,
+      "case": "relay_local_exception",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.928952,
+      "observed_dependency_rejections": 3,
+      "observed_origin_events": 3,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "relay"
+      ],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "additional_local_findings": 3,
+      "additional_local_observations": 1,
+      "case": "gateway_local_exception",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.944361,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 3,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "gateway"
+      ],
+      "truth": [
+        "gateway"
+      ]
+    },
+    {
+      "additional_local_findings": 3,
+      "additional_local_observations": 3,
+      "case": "quote_recovered_retry",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 2.694926,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 3,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "quote"
+      ],
+      "truth": [
+        "quote"
+      ]
+    },
+    {
+      "additional_local_findings": 6,
+      "additional_local_observations": 5,
+      "case": "quote_exhausted_retry",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 2.252939,
+      "observed_dependency_rejections": 3,
+      "observed_origin_events": 6,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "quote"
+      ],
+      "truth": [
+        "quote"
+      ]
+    },
+    {
+      "additional_local_findings": 9,
+      "additional_local_observations": 10,
+      "case": "store_and_quote",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 2.922482,
+      "observed_dependency_rejections": 9,
+      "observed_origin_events": 10,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "quote",
+        "store"
+      ],
+      "truth": [
+        "store",
+        "quote"
+      ]
+    },
+    {
+      "additional_local_findings": 6,
+      "additional_local_observations": 0,
+      "case": "nested_value_and_independent_local_value",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 1.822051,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 6,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "relay",
+        "store"
+      ],
+      "truth": [
+        "store",
+        "relay"
+      ]
+    },
+    {
+      "additional_local_findings": 6,
+      "additional_local_observations": 2,
+      "case": "quote_and_gateway",
+      "causal_certificate_issued": false,
+      "decision": "RECOMMEND_RECOVERY",
+      "ms": 2.06153,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 9,
+      "origin_status": "COMPLETE_CAPTURE",
+      "roots": [
+        "gateway",
+        "quote"
+      ],
+      "truth": [
+        "quote",
+        "gateway"
+      ]
+    },
+    {
+      "additional_local_findings": 0,
+      "additional_local_observations": 8,
+      "case": "missing_nested_source",
+      "causal_certificate_issued": false,
+      "decision": "ABSTAIN",
+      "ms": 1.69328,
+      "observed_dependency_rejections": 3,
+      "observed_origin_events": 0,
+      "origin_status": "INCOMPLETE_CAPTURE",
+      "roots": [],
+      "truth": [
+        "store"
+      ]
+    },
+    {
+      "additional_local_findings": 0,
+      "additional_local_observations": 4,
+      "case": "missing_relay_source",
+      "causal_certificate_issued": false,
+      "decision": "ABSTAIN",
+      "ms": 1.502072,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 0,
+      "origin_status": "INCOMPLETE_CAPTURE",
+      "roots": [],
+      "truth": [
+        "relay"
+      ]
+    },
+    {
+      "additional_local_findings": 0,
+      "additional_local_observations": 0,
+      "case": "missing_healthy_source",
+      "causal_certificate_issued": false,
+      "decision": "ABSTAIN",
+      "ms": 1.622207,
+      "observed_dependency_rejections": 0,
+      "observed_origin_events": 0,
+      "origin_status": "INCOMPLETE_CAPTURE",
+      "roots": [],
+      "truth": []
+    }
+  ],
+  "qualification_limitations": [
+    "Exploratory development population disclosed to implementation workers; not fresh independent generalization.",
+    "The origin result localizes observed first-hand operation failures relative to declared return contracts and timing bounds, not the physical source of a fault or a closed world root set.",
+    "Incomplete structural trace never earns a complete verdict; 3 incomplete cases abstained, though 2 were genuine faults. The transparent comparator has the same 3 abstentions.",
+    "All three arms had access to a single shared frozen collection of observations; the compact original investigator does not interpret the richer per-request traces. The request-origin arm additionally uses the genuine bounded read-only occurrence collector.",
+    "Real application calls used local owner-controlled Starlette/HTTPX/SQLAlchemy. No external systems were contacted. No third-party package defect discovered or implied.",
+    "Runtime clocks include scheduling noise; parent exclusivity is a local time accounting of captured child intervals including possible orchestration wait, not verified CPU utilization.",
+    "A prior 24-case controlled benchmark remains unchanged at 12/24 on the legacy investigator.",
+    "The scorer labels origin_services as roots only to reuse set-matching metrics; these output sites are observed local event sites, not causal incident root classifications. COMPLETE_CAPTURE describes admitted request lineage, not all real dependencies or underlying infrastructure causes.",
+    "Reported interface mismatches are conditional on supplied expected value and observed caller inputs. First-hand exception sites and exclusive recorded span duration are evidence within the observed operation, not a guarantee of the physical fault location."
+  ],
+  "request_origin_with_real_occurrence_collector": {
+    "FN": 2,
+    "FP": 0,
+    "TP": 16,
+    "abstentions": 3,
+    "exact": 14,
+    "f1": 0.9411764705882353,
+    "false_shams": 0,
+    "max_analysis_ms": 21.651582,
+    "median_analysis_ms": 1.97076,
+    "n": 17,
+    "precision": 1.0,
+    "recall": 0.8888888888888888
+  },
+  "superseded_preview": {
+    "origin_event_totals": {
+      "local_elapsed_budget_exceeded": 7,
+      "observed_local_contract_violation": 12,
+      "observed_local_exception": 39
+    },
+    "predictions": [
+      {
+        "additional_local_findings": 0,
+        "additional_local_observations": 0,
+        "case": "nominal",
+        "causal_certificate_issued": false,
+        "decision": "NO_FAULT_CONFIRMED",
+        "ms": 8.605738,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 0,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [],
+        "truth": []
+      },
+      {
+        "additional_local_findings": 3,
+        "additional_local_observations": 9,
+        "case": "sql_integrity",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 2.638298,
+        "observed_dependency_rejections": 6,
+        "observed_origin_events": 3,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "store"
+        ],
+        "truth": [
+          "store"
+        ]
+      },
+      {
+        "additional_local_findings": 3,
+        "additional_local_observations": 9,
+        "case": "missing_table",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 2.098688,
+        "observed_dependency_rejections": 6,
+        "observed_origin_events": 3,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "store"
+        ],
+        "truth": [
+          "store"
+        ]
+      },
+      {
+        "additional_local_findings": 3,
+        "additional_local_observations": 0,
+        "case": "stored_value_drift",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 2.156927,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 3,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "store"
+        ],
+        "truth": [
+          "store"
+        ]
+      },
+      {
+        "additional_local_findings": 3,
+        "additional_local_observations": 0,
+        "case": "relay_local_drift",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 1.923961,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 3,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "relay"
+        ],
+        "truth": [
+          "relay"
+        ]
+      },
+      {
+        "additional_local_findings": 0,
+        "additional_local_observations": 0,
+        "case": "quote_local_delay",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 1.750626,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 3,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "quote"
+        ],
+        "truth": [
+          "quote"
+        ]
+      },
+      {
+        "additional_local_findings": 0,
+        "additional_local_observations": 0,
+        "case": "relay_local_delay",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 1.705412,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 3,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "relay"
+        ],
+        "truth": [
+          "relay"
+        ]
+      },
+      {
+        "additional_local_findings": 0,
+        "additional_local_observations": 5,
+        "case": "relay_local_exception",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 1.88575,
+        "observed_dependency_rejections": 3,
+        "observed_origin_events": 3,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "relay"
+        ],
+        "truth": [
+          "relay"
+        ]
+      },
+      {
+        "additional_local_findings": 0,
+        "additional_local_observations": 1,
+        "case": "gateway_local_exception",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 1.764923,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 3,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "gateway"
+        ],
+        "truth": [
+          "gateway"
+        ]
+      },
+      {
+        "additional_local_findings": 3,
+        "additional_local_observations": 3,
+        "case": "quote_recovered_retry",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 2.199778,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 3,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "quote"
+        ],
+        "truth": [
+          "quote"
+        ]
+      },
+      {
+        "additional_local_findings": 6,
+        "additional_local_observations": 5,
+        "case": "quote_exhausted_retry",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 3.035933,
+        "observed_dependency_rejections": 3,
+        "observed_origin_events": 6,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "quote"
+        ],
+        "truth": [
+          "quote"
+        ]
+      },
+      {
+        "additional_local_findings": 9,
+        "additional_local_observations": 10,
+        "case": "store_and_quote",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 2.286991,
+        "observed_dependency_rejections": 9,
+        "observed_origin_events": 10,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "quote",
+          "store"
+        ],
+        "truth": [
+          "store",
+          "quote"
+        ]
+      },
+      {
+        "additional_local_findings": 6,
+        "additional_local_observations": 0,
+        "case": "nested_value_and_independent_local_value",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 1.773068,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 6,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "relay",
+          "store"
+        ],
+        "truth": [
+          "store",
+          "relay"
+        ]
+      },
+      {
+        "additional_local_findings": 6,
+        "additional_local_observations": 2,
+        "case": "quote_and_gateway",
+        "causal_certificate_issued": false,
+        "decision": "RECOMMEND_RECOVERY",
+        "ms": 2.111722,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 9,
+        "origin_status": "COMPLETE_CAPTURE",
+        "roots": [
+          "gateway",
+          "quote"
+        ],
+        "truth": [
+          "quote",
+          "gateway"
+        ]
+      },
+      {
+        "additional_local_findings": 0,
+        "additional_local_observations": 8,
+        "case": "missing_nested_source",
+        "causal_certificate_issued": false,
+        "decision": "ABSTAIN",
+        "ms": 1.615274,
+        "observed_dependency_rejections": 3,
+        "observed_origin_events": 0,
+        "origin_status": "INCOMPLETE_CAPTURE",
+        "roots": [],
+        "truth": [
+          "store"
+        ]
+      },
+      {
+        "additional_local_findings": 0,
+        "additional_local_observations": 4,
+        "case": "missing_relay_source",
+        "causal_certificate_issued": false,
+        "decision": "ABSTAIN",
+        "ms": 1.620022,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 0,
+        "origin_status": "INCOMPLETE_CAPTURE",
+        "roots": [],
+        "truth": [
+          "relay"
+        ]
+      },
+      {
+        "additional_local_findings": 0,
+        "additional_local_observations": 0,
+        "case": "missing_healthy_source",
+        "causal_certificate_issued": false,
+        "decision": "ABSTAIN",
+        "ms": 1.383059,
+        "observed_dependency_rejections": 0,
+        "observed_origin_events": 0,
+        "origin_status": "INCOMPLETE_CAPTURE",
+        "roots": [],
+        "truth": []
+      }
+    ],
+    "request_origin": {
+      "FN": 2,
+      "FP": 0,
+      "TP": 16,
+      "abstentions": 3,
+      "exact": 14,
+      "f1": 0.9411764705882353,
+      "false_shams": 0,
+      "max_analysis_ms": 8.605738,
+      "median_analysis_ms": 1.923961,
+      "n": 17,
+      "precision": 1.0,
+      "recall": 0.8888888888888888
+    },
+    "scope": "Earlier development preview; superseded by review corrections on the same frozen input.",
+    "source_sha256": {
+      "backend/investigator/causal_engine.py": "932920e1e3bfa75c252dd8441d40410c7b2caead3859f0fc4cbd6712f863f64b",
+      "backend/investigator/partial_findings.py": "b4166d557c12e19bc48197725a26740c53a2bbbb7c106a301696f13f8472f060",
+      "backend/probes/read_only_collectors.py": "9b2bde6aa44de2830f6bb1d3eb6c4e8ff0cc809969bc8747bf4b1a36050c0ef1",
+      "scripts/titan_nested_workload.py": "2787b22c9536b5a360d422f60f266a33571a363e37fa5664fe53376130a25543"
+    }
+  },
+  "visible_request_spans": 207
+}

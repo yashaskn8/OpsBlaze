@@ -881,6 +881,228 @@ def _measured_precedence(caller: SampledChange | None, dep: SampledChange | None
     return "unknown"
 
 
+def _is_request_trace(record: OperationalEvidenceRecord) -> bool:
+    return record.source_kind == "distributed_traces" and isinstance(record.payload, dict) and "spans" in record.payload
+
+
+def _trace_text(value: object) -> bool:
+    return (
+        isinstance(value, str) and 0 < len(value) <= 128 and value == value.strip()
+        and value.isprintable() and not _is_injection_text(value)
+    )
+
+
+def _trace_id_list(value: object) -> bool:
+    return (
+        isinstance(value, list) and len(value) <= 64 and all(_trace_text(v) for v in value)
+        and len(set(value)) == len(value)
+    )
+
+
+def _parse_request_trace(record: OperationalEvidenceRecord) -> dict[str, dict[str, Any]] | None:
+    """Validate one bounded request graph. The caller is a named collector, not an oracle."""
+    spans = record.payload.get("spans")
+    if not isinstance(spans, list) or not 1 <= len(spans) <= 64:
+        return None
+    parsed: dict[str, dict[str, Any]] = {}
+    trace_ids = set()
+    required = {
+        "trace_id", "span_id", "parent_span_id", "service", "started_ns", "ended_ns",
+        "status_code", "outcome", "child_span_ids", "failed_dependency_span_ids", "contract_violations",
+    }
+    for span in spans:
+        if not isinstance(span, dict) or not required <= span.keys() <= (required | {"budget_ms"}):
+            return None
+        identifier, parent, trace = (span.get(k) for k in ("span_id", "parent_span_id", "trace_id"))
+        start, end, code, violations = (span.get(k) for k in ("started_ns", "ended_ns", "status_code", "contract_violations"))
+        outcome, children, failed = (span.get(k) for k in ("outcome", "child_span_ids", "failed_dependency_span_ids"))
+        budget = span.get("budget_ms")
+        if (not all(_trace_text(v) for v in (identifier, trace, span.get("service")))
+                or "parent_span_id" not in span or (parent is not None and not _trace_text(parent))
+                or identifier in parsed or identifier == parent
+                or type(start) is not int or type(end) is not int or not 0 <= start <= end < 2**63
+                or type(code) is not int or not 100 <= code <= 599
+                or type(violations) is not int or not 0 <= violations < 2**63
+                or not isinstance(outcome, str)
+                or outcome not in {"success", "local_exception", "dependency_rejection", "other_failure"}
+                or not _trace_id_list(children) or not _trace_id_list(failed)
+                or identifier in children or not set(failed).issubset(children)
+                or (outcome == "success" and not 200 <= code < 400)
+                or (outcome != "success" and code < 400)
+                or (outcome in {"local_exception", "dependency_rejection"} and code < 500)
+                or (outcome == "dependency_rejection" and not failed)
+                or (budget is not None and (not _finite_observed_number(budget) or not 0 < budget <= 86_400_000))):
+            return None
+        trace_ids.add(trace)
+        parsed[identifier] = span
+    roots = [s for s in parsed.values() if s["parent_span_id"] is None]
+    if len(trace_ids) != 1 or len(roots) != 1 or roots[0]["service"] != record.target_service:
+        return None
+    return parsed
+
+
+def _union_duration_ns(spans: Sequence[dict[str, Any]]) -> int:
+    """Count simultaneous child waits once, not once per parallel attempt."""
+    intervals = sorted((s["started_ns"], s["ended_ns"]) for s in spans)
+    total = end = 0
+    for start, stop in intervals:
+        total += max(0, stop - max(start, end))
+        end = max(end, stop)
+    return total
+
+
+def _evaluate_request_trace(
+    parsed: dict[str, dict[str, Any]], evidence_ids: list[str],
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
+    """Replay request observations; do not turn trace ancestry into causal exclusivity."""
+    origins: list[dict[str, Any]] = []
+    propagation: list[dict[str, Any]] = []
+    gaps: set[str] = set()
+    trace = next(iter(parsed.values()))["trace_id"]
+    # A finite parent forest must be a tree rooted at the named request. Validate
+    # both sides of every edge, including attempted calls that later succeeded.
+    for ident, s in parsed.items():
+        parent_id = s["parent_span_id"]
+        if parent_id is not None:
+            parent = parsed.get(parent_id)
+            if parent is None:
+                gaps.add("MISSING_PARENT")
+            elif (ident not in parent["child_span_ids"]
+                  or not parent["started_ns"] <= s["started_ns"] <= s["ended_ns"] <= parent["ended_ns"]):
+                gaps.add("INCONSISTENT_PARENT_BINDING")
+        for child_id in s["child_span_ids"]:
+            child = parsed.get(child_id)
+            if child is None:
+                gaps.add("MISSING_CHILD")
+            elif child["parent_span_id"] != ident:
+                gaps.add("INCONSISTENT_CHILD_BINDING")
+        if any(cid in parsed and parsed[cid]["status_code"] < 400 for cid in s["failed_dependency_span_ids"]):
+            gaps.add("CONFLICTING_DEPENDENCY_RESULT")
+        if parent_id is not None:
+            visited = {ident}
+            while parent_id is not None and parent_id in parsed:
+                if parent_id in visited:
+                    gaps.add("CYCLIC_SPAN_LINEAGE")
+                    break
+                visited.add(parent_id)
+                parent_id = parsed[parent_id]["parent_span_id"]
+    # Broken identity, temporal or result constraints invalidate the purported
+    # path altogether. Missing observations retain genuine local event facts.
+    if gaps - {"MISSING_PARENT", "MISSING_CHILD"}:
+        return [], [], sorted(gaps)
+
+    structure_complete = not gaps
+    for ident, s in parsed.items():
+        item = {"trace_id": trace, "span_id": ident, "service": s["service"],
+                "supporting_evidence_ids": evidence_ids}
+        if s["outcome"] == "local_exception":
+            # This records an exception site, not independence of causes.
+            # Failed children may be handled or may have contributed to the
+            # exception. Never resolve that question from exception location.
+            failed_child_observed = any(
+                cid in parsed and parsed[cid]["status_code"] >= 400 for cid in s["child_span_ids"]
+            )
+            origins.append({**item, "mechanism": "observed_local_exception",
+                            "independence_from_dependency_errors": "NOT_ESTABLISHED",
+                            "failed_child_observed": failed_child_observed})
+        if s["contract_violations"]:
+            origins.append({**item, "mechanism": "observed_local_contract_violation",
+                            "contract_scope": "operation_given_observed_inputs",
+                            "violations": s["contract_violations"]})
+        # When the child roster is incomplete, unobserved child activity
+        # cannot be counted as local elapsed time.
+        if structure_complete and s.get("budget_ms") is not None:
+            duration = s["ended_ns"] - s["started_ns"] - _union_duration_ns(
+                [parsed[child] for child in s["child_span_ids"]]
+            )
+            if duration > s["budget_ms"] * 1_000_000:
+                origins.append({**item, "mechanism": "local_elapsed_budget_exceeded",
+                                "local_elapsed_ns": duration, "local_budget_ms": s["budget_ms"],
+                                "duration_scope": "elapsed_outside_observed_child_spans_not_cpu_or_unique_cause"})
+        if s["outcome"] == "other_failure":
+            gaps.add("UNEXPLAINED_FAILED_OPERATION")
+        if s["outcome"] == "dependency_rejection":
+            for child_id in s["failed_dependency_span_ids"]:
+                if child_id in parsed:
+                    propagation.append({**item, "failed_child_span_id": child_id,
+                                        "failed_child_service": parsed[child_id]["service"]})
+    return origins, propagation, sorted(gaps)
+
+
+def infer_request_origins(
+    admitted: Sequence[OperationalEvidenceRecord],
+    original: Sequence[OperationalEvidenceRecord],
+    *,
+    now: datetime,
+) -> dict[str, Any] | None:
+    """Observed-request initiators, not intervention proof or incident completeness.
+
+    The collector must record actual local exceptions, independent local
+    contract checks, all observed outbound attempts and an explicitly local
+    elapsed-time budget. In particular, an enclosing success does not erase
+    a genuine handled/retried child failure. Structural integrity plus a
+    checksum cannot independently authenticate a caller's observation.
+    """
+    admission = {id(r) for r in admitted}
+    groups: dict[str, list[tuple[OperationalEvidenceRecord, dict[str, dict[str, Any]]]]] = {}
+    rejected: list[str] = []
+    quarantined_traces: set[str] = set()
+
+    def reject(record: OperationalEvidenceRecord) -> None:
+        rejected.append(record.evidence_id if _trace_text(record.evidence_id) else "INVALID_EVIDENCE_ID")
+        raw = record.payload.get("spans")
+        if isinstance(raw, list) and len(raw) <= 64:
+            quarantined_traces.update(
+                span["trace_id"] for span in raw if isinstance(span, dict) and _trace_text(span.get("trace_id"))
+            )
+
+    for record in original:
+        if not _is_request_trace(record):
+            continue
+        if id(record) not in admission or record.observed_at > now or record.ingested_at > now:
+            reject(record)
+            continue
+        parsed = _parse_request_trace(record)
+        if parsed is None:
+            reject(record)
+            continue
+        trace = next(iter(parsed.values()))["trace_id"]
+        groups.setdefault(trace, []).append((record, parsed))
+    if not groups and not rejected:
+        return None
+    origins, propagation, unresolved = [], [], []
+    completed = 0
+    for trace, copies in sorted(groups.items()):
+        record, parsed = copies[0]
+        if trace in quarantined_traces or any(
+            other != parsed or r.target_version != record.target_version for r, other in copies
+        ):
+            unresolved.append({"trace_id": trace, "reasons": ["CONFLICTING_REQUEST_OBSERVATIONS"]})
+            rejected.extend(r.evidence_id for r, _ in copies)
+            continue
+        local, links, gaps = _evaluate_request_trace(parsed, sorted({r.evidence_id for r, _ in copies}))
+        origins.extend(local)
+        propagation.extend(links)
+        if gaps:
+            unresolved.append({"trace_id": trace, "reasons": gaps})
+        else:
+            completed += 1
+    origins.sort(key=lambda r: (r["trace_id"], r["span_id"], r["mechanism"]))
+    propagation.sort(key=lambda r: (r["trace_id"], r["span_id"], r["failed_child_span_id"]))
+    return {
+        "scope": "observed_request_operations_assuming_collector_fidelity",
+        "status": "COMPLETE_CAPTURE" if not rejected and not unresolved else "INCOMPLETE_CAPTURE",
+        "request_count": len(groups), "completed_requests": completed,
+        # "Origin" denotes captured event sites only, including handled errors.
+        # It is not an exclusive causal root set or proof of incident impact.
+        "origin_services": sorted({r["service"] for r in origins}),
+        "root_set_status": "NOT_ESTABLISHED",
+        "local_events": origins, "dependency_rejections": propagation,
+        "unresolved_requests": unresolved, "rejected_evidence_ids": sorted(set(rejected)),
+        "causal_certificate": None, "auto_execute": False,
+    }
+
+
 def analyze_operational_evidence(
     records: Sequence[OperationalEvidenceRecord],
     *,
@@ -951,6 +1173,10 @@ def analyze_operational_evidence(
                     health_barriers.setdefault(rec.target_service, []).append(rec)
         else:
             valid_records.append(rec)
+
+    request_origins = infer_request_origins(valid_records, records, now=ref_now)
+    if request_origins is not None:
+        valid_records = [rec for rec in valid_records if not _is_request_trace(rec)]
 
     abstention_reasons: list[str] = []
     primary_kinds = {"service_health", "timeseries_metrics", "postgresql_observation"}
@@ -1582,6 +1808,7 @@ def analyze_operational_evidence(
         abstention_reasons=tuple(sorted(set(abstention_reasons))),
         evidence_summary={
             **compositional,
+            **({"request_origin_findings": request_origins} if request_origins is not None else {}),
             "total_records": len(records),
             "fresh_valid": len(valid_records),
             "stale": len(stale_records),

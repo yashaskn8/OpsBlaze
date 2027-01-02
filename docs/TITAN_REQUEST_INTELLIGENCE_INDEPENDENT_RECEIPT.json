@@ -1,0 +1,715 @@
+{
+  "baseline": "7d4a3a1643d133412a97fcbe9ecda1118d87316d",
+  "frozen_input_sha256": {
+    "seal.json": "d7117a55abd1be19fadd03950f9bd0cf314f19c680b0ea0bb9edb42198891e87",
+    "trace-seal.json": "3bb0ae817f2bd2e48446a5c7a2e58bff2cdb9e70fcb9251471386c0045de83a1",
+    "functional-seal.json": "bafa445b2ccb56e1fcb9d8cbf3b7ed93becf44c5d88ba5fd701424d9f67b40f0"
+  },
+  "methodology": {
+    "controlled_local": "72 cases across 12 intervention/missing/clean families and 3 topologies; actual local SQLite, deterministic transform checks, asyncio bounded delays; topology propagation is a controlled simulation of the resulting local failures. Exact root sets require non-abstention; abstention contributes missing roots. Neither naturally occurring incidents nor production prevalence.",
+    "request_trace": "72 distinct nested local request invocations with actual SQLite, transformed values, bounded delay, child roster, parent/child IDs and monotonic timing. 60 structurally valid inputs, 12 withheld/malformed guard views. Score local origin-site service events, including recovered descendants, not unique outage root. The same-input simple rule reports local events but makes no complete-capture or causal certificate claim.",
+    "interface_trial": "72 trials groups derived from the first sealed capture. No hidden direct outcomes supplied; expected/observed numeric check and actual exception identity recorded at local invocation boundary. Distinct semantic output, not double-counted in overall incident accuracy.",
+    "planning": "Matched same available records and max 7 probes/18 units. Separate charged-read invariant uses 8 deterministic DB observation cases, no score gain or reduction in costs."
+  },
+  "scope_warning": "No evidence of >95% whole-incident accuracy, market superiority, autonomous production recovery or unrestricted causal identification. All scoped event assertions conditional on authentic collector and supplied contracts.",
+  "whole_incident_baseline": {
+    "baseline_rule": {
+      "n": 72,
+      "exact": 54,
+      "TP": 60,
+      "FP": 0,
+      "FN": 12,
+      "abstain": 12,
+      "false_sham": 0,
+      "unsupported_local_or_complete": 0,
+      "typed_correct": 0,
+      "typed_possible": 36,
+      "measured_correct": 0,
+      "measured_possible": 6,
+      "wrong_atomic_certs": 0,
+      "cost": 0,
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091,
+      "median_ms": 0.020834
+    },
+    "direct": {
+      "n": 72,
+      "exact": 54,
+      "TP": 56,
+      "FP": 4,
+      "FN": 16,
+      "abstain": 14,
+      "false_sham": 0,
+      "unsupported_local_or_complete": 0,
+      "typed_correct": 0,
+      "typed_possible": 36,
+      "measured_correct": 0,
+      "measured_possible": 6,
+      "wrong_atomic_certs": 0,
+      "cost": 0,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485,
+      "median_ms": 0.8582385
+    },
+    "scoped": {
+      "n": 72,
+      "exact": 54,
+      "TP": 56,
+      "FP": 4,
+      "FN": 16,
+      "abstain": 14,
+      "false_sham": 0,
+      "unsupported_local_or_complete": 0,
+      "typed_correct": 36,
+      "typed_possible": 36,
+      "measured_correct": 6,
+      "measured_possible": 6,
+      "wrong_atomic_certs": 0,
+      "cost": 0,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485,
+      "median_ms": 0.987005
+    },
+    "adaptive": {
+      "n": 72,
+      "exact": 54,
+      "TP": 56,
+      "FP": 4,
+      "FN": 16,
+      "abstain": 14,
+      "false_sham": 0,
+      "unsupported_local_or_complete": 0,
+      "typed_correct": 36,
+      "typed_possible": 36,
+      "measured_correct": 6,
+      "measured_possible": 6,
+      "wrong_atomic_certs": 0,
+      "cost": 602,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485,
+      "median_ms": 11.2842925
+    }
+  },
+  "whole_incident_final": {
+    "baseline_rule": {
+      "n": 72,
+      "exact": 54,
+      "TP": 60,
+      "FP": 0,
+      "FN": 12,
+      "abstain": 12,
+      "false_sham": 0,
+      "unsupported_local_or_complete": 0,
+      "typed_correct": 0,
+      "typed_possible": 36,
+      "measured_correct": 0,
+      "measured_possible": 6,
+      "wrong_atomic_certs": 0,
+      "cost": 0,
+      "precision": 1.0,
+      "recall": 0.8333333333333334,
+      "f1": 0.9090909090909091,
+      "median_ms": 0.0299315
+    },
+    "direct": {
+      "n": 72,
+      "exact": 54,
+      "TP": 56,
+      "FP": 4,
+      "FN": 16,
+      "abstain": 14,
+      "false_sham": 0,
+      "unsupported_local_or_complete": 0,
+      "typed_correct": 0,
+      "typed_possible": 36,
+      "measured_correct": 0,
+      "measured_possible": 6,
+      "wrong_atomic_certs": 0,
+      "cost": 0,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485,
+      "median_ms": 1.5175375
+    },
+    "scoped": {
+      "n": 72,
+      "exact": 54,
+      "TP": 56,
+      "FP": 4,
+      "FN": 16,
+      "abstain": 14,
+      "false_sham": 0,
+      "unsupported_local_or_complete": 0,
+      "typed_correct": 36,
+      "typed_possible": 36,
+      "measured_correct": 6,
+      "measured_possible": 6,
+      "wrong_atomic_certs": 0,
+      "cost": 0,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485,
+      "median_ms": 1.7334085
+    },
+    "adaptive": {
+      "n": 72,
+      "exact": 54,
+      "TP": 56,
+      "FP": 4,
+      "FN": 16,
+      "abstain": 14,
+      "false_sham": 0,
+      "unsupported_local_or_complete": 0,
+      "typed_correct": 36,
+      "typed_possible": 36,
+      "measured_correct": 6,
+      "measured_possible": 6,
+      "wrong_atomic_certs": 0,
+      "cost": 602,
+      "precision": 0.9333333333333333,
+      "recall": 0.7777777777777778,
+      "f1": 0.8484848484848485,
+      "median_ms": 17.9271675
+    }
+  },
+  "request_baseline": {
+    "local_reference": {
+      "total": 60,
+      "exact": 60,
+      "TP": 72,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0,
+      "abstain": 0,
+      "guard_total": 12,
+      "guard_unsupported_complete": 0,
+      "guard_false_events": 0,
+      "outage_path_diagnostic": 56,
+      "median_ms": 0.002965
+    },
+    "candidate": {
+      "total": 60,
+      "exact": 0,
+      "TP": 0,
+      "FP": 0,
+      "FN": 72,
+      "precision": null,
+      "recall": 0.0,
+      "F1": 0.0,
+      "abstain": 60,
+      "guard_total": 12,
+      "guard_unsupported_complete": 0,
+      "guard_false_events": 0,
+      "outage_path_diagnostic": 0,
+      "median_ms": 0.13579950000000002
+    }
+  },
+  "request_final": {
+    "local_reference": {
+      "total": 60,
+      "exact": 60,
+      "TP": 72,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0,
+      "abstain": 0,
+      "guard_total": 12,
+      "guard_unsupported_complete": 0,
+      "guard_false_events": 0,
+      "outage_path_diagnostic": 56,
+      "median_ms": 0.0043685
+    },
+    "candidate": {
+      "total": 60,
+      "exact": 24,
+      "TP": 72,
+      "FP": 0,
+      "FN": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "F1": 1.0,
+      "abstain": 36,
+      "guard_total": 12,
+      "guard_unsupported_complete": 0,
+      "guard_false_events": 0,
+      "outage_path_diagnostic": 20,
+      "median_ms": 0.331901
+    }
+  },
+  "request_witness_ownership": {
+    "events": 98,
+    "dependency_rejections": 136,
+    "invalid_citations": 0,
+    "unsupported_global": 0
+  },
+  "request_complete_gate_note": "Local event sets on valid traces all 60/60; COMPLETE_CAPTURE only 24/60, 36 incomplete; 12/12 guards incomplete. Same-input direct event comparator local sets 60/60 with no closure claim.",
+  "functional_baseline": {
+    "missed": 54,
+    "false": 0,
+    "correct": 0,
+    "bad": 0,
+    "complete": 0,
+    "root_count": 0,
+    "cases": 72,
+    "exact": 24,
+    "median_ms": 0.330479
+  },
+  "functional_final": {
+    "missed": 0,
+    "false": 0,
+    "correct": 54,
+    "bad": 0,
+    "complete": 0,
+    "root_count": 0,
+    "cases": 72,
+    "exact": 72,
+    "median_ms": 0.5683895000000001
+  },
+  "adaptive_belief_baseline": {
+    "all": {
+      "exact": 54,
+      "TP": 56,
+      "FP": 4,
+      "FN": 16,
+      "cost": 602,
+      "abstain": 14,
+      "total": 72,
+      "median_ms": 11.506767499895432
+    },
+    "absence": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 11.601333999919916
+    },
+    "clean": {
+      "exact": 6,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "cost": 6,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 0.393572000120912
+    },
+    "clean_missing": {
+      "exact": 0,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 6,
+      "total": 6,
+      "median_ms": 8.661824000114393
+    },
+    "concurrent_fail": {
+      "exact": 6,
+      "TP": 12,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 12.187988500045321
+    },
+    "config": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 11.834125999939715
+    },
+    "hidden_prefault": {
+      "exact": 0,
+      "TP": 0,
+      "FP": 2,
+      "FN": 6,
+      "cost": 28,
+      "abstain": 4,
+      "total": 6,
+      "median_ms": 1.49421849994269
+    },
+    "mixed_hidden": {
+      "exact": 0,
+      "TP": 2,
+      "FP": 2,
+      "FN": 10,
+      "cost": 28,
+      "abstain": 4,
+      "total": 6,
+      "median_ms": 1.325598000107675
+    },
+    "propagated_exception": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 12.818820500001493
+    },
+    "queued": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 11.50345699988975
+    },
+    "shared_state": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 13.410092499952952
+    },
+    "single_schema": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 14.509517499959657
+    },
+    "single_value": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 11.428199999954813
+    }
+  },
+  "adaptive_belief_final": {
+    "all": {
+      "exact": 54,
+      "TP": 56,
+      "FP": 4,
+      "FN": 16,
+      "cost": 602,
+      "abstain": 14,
+      "total": 72,
+      "median_ms": 11.990403500021785
+    },
+    "absence": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 12.353198000027987
+    },
+    "clean": {
+      "exact": 6,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "cost": 6,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 0.4266340000640412
+    },
+    "clean_missing": {
+      "exact": 0,
+      "TP": 0,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 6,
+      "total": 6,
+      "median_ms": 8.562287000017932
+    },
+    "concurrent_fail": {
+      "exact": 6,
+      "TP": 12,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 12.346465499945225
+    },
+    "config": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 12.304005499913728
+    },
+    "hidden_prefault": {
+      "exact": 0,
+      "TP": 0,
+      "FP": 2,
+      "FN": 6,
+      "cost": 28,
+      "abstain": 4,
+      "total": 6,
+      "median_ms": 1.6485930001408633
+    },
+    "mixed_hidden": {
+      "exact": 0,
+      "TP": 2,
+      "FP": 2,
+      "FN": 10,
+      "cost": 28,
+      "abstain": 4,
+      "total": 6,
+      "median_ms": 1.5589300001010997
+    },
+    "propagated_exception": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 13.505431499993392
+    },
+    "queued": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 12.540103499986799
+    },
+    "shared_state": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 14.022910500102626
+    },
+    "single_schema": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 15.022917999999663
+    },
+    "single_value": {
+      "exact": 6,
+      "TP": 6,
+      "FP": 0,
+      "FN": 0,
+      "cost": 60,
+      "abstain": 0,
+      "total": 6,
+      "median_ms": 11.591812499887055
+    }
+  },
+  "charged_read_controls": [
+    {
+      "mode": "missing",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 1
+      },
+      "shared": 0.14,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "stale",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 1
+      },
+      "shared": 0.14,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "false_only_without_reachability",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 1
+      },
+      "shared": 0.14,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "unrelated",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 1
+      },
+      "shared": 0.14,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "ambiguous",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 1
+      },
+      "shared": 0.14,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "empty_payload",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 1
+      },
+      "shared": 0.14,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "valid_negative",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 1
+      },
+      "shared": 0.14,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "positive_negative",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 1
+      },
+      "shared": 0.14245,
+      "hits": 0.0,
+      "contradictions": 0.0
+    }
+  ],
+  "charged_read_baseline": [
+    {
+      "mode": "missing",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 2
+      },
+      "shared": 0.65,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "stale",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 2
+      },
+      "shared": 0.65,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "false_only_without_reachability",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 2
+      },
+      "shared": 0.65,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "unrelated",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 2
+      },
+      "shared": 0.65,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "ambiguous",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 2
+      },
+      "shared": 0.65,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "empty_payload",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 2
+      },
+      "shared": 0.65,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "valid_negative",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 2
+      },
+      "shared": 0.65,
+      "hits": 0.0,
+      "contradictions": 0.0
+    },
+    {
+      "mode": "positive_negative",
+      "reads": {
+        "service_health": 1,
+        "postgresql_observation": 2
+      },
+      "shared": 0.65,
+      "hits": 0.0,
+      "contradictions": 0.0
+    }
+  ],
+  "pg_native": "Final local PostgreSQL restricted role + metadata scope tests 2 passed in 17.82s; migration includes byte-exact C collation; no raw evidence grants.",
+  "candidate_sources": {
+    "backend/investigator/causal_engine.py": "0ca82bb1a8c2a95aaccf1e86bafee9f6a8b7c25c5d5792ffa2518c13aeed4924",
+    "backend/investigator/belief_investigator.py": "bf522f8c899956024a4b2db010391885d95328ade0d4565b2dbd31a45ce3cfb4",
+    "backend/investigator/partial_findings.py": "6a9614e18f536ee64e7af3314eee019e0d4ee00ff1c42c281eb88e7938a33150",
+    "backend/probes/read_only_collectors.py": "9b2bde6aa44de2830f6bb1d3eb6c4e8ff0cc809969bc8747bf4b1a36050c0ef1",
+    "migrations/versions/0067_projector_evidence_check.py": "a454befa13067f0a0b8d3d63b45b1ba401763b44c1b23940fa2d2139c23ae759",
+    "backend/experiences.py": "cba1c1b34b573c8b634de67a0aa3e728d524e54a0067b18b7ca951b1e6eba770",
+    "backend/workers/experience_projector.py": "3e45a773615eebd27b8064a68fc7305297516423be5c15fe4b3628b6e230fa46",
+    "scripts/projector_grants.sql": "84fc19dfbe99bcba0140cb86591f5cfe93251addd289096b25c7c6419d308af7"
+  }
+}

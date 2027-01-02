@@ -62,6 +62,7 @@ async def project_experience_outbox(
                 expected_outcome_id=outcome_id,
                 step_key=step_key,
                 provenance=provenance,
+                restricted_projection=session.bind.dialect.name == "postgresql",
             )
     except ConsentConflict:
         # Missing/revoked consent and subsequently revised evidence are not

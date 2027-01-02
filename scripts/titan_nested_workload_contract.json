@@ -1,0 +1,34 @@
+{
+  "protocol": "titan-nested-asgi-development-02",
+  "baseline_revision": "7d4a3a1643d133412a97fcbe9ecda1118d87316d",
+  "purpose": "Develop and compare local functional/trace evidence, not unseen or real-enterprise qualification.",
+  "graph": [["gateway","relay"],["gateway","quote"],["relay","store"]],
+  "variants": [
+    ["nominal",{},[],[]],
+    ["sql_integrity",{"store":"constraint"},[],["store"]],
+    ["missing_table",{"store":"schema"},[],["store"]],
+    ["stored_value_drift",{"store":"wrong"},[],["store"]],
+    ["relay_local_drift",{"relay":"wrong"},[],["relay"]],
+    ["quote_local_delay",{"quote":"slow"},[],["quote"]],
+    ["relay_local_delay",{"relay":"slow"},[],["relay"]],
+    ["relay_local_exception",{"relay":"exception"},[],["relay"]],
+    ["gateway_local_exception",{"gateway":"exception"},[],["gateway"]],
+    ["quote_recovered_retry",{"quote":"retry"},[],["quote"]],
+    ["quote_exhausted_retry",{"quote":"exception"},[],["quote"]],
+    ["store_and_quote",{"store":"constraint","quote":"exception"},[],["store","quote"]],
+    ["nested_value_and_independent_local_value",{"store":"wrong","relay":"wrong"},[],["store","relay"]],
+    ["quote_and_gateway",{"quote":"exception","gateway":"exception"},[],["quote","gateway"]],
+    ["missing_nested_source",{"store":"schema"},["store"],["store"]],
+    ["missing_relay_source",{"relay":"exception"},["relay"],["relay"]],
+    ["missing_healthy_source",{},["quote"],[]]
+  ],
+  "observations": {
+    "requests_per_case":3,
+    "delay_ms":65,
+    "local_slo_ms":20,
+    "inner_request_deadline":"not a wire-network timeout; HTTPX ASGI direct execution",
+    "local_contracts":"For fixed input units 4: store quantity equals input units; quote price equals twice input units. Relay adds 1 to the observed store output, not the desired store output; gateway multiplies the actual observed upstream values. These conditional checks isolate direct functional failures rather than inherited wrong arithmetic. Truth roots are intervention sites exercised in the workload, never passed to analyzers."
+  },
+  "comparator":"Identify locally observed exception, actual failed declared functional comparison, or median local elapsed over 20 ms. Incomplete telemetry with no local referral abstains; no dependency failures are local causes without direct evidence.",
+  "scoring":"As frozen prior script: micro set TP/FP/FN; no exact verdict for abstention; root sets only, supplemental scoped findings and propagation observations separately."
+}

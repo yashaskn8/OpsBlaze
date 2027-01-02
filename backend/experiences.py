@@ -184,6 +184,7 @@ async def capture_capsule(
     *,
     step_key: str = "outcome",
     provenance: dict | None = None,
+    restricted_projection: bool = False,
 ) -> ExperienceCapsule | None:
     if not isinstance(step_key, str) or not 1 <= len(step_key) <= 128:
         raise ValueError("source step key must be 1–128 characters")
@@ -247,27 +248,42 @@ async def capture_capsule(
                     or (existing.source_step_key not in {step_key, "outcome"} and step_key != "outcome")
                 ):
                     raise ConsentConflict("stale, altered or revoked capsule cannot be reused")
-                if not await capsule_evidence_intact(session, existing, incident.target_id):
+                # Restricted PostgreSQL projection validates private columns
+                # inside the database; it must never fetch the source excerpt.
+                if restricted_projection:
+                    refs = capsule_evidence_refs(existing)
+                    intact = refs is not None and await _projector_evidence_roster(
+                        session, tenant_id, incident_id, refs,
+                    ) == refs
+                else:
+                    intact = await capsule_evidence_intact(session, existing, incident.target_id)
+                if not intact:
                     raise ConsentConflict("stale, altered or revoked capsule evidence cannot be reused")
                 return existing
             # Materialize the same bounded evidence roster that is validated on
             # retained reads. Returning VALID for an unreadable capsule would
             # leave an immutable record that cannot be reused or displayed.
-            evidence = (await session.scalars(
-                select(Evidence)
-                .where(
-                    Evidence.tenant_id == tenant_id,
-                    Evidence.incident_id == incident_id,
-                    Evidence.validity == "VALID",
-                )
-                .order_by(Evidence.captured_at, Evidence.id)
-                .limit(25)
-                .execution_options(populate_existing=True)
-            )).all()
+            if restricted_projection:
+                refs = await _projector_evidence_roster(session, tenant_id, incident_id)
+                if refs is None:
+                    raise ConsentConflict("capture evidence is expired, altered or out of scope")
+                evidence_strs = [str(ref) for ref in refs]
+            else:
+                evidence = (await session.scalars(
+                    select(Evidence)
+                    .where(
+                        Evidence.tenant_id == tenant_id,
+                        Evidence.incident_id == incident_id,
+                        Evidence.validity == "VALID",
+                    )
+                    .order_by(Evidence.captured_at, Evidence.id)
+                    .limit(25)
+                    .execution_options(populate_existing=True)
+                )).all()
+                evidence_strs = [str(item.id) for item in evidence]
             digest = hashlib.sha256(
                 f"{tenant_id}:{incident.target_id}".encode()
             ).hexdigest()
-            evidence_strs = [str(item.id) for item in evidence]
             capsule = ExperienceCapsule(
                 id=uuid4(), tenant_id=tenant_id, incident_id=incident_id,
                 outcome_revision_id=outcome.id, consent_epoch=consent.epoch,
@@ -283,13 +299,25 @@ async def capture_capsule(
                 ),
                 status="VALID", expires_at=now + timedelta(days=retention),
             )
-            if not capsule_evidence_matches(
+            if not restricted_projection and not capsule_evidence_matches(
                 capsule, incident.target_id, {record.id: record for record in evidence},
             ):
                 raise ConsentConflict("capture evidence is expired, altered or out of scope")
             session.add(capsule)
     return capsule
 
+
+async def _projector_evidence_roster(
+    session: AsyncSession, tenant_id: str, incident_id: UUID,
+    refs: list[UUID] | None = None,
+) -> list[UUID] | None:
+    """Only bounded, validated source IDs leave the database. No excerpts."""
+    if session.bind.dialect.name != "postgresql":
+        raise ValueError("restricted evidence projection requires PostgreSQL")
+    return await session.scalar(text(
+        "SELECT public.projector_evidence_roster("
+        "CAST(:incident AS uuid), CAST(:tenant AS varchar), CAST(:refs AS uuid[]))"
+    ), {"incident": incident_id, "tenant": tenant_id, "refs": refs})
 
 
 def capsule_evidence_refs(capsule: ExperienceCapsule) -> list[UUID] | None:

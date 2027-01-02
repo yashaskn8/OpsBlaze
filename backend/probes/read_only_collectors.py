@@ -468,6 +468,78 @@ def collect_trace_evidence(
     )
 
 
+_REQUEST_TRACE_FIELDS = frozenset({
+    "trace_id", "span_id", "parent_span_id", "service", "started_ns", "ended_ns",
+    "status_code", "outcome", "failed_dependency_span_ids", "contract_violations",
+    "child_span_ids", "budget_ms",
+})
+_REQUEST_TRACE_REQUIRED = _REQUEST_TRACE_FIELDS - {"budget_ms"}
+
+
+def collect_request_trace_evidence(
+    service: str,
+    spans: list[dict[str, Any]],
+    *,
+    source_id: str = "request-trace-collector",
+    observed_at: datetime,
+    ingested_at: datetime | None = None,
+    freshness_window_seconds: int = DEFAULT_FRESHNESS_SECONDS,
+) -> OperationalEvidenceRecord:
+    """Collect one observed request tree, without inferring fault or completeness.
+
+    Input is an already instrumented, authorized request, not a target to call.
+    Do not truncate or merge traces, coerce types, accept arbitrary attributes,
+    or promote unvalidated span relationships to the legacy topology summary.
+    The request-origin analyzer must independently validate the entire roster.
+    The normalized record's payload byte limit also applies to this collector.
+    """
+    if type(spans) is not list or not 1 <= len(spans) <= 64:
+        raise ValueError("expected one bounded request trace")
+    normalized: list[dict[str, Any]] = []
+
+    def identifier(value: object) -> bool:
+        return (type(value) is str and 1 <= len(value) <= 128
+                and value == value.strip() and value.isprintable())
+
+    for span in spans:
+        if (type(span) is not dict or not _REQUEST_TRACE_REQUIRED <= span.keys()
+                or not span.keys() <= _REQUEST_TRACE_FIELDS):
+            raise ValueError("invalid request trace span fields")
+        if (not all(identifier(span[k]) for k in ("trace_id", "span_id", "service"))
+                or (span["parent_span_id"] is not None
+                    and not identifier(span["parent_span_id"]))):
+            raise ValueError("invalid request trace identity")
+        for key in ("child_span_ids", "failed_dependency_span_ids"):
+            values = span[key]
+            if (type(values) is not list or len(values) > 64
+                    or not all(identifier(value) for value in values)):
+                raise ValueError("invalid request trace child roster")
+        for key in ("started_ns", "ended_ns", "contract_violations"):
+            if type(span[key]) is not int or not 0 <= span[key] <= 2**63 - 1:
+                raise ValueError("invalid request trace count or clock")
+        status = span["status_code"]
+        if status is not None and (type(status) is not int or not 100 <= status <= 599):
+            raise ValueError("invalid request trace status")
+        if span["outcome"] not in ("local_exception", "dependency_rejection", "success", "other_failure"):
+            raise ValueError("invalid request trace outcome")
+        if "budget_ms" in span:
+            budget = span["budget_ms"]
+            if type(budget) not in (int, float) or not 0 < budget <= 86_400_000:
+                raise ValueError("invalid request trace budget")
+        normalized.append({**span, "child_span_ids": list(span["child_span_ids"]),
+                           "failed_dependency_span_ids": list(span["failed_dependency_span_ids"])})
+    return build_evidence_record(
+        source_kind="distributed_traces",
+        target_service=service,
+        source_id=source_id,
+        source_version="request-trace-v1",
+        observed_at=observed_at,
+        ingested_at=ingested_at,
+        freshness_window_seconds=freshness_window_seconds,
+        payload={"spans": normalized},
+    )
+
+
 def collect_change_evidence(
     service: str,
     *,

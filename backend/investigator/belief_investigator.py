@@ -305,6 +305,57 @@ def _bayes_update_shared(
     return max(0.02, min(0.65, (p_shared * lik_sh) / den))
 
 
+def _classify_probe_cells(
+    batch: list[OperationalEvidenceRecord],
+    targets: set[str],
+    kind: EvidenceSourceKind,
+    now: datetime,
+) -> tuple[set[str], set[str], set[str]]:
+    """Use the same local mechanism extractor as the incident assessment.
+
+    Never infer a negative response from missing data or a service that another
+    observation happened to explain. A measurement is feedback only for its own
+    service, probe modality and admitted typed signal; conflicting, weak or
+    incomplete measurements are neutral, not hint contradictions.
+    """
+    cells: dict[str, list[OperationalEvidenceRecord]] = {}
+    unknown: set[str] = set()
+    for row in batch:
+        if (
+            not ce._valid_citation_scope(row)
+            or row.source_kind != kind
+            or row.target_service not in targets
+        ):
+            continue
+        if (
+            not ce._valid_evidence_envelope(row)
+            or row.availability != "OBSERVED"
+            or row.freshness(now) != "FRESH"
+            or not row.payload
+        ):
+            unknown.add(row.target_service)
+            continue
+        cells.setdefault(row.target_service, []).append(row)
+    positive: set[str] = set()
+    negative: set[str] = set()
+    for service, rows in cells.items():
+        if service in unknown:
+            continue
+        signals = ce._infer_service_fault_signals(
+            service, rows, now=now, onset_time=None, needs_runtime_evidence=True
+        )
+        # Deliberately do not treat generic latency/errors as typed positives.
+        supported = signals["direct_faults"]
+        counters = {
+            f for f, evidence_ids in signals["fault_counter"].items() if evidence_ids
+        }
+        if supported and not counters:
+            positive.add(service)
+        elif counters and not any(signals["fault_support"].values()):
+            negative.add(service)
+    return positive, negative, unknown
+
+
 def run_belief_state_investigation(
     *,
     available_probes: dict[EvidenceSourceKind, list[OperationalEvidenceRecord]],
@@ -419,38 +470,42 @@ def run_belief_state_investigation(
         if next_k is None:
             break
         before_unresolved = set(unresolved)
+        read_start = len(records)
         rep_n = _exec(next_k, f"{last_meta['planning_mode']}(r={r_eff:.2f},pr={p_rel_post:.2f},ps={p_shared:.2f})")
         if rep_n is None:
             break
         rep = rep_n
-        probe_recs = available_probes.get(next_k, ())
-        unavail_this = {r.target_service for r in probe_recs if r.availability in {"UNAVAILABLE", "MISSING"}}
-        present_this = {r.target_service for r in probe_recs if r.availability == "OBSERVED"}
-        _, after_unresolved = ce._degraded_service_uncertainty(records, now, avail, set(chosen))
-        resolved_now = before_unresolved - set(after_unresolved)
-
-        # Record exact 6-state observation classification for every unresolved target!
+        positive, negative, unavail_this = _classify_probe_cells(
+            records[read_start:], before_unresolved, next_k, now
+        )
+        if {"CONFLICTING_EVIDENCE_IDENTITY", "CONFLICTING_DIRECT_MEASUREMENTS"}.intersection(
+            rep.abstention_reasons
+        ):
+            positive.clear()
+            negative.clear()
         for svc in before_unresolved:
+            hinted = next_k in raw_hints.get(svc, set())
             if svc in unavail_this:
                 obs_states.setdefault(next_k, {})[svc] = "UNAVAILABLE"
-            elif svc in resolved_now:
+            elif svc in positive:
                 obs_states.setdefault(next_k, {})[svc] = "OBSERVED_POSITIVE"
-                if next_k in raw_hints.get(svc, set()):
+                if hinted:
                     hint_hits += 1.0
-            elif svc in present_this:
-                if next_k in raw_hints.get(svc, set()):
+            elif svc in negative:
+                if hinted:
                     obs_states.setdefault(next_k, {})[svc] = "MISLEADING_HINT"
                     contradicted_map.setdefault(svc, set()).add(next_k)
                     hint_contradictions += 1.0
                 else:
                     obs_states.setdefault(next_k, {})[svc] = "OBSERVED_NEGATIVE"
             else:
-                obs_states.setdefault(next_k, {})[svc] = "NO_EVIDENCE"
-                if next_k in raw_hints.get(svc, set()):
-                    # Probe did NOT return an observation for the hinted service -> mark possible FN / missing!
-                    obs_states[next_k][svc] = "FALSE_NEGATIVE_POSSIBLE"
-
-        p_shared = _bayes_update_shared(p_shared, before_unresolved, resolved_now, unavail_this, next_k, beliefs)
+                obs_states.setdefault(next_k, {})[svc] = (
+                    "FALSE_NEGATIVE_POSSIBLE" if hinted else "NO_EVIDENCE"
+                )
+        p_shared = _bayes_update_shared(
+            p_shared, before_unresolved, positive,
+            before_unresolved - positive - negative, next_k, beliefs
+        )
 
     cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
     if cert_status == "ABSTAINED" and any(v for v in obs_states.values()):

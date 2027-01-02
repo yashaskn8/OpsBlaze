@@ -99,6 +99,12 @@ GRANT EXECUTE ON FUNCTION public.projector_source_visible(uuid, varchar)
 GRANT EXECUTE ON FUNCTION public.projector_tenant_visible(varchar)
     TO opsblaze_projector;
 
+-- Evidence validation uses only the already-visible bounded ID roster and a
+-- null result when invalid. Private evidence columns remain unreadable.
+REVOKE ALL ON FUNCTION public.projector_evidence_roster(uuid, varchar, uuid[]) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION public.projector_evidence_roster(uuid, varchar, uuid[])
+    TO opsblaze_projector;
+
 ALTER TABLE public.incident ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.outcome_revision ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.evidence ENABLE ROW LEVEL SECURITY;

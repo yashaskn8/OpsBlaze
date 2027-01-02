@@ -4,7 +4,7 @@ Verification status against [`docs/V1-RELEASE-CONTRACT.md`](../V1-RELEASE-CONTRA
 
 ## 1. Community Candidate Checks (`verify_community_candidate.py --measure-restart`)
 
-The current migration graph contains `66` migrations and ends at `0066_capacity_accounting`. This head corrects the admission counters introduced in `0065_admission_capacity_buckets`. The earlier `0064_durable_agentic_defense` migration adds persistent investigation, memory, audit-chain, and suspension tables; `0063_a2a_tasks` remains the opt-in interoperability extension. The verification records below describe their original revisions.
+The current migration graph contains `67` migrations and ends at `0067_projector_evidence_check`. This head enables restricted, scope-bound verification of evidence for experience projection without reading private source columns. The preceding `0066_capacity_accounting` corrects the admission counters introduced in `0065_admission_capacity_buckets`. The earlier `0064_durable_agentic_defense` migration adds persistent investigation, memory, audit-chain, and suspension tables; `0063_a2a_tasks` remains the opt-in interoperability extension. The verification records below describe their original revisions.
 
 - **Local Native PG16.16 + Temporal Run** ([`v1_community_candidate_evidence.json`](v1_community_candidate_evidence.json), `9847edf`):
   - **Result**: **`PASS`** (`22.947 s` elapsed, `artifact_sha256: f710ffeeb91229a825ac5dac58e45f89b3d05f4ed242cd57f35b0489c43ca2a8`).
