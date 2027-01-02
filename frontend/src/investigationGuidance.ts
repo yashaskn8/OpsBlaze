@@ -52,3 +52,24 @@ export function observationScopeNotice(hypothesis: { scope?: string; incident_ca
     : "Observation scope unconfirmed";
   return `${scope}. Incident cause not certified by this observation.`;
 }
+
+/** The persisted outcome label does not itself establish production recovery. */
+export function recordedOutcomeScopeNotice(recovery: {
+  latest_outcome_label: string | null;
+  latest_outcome_witness_source: string | null;
+  scope?: string;
+  production_recovery_certified?: boolean;
+} | null): string | null {
+  if (!recovery?.latest_outcome_label) return null;
+  if (recovery.production_recovery_certified === false) {
+    if (recovery.scope === "READ_ONLY_MONITORING_OUTCOME" &&
+        recovery.latest_outcome_witness_source === "REPOLENS_MONITORING") {
+      return "Read-only monitoring outcome. Production recovery is not certified by this record.";
+    }
+    if (recovery.scope === "SIMULATOR_LEDGER_ONLY" &&
+        recovery.latest_outcome_witness_source !== "REPOLENS_MONITORING") {
+      return "Simulator ledger outcome only. Production recovery is not certified by this record.";
+    }
+  }
+  return "Recorded outcome scope is unconfirmed. Production recovery certification is not established.";
+}

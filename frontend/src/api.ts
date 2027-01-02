@@ -59,6 +59,8 @@ export type Investigation = {
     auto_execute: boolean;
   }[];
   recovery: {
+    scope?: "READ_ONLY_MONITORING_OUTCOME" | "SIMULATOR_LEDGER_ONLY";
+    production_recovery_certified?: false;
     latest_outcome_revision: number | null;
     latest_outcome_label: string | null;
     latest_outcome_id: string | null;

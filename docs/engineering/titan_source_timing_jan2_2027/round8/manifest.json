@@ -1,0 +1,187 @@
+{
+  "base": "bb3c7cd7f4ec8befe1704458e6644a0c7c3f06d8",
+  "source_changes": [
+    {
+      "path": "frontend/src/investigationGuidance.ts",
+      "before": {
+        "sha256": "5a1b09ac42a1c624ed2f4ced0cc52e20b6a2dcde5fae3f65dff4c04bc7c2d495",
+        "git_blob_sha1": "02db40d2a0ba38382f08179b02772d2f29a6f916",
+        "bytes": 3263
+      },
+      "after": {
+        "sha256": "2eedaa42eaa0cc56df801e843e13bfe5fb58597bce9150aa0d4f611af3987e15",
+        "git_blob_sha1": "797fd8ed52ecc7af71448d464709c42fc7ed6a28",
+        "bytes": 4275
+      }
+    },
+    {
+      "path": "frontend/src/InvestigationPanel.tsx",
+      "before": {
+        "sha256": "777931c432ea06f414f295e68a584eb7bc965de29a4bba4009900ddbd9f2e6d2",
+        "git_blob_sha1": "4137095bd6ca8ac96e57adce8b92d4da60127bc7",
+        "bytes": 14995
+      },
+      "after": {
+        "sha256": "1fc0677c3b04b5beb659975b5a1eb6c35ac58b0cf136802dc0933169fa172bad",
+        "git_blob_sha1": "c528d0dfdeafec311d33aa82fb38a9dabd08da90",
+        "bytes": 15148
+      }
+    },
+    {
+      "path": "frontend/src/api.ts",
+      "before": {
+        "sha256": "133bfefa255c448da9d8d8f131e5839639cdb50d3b091b3b3ae424a40bb4f8f1",
+        "git_blob_sha1": "e37fa2c9c7a845538984dbd72f79638b3a484ee5",
+        "bytes": 8369
+      },
+      "after": {
+        "sha256": "35dce9c6d7053e428546315b310caffaa2c3c9be2ae3955b6c6094987d0c30eb",
+        "git_blob_sha1": "ae789c06478537853ed2abffcc32649f265e875c",
+        "bytes": 8482
+      }
+    },
+    {
+      "path": "frontend/src/IncidentCommand.tsx",
+      "before": {
+        "sha256": "3bc5fad0470de9233f7714777672c98b11876456c44dae145233d0ddea58306e",
+        "git_blob_sha1": "e0b1b9285b5851b786a0d2c59c6d100be59d8a4e",
+        "bytes": 25786
+      },
+      "after": {
+        "sha256": "69367b9812459716fc6112d83b3357ae650996f8496004e3ac9a44826de2dc24",
+        "git_blob_sha1": "16162dbff37230471e97d52a5068331d3feffe3d",
+        "bytes": 25944
+      }
+    },
+    {
+      "path": "frontend/tests/scoped-observation.test.mjs",
+      "before": {
+        "sha256": "4cfd08a8bfcd00d12c64818b36dcd5008f1a49fd981fbdd2dcc09c78cd0bb7e4",
+        "git_blob_sha1": "456089336dd67bfc0212b797e3142a0983ae90c1",
+        "bytes": 1454
+      },
+      "after": {
+        "sha256": "ba350a34ed2428a1cc955d030f4de5b8f9a7c63e699dfae96b589dc3bdb1d9ed",
+        "git_blob_sha1": "da21ece5883b16d762bb466da8919661dab020eb",
+        "bytes": 3222
+      }
+    },
+    {
+      "path": "backend/prometheus_alerts.py",
+      "before": {
+        "sha256": "7e8070cfaa5f1a5f1cf23fbc3fed26e6a1809fc55d6940833851cea0e81dc8b3",
+        "git_blob_sha1": "82c72387e99e7f302a1277dcca6506bea7781ce2",
+        "bytes": 9680
+      },
+      "after": {
+        "sha256": "11b764ea60d5cf63d50bc43c658cb3024a12f08c0f4a4df4d97b4d4f64451b65",
+        "git_blob_sha1": "49050c3f2fa35d475bc764e8e59b1089aa0f2dd8",
+        "bytes": 14962
+      }
+    },
+    {
+      "path": "tests/test_journal_observation_order.py",
+      "before": null,
+      "after": {
+        "sha256": "1e8cfec837bd87c4ab7a43b70424eb2807bf68852a657b8ae46aae4dfc7177ff",
+        "git_blob_sha1": "4c970a6e569ed5cb752788a1037920901ea706e8",
+        "bytes": 4249
+      }
+    },
+    {
+      "path": "backend/investigator/causal_engine.py",
+      "before": {
+        "sha256": "dff22b21107e5943c374e3a696993c55bb9e674d46faf90a43ded3b6f6ddb2f4",
+        "git_blob_sha1": "d7a7854597d087f853f3cf153c7d8d11676ba6ed",
+        "bytes": 197347
+      },
+      "after": {
+        "sha256": "7556bcdf38c060125a537e7487547320a302ed659fdbab2660763d95a925a705",
+        "git_blob_sha1": "8641cd26ad6716a167b565e8c5ee3ad576afadfb",
+        "bytes": 197711
+      }
+    },
+    {
+      "path": "backend/investigator/evidence_sufficiency.py",
+      "before": null,
+      "after": {
+        "sha256": "1f1544811949e368be8569f044dd8fb1fafffee0b1014e353a0ba71b28637347",
+        "git_blob_sha1": "1b0a128eeb1b36b6115aad861057503dabe408a3",
+        "bytes": 3495
+      }
+    },
+    {
+      "path": "tests/test_evidence_sufficiency.py",
+      "before": null,
+      "after": {
+        "sha256": "346c6a2fa958ea81e11f223eb8069adc7308690fe5f833ea3ce82ef3b139e71a",
+        "git_blob_sha1": "7029d79c5dc6afcf434f26d6d108cea516f2eb14",
+        "bytes": 4516
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/event-onset-dev-receipt.json",
+      "sha256": "c249114af9f6563dd025534fb66337821444c55c03fbadeaa191136b8317414b",
+      "git_blob_sha1": "7cdae971079280502b7fd09aba964ab010397cf2",
+      "bytes": 29065
+    },
+    {
+      "path": "evidence/event-onset-plan.txt",
+      "sha256": "657a4e8fc09c1208511b9895240cec57ba3fdb9765c219ad6c7bc34f8248ecfe",
+      "git_blob_sha1": "56f5a13696442cc141760f331677432f32c7fd9d",
+      "bytes": 1922
+    },
+    {
+      "path": "evidence/event-onset-study.py",
+      "sha256": "d318565fa8e1fe83b468f64f3be3142b12456aaf1065701ff0aecd091da9116a",
+      "git_blob_sha1": "9d78d92c8ba6d4b19e503403d0f7bcd4502f26f2",
+      "bytes": 8364
+    },
+    {
+      "path": "evidence/joint-timing-research.zip",
+      "sha256": "111a5b7d4bf60d65f4487d7f40ecde9ac003c1c85c8a74595616390332401060",
+      "git_blob_sha1": "4f2d9b39a37b1b82424f9ab6733181d0f033dfeb",
+      "bytes": 29784
+    },
+    {
+      "path": "evidence/journal-candidate-matched.json",
+      "sha256": "155033ec4c26c423a2e214da814b04d6759405fe12325957c7fcc7efe2190851",
+      "git_blob_sha1": "33c65857b8e67dd40d5811396350b9d42f6b2da7",
+      "bytes": 668
+    },
+    {
+      "path": "evidence/journal-candidate-receipt.json",
+      "sha256": "72973002e0e8450c907dec9b4cb018b601ebf3d6778a84d4e8086be8559cb1a2",
+      "git_blob_sha1": "e97b070f77eee435dd48d2f0ac44e82f47ae9281",
+      "bytes": 1163
+    },
+    {
+      "path": "evidence/journal-source-matched.json",
+      "sha256": "788311193eca04b54d7872bf4ad2b183e58341b1984de283b2fdec5a0fc77707",
+      "git_blob_sha1": "83dc37545808c5644125e20ceb0fdd2a1355238e",
+      "bytes": 666
+    },
+    {
+      "path": "evidence/journal-source-receipt.json",
+      "sha256": "f658134c751e0856996b03b766237c87012c8be572e6e5bef6a2c6fc93a7d04a",
+      "git_blob_sha1": "689a5b6b168bcc0c792f9aa26db993cd817b93bb",
+      "bytes": 1399
+    },
+    {
+      "path": "evidence/ledger-matched-receipt.json",
+      "sha256": "e23778aed7e37b695aa129f57eaae64c5525aa0cd098aeb8d60c37d4e4184faf",
+      "git_blob_sha1": "d5427c7e51d27a974c808308aaf47b64696af181",
+      "bytes": 11566
+    },
+    {
+      "path": "evidence/qualification-result.json",
+      "sha256": "e714a77d4ae4b241a603c4c1d305a352daa83600d99fc21af7a71874865b2bde",
+      "git_blob_sha1": "9e23943fca9663dad14ad92684521daf226b0d26",
+      "bytes": 222
+    }
+  ],
+  "path_sanitizations": [],
+  "research": "not runtime-enabled"
+}

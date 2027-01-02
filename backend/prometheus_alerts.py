@@ -132,11 +132,65 @@ def _journal_connection(path: str, source_id: str, *, read_only: bool = False) -
     return sqlite3.connect(path, timeout=5)
 
 
+def _observation_utc(report: object) -> str | None:
+    """Order by the supplied observation time, not by the journal write clock."""
+    if not isinstance(report, dict) or "observed_at" not in report:
+        # Old un-timestamped local journal documents retain insertion order.
+        return None
+    value = report["observed_at"]
+    if not isinstance(value, str):
+        raise ValueError("invalid observation timestamp")
+    try:
+        stamp = datetime.fromisoformat(value)
+        if stamp.tzinfo is None or stamp.utcoffset() is None:
+            raise ValueError("missing timezone")
+        # Fixed precision UTC text preserves chronological ordering, including
+        # sub-millisecond observations and equivalent non-UTC offsets.
+        return stamp.astimezone(UTC).isoformat(timespec="microseconds")
+    except (ValueError, OverflowError) as exc:
+        raise ValueError("invalid observation timestamp") from exc
+
+
+def _decode_journal_row(digest, body):
+    if not isinstance(body, str):
+        raise ValueError("invalid or oversized journal snapshot")
+    if hashlib.sha256(body.encode()).hexdigest() != digest:
+        raise ValueError("journal snapshot digest mismatch")
+    return strict_json_loads(body)
+
+
+def _journal_has_observation_index(connection):
+    return any(row[1] == "observation_utc"
+               for row in connection.execute("PRAGMA table_info(alert_snapshots)"))
+
+
+def _journal_body_expression():
+    return "CASE WHEN length(CAST(body AS BLOB)) <= ? THEN body ELSE NULL END"
+
+
+def _backfill_observation_index(connection, source_id):
+    """Backfill only this retained source, without changing JSON or its digest."""
+    updates = []
+    rows = connection.execute(f"""SELECT sequence, digest, {_journal_body_expression()}
+        FROM alert_snapshots WHERE source_id = ? AND observation_utc IS NULL
+        LIMIT ?""", (MAX_JOURNAL_BYTES, source_id, JOURNAL_RETENTION + 1))
+    for count, (sequence, digest, body) in enumerate(rows, 1):
+        if count > JOURNAL_RETENTION:
+            raise ValueError("journal source exceeds retention bound")
+        stamp = _observation_utc(_decode_journal_row(digest, body))
+        if stamp is not None:
+            updates.append((stamp, sequence))
+    connection.executemany("UPDATE alert_snapshots SET observation_utc = ? WHERE sequence = ?", updates)
+
+
 def record_snapshot(path: str, source_id: str, report: dict) -> str:
     """Persist a successful observation, not a recovery or alert-resolution event."""
     body = json.dumps(report, sort_keys=True, separators=(",", ":"), allow_nan=False)
     if len(body.encode()) > MAX_JOURNAL_BYTES:
         raise ValueError("journal snapshot exceeds size limit")
+    # Derive the index from the exact immutable JSON we're about to store,
+    # not a second read of the caller's potentially mutable document.
+    stamp = _observation_utc(strict_json_loads(body))
     digest = hashlib.sha256(body.encode()).hexdigest()
     connection = _journal_connection(path, source_id)
     try:
@@ -144,38 +198,85 @@ def record_snapshot(path: str, source_id: str, report: dict) -> str:
             connection.execute("BEGIN IMMEDIATE")
             connection.execute("""CREATE TABLE IF NOT EXISTS alert_snapshots (
                 sequence INTEGER PRIMARY KEY, source_id TEXT NOT NULL,
-                digest TEXT NOT NULL, body TEXT NOT NULL,
+                digest TEXT NOT NULL, body TEXT NOT NULL, observation_utc TEXT,
                 UNIQUE(source_id, digest))""")
+            if not _journal_has_observation_index(connection):
+                # A local additive index migration; immutable original
+                # observation bodies and hashes remain byte-for-byte intact.
+                connection.execute("ALTER TABLE alert_snapshots ADD COLUMN observation_utc TEXT")
             connection.execute("""CREATE INDEX IF NOT EXISTS ix_alert_snapshot_source_sequence
                 ON alert_snapshots(source_id, sequence DESC)""")
-            connection.execute("""INSERT INTO alert_snapshots(source_id, digest, body)
-                VALUES (?, ?, ?) ON CONFLICT(source_id, digest) DO NOTHING""",
-                (source_id, digest, body))
+            connection.execute("""CREATE INDEX IF NOT EXISTS ix_alert_snapshot_source_observation
+                ON alert_snapshots(source_id, observation_utc DESC, sequence DESC)""")
+            _backfill_observation_index(connection, source_id)
+            connection.execute("""INSERT INTO alert_snapshots(source_id, digest, body, observation_utc)
+                VALUES (?, ?, ?, ?) ON CONFLICT(source_id, digest) DO NOTHING""",
+                (source_id, digest, body, stamp))
+            # Timestamped observations outrank untimestamped legacy documents;
+            # equal supplied timestamps keep deterministic insertion ordering.
+            # A late save therefore cannot evict a newer observed state.
             connection.execute("""DELETE FROM alert_snapshots WHERE source_id = ?
                 AND sequence NOT IN (SELECT sequence FROM alert_snapshots
-                WHERE source_id = ? ORDER BY sequence DESC LIMIT ?)""",
+                WHERE source_id = ? ORDER BY observation_utc DESC, sequence DESC LIMIT ?)""",
                 (source_id, source_id, JOURNAL_RETENTION))
+            kept = connection.execute(
+                "SELECT body, observation_utc FROM alert_snapshots WHERE source_id = ? AND digest = ?",
+                (source_id, digest),
+            ).fetchone()
+            if kept is None:
+                raise ValueError("observation outside retained chronology")
+            if kept != (body, stamp):
+                raise ValueError("conflicting immutable journal observation")
     finally:
         connection.close()
     return digest
 
 
+def _latest_without_complete_index(connection, source_id):
+    """Read an old journal before any migration, using its bounded retained rows."""
+    best_key = None
+    best = None
+    rows = connection.execute(f"""SELECT sequence, digest, {_journal_body_expression()}
+        FROM alert_snapshots WHERE source_id = ? LIMIT ?""",
+        (MAX_JOURNAL_BYTES, source_id, JOURNAL_RETENTION + 1))
+    for count, (sequence, digest, body) in enumerate(rows, 1):
+        if count > JOURNAL_RETENTION:
+            raise ValueError("journal source exceeds retention bound")
+        report = _decode_journal_row(digest, body)
+        stamp = _observation_utc(report)
+        key = (stamp is not None, stamp or "", sequence)
+        if best_key is None or key > best_key:
+            best_key, best = key, report
+    if best_key is None:
+        raise ValueError("no observation for configured source")
+    return best
+
+
 def latest_snapshot(path: str, source_id: str) -> dict:
+    """Read the latest supplied observed time, not an authenticated source clock."""
     connection = _journal_connection(path, source_id, read_only=True)
     try:
-        row = connection.execute("""SELECT digest, CASE WHEN length(CAST(body AS BLOB)) <= ?
-            THEN body ELSE NULL END FROM alert_snapshots
-            WHERE source_id = ? ORDER BY sequence DESC LIMIT 1""", (MAX_JOURNAL_BYTES, source_id)).fetchone()
+        # Keep both index check and selected report on one consistent read
+        # transaction, even when another local writer is migrating the table.
+        connection.execute("BEGIN")
+        if not _journal_has_observation_index(connection) or connection.execute(
+            "SELECT 1 FROM alert_snapshots WHERE source_id = ? AND observation_utc IS NULL LIMIT 1",
+            (source_id,),
+        ).fetchone() is not None:
+            return _latest_without_complete_index(connection, source_id)
+        row = connection.execute(f"""SELECT digest, {_journal_body_expression()}, observation_utc
+            FROM alert_snapshots WHERE source_id = ?
+            ORDER BY observation_utc DESC, sequence DESC LIMIT 1""",
+            (MAX_JOURNAL_BYTES, source_id)).fetchone()
+        if row is None:
+            raise ValueError("no observation for configured source")
+        digest, body, stamp = row
+        report = _decode_journal_row(digest, body)
+        if _observation_utc(report) != stamp:
+            raise ValueError("journal observation index mismatch")
+        return report
     finally:
         connection.close()
-    if row is None:
-        raise ValueError("no observation for configured source")
-    digest, body = row
-    if not isinstance(body, str):
-        raise ValueError("invalid or oversized journal snapshot")
-    if hashlib.sha256(body.encode()).hexdigest() != digest:
-        raise ValueError("journal snapshot digest mismatch")
-    return strict_json_loads(body)
 
 
 def main() -> int:

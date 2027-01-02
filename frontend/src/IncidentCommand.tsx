@@ -259,7 +259,8 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
                 {report?.evidence_targets_partial && <p>Top eight observed targets only.</p>}
                 <p>Customer impact and dependency direction are unavailable.</p>
               </section>
-              <section><h3><OverviewIcon name="target" />Root cause hypotheses</h3>
+              <section><h3><OverviewIcon name="target" />Recorded investigation claims</h3>
+                {hypotheses.length > 0 && <p className="muted">Recorded roles and statuses do not independently certify the incident root cause.</p>}
                 {investigationCurrent && investigationStale && <p role="status">Last fetched hypotheses only; current evidence and conclusions are unconfirmed.</p>}
                 {lastStep?.incomplete_evidence && <p>Evidence references are incomplete; review the detailed investigation.</p>}
                 {hypotheses.length ? <ul>{hypotheses.map(item => {

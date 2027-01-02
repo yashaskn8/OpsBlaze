@@ -28,6 +28,7 @@ from backend.investigator.direct_fault_evidence import (
     assess_native_database_attempts,
 )
 from backend.investigator.evidence_admission import AdmissionState, classify_evidence_records
+from backend.investigator.evidence_sufficiency import describe_evidence_admission
 from backend.investigator.evidence_model import EvidenceSourceKind, OperationalEvidenceRecord, named_dependency_edges
 from backend.investigator.local_measurements import classify_explicit_legacy_config_point
 from backend.investigator.retry_lineage import recovered_postgresql_log_scopes
@@ -1604,6 +1605,7 @@ def analyze_operational_evidence(
     request_origins = infer_request_origins(valid_records, records, now=ref_now)
     if request_origins is not None:
         valid_records = [rec for rec in valid_records if not _is_request_trace(rec)]
+    separately_routed_request_trace_records = len(admitted_records) - len(valid_records)
     native_assessment: dict[str,Any] = {"confirmed": {}, "unresolved": [], "recovered": []}
     if any(r.source_kind in {"timeseries_metrics", "runtime_diagnostics"}
            and "execution_observations" in r.payload for r in valid_records):
@@ -2800,6 +2802,9 @@ def analyze_operational_evidence(
                if unresolved_postgresql_attempts else {}),
             "total_records": len(records),
             "fresh_valid": len(valid_records),
+            "evidence_admission_ledger": describe_evidence_admission(
+                admission, separately_routed_request_trace_records=separately_routed_request_trace_records,
+            ),
             "stale": len(stale_records),
             "corrupted": len(corrupted_ids),
             "missing": len(missing_records),

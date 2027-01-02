@@ -1,0 +1,18 @@
+# OpsBlaze Round 8 — evidence-driven AIOps architecture
+
+Base: `bb3c7cd7f4ec8befe1704458e6644a0c7c3f06d8`. Six Astra 6.2 Ultra workstreams; actual primary research linked in RESEARCH.md. Distinguish observation, localization, diagnosis and independent verification. No production response activation.
+
+## Scoped verified functional corrections
+
+- **Observation chronology:** identical two actual local loopback collector responses were persisted out of arrival order. Baseline wrongly selected older firing observation (1 alert), candidate selected newer clear state (0 observed alerts). Both original canonical JSON payloads and digests preserved, retry idempotent; older late arrivals cannot evict newest observed data. Additive bounded local index, legacy timestamp-free records retain old order. Supplied local timestamps are not authenticated external clocks; a zero-alert snapshot is not certified recovery. Root scoped run 24 passed, including five new controls and existing collector tests.
+- **Evidence admission:** on three actual archived traces (18 spans) existing report counted zero ordinary analysis records after separate trace routing despite three admitted records. The new additive ledger distinguishes 3 admitted, 3 separately routed, 0 ordinary-path records. All old fields identical across eight matched report replays; correct global abstention and absence of causal certificate preserved. Five focused tests passed on scoped import closure. Ledger does not establish required coverage, authenticity, or causation.
+- **Operator reporting:** displays recorded outcome scope (simulator ledger or read-only monitoring) and explicitly withholds production recovery certification; mixed investigation claims no longer labelled root causes. Four focused Node tests passed locally; full frontend build/browser not requalified after cloud reset. Existing backend authority/status unchanged.
+
+## Research-only evidence and negative results
+
+- **Joint timing sufficiency:** all 1,440 prior actual request timing records independently partitioned across seven server × six caller phase dimensions. All 840 cells of 20 previously unresolved tail matrices independently reproduced, matching both prior marginals. Elapsed time beyond bounded measured own-caller runnable wait: 140.8–506.0 ms across all 20, median307.8. Dominant simultaneous observed phases: after-send/body-read7, before-accept/connect4, other split across worker setup and caller phases. Not a causal exclusion of scheduling or proof of transport cause. Prior candidate-set accuracy16/16 and fully resolved8/16 unchanged. Eight focused controls. Research only, not wired into production.
+- **Separate alert onset/state:** disclosed DEV14/49,612 points/26 windows, exact 54 operating points reproduced. Strongest transformed seasonal6/26 hits,13 false pages,F1 26.67%; analog candidate13/26,27 false pages,F1 39.39%, but fails matched page budget and original delay gate (22,800→27,300 seconds). Rejected; no new evaluation or private holdout opened.
+- **Adaptive conformal state diagnostic:** actual public UCI dev/cal chronological histories: 361/1,024 next thresholds differ from last historical threshold (95 widen,266 narrow). Existing callers use the last historical threshold as a receipt; changing it would silently alter published meaning. No source/promoted model change.
+
+No new broad model accuracy claim. Independent prior operational qualification remains research: exact candidate sets16/16, fully resolved8/16. Hosted prior main G3 benchmark failed during its separate load measurement with local connection refused, G4 and OMEGA XI/XII succeeded; latest release CI separate. No code paths granting new actions, sources or authorization.
+

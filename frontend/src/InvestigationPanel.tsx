@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./casebook.css";
 import type { Investigation } from "./api";
 import { OverviewIcon } from "./overviewArt";
-import { advisoryFallbackMessage, handoffGuidance, observationScopeNotice } from "./investigationGuidance";
+import { advisoryFallbackMessage, handoffGuidance, observationScopeNotice, recordedOutcomeScopeNotice } from "./investigationGuidance";
 
 function humanize(value: string): string {
   return value.toLowerCase().replaceAll("_", " ");
@@ -126,6 +126,7 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
     ?? (assessment?.outcome === "ABSTAINED" ? assessment.reason : undefined);
   const fallback = report.advisory_fallback_reason;
   const outcome = recovery?.latest_outcome_label;
+  const outcomeScope = recordedOutcomeScopeNotice(recovery);
   const witnessTime = recovery?.admission_to_recorded_witness_ms;
   const effect = report.latest_effect_state;
   const unresolved = effect === "UNKNOWN";
@@ -161,6 +162,7 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
       <p role="status" className={adverse ? "error" : "muted"}>{outcome
         ? `${humanize(outcome)} · revision ${recovery?.latest_outcome_revision}`
         : pending ? "Pending independent confirmation" : "No outcome recorded"}</p>
+      {outcomeScope && <p className="muted">{outcomeScope}</p>}
       {outcome === "DISPUTED" && <p>Review the recorded source and obtain an independent observation before closing the incident.</p>}
       {recovery?.latest_outcome_id && <dl>
         <dt>Record ID</dt><dd className="mono">{recovery.latest_outcome_id}</dd>
