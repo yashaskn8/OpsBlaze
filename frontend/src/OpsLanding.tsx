@@ -4,6 +4,8 @@ import SignalCutaway from "./SignalCutaway";
 import "./opsLanding.css";
 import "./cinematicMotion.css";
 import "./journey.css";
+import "./landingRefinement.css";
+import "./landingControls.css";
 import {publicHeroImage} from "./publicRoute";
 type SceneProps={step:number;angle:number;moving:boolean;onReady?:(ready:boolean)=>void};
 function UnavailableScene({onReady}:SceneProps) {
@@ -106,12 +108,6 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
   const selectHeroStage=(i:number)=>{selectStage(i);lastScrollBeat.current=heroProgress.current<.30?0:heroProgress.current<.67?1:2;};
   const rotate=(direction:number)=>setAngle(v=>Math.max(-24,Math.min(24,v+direction*12)));
   const toggleNative=()=>{
-    if(!sceneRequested && hero.current && window.matchMedia("(min-width: 1024px)").matches) {
-      const bounds=hero.current.getBoundingClientRect();
-      // The explicit inspection request may bring the scene back into view;
-      // keep the control itself focused and the instrument strip on screen.
-      if(bounds.bottom < window.innerHeight*.42) window.scrollTo({top:Math.max(0,window.scrollY+bounds.bottom-window.innerHeight*.73),behavior:"auto"});
-    }
     setSceneReady(null);setSceneRequested(v=>!v);
   };
   return <main className="ol-page ol-journey" id="ol-top" data-motion-paused={paused||reduce}>
@@ -123,7 +119,7 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
         <a className="ol-mast-launch" href={workspaceHref}>Open workbench <LinkArrow/></a>
       </div>
     </header>
-    <section className="ol-hero" ref={hero} data-journey-scroll={!reduce} data-running={activeMotion&&heroView} data-scene-ready={sceneReady===true} data-stage={step} aria-labelledby="ol-hero-title">
+    <section className="ol-hero" ref={hero} data-journey-scroll={!reduce} data-running={activeMotion&&heroView} data-scene-ready={sceneReady===true} data-scene-requested={sceneRequested} data-stage={step} aria-labelledby="ol-hero-title">
       <div className="ol-journey-pin">
       <div className="ol-hero-media" aria-hidden="true">
         <div className="ol-hero-fallback"/>
@@ -154,6 +150,16 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
           <p className="ol-hero-intro">OpsBlaze is a local simulator for reliability engineers to investigate software incidents, evaluate competing causes, and replay recovery plans against evidence.</p>
           <div className="ol-actions"><button className="ol-primary" type="button" onClick={()=>goTo("ol-walkthrough")}>Explore a sample incident <LinkArrow direction="forward"/></button><a className="ol-text-action" href={workspaceHref}>Open workbench <LinkArrow/></a></div>
           <p className="ol-journey-boundary">Community edition · Local simulator, not production operations</p>
+        <div className="ol-visual-tools ol-journey-view-controls" role="group" aria-label="Hero viewing controls">
+          <button type="button" className="ol-view-mode" aria-expanded={sceneRequested} aria-controls="ol-native-scene" onClick={toggleNative}><OverviewIcon name="layers"/>{sceneRequested?"Return to artwork":"Inspect in 3D"}</button>
+          {sceneReady&&<>
+            <button type="button" disabled={angle<=-24} aria-label="Rotate visualization left" title="Rotate visualization left" onClick={()=>rotate(-1)}><OrbitArrow/></button>
+            <button type="button" disabled={angle>=24} aria-label="Rotate visualization right" title="Rotate visualization right" onClick={()=>rotate(1)}><OrbitArrow right/></button>
+            <button type="button" className="ol-angle-reset" aria-label={`Reset visualization angle ${angle}°`} title="Reset view" onClick={()=>setAngle(0)} disabled={angle===0}><span>{angle}°</span></button>
+          </>}
+        </div>
+        {sceneRequested&&sceneReady!==true&&<div className="ol-view-status" role="status">{sceneReady===null?heroView?"Preparing 3D illustration…":"Scroll toward the illustration for 3D inspection.":"Native 3D is unavailable on this device; the illustration and evidence stages remain available."}</div>}
+
         </div>
         <div className="ol-journey-chapter">
           <div className="ol-journey-chapter-top"><span><i/> CONTROLLED CHECKOUT CASE</span><span>0{step+1} / 03</span></div>
@@ -173,15 +179,6 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
       <div className="ol-wrap ol-strip-grid">
         <div className="ol-strip-caption"><span>{sceneReady===true?"Interactive 3D":"Evidence workbench"}</span><small>Illustrative checkout case</small></div>
         <div className="ol-strip-product"><a href={workspace("investigations")}>Investigate</a><i/> <a href={workspace("approvals")}>Review recovery</a><i/> <a href={workspace("replay-lab")}>Verify outcome</a></div>
-        <div className="ol-visual-tools" role="group" aria-label="Hero viewing controls">
-          <button type="button" className="ol-view-mode" aria-expanded={sceneRequested} aria-controls="ol-native-scene" onClick={toggleNative}><OverviewIcon name="layers"/>{sceneRequested?"Return to artwork":"Inspect in 3D"}</button>
-          {sceneReady&&<>
-            <button type="button" disabled={angle<=-24} aria-label="Rotate visualization left" title="Rotate visualization left" onClick={()=>rotate(-1)}><OrbitArrow/></button>
-            <button type="button" disabled={angle>=24} aria-label="Rotate visualization right" title="Rotate visualization right" onClick={()=>rotate(1)}><OrbitArrow right/></button>
-            <button type="button" className="ol-angle-reset" aria-label={`Reset visualization angle ${angle}°`} title="Reset view" onClick={()=>setAngle(0)} disabled={angle===0}><span>{angle}°</span></button>
-          </>}
-        </div>
-        {sceneRequested&&sceneReady!==true&&<div className="ol-view-status" role="status">{sceneReady===null?heroView?"Preparing 3D illustration…":"Scroll toward the illustration for 3D inspection.":"Native 3D is unavailable on this device; the artwork and evidence controls remain available."}</div>}
         <div className="ol-console-description" aria-live="polite"><div><strong>{layers[step].label}</strong><p>{layers[step].detail}</p></div><button className="ol-console-link" type="button" onClick={()=>goTo("ol-walkthrough")}>Inspect case <LinkArrow direction="forward"/></button></div>
       </div>
     </section>

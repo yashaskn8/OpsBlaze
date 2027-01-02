@@ -8,6 +8,7 @@ import { useWorkspace } from "./WorkbenchNavigation";
 import { incidentHref, incidentWorkspaces } from "./workspacePaths";
 import { OperationsOverview } from "./OperationsOverview";
 import "./premiumMaterials.css";
+import "./workbenchRefinement.css";
 import {useOpticalMaterial} from "./useOpticalMaterial";
 import { fetchScopedIncident, incidentTimestamp, parseIncidents } from "./overview.ts";
 

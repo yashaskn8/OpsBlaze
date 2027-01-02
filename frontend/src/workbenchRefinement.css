@@ -1,0 +1,486 @@
+/* Architectural workbench refinement
+   Rethink the existing command desk as three instrument planes rather than
+   a collection of interchangeable cards: source trust, operational readings,
+   then incident/evidence working surface. No new data or controls. */
+@media (forced-colors: none) {
+  .desk-shell {
+    --wr-brass: #dbb28f;
+    --wr-silver: #c7ced8;
+    --wr-ink: #07090b;
+    --wr-surface: #101316;
+    --wr-raised: #1c2025;
+    --wr-seam: #72777e35;
+    --wr-rim: linear-gradient(129deg,#6f757e 0%,#343943 22%,#24292f 62%,#5a5146 100%);
+    --wr-tray: linear-gradient(149deg,#20242a,#101317 29%,#101216 78%,#181a1e);
+  }
+
+  /* Keep the native ember backdrop and trace geometry. Add subdued, static,
+     coherent mica tint to its existing layer instead of brighter card glow. */
+  .desk-shell::before {
+    background:
+      var(--obsidian-grain),
+      radial-gradient(ellipse at 16% 8%,#6c7b8a25,transparent 33%),
+      radial-gradient(ellipse at 74% 2%,#b67e4930,transparent 35%),
+      radial-gradient(ellipse at 86% 82%,#343b4533,transparent 53%);
+    opacity: .7;
+  }
+  .desk-shell .ov-lighting { opacity:.65; }
+
+  /* Smoked glass rail: quiet navigation hierarchy, with a physical cut
+     at the selected location rather than dozens of raised silver buttons. */
+  .desk-shell .ov-rail {
+    background:var(--obsidian-grain),linear-gradient(155deg,#23282eeb,#111419ef 35%,#0c1014f8 73%,#231b18e8);
+    border-inline-end:1px solid #6b6e7045;
+    box-shadow:inset -1px 0 #fff1, 11px 0 32px #0006;
+    padding-block:17px 16px;
+  }
+  .desk-shell .ov-rail::before {
+    background:linear-gradient(124deg,#dce8ff11,transparent 20% 72%,#d6a78312 85%,transparent);
+  }
+  .desk-shell .ov-brand-row {
+    padding-block:2px 12px;
+    border-bottom-color:#9eacc832;
+    box-shadow:none;
+  }
+  .desk-shell .ov-brand { font-size:22px; letter-spacing:-.06em; }
+  .desk-shell .ov-brand svg {
+    width:35px;height:39px;
+    border:1px solid #aab1bf47;
+    background:radial-gradient(ellipse at 24% 4%,#fbc49b2b,transparent 77%),linear-gradient(145deg,#343234,#11161b 72%);
+    box-shadow:inset 0 1px #ffe1d23a,0 4px 12px #0007;
+  }
+  .desk-shell .desk-lockup .desk-product-role { letter-spacing:.04em; color:#c1c5cc; }
+  .desk-shell .desk-switcher-trigger {
+    background:linear-gradient(155deg,#222832,#171b20) padding-box,linear-gradient(145deg,#74818f70,#3e4650 46%,#31363d) border-box;
+    border:1px solid transparent;border-radius:10px;
+    box-shadow:inset 0 1px #d7e5fb15,0 4px 12px #0005;
+  }
+  .desk-shell .desk-rail-index { color:#b9c3d0;font-family:var(--font-code); margin-top:18px; }
+  .desk-shell .ov-rail nav a {
+    font-size:13px;
+    border-radius:9px;
+    min-height:35px;
+    border-color:transparent;
+    gap:9px;
+    color:#bdc3ce;
+  }
+  .desk-shell .ov-rail nav a[aria-current] {
+    background:
+      radial-gradient(ellipse at 0% 0%,#b56c4134 0,transparent 82%),
+      linear-gradient(138deg,#31323a,#252630 50%,#14181e);
+    border:1px solid #c4ad9963;
+    border-inline-start:2px solid #ff9b5e;
+    box-shadow:inset 0 1px #ffdbbb35,0 6px 16px #0008;
+  }
+  .desk-shell .ov-rail nav a:hover:not([aria-current]) {
+    background:#e8efff0b;
+    border-color:#b4c1da1f;
+    box-shadow:inset 0 1px #eef4ff0a;
+  }
+  .desk-shell .ov-nav-count {
+    background:#14181e;
+    border-color:#aab6c936;
+    box-shadow:none;
+    font-variant-numeric:tabular-nums;
+  }
+  .desk-shell .ov-rail .ov-agent {
+    border:1px solid #78818f44;
+    background:radial-gradient(ellipse at 0 0,#f8b47a16,transparent 96%),linear-gradient(155deg,#252a31,#12161b);
+    border-radius:10px;
+    box-shadow:inset 0 1px #f3d4b822,0 6px 18px #0008;
+    padding:10px 9px;
+  }
+
+  /* One elevated control lens. Recess the search rather than giving every
+     toolbar control its own bright gradient and drop shadow. */
+  .desk-shell .operations-overview { display:flow-root; }
+  .desk-shell .ov-top {
+    min-height:58px;
+    margin-top:13px;
+    padding:7px 12px;
+    background:linear-gradient(148deg,#313640db,#171d24db 40%,#1b1e23e0) padding-box,
+      linear-gradient(118deg,#b1b7c16b,#565f6d65 30%,#3b4048 70%,#a86e3d70) border-box;
+    border:1px solid transparent;
+    border-radius:14px;
+    box-shadow:inset 0 1px #e4ecf52a,inset 0 -1px #0008,0 14px 34px #0006;
+  }
+  .desk-shell .ov-search {
+    background:linear-gradient(180deg,#080b10,#121820);
+    border:1px solid #647182a0;
+    border-radius:9px;
+    box-shadow:inset 0 2px 6px #000a,0 1px #ffffff12;
+  }
+  .desk-shell .ov-search:focus-within {
+    border-color:#ffb05d;
+    box-shadow:inset 0 2px 6px #0009,0 0 0 1px #ffb05d60;
+  }
+  .desk-shell .ov-search kbd {
+    background:#1f2630; color:#d5dbe5; border-color:#626e7f80;
+  }
+  .desk-shell .ov-top-actions .ov-icon-button,
+  .desk-shell .ov-top-actions .ov-avatar {
+    border:1px solid #9cabc64d;
+    background:linear-gradient(158deg,#303640,#1c222b);
+    color:#e4e9f2;
+    box-shadow:inset 0 1px #d3e0f135;
+    border-radius:9px;
+  }
+  .desk-shell .ov-top-actions .ov-icon-button:hover:not(:disabled) {
+    border-color:#c3cbd97c;background:#303744;
+  }
+  .desk-shell .ov-primary {
+    color:#20120a;
+    background:linear-gradient(176deg,#ffd6b4 0%,#ffac71 22%,#ff8a38 59%,#f4701e 100%);
+    border:1px solid #ffc295;
+    border-bottom-color:#bd581e;
+    box-shadow:inset 0 1px #fff0dca8,0 6px 14px #0008,0 0 20px #d66f1726;
+    border-radius:10px;
+    font-weight:690;
+    min-height:38px;
+  }
+  .desk-shell .ov-primary:hover { color:#21150d;background:linear-gradient(175deg,#ffe0c6,#ffa96c 45%,#ff8a36); }
+  .desk-shell .ov-period {
+    background:linear-gradient(154deg,#2b333e,#1b2028);
+    border-color:#78849686;
+    box-shadow:inset 0 1px #e7eef72a;
+    border-radius:10px;
+  }
+  .desk-shell .ov-header { padding-block:22px 17px; }
+  .desk-shell .ov-header h1 {
+    font-size:clamp(34px,2.9vw,45px);
+    line-height:1.05;
+    font-weight:620;
+    letter-spacing:-.055em;
+    text-shadow:0 2px 10px #0008;
+  }
+  .desk-shell .ov-header .ov-eyebrow {
+    letter-spacing:.14em;font-size:10px;color:#d0c1b6;
+  }
+  .desk-shell .ov-header p { color:#bfc6d0;line-height:1.45; }
+
+  /* Trust/instrument plane. Stable facts sit on one legible dark substrate;
+     the selected snapshot state is graphically distinct without pretending
+     that unavailable information is healthy. */
+  .desk-shell .desk-operational-context {
+    min-height:66px; margin-bottom:11px; padding:12px 15px;
+    border:1px solid transparent;border-radius:14px;
+    background:radial-gradient(ellipse at 4% 0%,#b288603c,transparent 53%),
+      linear-gradient(155deg,#383c43,#1c222a 45%,#12161c 88%) padding-box,
+      linear-gradient(131deg,#c9ac907a,#65707e91 18%,#3b4553 54%,#615343 100%) border-box;
+    box-shadow:inset 0 1px #f2eeeb40,inset 0 -2px #0007,0 10px 26px #0007;
+  }
+  .desk-shell .desk-context-signal {
+    border-inline-end-color:#a3adbb39;
+    margin-inline-end:2px;
+  }
+  .desk-shell .desk-context-symbol {
+    width:38px;height:38px;border-radius:11px;
+    background:linear-gradient(142deg,#49515c,#262e39 50%,#1b222b 100%);
+    border:1px solid #a7b0c05e;
+    box-shadow:inset 0 1px #e2ecff42,inset 0 -1px #0008,0 5px 10px #0007;
+  }
+  .desk-shell .desk-context-signal[data-state=current] .desk-context-symbol svg { color:#9feac5; }
+  .desk-shell .desk-context-signal:is([data-state=stale],[data-state=partial]) .desk-context-symbol svg { color:#ffcf93; }
+  .desk-shell .desk-context-signal[data-state=unavailable] .desk-context-symbol svg { color:#b8c1cc; }
+  .desk-shell .desk-context-facts dt {
+    color:#b4bfcc;
+    font-family:var(--font-code);
+    letter-spacing:.025em;
+  }
+  .desk-shell .desk-context-facts dd { color:#f0f2f6;font-size:12px; }
+  .desk-shell .desk-context-facts div+div { padding-inline-start:11px;border-inline-start:1px solid #b0b9c51e; }
+
+  /* The four values now occupy a single polished measurement chassis with
+     optical dividers. First active count earns emphasis only when positive.
+     Readings retain the original exact rendering and independently updated
+     histories; no fabricated animated gauges or secondary counters. */
+  .desk-shell .operations-overview .ov-kpis {
+    min-width:0;
+    background:linear-gradient(150deg,#242a32,#14191f 40%,#11161b 78%,#1c2026) padding-box,
+      var(--wr-rim) border-box;
+    box-shadow:inset 0 1px #e7eef528,inset 0 -2px #0008,0 14px 35px #0006;
+    border:1px solid transparent;border-radius:15px;
+    overflow:visible;gap:0;padding:4px;
+    grid-template-columns:1.15fr repeat(3,minmax(0,1fr));
+    margin-bottom:17px;
+  }
+  .desk-shell .operations-overview .ov-kpis .ov-metric {
+    min-height:107px;min-width:0;
+    border:0;border-radius:0;
+    border-inline-end:1px solid #a6b4ca2d;
+    background:transparent;
+    box-shadow:none;
+    padding:12px clamp(12px,1.5vw,23px);
+  }
+  .desk-shell .operations-overview .ov-kpis .ov-metric:first-child {border-radius:11px 0 0 11px;}
+  .desk-shell .operations-overview .ov-kpis .ov-metric:last-child {border:0;border-radius:0 11px 11px 0;}
+  .desk-shell .operations-overview .ov-kpis[data-active-incidents=true] .ov-metric:first-child {
+    background:radial-gradient(ellipse at 0 0,#d18d5339,transparent 77%),linear-gradient(143deg,#523d2b34,#1d2027);
+    box-shadow:inset 0 1px #eeb1862c;
+  }
+  .desk-shell .operations-overview .ov-metric-heading {
+    align-items:center;gap:6px;
+    flex-direction:row;
+    justify-content:flex-start;
+  }
+  .desk-shell .operations-overview .ov-metric-heading h2 { color:#cdd5e1;font-size:12px;font-weight:560; }
+  .desk-shell .operations-overview .ov-medallion {
+    background:linear-gradient(145deg,#3a424e,#242c36);
+    border:1px solid #858f9e5b;
+    width:25px;height:25px;border-radius:7px;
+    color:#c8d2df;
+    box-shadow:inset 0 1px #f0f6ff2c;
+  }
+  .desk-shell .operations-overview .ov-medallion svg { width:14px;height:14px; }
+  .desk-shell .operations-overview .ov-metric-value {margin:10px 0 5px;gap:8px;}
+  .desk-shell .operations-overview .ov-metric-value strong {
+    font-family:var(--font-body); font-size:clamp(34px,2.8vw,44px);
+    font-weight:590;letter-spacing:-.04em;
+    line-height:1.02;color:#f7f7f9;
+  }
+  .desk-shell .operations-overview .ov-kpis[data-active-incidents=true] .ov-metric:first-child .ov-metric-value strong { color:#ffcca5; }
+  .desk-shell .operations-overview .ov-metric-detail { color:#b9c2ce;font-size:11px; }
+
+  /* Register and actual investigation: intentionally matte central data
+     plane, with amber reserved for the operator's action/selected inspector. */
+  .desk-shell .operations-overview .ov-lower {
+    background:var(--wr-tray) padding-box,var(--wr-rim) border-box;
+    border:1px solid transparent;border-radius:15px;
+    box-shadow:inset 0 1px #e1e7f123,0 14px 36px #0007;
+    gap:0;align-items:stretch;
+  }
+  .desk-shell .operations-overview .ov-lower .desk-incident-stack { gap:0; }
+  .desk-shell .operations-overview .ov-lower .desk-incident-stack > .ov-panel {
+    border:0;border-radius:0;box-shadow:none;background:transparent;
+    padding:16px 17px;
+  }
+  .desk-shell .operations-overview .ov-lower .desk-incident-stack > .ov-activity { border-top:1px solid #a6b0c429;padding-block:13px; }
+  .desk-shell .operations-overview .ov-lower .ov-investigation {
+    border:0;border-radius:0 14px 14px 0;
+    border-inline-start:1px solid #a6b0c43d;
+    background:radial-gradient(ellipse at 10% 0%,#b88b6930,transparent 80%),linear-gradient(141deg,#28292d,#14171b 70%);
+    box-shadow:inset 0 1px #f9d1b631;
+    padding:16px 18px;
+  }
+  .desk-shell .operations-overview .ov-panel-title h2 { font-size:16px;font-weight:620;letter-spacing:-.024em; }
+  .desk-shell .operations-overview .ov-panel-title p { color:#b7c1cf;font-size:11px;line-height:1.4; }
+  .desk-shell .operations-overview .ov-incidents .ov-table {
+    border:1px solid #5761708c;border-radius:9px;
+    background:#10161d;
+    box-shadow:inset 0 3px 7px #0009,0 1px #dce8f30e;
+  }
+  .desk-shell .operations-overview .ov-incidents .ov-table thead {
+    background:linear-gradient(173deg,#303947,#202731);
+  }
+  .desk-shell .operations-overview .ov-incidents .ov-table th {
+    font-family:var(--font-code);font-size:10px;color:#bac4d1;font-weight:500;
+  }
+  .desk-shell .operations-overview .ov-incidents .ov-table td {
+    border-color:#8d9eb325;
+    padding-block:10px;
+  }
+  .desk-shell .operations-overview .ov-status-chip {
+    border-radius:6px;border:1px solid #7b9bb942;
+  }
+  .desk-shell .operations-overview .ov-inv-summary {
+    background:linear-gradient(150deg,#11161c,#1a2028);
+    border:1px solid #79899c52;border-radius:11px;
+    box-shadow:inset 0 3px 9px #0008;
+  }
+  .desk-shell .operations-overview .ov-inv-summary strong { color:#edf1f5; }
+  .desk-shell .operations-overview .ov-inv-summary > svg {
+    border-color:#93a2b667;
+    border-radius:8px;
+    background:linear-gradient(154deg,#414b58,#262f3a);
+  }
+  .desk-shell .operations-overview .ov-activity .ov-timeline li {border-color:#657182a6;}
+  .desk-shell .operations-overview .ov-activity .ov-timeline li::before {
+    background:#bac7d7;box-shadow:0 0 0 3px #b5c0d418;
+  }
+
+  /* Distinct supporting measurement plane. More room for real chart content,
+     not a decorative false progress line, and equally legible explicit gaps. */
+  .desk-shell .operations-overview .ov-telemetry {
+    border:1px solid transparent;border-radius:15px;gap:0;
+    background:linear-gradient(154deg,#202732,#10161c 48%,#181e25) padding-box,var(--wr-rim) border-box;
+    box-shadow:inset 0 1px #d4e0f526,0 10px 28px #0006;
+    margin-top:13px;
+  }
+  .desk-shell .operations-overview .ov-telemetry > .ov-panel {
+    border:0;border-radius:0;background:transparent;box-shadow:none;
+    min-width:0;padding:16px 17px;
+  }
+  .desk-shell .operations-overview .ov-telemetry > .ov-panel+.ov-panel {
+    border-inline-start:1px solid #9db0cd35;
+  }
+  .desk-shell .desk-chart-empty {
+    color:#dce2eb;
+    border:1px solid #64768e5c;border-radius:10px;
+    background:linear-gradient(165deg,#171f29,#0e151d 65%,#1b2631);
+    box-shadow:inset 0 3px 12px #0008;min-height:113px;
+  }
+  .desk-shell .desk-chart-empty strong {color:#e5eaf2;}
+  .desk-shell .desk-chart-empty p {color:#bac4d1;}
+  .desk-shell .operations-overview .ov-health-body .desk-no-inventory { border-color:#56677b64; }
+  .desk-shell .operations-overview .ov-legend div {border-color:#8194aa32;}
+
+  /* Shared actual controls still read as controls: subtle bevel, no
+     needless shine on passive labels or every link. */
+  .desk-shell .operations-overview :is(a,button).ov-control,
+  .desk-shell .operations-overview .ov-table-actions select {
+    color:#e8edf4;
+    border:1px solid #8b9aaf67;
+    border-radius:8px;
+    background:linear-gradient(156deg,#343d49,#202833);
+    box-shadow:inset 0 1px #e3ebf627;
+    min-height:32px;
+  }
+  .desk-shell .operations-overview .ov-control[data-selected=true] {
+    background:linear-gradient(154deg,#6d4a34,#32271e);
+    border-color:#c28b61;
+    color:#ffebd7;
+  }
+  .desk-shell .operations-overview .ov-control:hover:not(:disabled) { background:#3c4959; }
+  .desk-shell .operations-overview .ov-control[data-selected=true]:hover {background:#65432c;}
+  .desk-shell .operations-overview .ov-control:active:not(:disabled) {box-shadow:inset 0 2px 5px #0008;}
+  .desk-shell .ov-monitoring-details {background:var(--wr-tray) padding-box,var(--wr-rim) border-box;}
+  .desk-shell .ov-bottom > .ov-panel {
+    background:var(--wr-tray) padding-box,var(--wr-rim) border-box;
+    box-shadow:inset 0 1px #e2e7f122,0 8px 18px #0006;
+    border-radius:13px;
+  }
+  .desk-shell .ov-recovery .ov-primary {background:#2b2c2e;color:#f7d5b7;border-color:#9e7d5e;box-shadow:none;}
+  .desk-shell .ov-recovery .ov-primary:hover {background:#3c342c;color:#fff1e4;}
+
+  @media(min-width:821px) and (max-width:1150px) {
+    .desk-shell .operations-overview .ov-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .desk-shell .operations-overview .ov-kpis .ov-metric:nth-child(-n+2){border-bottom:1px solid #a6b4ca2d;}
+    .desk-shell .operations-overview .ov-kpis .ov-metric:nth-child(even){border-inline-end:0;}
+    .desk-shell .operations-overview .ov-kpis .ov-metric:first-child {border-radius:11px 0 0 0;}
+    .desk-shell .operations-overview .ov-kpis .ov-metric:last-child {border-radius:0 0 11px 0;}
+  }
+  @media(max-width:1150px) {
+    .desk-shell .operations-overview .ov-lower .ov-investigation {
+      border-inline-start:0;border-top:1px solid #a6b0c43d;border-radius:0 0 14px 14px;
+    }
+  }
+  @media(max-width:820px) {
+    .desk-shell .ov-rail {padding-block:10px 8px;}
+    .desk-shell .ov-brand-row {border:0;padding-block:0;}
+    .desk-shell .ov-brand svg {width:30px;height:35px;}
+    .desk-shell .ov-rail .ov-agent {
+      background:transparent;border:0;border-top:1px solid #aeb8cb35;border-radius:0;
+      padding:5px 0;box-shadow:none;
+    }
+    .desk-shell .ov-top {margin-top:9px;padding:7px;min-height:0;gap:7px;}
+    .desk-shell .ov-header h1 {font-size:34px;}
+    .desk-shell .desk-context-facts div+div {padding-inline-start:0;border:0;}
+    .desk-shell .operations-overview .ov-kpis {grid-template-columns:repeat(2,minmax(0,1fr));}
+    .desk-shell .operations-overview .ov-kpis .ov-metric {padding:11px;}
+    .desk-shell .operations-overview .ov-kpis .ov-metric:nth-child(-n+2){border-bottom:1px solid #a6b4ca2d;}
+    .desk-shell .operations-overview .ov-kpis .ov-metric:nth-child(even){border-inline-end:0;}
+    .desk-shell .operations-overview .ov-kpis .ov-metric:first-child {border-radius:11px 0 0 0;}
+    .desk-shell .operations-overview .ov-kpis .ov-metric:last-child {border-radius:0 0 11px 0;}
+    .desk-shell .operations-overview .ov-metric-heading {flex-wrap:wrap;}
+    .desk-shell .operations-overview .ov-metric-value strong {font-size:34px;}
+    .desk-shell .operations-overview .ov-lower .desk-incident-stack > .ov-panel,
+    .desk-shell .operations-overview .ov-lower .ov-investigation,
+    .desk-shell .operations-overview .ov-telemetry > .ov-panel {padding:13px;}
+  }
+  @media(max-width:530px) {
+    .desk-shell .ov-header h1 {font-size:30px;}
+    .desk-shell .desk-context-symbol {width:25px;height:25px;}
+    .desk-shell .desk-context-signal strong {font-size:13px;}
+    .desk-shell .desk-operational-context {padding:9px;min-height:0;}
+    .desk-shell .desk-context-facts dd {font-size:11px;}
+    .desk-shell .operations-overview .ov-telemetry > .ov-panel+.ov-panel {border-inline-start:0;border-top:1px solid #9db0cd35;}
+    .desk-shell .operations-overview .ov-medallion {width:23px;height:23px;}
+  }
+  @media(prefers-reduced-transparency:reduce) {
+    .desk-shell .ov-rail {background:#171b21;backdrop-filter:none;-webkit-backdrop-filter:none;}
+    .desk-shell .ov-top {background:#252b34;backdrop-filter:none;-webkit-backdrop-filter:none;}
+    .desk-shell .desk-operational-context {background:#222933;}
+  }
+}
+
+/* Adversarial screenshot finding: the previous grain competed with small
+   telemetry text. Keep the ember identity, but remove the noisy raster from
+   information-bearing surfaces and reserve specularity for a real action. */
+@media(forced-colors:none){
+  .desk-shell {--obsidian-grain:none}
+  .desk-shell::before{
+    background:radial-gradient(ellipse at 12% 8%,#4b454130,transparent 32%),
+      radial-gradient(ellipse at 74% 2%,#8a552b30,transparent 35%),
+      radial-gradient(ellipse at 86% 82%,#393a3d22,transparent 53%);
+    opacity:.5;
+  }
+  .desk-shell .ov-rail{
+    background:linear-gradient(155deg,#201f21,#141416 35%,#0e1011 73%,#211a16);
+  }
+  .desk-shell .operations-overview .desk-chart-empty{
+    background:#111416;border-color:#777a8040;box-shadow:inset 0 1px #ffffff07;
+  }
+  .desk-shell .operations-overview .ov-metric:not([data-optical-highlight])::after{
+    opacity:0;
+  }
+}
+
+/* Secondary workspaces (trace, monitoring, approvals, replay): the empty
+   panel remains an honest contextual action, not a decorative dashboard. */
+@media(forced-colors:none){
+  .desk-shell :is(.workspace-feature,.workspace-sheet){
+    border-color:#777d883c;border-radius:13px;
+    background:linear-gradient(155deg,#191b1e,#101214 76%);
+    box-shadow:inset 0 1px #fff1;
+  }
+  .desk-shell :is(.workspace-feature,.workspace-sheet) .history-header{
+    align-items:center;border-bottom:1px solid #ffffff17;
+    padding-block-end:11px;
+  }
+  .desk-shell :is(.workspace-feature,.workspace-sheet) .history-header h2{
+    font-weight:650;font-size:18px;letter-spacing:-.035em;
+  }
+  .desk-shell :is(.workspace-feature,.workspace-sheet) .record-panel{
+    background:#111416;
+    border:1px solid #72777f40;
+    box-shadow:inset 0 1px #ffffff09;
+  }
+  .desk-shell :is(.workspace-feature,.workspace-sheet) .record-panel:focus-within{
+    border-color:#c49364a0;
+  }
+  .desk-shell .workspace-sheet>.empty:has(a){
+    max-width:680px;padding:clamp(20px,3vw,36px);border:1px solid #796b5f56;
+    border-radius:10px;background:linear-gradient(150deg,#22201f,#131516 70%);
+    box-shadow:inset 0 1px #ffffff0f;
+  }
+  .desk-shell .workspace-sheet>.empty:has(a)>strong{
+    font-size:17px;color:#f5f0e9;letter-spacing:-.02em;
+  }
+  .desk-shell .workspace-sheet>.empty:has(a)>p{
+    line-height:1.6;max-width:55ch;color:#c6bfb7;margin-block:6px 16px;
+  }
+  .desk-shell .workspace-sheet>.empty:has(a)>a{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:10px 14px;border:1px solid #c39167;border-radius:6px;
+    background:linear-gradient(160deg,#3b2d23,#211b17);
+    color:#ffe1c0;text-decoration:none;min-height:44px;
+  }
+  .desk-shell .workspace-sheet>.empty:has(a)>a:hover{
+    background:#473221;color:#fff4e9;
+  }
+  .desk-shell .workspace-sheet>.empty:has(a)>a:focus-visible{
+    outline:2px solid #ffbb81;outline-offset:3px;
+  }
+}
+
+/* A hidden document overflow is not a layout pass. The incident command
+   used an intrinsic grid track, allowing a seven-column table to widen
+   its parent on phones. Keep the track bounded and scroll only the table. */
+@media(max-width:820px){
+ .desk-shell .incident-command{grid-template-columns:minmax(0,1fr);min-width:0;max-width:100%}
+ .desk-shell .incident-command>*{min-width:0;max-width:100%}
+ .desk-shell .incident-command .overview-table{min-width:0;max-width:100%;overflow-x:auto}
+ .desk-shell .incident-command :is(.ov-header,.overview-kpis,.overview-filters){min-width:0;max-width:100%}
+ .desk-shell .incident-command .overview-filters>label{min-width:0;max-width:100%}
+ .desk-shell .incident-command .overview-filters :is(input,select){max-width:100%}
+}

@@ -57,30 +57,26 @@ void main(){
   float stripB=pow(max(dot(R,normalize(vec3(.92,.31,-.24))),0.),mix(46.,9.,rough));
   float stripC=smoothstep(.48,.92,R.y);
   float brush=1.+.024*sin(vPosition.z*173.+vPosition.x*21.)*sin(vPosition.y*233.+vPosition.z*13.);
-  float cavity=(1.-smoothstep(.88,1.04,length(vPosition.xy)))*(1.-smoothstep(1.03,1.24,vPosition.z));
-  float ao=(1.-.73*cavity)*mix(.55,1.,smoothstep(-1.48,-1.10,vPosition.y));
+  float ao=mix(.58,1.,smoothstep(-.70,.25,vPosition.y));
   vec3 color=vColor*(.13+1.34*light+.18*side)*brush*ao;
   color+=spec*light*1.9*ao;
   color+=white*(.34*stripA+.16*stripC)*F0*ao;
   color+=warm*(.55*stripB+.055*side)*F0*ao;
   color+=mix(white,warm,.32)*f*.043*metal*ao;
-  // A single warm emitter illuminates nearby material. Selected stage
-  // changes the source position and strength, not a made-up measured value.
-  float zLight=1.14-uStage*1.02;
-  vec3 toLight=vec3(0.,0.,zLight)-vPosition;
-  float fall=1./(1.+2.6*dot(toLight,toLight));
-  float pulse=.83+.17*sin(uPhase);
-  float local=max(dot(N,normalize(toLight+vec3(.001,0.,.001))),0.);
-  color+=vec3(.23,.052,.007)*fall*local*pulse*mix(1.,.28,cavity);
-  float selected=1.-step(.49,abs(vMaterial.w-uStage));
-  float energy=vMaterial.z*(.045+selected*1.32*pulse);
-  color+=vec3(1.,.19,.022)*energy;
+  // Material stage is source-controlled. Revealing a new observation
+  // never changes hypothetical route geometry into a confirmed edge.
+  float materialStage=floor(vMaterial.w+.5);
+  if(materialStage>2.5 && uStage<materialStage-2.) discard;
+  if(materialStage< -1.5 && uStage>=-materialStage-1.) discard;
+  float selected=1.-step(.49,abs(materialStage-uStage));
+  float pulse=.90+.10*sin(uPhase);
+  float energy=vMaterial.z*(.28+selected*.92*pulse);
+  color+=vColor*energy;
   float alpha=vAlpha;
-  if(vAlpha<.999 && vMaterial.z<.01) {
-    alpha*=.23+.77*f;
-    color=color*.28+white*stripA*.34+warm*stripB*.22;
+  if(vAlpha<.999) {
+    alpha*=.28+selected*.72;
+    color+=white*.045*f+white*stripA*.10;
   }
-  if(vAlpha<.999 && vMaterial.z>.01) alpha*=.15+selected*.85;
   color=clamp((color*(2.51*color+.03))/(color*(2.43*color+.59)+.14),0.,1.);
   color=pow(max(color,vec3(0.)),vec3(.455));
   gl_FragColor=vec4(color,alpha);
@@ -137,15 +133,15 @@ export function createCausalRenderer(canvas:HTMLCanvasElement, allowSoftware=fal
       gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clearDepth(1);
       gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);gl.disable(gl.BLEND);
       gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-      const aspect=w/h,yaw=(37-9*Math.max(0,Math.min(2,step|0))+Math.max(-24,Math.min(24,angle)))*Math.PI/180;
-      const distance=7.0*Math.max(1,1.12/aspect);
-      const eye:Vec3=[Math.sin(yaw)*distance,2.52,Math.cos(yaw)*distance];
-      const vp=multiply(perspective(39*Math.PI/180,aspect,.10,40),lookAt(eye,[0,-.52,0]));
+      const aspect=w/h,yaw=(12+Math.max(-24,Math.min(24,angle)))*Math.PI/180;
+      const fit=Math.max(1,1.16/aspect),distance=7.45*fit;
+      const eye:Vec3=[Math.sin(yaw)*distance,6.8*fit,Math.cos(yaw)*distance];
+      const vp=multiply(perspective(34*Math.PI/180,aspect,.10,40),lookAt(eye,[0,-.44,0]));
       gl.useProgram(program);gl.uniformMatrix4fv(uniforms.pv,false,vp);gl.uniform3f(uniforms.eye,...eye);
       gl.uniform1f(uniforms.stage,Math.max(0,Math.min(2,step|0)));gl.uniform1f(uniforms.phase,phase);
       bind(solid!);gl.drawArrays(gl.TRIANGLES,0,solidCount);
-      // Transparent lenses sorted approximately back-to-front. Bounded
-      // orbit and depth testing preserve the intended opaque occlusion.
+      // Small non-overlapping optic accents only. Depth testing preserves
+      // the intended opaque occlusion throughout the bounded orbit.
       gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
       bind(glass!);gl.drawArrays(gl.TRIANGLES,0,glassCount);gl.depthMask(true);gl.disable(gl.BLEND);
       if(firstDraw){firstDraw=false;if(gl.getError()!==gl.NO_ERROR)throw new Error("Initial WebGL draw failed");}
