@@ -43,6 +43,9 @@ def compute_calibration_metrics(
     high_conf_threshold: float = 0.85,
 ) -> dict[str, Any]:
     """Compute ECE, Adaptive Calibration Error (ACE), Brier, NLL, selective risk, high-conf errors."""
+    if isinstance(n_bins, (bool, np.bool_)) or not isinstance(n_bins, (int, np.integer)) or n_bins <= 0:
+        raise ValueError("n_bins must be a positive integer")
+    n_bins = int(n_bins)
     n = len(probs)
     if n == 0 or n != len(labels):
         raise ValueError("probs and labels must be non-empty and equal length")
@@ -84,13 +87,41 @@ def compute_calibration_metrics(
 
     # Equal-mass Adaptive Calibration Error (ACE).
     order = sorted(range(n), key=lambda i: ps[i])
-    ace = 0.0
     bin_sz = max(1, n // n_bins)
-    for start in range(0, n, bin_sz):
-        grp = order[start : start + bin_sz]
-        mp = sum(ps[i] for i in grp) / len(grp)
-        my = sum(ys[i] for i in grp) / len(grp)
-        ace += (len(grp) / n) * abs(my - mp)
+    if not any(ps[order[k - 1]] == ps[order[k]] for k in range(bin_sz, n, bin_sz)):
+        # Preserve the original arithmetic when no score tie crosses a bin.
+        ace = 0.0
+        for start in range(0, n, bin_sz):
+            grp = order[start : start + bin_sz]
+            mp = sum(ps[i] for i in grp) / len(grp)
+            my = sum(ys[i] for i in grp) / len(grp)
+            ace += (len(grp) / n) * abs(my - mp)
+    else:
+        # Ties contain no rank information about labels. Split their label
+        # mass proportionally across crossed bins, never by input order.
+        ordered_pairs = sorted(zip(ps, ys, strict=True), key=lambda row: row[0])
+        bin_count = 0
+        bin_positive = Fraction(0)
+        bin_probability_terms: list[float] = []
+        bin_errors: list[float] = []
+        for score, tied in groupby(ordered_pairs, key=lambda row: row[0]):
+            tied_labels = [y for _, y in tied]
+            remaining = len(tied_labels)
+            positive_rate = Fraction(sum(tied_labels), remaining)
+            while remaining:
+                take = min(remaining, bin_sz - bin_count)
+                bin_count += take
+                bin_positive += positive_rate * take
+                bin_probability_terms.append(score * take)
+                remaining -= take
+                if bin_count == bin_sz:
+                    bin_errors.append(abs(float(bin_positive) - math.fsum(bin_probability_terms)))
+                    bin_count = 0
+                    bin_positive = Fraction(0)
+                    bin_probability_terms = []
+        if bin_count:
+            bin_errors.append(abs(float(bin_positive) - math.fsum(bin_probability_terms)))
+        ace = math.fsum(bin_errors) / n
 
     # Incorrect high-confidence rate (among predictions with p >= threshold).
     hi_idxs = [i for i, p in enumerate(ps) if p >= high_conf_threshold]

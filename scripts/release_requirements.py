@@ -32,6 +32,7 @@ FULL_SHA = re.compile(r"[0-9a-f]{40}")
 def evidence_freshness(
     repository: Path, verified_commit: str, target_commit: str | None, covered_paths: list[str],
 ) -> str:
+    """Distinguish proven changed history from unavailable source evidence."""
     if not FULL_SHA.fullmatch(verified_commit) or (target_commit and not FULL_SHA.fullmatch(target_commit)):
         raise ValueError("evidence requires full source commits")
     if not covered_paths or any(
@@ -47,16 +48,33 @@ def evidence_freshness(
             ["git", "merge-base", "--is-ancestor", verified_commit, target_commit],
             cwd=repository, capture_output=True, check=False,
         )
-        if ancestry.returncode:
-            return "STALE"
-        changes = subprocess.run(
-            ["git", "--literal-pathspecs", "log", "--full-history", "-1", "--format=%H",
-             f"{verified_commit}..{target_commit}", "--", *covered_paths],
+        # Git's exit status 1 means not an ancestor in the available graph.
+        # Other nonzero statuses mean the comparison could not be performed.
+        if ancestry.returncode not in (0, 1):
+            return "NOT_EVALUATED"
+        if ancestry.returncode == 0:
+            changes = subprocess.run(
+                ["git", "--literal-pathspecs", "log", "--full-history", "-1", "--format=%H",
+                 f"{verified_commit}..{target_commit}", "--", *covered_paths],
+                cwd=repository, capture_output=True, check=False,
+            )
+            if changes.returncode:
+                return "NOT_EVALUATED"
+            if changes.stdout:
+                return "STALE"
+            if verified_commit == target_commit:
+                return "FRESH"
+        # A shallow boundary can hide either ancestry or a changed path. Only
+        # complete history supports an inference from no matching commits.
+        shallow = subprocess.run(
+            ["git", "rev-parse", "--is-shallow-repository"],
             cwd=repository, capture_output=True, check=False,
         )
-        return "STALE" if changes.returncode or changes.stdout else "FRESH"
+        if shallow.returncode or shallow.stdout.strip() != b"false":
+            return "NOT_EVALUATED"
+        return "STALE" if ancestry.returncode == 1 else "FRESH"
     except OSError:
-        return "STALE"
+        return "NOT_EVALUATED"
 
 
 def apply_engineering_evidence(
@@ -321,6 +339,7 @@ def render_checklist(report: dict) -> str:
         f"- Source ledger SHA-256: `{source['ledger_sha256']}`. Source checklist SHA-256: `{source['checklist_sha256']}`.",
         "- Scope exclusions: " + ", ".join(f"{key} ({value})" for key, value in omega["exclusions"].items()) + ".",
         "- **FRESH** records cover unchanged paths. **STALE** records need re-verification.",
+        "- **NOT_EVALUATED** means source or complete Git history is unavailable; current verification is not established.",
         "- **HISTORICAL_ONLY** identifies imported verification without a current evidence record.", "",
     ]
     if executed:

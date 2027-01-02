@@ -193,14 +193,23 @@ def test_evidence_becomes_stale_after_covered_changes_even_if_reverted(tmp_path)
     assert evidence_freshness(tmp_path, baseline, changed, ["covered.py"]) == "STALE"
     assert evidence_freshness(tmp_path, baseline, reverted, ["covered.py"]) == "STALE"
     assert evidence_freshness(tmp_path, changed, baseline, ["covered.py"]) == "STALE"
-    assert evidence_freshness(tmp_path, "a" * 40, baseline, ["covered.py"]) == "STALE"
+    assert evidence_freshness(tmp_path, "a" * 40, baseline, ["covered.py"]) == "NOT_EVALUATED"
+    assert evidence_freshness(tmp_path, baseline, "a" * 40, ["covered.py"]) == "NOT_EVALUATED"
+    assert evidence_freshness(tmp_path / "missing-checkout", baseline, baseline, ["covered.py"]) == "NOT_EVALUATED"
     assert evidence_freshness(tmp_path, baseline, None, ["covered.py"]) == "NOT_EVALUATED"
+
+    shallow = tmp_path / "shallow"
+    git("clone", "--quiet", "--depth=2", tmp_path.as_uri(), str(shallow))
+    assert evidence_freshness(shallow, reverted, reverted, ["covered.py"]) == "FRESH"
+    assert evidence_freshness(shallow, changed, reverted, ["covered.py"]) == "STALE"
+    assert evidence_freshness(shallow, changed, reverted, ["uncovered.py"]) == "NOT_EVALUATED"
+    assert evidence_freshness(shallow, reverted, changed, ["covered.py"]) == "NOT_EVALUATED"
 
     evidence = {"example": {
         "profile": "community", "commit": baseline, "covered_paths": ["covered.py"],
         "verification": "CI_VERIFIED", "environment": "test", "evidence": "fixture",
     }}
-    for target in (uncovered, reverted):
+    for target in (uncovered, reverted, "a" * 40):
         row = {"id": "example", "applicability": {"community": "MANDATORY"}}
         omega = {"requirements": [row], "exclusions": {}}
         apply_engineering_evidence(omega, evidence, tmp_path, target)
@@ -209,7 +218,7 @@ def test_evidence_becomes_stale_after_covered_changes_even_if_reverted(tmp_path)
             assert omega["engineering_evidence_status"] == {"FRESH": 1}
         else:
             assert "current_verification" not in row
-            assert omega["engineering_evidence_status"] == {"STALE": 1}
+            assert omega["engineering_evidence_status"] == ({"STALE": 1} if target == reverted else {"NOT_EVALUATED": 1})
 
 
 def test_candidate_checklist_accounts_for_each_row_and_distinguishes_historical_evidence():

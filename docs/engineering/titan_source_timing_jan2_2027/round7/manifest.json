@@ -1,0 +1,214 @@
+{
+  "base": "7077774fb94e21b3b2c8df027d7b9493f9ddc843",
+  "source_changes": [
+    {
+      "path": "backend/investigator/calibration.py",
+      "before": {
+        "sha256": "c2c87c1dba47726a33f70871b4914d61a0c8ff0f90bd143ae7567e46d7d18edb",
+        "git_blob_sha1": "e7b8db84909302769adbb4d167930130890227f5",
+        "bytes": 36344
+      },
+      "after": {
+        "sha256": "b866375d5859d6bce82ce369218e773c81a206294b3357ae5e77aaebec8afa8f",
+        "git_blob_sha1": "22c6b395b39d398e2142c7556acd360570216edb",
+        "bytes": 38017
+      }
+    },
+    {
+      "path": "tests/test_calibration_ace_ties.py",
+      "before": null,
+      "after": {
+        "sha256": "6f62574911c13750f26457f49dbb1a7712463ace7acf26f7e136e6a52793be39",
+        "git_blob_sha1": "4c720e484d27321b31fe4485a1eabe49e1d84e98",
+        "bytes": 2715
+      }
+    },
+    {
+      "path": "scripts/release_requirements.py",
+      "before": {
+        "sha256": "e0762678a20e9894b40eb5c23651a12ac581d2fa4f8a88048a8ef13bcf5742ed",
+        "git_blob_sha1": "8ef1ba20284b45cf2fb2fd645b985f4da77640dc",
+        "bytes": 24966
+      },
+      "after": {
+        "sha256": "48314057f4e36d2cd86c8aa97d1f48efcc2f96805bdefcad302986a4b42bb05f",
+        "git_blob_sha1": "a35502ddee9eccc62481126992893abda314b65f",
+        "bytes": 26038
+      }
+    },
+    {
+      "path": "tests/test_requirements_ledger.py",
+      "before": {
+        "sha256": "021a60297519f0fdf776a0786e7fb6ec32acd8621769a8eed1b5f7dff70da1ef",
+        "git_blob_sha1": "eb77f6b609155ebee768b3992a9c07314ead19ba",
+        "bytes": 14052
+      },
+      "after": {
+        "sha256": "678ec7932c490884462137bcd84e4d819a28f04aeff76f7770c853e925f7d49c",
+        "git_blob_sha1": "9f82483e3bd0834a1ac5ce2b0c35e04585e67315",
+        "bytes": 14800
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/causal-accounting-tests.py",
+      "sha256": "9b406f6b3b9739682e1cc87fe625f802f47549c6d14ef5fa2c76e1e65aefc4fb",
+      "git_blob_sha1": "b27e03af4d9f78a1969ebdf5ec0a00afd133c0ec",
+      "bytes": 5021
+    },
+    {
+      "path": "evidence/causal-accounting.py",
+      "sha256": "36eca4074808ec6b38af6b0c94ee2f50b4f2ecdae4582afc614d0ff0147560ba",
+      "git_blob_sha1": "45c0a8a4f0adba4835d31d0d79a44db62a53a3da",
+      "bytes": 10142
+    },
+    {
+      "path": "evidence/causal-audit.py",
+      "sha256": "87fc7f1d5eb2ca5b42edacd15d78eb70037d3927c6d1e7d8283883886053c7a4",
+      "git_blob_sha1": "9d71e2723428ab22c422a06826d1c6476b48371a",
+      "bytes": 7527
+    },
+    {
+      "path": "evidence/causal-caller-audit.json",
+      "sha256": "2c8a0b987639f85c711f849fc9a6e9c9601a005558050e08bc6c1a8f8b8df936",
+      "git_blob_sha1": "38cde3cab538195e1b9b271f4f4201efe4f13ea8",
+      "bytes": 78467
+    },
+    {
+      "path": "evidence/causal-observer.py",
+      "sha256": "adf4826ae960dbfe92e2f5c4e25f834a9688db35de3015ba95dc5dd6b73a43ed",
+      "git_blob_sha1": "e9eea5d0ac16162af005880232d85335640f5116",
+      "bytes": 9021
+    },
+    {
+      "path": "evidence/causal-score.json",
+      "sha256": "c4e4edc107235f9dbeec58c0a55d8192659c18abdc93b8bdfc6a3848483e9868",
+      "git_blob_sha1": "cf2172fdf8130fe3c4ee7c8d746132a8e0960237",
+      "bytes": 135953
+    },
+    {
+      "path": "evidence/ci-durations.csv",
+      "sha256": "89a91ea43bf73606f4ab7eec39921b3f809acbadd0d02f481b10be7b742a9d8d",
+      "git_blob_sha1": "1958439099de2a53ff741f06d6cc3417edf79ab6",
+      "bytes": 3238
+    },
+    {
+      "path": "evidence/ci-manifest.json",
+      "sha256": "b622883f23bbd3b20e0b00ccf9fbb655a0d895aebef3486128d8bd3441060a0f",
+      "git_blob_sha1": "e604a55876c69d753e4b3c8f87c05c21e337e802",
+      "bytes": 1113
+    },
+    {
+      "path": "evidence/forecast-adjudication.json",
+      "sha256": "be19209a415a813a11e1f928fea9c4907d4c1e22921a259fa7f4e9416388b3e8",
+      "git_blob_sha1": "ff66a58ed686a3f5dbc38e09a0b02709c96120cf",
+      "bytes": 11472
+    },
+    {
+      "path": "evidence/forecast-freeze.json",
+      "sha256": "9b271d3d2c594ada3823150bd755653e74a839ed02d447e570e054741efe9c81",
+      "git_blob_sha1": "e384d7451f15f3debc89052de346354dc8932acb",
+      "bytes": 631
+    },
+    {
+      "path": "evidence/forecast-protocol.json",
+      "sha256": "02ada2d7d148541ddebf3862427f70b74722fb0c96d469d3de69504723bdd0ed",
+      "git_blob_sha1": "20a7610ce4fbfaa59ab47c98a6e7abd736c7d3e9",
+      "bytes": 5153
+    },
+    {
+      "path": "evidence/forecast-research-candidate.py",
+      "sha256": "80decbefcf188dfba844c311ca549051db85240fbac3314aed8c6cd35cea448e",
+      "git_blob_sha1": "b6b4abf3213dccda97a34d51086eecfce73b56b2",
+      "bytes": 4012
+    },
+    {
+      "path": "evidence/nab-artifact-manifest.json",
+      "sha256": "31eaecfed1fe62ca537d62f9e7ff605fd4117dc793dd58682b21f145069b6a6a",
+      "git_blob_sha1": "5cda6336bc558dc972f4af816c1a027dd846a69d",
+      "bytes": 6886
+    },
+    {
+      "path": "evidence/nab-candidate.py",
+      "sha256": "0b75cb1762343dbdff5f64f94bfb94f973e0b78e8c0fa6857108777585608202",
+      "git_blob_sha1": "70738033baaecfe500ab84816db7d7a30dd13ddf",
+      "bytes": 2359
+    },
+    {
+      "path": "evidence/nab-development.json",
+      "sha256": "040ac2796de2c9759bad34950e2d092d1028232f1de7fbfd0ff76c2fdd7af242",
+      "git_blob_sha1": "375725e5725f91644a40889d0f1e45d6b7ebe1ae",
+      "bytes": 3269
+    },
+    {
+      "path": "evidence/nab-evaluation.json",
+      "sha256": "8cb86c1d95eb79278a23295210adec47063973d2321e062535dcaa8d82f6ed50",
+      "git_blob_sha1": "b0f7b131a26bebdb04c6882bcdda2f419a14972e",
+      "bytes": 29990
+    },
+    {
+      "path": "evidence/nab-followup-dev-receipt.json",
+      "sha256": "f420e8c19d984c99c46c2602770f87312ae93b3f25839cfcd11389c203a78d08",
+      "git_blob_sha1": "8cc45968cbca76843cd73e561d862811eebc06a3",
+      "bytes": 24854
+    },
+    {
+      "path": "evidence/nab-followup-policy.py",
+      "sha256": "744629c6422a6f193c2be7f2cecb5931c8c7fb9209795d557a1eab0f9eed019a",
+      "git_blob_sha1": "b0088379155d0fba5bd5413664e3af8df12cd681",
+      "bytes": 3673
+    },
+    {
+      "path": "evidence/nab-license.txt",
+      "sha256": "0a0b4d0b10cb1f7ed9ab2993ef93defc03447e6eba9daca1315dd32dae4877e3",
+      "git_blob_sha1": "f642fb258143607f962ea2b304ae6abc77284bcc",
+      "bytes": 1056
+    },
+    {
+      "path": "evidence/nab-pre-data-manifest.json",
+      "sha256": "8fa8be08ab78a278e7b818df36ae081fcca02eb2fd55da22d0356e6ab1674d62",
+      "git_blob_sha1": "d429f77f8ec10d71de392c71a2e2298468c30fb3",
+      "bytes": 11496
+    },
+    {
+      "path": "evidence/qualification-result.json",
+      "sha256": "98b80421ebaaab694f3a182072b515fe3d568e2f3aa630bc077a87349d1c6524",
+      "git_blob_sha1": "9c35f3b1b9a777bfdda25d5e7ca8744226ab91d1",
+      "bytes": 97
+    },
+    {
+      "path": "evidence/strict-persistence-after.json",
+      "sha256": "13dfd1b6ccde7ef16a0fcd18d1740e9fa4b1d15d4e854a0fd63808fa6c8dcde5",
+      "git_blob_sha1": "701223d2b6dedb53593b9fab52c2ab92738b2fc7",
+      "bytes": 66135
+    },
+    {
+      "path": "evidence/strict-persistence-before.json",
+      "sha256": "3658ee98221024f9682fa508f1cfbd9f9cba1027c0803ea76423066403ab85b5",
+      "git_blob_sha1": "ee4b37507f6eaf45ff26b02bbd1b459d824f2915",
+      "bytes": 66988
+    },
+    {
+      "path": "evidence/strict-persistence-rejected.patch",
+      "sha256": "4367301b85dc5584bbfe7b7e12fe4bfee190f0d89b6141abc9aae72817b2440f",
+      "git_blob_sha1": "877f039a049686e406768fddf27f9bd82a3ab979",
+      "bytes": 583
+    }
+  ],
+  "full_archives": [
+    {
+      "name": "OpsBlaze-Round7-Local-Causal-Observation-Full.zip",
+      "sha256": "03ef20fcbb0027c0893288de4e553324ede153bd9d78a146ae6108eab992c830",
+      "git_blob_sha1": "e4ae0d54c9a355cb7ae2d08e3ee0e2d40571287a",
+      "bytes": 698700
+    },
+    {
+      "name": "OpsBlaze-Round7-Public-Telemetry-Full.zip",
+      "sha256": "ef007c399a6273f319c1bda29facaa919216b4d780143f0ad67ee0b42b92ca18",
+      "git_blob_sha1": "4010ac09cb7256dcacf84b9194b0a03b07c72e3d",
+      "bytes": 3532070
+    }
+  ],
+  "qualification": "152 focused tests; no experimental models deployed"
+}
