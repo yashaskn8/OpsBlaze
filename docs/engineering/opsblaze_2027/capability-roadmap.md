@@ -87,3 +87,11 @@ See [the architecture red-team, implementation and matched qualification](branch
 The read-only candidate now preserves distinct observed failure branches
 and bounds changes against independently declared but missing observations
 rather than silently dropping them. Production causal certification remains disabled.
+
+## Subsequent capability: adaptive partial counterfactual repair frontier
+
+[Research, implementation and matched replay qualification](counterfactual-repair-frontier.md).
+The evaluator now separates verified minimal substitutions from all possible
+ones, supports interactions of width three and prioritizes the next local
+comparison using measured restoration footprints. It does not equate a
+local repair with a physical root cause or grant effect authority.
