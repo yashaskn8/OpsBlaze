@@ -1,3 +1,4 @@
+import { MeasuredValue } from "./MeasuredValue";
 import type { ReactNode } from "react";
 import { OverviewIcon, type OverviewIconName } from "./overviewArt";
 
@@ -11,7 +12,7 @@ export function OverviewMetric({ tone, icon, title, value, samples = [], childre
   const delta = trend ? points.at(-1)! - points.at(-2)! : 0;
   return <article className={"ov-panel ov-metric ov-tone-" + tone}>
     <div className="ov-metric-heading"><span className="ov-medallion"><OverviewIcon name={icon} /></span><h2>{title}</h2></div>
-    <div className="ov-metric-value"><strong>{typeof value === "string" ? value : value == null ? "—" : value.toLocaleString(undefined, { minimumIntegerDigits: 2 })}</strong>{trend && <span className="ov-trend" aria-label={delta + " since the previous snapshot"}>{delta > 0 ? "+" : ""}{delta}</span>}</div>
+    <div className="ov-metric-value"><MeasuredValue value={value} samples={samples} />{trend && <span className="ov-trend" aria-label={delta + " since the previous snapshot"}>{delta > 0 ? "+" : ""}{delta}</span>}</div>
     <div className="ov-metric-detail">{children}</div>
     {trend && <svg className="ov-sparkline" aria-hidden="true" viewBox="0 0 118 44" preserveAspectRatio="none">
       <polyline points={coords} fill="none" stroke="currentColor" strokeWidth="1.8" vectorEffect="non-scaling-stroke" />

@@ -1,3 +1,5 @@
+import { useState } from "react";
+import "./casebook.css";
 import type { Investigation } from "./api";
 import { advisoryFallbackMessage, handoffGuidance } from "./investigationGuidance";
 
@@ -31,22 +33,23 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
   const evidenceOrder = new Map(step.evidence.map((item, index) => [item.id, index + 1]));
   const hypotheses = step.competing_hypotheses ?? [];
 
-  return <div className="audit-item">
-    <strong>Step {step.step_no}</strong><span>{humanize(step.decision)}</span>
-    <p>Probe: {step.probe_id}</p>
+  return <article className="audit-item casebook-step">
+    <header className="casebook-step-head"><span className="casebook-marker" aria-hidden="true">{String(step.step_no).padStart(2, "0")}</span>
+      <div><strong>Step {step.step_no}</strong><span>{humanize(step.decision)}</span></div></header>
+    <p className="casebook-probe">Probe: <code>{step.probe_id}</code></p>
     {hypotheses.length > 0 ? <ul aria-label="Competing hypotheses">
       {hypotheses.map(hypothesis => {
         const labelText = causeLabels[hypothesis.cause] ?? humanize(hypothesis.cause);
         const key = `${hypothesis.service ?? ""}:${hypothesis.cause}`;
         const statusText = statusLabels[hypothesis.status] ?? humanize(hypothesis.status);
-        return <li key={key}>
+        return <li className="casebook-hypothesis" data-status={hypothesis.status} key={key}>
           <strong>{hypothesis.service ? `${hypothesis.service}: ${labelText}` : labelText}</strong>
           {hypothesis.role ? ` · ${humanize(hypothesis.role)}` : ""} · {statusText}
           {[
             { label: "Supporting evidence", ids: hypothesis.supporting_evidence_ids },
             { label: "Counterevidence", ids: hypothesis.counter_evidence_ids },
           ].map(({ label, ids }) => ids.length > 0 && <ul key={label} aria-label={label}>
-            {ids.map(id => <li key={id}>
+            {ids.map(id => !evidenceOrder.has(id) ? <li key={id}>{label} unavailable in this step</li> : <li key={id}>
               <a href={`#${evidenceGroup}-${id}`} onClick={event => {
                 const destination = document.getElementById(`${evidenceGroup}-${id}`);
                 if (!destination) return;
@@ -63,9 +66,9 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
     </ul> : step.hypotheses.length > 0 && <ul aria-label="Recorded hypothesis labels">
       {step.hypotheses.map(cause => <li key={cause}>{causeLabels[cause] ?? humanize(cause)}</li>)}
     </ul>}
-    {step.evidence.length > 0 && <details id={evidenceGroup}>
+    {step.evidence.length > 0 && <details id={evidenceGroup} className="casebook-proof">
       <summary>Evidence for step {step.step_no}</summary>
-      {step.evidence.map(item => <div id={`${evidenceGroup}-${item.id}`} tabIndex={-1} key={item.id}>
+      {step.evidence.map(item => <div id={`${evidenceGroup}-${item.id}`} tabIndex={-1} key={item.id} className="casebook-source">
         <p>Evidence {evidenceOrder.get(item.id)} · {item.source} · {item.freshness === "EXPIRED" ? item.freshness : item.validity}</p>
         {item.source_location?.status === "RUNTIME_LOCATION_ONLY" && <p>
           <a href={item.source_location.href} target="_blank" rel="noreferrer">
@@ -76,12 +79,39 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
       </div>)}
     </details>}
     {step.incomplete_evidence && <p className="muted">Some evidence references are unavailable.</p>}
-  </div>;
+  </article>;
 }
 
-export function InvestigationPanel({ report, stale, submittedHandoff }: {
-  report: Investigation; stale: boolean; submittedHandoff: Investigation["operator_handoff"];
-}) {
+type CaseProps = { report: Investigation; stale: boolean; submittedHandoff: Investigation["operator_handoff"] };
+
+export function InvestigationPanel(props: CaseProps) {
+  return <Casebook key={props.report.incident.id} {...props}/>;
+}
+
+function Casebook({ report, stale, submittedHandoff }: CaseProps) {
+  const [view, setView] = useState("all");
+  const steps = report.steps.filter(step => view === "all" || (view === "incomplete"
+    ? !!step.incomplete_evidence : step.competing_hypotheses?.some(h => h.counter_evidence_ids.length > 0)));
+  const cited = new Map<string, { step: number; anchor: string }>();
+  for (const step of report.steps) for (const item of step.evidence) {
+    if (!cited.has(item.id)) cited.set(item.id, { step: step.step_no, anchor: `investigation-${report.incident.id}-step-${step.step_no}-${item.id}` });
+  }
+  function reference(id: string | null, text: string) {
+    if (!id) return <small className="casebook-absent">No {text.toLowerCase()} recorded</small>;
+    const target = cited.get(id);
+    if (!target) return <small className="casebook-absent">{text}: <code>{id}</code> · not in loaded steps</small>;
+    return <button type="button" className="casebook-jump" onClick={() => {
+      setView("all");
+      requestAnimationFrame(() => {
+        const destination = document.getElementById(target.anchor);
+        if (!destination) return;
+        const disclosure = destination.closest("details");
+        if (disclosure) disclosure.open = true;
+        destination.focus({ preventScroll: true });
+        destination.scrollIntoView({ block: "nearest" });
+      });
+    }}>{text} · step {target.step}</button>;
+  }
   const { probe_budget: budget, latest_assessment: assessment, recovery } = report;
   const operatorHandoff = report.operator_handoff ?? submittedHandoff;
   const handoff = report.incident.status_projection === "NEEDS_REVIEW" || operatorHandoff != null;
@@ -96,10 +126,11 @@ export function InvestigationPanel({ report, stale, submittedHandoff }: {
     || unresolved || effect === "SENT" || effect === "VERIFIED");
   const adverse = outcome === "FAILED" || outcome === "INCONCLUSIVE" || outcome === "DISPUTED";
 
-  return <div className="audit" aria-labelledby="investigation-title">
-    <h3 id="investigation-title">Investigation</h3>
+  return <div className="audit casebook" aria-labelledby="investigation-title">
+    <header className="casebook-title"><div><span className="casebook-kicker">Incident dossier</span><h3 id="investigation-title">Investigation</h3></div>
+      <span className="casebook-id" title={report.incident.id}>{report.incident.id}</span></header>
     {stale && <p className="muted">Last fetched details</p>}
-    {handoff && <div className="audit-item" role="status">
+    {handoff && <div className="audit-item casebook-handoff" role="status">
       <strong>{stale ? "Last recorded handoff" : "Operator handoff"}</strong>
       <p>{handoffReason ? humanize(handoffReason) : "Review required"}</p>
       {operatorHandoff ? <ol>
@@ -109,7 +140,7 @@ export function InvestigationPanel({ report, stale, submittedHandoff }: {
     {fallback && <p className="muted" role="status">
       <strong>Runbook fallback.</strong> {advisoryFallbackMessage(fallback)}
     </p>}
-    <dl>
+    <dl className="casebook-summary">
       <dt>Probe budget</dt><dd>{budget.used} used · {budget.remaining} remaining of {budget.limit}</dd>
       <dt>Assessment</dt><dd>{assessment
         ? `Step ${assessment.step_no}: ${humanize(assessment.outcome)} · ${humanize(assessment.reason)}`
@@ -117,7 +148,7 @@ export function InvestigationPanel({ report, stale, submittedHandoff }: {
       <dt>Effect receipt</dt><dd>{effect ?? "No effect recorded"}</dd>
     </dl>
     {unresolved && <p role="status" className="error">Effect is UNKNOWN. Independent confirmation is pending.</p>}
-    <section id="investigation-outcome" tabIndex={-1} aria-labelledby="investigation-outcome-title" className="audit-item">
+    <section id="investigation-outcome" tabIndex={-1} aria-labelledby="investigation-outcome-title" className="audit-item casebook-outcome">
       <h4 id="investigation-outcome-title">Outcome record</h4>
       <p role="status" className={adverse ? "error" : "muted"}>{outcome
         ? `${humanize(outcome)} · revision ${recovery?.latest_outcome_revision}`
@@ -143,23 +174,34 @@ export function InvestigationPanel({ report, stale, submittedHandoff }: {
       <ul>
         {report.recommendations.map(rec => <li key={`${rec.target_service}:${rec.fault_class}`}>
           <strong>{rec.target_service} ({causeLabels[rec.fault_class] ?? humanize(rec.fault_class)})</strong>: {rec.action_objective}
+          <details className="casebook-contract"><summary>Review basis and safeguards</summary>
+            <dl><dt>Authorization</dt><dd>{rec.required_authorization}</dd><dt>Rollback plan</dt><dd>{rec.rollback_plan}</dd></dl>
+            {rec.postcondition_checks.length > 0 && <><strong>Postcondition checks</strong><ul>{rec.postcondition_checks.map((check,index)=><li key={index}>{check}</li>)}</ul></>}
+            {rec.supporting_evidence_ids.length > 0 && <div className="casebook-refs">{rec.supporting_evidence_ids.map((id,index)=><div key={id}>{reference(id, "Evidence " + (index + 1))}</div>)}</div>}
+          </details>
         </li>)}
       </ul>
     </section>}
     {report.dependency_impact && report.dependency_impact.length > 0 && <section aria-label="Potential dependency impact" className="audit-item">
       <h4>Potential dependency impact</h4>
       <p className="muted">These services depend on a recommended target. Health is shown separately; a dependency does not prove an outage or its cause.</p>
-      {report.dependency_impact.map(group => <div key={group.target_service}>
+      {report.dependency_impact.map(group => <div className="casebook-impact" key={group.target_service}>
         <strong>If {group.target_service} is interrupted</strong>
+        <div>{reference(group.dependency_evidence_id, "Dependency observation")}</div>
         <ul>
           {group.dependents.map(dependent => <li key={dependent.service}>{dependent.service}: {dependent.health === "UNVERIFIED"
             ? "no verified current health observation"
-            : `observed ${humanize(dependent.health)}`}</li>)}
+            : `observed ${humanize(dependent.health)}`}<div>{reference(dependent.health_evidence_id, "Health observation")}</div></li>)}
         </ul>
       </div>)}
     </section>}
+    <header className="casebook-log"><div><span className="casebook-kicker">Decision trail</span><h4>Recorded steps</h4></div>
+      {report.steps.length > 0 && <label>Show steps<select value={view} onChange={event => setView(event.target.value)}>
+        <option value="all">All recorded steps</option><option value="counter">With counterevidence</option>
+        <option value="incomplete">With unavailable references</option></select></label>}</header>
+    {view !== "all" && <p role="status">{steps.length} of {report.steps.length} loaded steps match this filter.</p>}
     {report.steps.length === 0 && <p className="muted">No investigation steps recorded.</p>}
     {report.steps_truncated && <p className="muted">Showing the latest 20 steps.</p>}
-    {report.steps.map(step => <InvestigationStep key={step.step_no} step={step} incidentId={report.incident.id} />)}
+    {steps.map(step => <InvestigationStep key={step.step_no} step={step} incidentId={report.incident.id} />)}
   </div>;
 }

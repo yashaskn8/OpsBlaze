@@ -1,0 +1,28 @@
+# Obsidian UI branch
+
+Run the existing frontend with `npm ci` and `npm run dev` in this directory. The public product tour is at `/#welcome`; the operator console remains at its original root and workspace fragments. The tour contains no service calls or authentication flow and launches the existing console, where authentication and server authorization remain unchanged. The product screenshot is of a disposable simulator fixture, not production telemetry.
+
+## Implementation
+
+- Local SVG isometric apparatus with bounded view rotation, evidence layers, example observations, explicit motion pause and offscreen/hidden/reduced-motion behavior.
+- Command-navigation dialog for existing workspace destinations (Alt+/); Ctrl+K retains its existing incident search. Dashboard leads with active incident records and truthful source states.
+- Source-linked lineage neighborhood, relationship transcript, and evidence ledger; missing records remain explicit, never inferred as causal links.
+- Real numeric updates remain exact and animate only on visible matched observations; no interpolation of telemetry.
+- Shared materials, palette and scope in [DESIGN.md](../DESIGN.md). No package or lock-file changes; no runtime MCP dependencies.
+
+## Design resources and compatibility
+
+Impeccable, Taste, Unslop and Awesome DESIGN.md were consulted for art direction. Linear and Datadog supplied design/workflow reference patterns, not copied layouts or claims. 21st.dev, shadcn, Watermelon UI, React Bits, Aceternity, Magic UI, Rare UI and Planes were researched as component/interaction registries; this implementation uses original React/CSS/SVG rather than adding a parallel Tailwind/Motion stack. Emil Kowalski's interaction guidance informed direct control feedback. Mobbin's MCP returned a paid-plan requirement, so no Mobbin screenshot or paid call is claimed. No external design service, paid package, or runtime model is required.
+
+## Local qualification
+
+```
+npm run build
+node --experimental-strip-types --test tests/*.test.mjs
+cd ..
+frontend/node_modules/.bin/depcruise --config frontend/.dependency-cruiser.cjs frontend/src
+node frontend/tests/tour-browser.mjs
+node frontend/tests/packaged-accessibility.mjs
+```
+
+The tour browser test uses installed Playwright Chromium by default; set `OPSBLAZE_BROWSER_EXECUTABLE` to an explicitly compatible Chromium executable and `OPSBLAZE_TOUR_EVIDENCE` for screenshots. The existing packaged workbench tests use the genuine disposable backend fixture and require its locked runtime dependencies plus aiosqlite. These tests do not demonstrate external production readiness.

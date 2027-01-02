@@ -1,6 +1,8 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
+import { isPublicTour } from "./publicRoute";
+const OpsLanding = lazy(() => import("./OpsLanding"));
 import { apiFetch } from "./transport.ts";
 import { type MonitoringWindow } from "./monitoring.ts";
 import { evidenceProjectionWarning, replaceLineagePage, type EvidenceProjectionStatus } from "./lineagePages";
@@ -1664,4 +1666,20 @@ function App() {
   </OperationsOverview>;
 }
 
-createRoot(document.getElementById("root")!).render(<App />);
+function Root() {
+  const readTour = () => isPublicTour(window.location.pathname, window.location.hash, window.location.search);
+  const [tour, setTour] = useState(readTour);
+  useEffect(() => {
+    const onLocation = () => setTour(readTour());
+    window.addEventListener("hashchange", onLocation);
+    window.addEventListener("popstate", onLocation);
+    onLocation();
+    return () => {
+      window.removeEventListener("hashchange", onLocation);
+      window.removeEventListener("popstate", onLocation);
+    };
+  }, []);
+  return tour ? <Suspense fallback={<main className="ops-tour-loading" role="status">Opening OpsBlaze product tour…</main>}><OpsLanding workspaceHref="#operations-overview" /></Suspense> : <App />;
+}
+
+createRoot(document.getElementById("root")!).render(<Root />);

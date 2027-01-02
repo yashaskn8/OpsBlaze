@@ -310,3 +310,14 @@ button.recent-item:not(:disabled):hover { background: var(--paper-muted); }
   *, *::before, *::after { transition: none !important; }
   button:not(:disabled):active { transform: none; }
 }
+
+/* Public tour is isolated from legacy console routing and auth. */
+.ops-tour-loading {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: #080809;
+  color: #f5f5f5;
+  font-family: var(--font-body);
+}
