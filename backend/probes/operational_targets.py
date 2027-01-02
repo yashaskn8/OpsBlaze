@@ -34,7 +34,7 @@ _DSN_ENV_RE = re.compile(r"^OPSBLAZE_OPS_PG_[A-Z0-9_]{1,40}$")
 _ENTRY_KEYS = frozenset({
     "tenant_id", "target_id", "service_archetype", "services", "health_endpoints", "dependencies",
     "postgres_service", "postgres_database", "postgres_dsn_env", "postgres_control_plane",
-    "config_endpoint", "resources_endpoint", "logs_endpoint", "runtime_diagnostics",
+    "config_endpoint", "resources_endpoint", "logs_endpoint", "runtime_diagnostics", "resource_measurement_profile",
 })
 
 _log = logging.getLogger(__name__)
@@ -139,6 +139,44 @@ class RuntimeDiagnosticsSource:
 
 
 @dataclass(frozen=True)
+class ResourceMeasurementProfile:
+    """One explicitly registered existing endpoint/service and bounded queue schema."""
+    profile: str
+    service: str
+
+
+_QUEUE_RAW_FIELDS = (
+    "queue_capacity", "enqueue_attempt_count", "blocked_enqueue_count", "failed_enqueue_count",
+    "queue_depth", "queue_wait_ms",
+)
+_QUEUE_COMPACT_FIELDS = ("qc", "qa", "qb", "qf", "qd", "qw")
+
+
+def bounded_queue_measurement(value: dict, *, compact: bool = False) -> dict | None:
+    """Exact measured terminal queue counters, not merely a saturation flag."""
+    keys = _QUEUE_COMPACT_FIELDS if compact else _QUEUE_RAW_FIELDS
+    capacity, attempts, blocked, failed, depth, wait = (value.get(k) for k in keys)
+    if (any(type(v) is not int or not 0 <= v <= 2**53 - 1
+            for v in (capacity, attempts, blocked, failed, depth))
+            or capacity == 0 or attempts == 0 or not 0 <= failed <= blocked <= attempts
+            or depth > capacity or type(wait) not in (int, float)):
+        return None
+    try:
+        if not math.isfinite(wait) or wait < 0 or (blocked > 0 and (depth != capacity or wait <= 0)):
+            return None
+    except OverflowError:
+        return None
+    return dict(zip(_QUEUE_RAW_FIELDS, (capacity, attempts, blocked, failed, depth, wait), strict=True))
+
+
+def compact_bounded_queue_measurement(value: dict) -> dict | None:
+    normalized = bounded_queue_measurement(value)
+    return None if normalized is None else {
+        short: normalized[raw] for short, raw in zip(_QUEUE_COMPACT_FIELDS, _QUEUE_RAW_FIELDS, strict=True)
+    }
+
+
+@dataclass(frozen=True)
 class OperationalTargetConfig:
     tenant_id: str
     target_id: str
@@ -155,6 +193,7 @@ class OperationalTargetConfig:
     services: tuple[str, ...] = field(default_factory=tuple)
     revision: str = ""
     runtime_diagnostics: RuntimeDiagnosticsSource | None = None
+    resource_measurement_profile: ResourceMeasurementProfile | None = None
 
 
 def _validate_endpoint_url(url: object, *, environment: str) -> str:
@@ -243,6 +282,16 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
     cfg_ep = _optional_endpoint(entry, "config_endpoint", environment)
     res_ep = _optional_endpoint(entry, "resources_endpoint", environment)
     log_ep = _optional_endpoint(entry, "logs_endpoint", environment)
+    resource_profile = None
+    if "resource_measurement_profile" in entry:
+        profile = entry["resource_measurement_profile"]
+        if (not isinstance(profile, dict) or set(profile) != {"profile", "service"}
+                or profile["profile"] != "bounded_queue_outcomes_v1" or res_ep is None):
+            raise ValueError("invalid registered resource measurement profile")
+        service = _service_name(profile["service"])
+        if service not in declared:
+            raise ValueError("resource measurement profile service not registered")
+        resource_profile = ResourceMeasurementProfile(profile["profile"], service)
     runtime = None
     if entry.get("runtime_diagnostics") is not None:
         source = entry["runtime_diagnostics"]
@@ -270,7 +319,7 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
         postgres_control_plane=pg_control, config_endpoint=cfg_ep, resources_endpoint=res_ep,
         logs_endpoint=log_ep, services=tuple(sorted(declared)),
         revision=hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12],
-        runtime_diagnostics=runtime,
+        runtime_diagnostics=runtime, resource_measurement_profile=resource_profile,
     )
 
 

@@ -164,6 +164,9 @@ def project_hypotheses(
             observed_scope = (
                 (cause == "application_failure" and scope == "observed_operation_given_realized_inputs")
                 or (cause == "database_contention" and scope == "observed_local_database_concurrency_failure")
+                or (cause == "resource_pressure" and scope in (
+                    "observed_local_database_capacity_failure", "observed_local_queue_admission_failure",
+                ))
             )
             if observed_scope and value.get("incident_cause_certificate") is False:
                 hypothesis["scope"] = scope

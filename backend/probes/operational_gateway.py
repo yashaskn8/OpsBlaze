@@ -38,6 +38,7 @@ from backend.probes.gateway import (
 from backend.probes.operational_targets import (
     OperationalTargetConfig,
     RuntimeDiagnosticsSource,
+    compact_bounded_queue_measurement,
     get_operational_target,
     parse_compact_runtime_trial,
     parse_runtime_source_location,
@@ -376,6 +377,14 @@ async def _collect_operational_payload(
             return out, "VALID", observed
 
         if catalog_id == "ops.resources":
+            profile = cfg.resource_measurement_profile
+            queue_values = None
+            if profile is not None:
+                if svc != profile.service:
+                    return _unavailable(catalog_id, "SERVICE_NOT_AUTHORIZED"), "INVALID", collected
+                queue_values = compact_bounded_queue_measurement(data)
+                if queue_values is None:
+                    return bad
             vals = {
                 "cpu": _number(data, "cpu_utilization", lo=0.0, hi=1.0),
                 "mem": _number(data, "memory_utilization", lo=0.0, hi=1.0),
@@ -392,8 +401,13 @@ async def _collect_operational_payload(
                 measured.get("cpu", 0.0) >= 0.85, measured.get("mem", 0.0) >= 0.85, measured.get("pool", 0.0) >= 0.85,
                 measured.get("qd", 0.0) >= 50, measured.get("qw", 0.0) >= 2000.0,
             ))
-            return {"kind": "resource_queue_metrics", "service": svc, "sat": saturated, **{
-                k: (int(v) if k == "qd" else round(v, 4)) for k, v in measured.items()}}, "VALID", observed
+            compact = {k: (int(v) if k == "qd" else round(v, 4)) for k, v in measured.items()}
+            if queue_values is not None:
+                saturated |= queue_values["qd"] == queue_values["qc"]
+                # Preserve measured positive wait rather than rounding a
+                # sub-millisecond failure to fabricated zero.
+                compact.update(queue_values)
+            return {"kind": "resource_queue_metrics", "service": svc, "sat": saturated, **compact}, "VALID", observed
 
         entries = data.get("entries")
         if not isinstance(entries, list) or len(entries) > 500 or not all(isinstance(e, dict) for e in entries):

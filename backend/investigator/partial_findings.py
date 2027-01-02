@@ -14,6 +14,7 @@ from datetime import datetime
 from typing import Any, Protocol
 
 from backend.investigator.evidence_model import OperationalEvidenceRecord as Receipt
+from backend.investigator.local_measurements import classify_pinned_local_measurement
 
 
 class _Hypothesis(Protocol):
@@ -85,6 +86,20 @@ def _queue(p: Mapping[str, Any]) -> _Claim | None:
 
 def _claim(row: Receipt) -> _Claim | None:
     p = row.payload
+    # The local composition lane must not reinterpret validated scoped
+    # counters with the older generic threshold heuristics. In particular a
+    # malformed point, shared cluster pressure, or recovered enqueue is not
+    # an independently supported local terminal fault.
+    scoped = classify_pinned_local_measurement(row)
+    if scoped is not None:
+        if scoped.status != "POSITIVE":
+            return None
+        if row.source_kind == "resource_queue_metrics":
+            return _Claim(scoped.fault_class, scoped.scope,
+                          "queueing_contributes_measured_wait_at_this_resource")
+        # Positive database scope guarantees a local lock wait or an ungranted
+        # local lock. Keep the existing precise observed-effect vocabulary.
+        return _postgres(p)
     if row.source_kind == "postgresql_observation":
         return _postgres(p)
     if row.source_kind == "resource_queue_metrics":

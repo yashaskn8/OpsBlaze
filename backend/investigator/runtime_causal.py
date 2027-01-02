@@ -60,6 +60,7 @@ from backend.probes.operational_gateway import (
 )
 from backend.probes.operational_targets import (
     OperationalTargetConfig,
+    bounded_queue_measurement,
     get_operational_target,
     parse_compact_runtime_trial,
     runtime_diagnostic_fields_valid,
@@ -217,7 +218,7 @@ def _numeric_alias_conflict(
 
 
 def _current_measurement_state(
-    kind: str, body: dict[str, Any], *, registered_trial: bool = False,
+    kind: str, body: dict[str, Any], *, registered_trial: bool = False, registered_queue: bool = False,
 ) -> str:
     """Check compact measurement semantics before normalization.
 
@@ -269,6 +270,10 @@ def _current_measurement_state(
             value is not None and value >= limit
             for (value, _, _), limit in zip(values, limits, strict=True)
         )
+        if registered_queue and (
+            body.get("qd") == body.get("qc") or body["qw"] >= 2000.0
+        ):
+            definitely_saturated = possibly_saturated = True
         if (saturated and not possibly_saturated) or (not saturated and definitely_saturated):
             return "CORRUPTED"
     elif kind == "runtime_diagnostics":
@@ -334,6 +339,8 @@ def _matches_registered_producer_scope(
         registered = config.runtime_diagnostics
         return (registered is not None and service == registered.service
                 and body.get("database_engine") == registered.database_engine)
+    if source == "ops.resources" and config.resource_measurement_profile is not None:
+        return service == config.resource_measurement_profile.service
     endpoint = {
         "ops.config": config.config_endpoint, "ops.resources": config.resources_endpoint,
         "ops.logs": config.logs_endpoint,
@@ -367,6 +374,17 @@ def _runtime_functional_payload(
             }],
         }
     return payload
+
+
+def _registered_missing_cell(
+    row: Evidence, config: OperationalTargetConfig | None,
+) -> tuple[str, str | None]:
+    if config is not None:
+        if row.source == "ops.runtime" and config.runtime_diagnostics is not None and config.runtime_diagnostics.functional_contract is not None:
+            return config.runtime_diagnostics.service, config.revision
+        if row.source == "ops.resources" and config.resource_measurement_profile is not None:
+            return config.resource_measurement_profile.service, config.revision
+    return row.target_id, None
 
 
 def _evidence_rows_to_records(
@@ -445,22 +463,16 @@ def _evidence_rows_to_records(
         if row.validity != "VALID":
             sk = OPS_KIND.get(row.source)
             if sk is not None:
+                missing_service, missing_version = _registered_missing_cell(row, expected_target_config)
                 records.append(build_evidence_record(
                     evidence_id=ev_id,
                     source_kind=sk,  # type: ignore[arg-type]
-                    target_service=(expected_target_config.runtime_diagnostics.service
-                        if row.source == "ops.runtime" and expected_target_config is not None
-                        and expected_target_config.runtime_diagnostics is not None
-                        and expected_target_config.runtime_diagnostics.functional_contract is not None
-                        else row.target_id),
+                    target_service=missing_service,
                     source_id=row.source,
                     source_version=row.source_version,
                     observed_at=obs_at,
                     ingested_at=col_at,
-                    target_version=(expected_target_config.revision
-                        if row.source == "ops.runtime" and expected_target_config is not None
-                        and expected_target_config.runtime_diagnostics is not None
-                        and expected_target_config.runtime_diagnostics.functional_contract is not None else None),
+                    target_version=missing_version,
                     availability="UNAVAILABLE",
                     payload={"status": "UNAVAILABLE", "why": str(body.get("why", "UNAVAILABLE"))[:32]},
                 ))
@@ -468,6 +480,7 @@ def _evidence_rows_to_records(
 
         kind = body.get("kind")
         functional_payload: dict[str, Any] = {}
+        queue_payload: dict[str, Any] = {}
         if row.source_version == OPS_SOURCE_VERSION:
             if expected_target_config is not None and not _matches_registered_producer_scope(
                 row.source, body, expected_target_config,
@@ -479,9 +492,23 @@ def _evidence_rows_to_records(
                 if body.get("trial") is not None and not functional_payload.get("functional_observation_available"):
                     corrupted_ids.append(ev_id)
                     continue
+            if kind == "resource_queue_metrics":
+                profile = expected_target_config.resource_measurement_profile if expected_target_config else None
+                typed = any(k in body for k in ("qc", "qa", "qb", "qf"))
+                if typed:
+                    queue_measurement = bounded_queue_measurement(body, compact=True)
+                    if profile is None or queue_measurement is None:
+                        corrupted_ids.append(ev_id)
+                        continue
+                    queue_payload = {"queue_measurement_available": True, **queue_measurement}
+                elif profile is not None:
+                    queue_payload = {"queue_measurement_available": False}
             measurement_state = _current_measurement_state(
                 kind, body, registered_trial=functional_payload.get("functional_observation_available") is True,
+                registered_queue=queue_payload.get("queue_measurement_available") is True,
             )
+            if queue_payload.get("queue_measurement_available") is False and measurement_state == "OBSERVED":
+                measurement_state = "UNAVAILABLE"
             if measurement_state == "CORRUPTED":
                 corrupted_ids.append(ev_id)
                 continue
@@ -495,7 +522,7 @@ def _evidence_rows_to_records(
                     source_id=row.source,
                     source_version=row.source_version, observed_at=obs_at,
                     ingested_at=col_at, availability="UNAVAILABLE",
-                    target_version=expected_target_config.revision if functional_payload and expected_target_config else None,
+                    target_version=expected_target_config.revision if (functional_payload or queue_payload) and expected_target_config else None,
                     payload={"status": "UNAVAILABLE", "why": "MISSING_MEASUREMENTS"},
                 ))
                 continue
@@ -660,6 +687,7 @@ def _evidence_rows_to_records(
                 source_version=row.source_version,
                 observed_at=obs_at,
                 ingested_at=col_at,
+                target_version=expected_target_config.revision if queue_payload and expected_target_config else None,
                 payload={
                     "cpu_utilization": float(body["cpu"]) if isinstance(body.get("cpu"), (int, float)) else None,
                     "memory_utilization": float(body["mem"]) if isinstance(body.get("mem"), (int, float)) else None,
@@ -667,6 +695,7 @@ def _evidence_rows_to_records(
                     "queue_depth": int(qd) if isinstance(qd, int) else None,
                     "queue_wait_ms": float(qw) if isinstance(qw, (int, float)) else None,
                     "saturated": sat,
+                    **queue_payload,
                 },
             ))
         elif kind == "application_logs":
@@ -760,6 +789,17 @@ def project_operational_dependency_impact(
     return out
 
 
+def _dependency_cause_incomplete(report: InvestigationReport) -> bool:
+    """A downstream rejection does not grant incident recovery authority."""
+    return report.evidence_summary.get("root_set_scope") == "observed_dependency_rejection_incomplete_cause"
+
+
+def _actionable_report_roots(report: InvestigationReport) -> tuple[dict[str, Any], ...]:
+    if _dependency_cause_incomplete(report):
+        return ()
+    return tuple(rc for rc in report.root_causes if rc.get("incident_cause_certificate") is not False)
+
+
 def _report_to_workbench_hypotheses(
     report: InvestigationReport,
     *,
@@ -772,6 +812,7 @@ def _report_to_workbench_hypotheses(
     Preserves all 5 roles faithfully (never maps INSUFFICIENT_EVIDENCE to REFUTED) and only
     attaches recommendations when `allow_recommendations` is True.
     """
+    allow_recommendations = allow_recommendations and not _dependency_cause_incomplete(report)
     recs_by_key = (
         {
             (rec.target_service, rec.fault_class): {
@@ -800,6 +841,8 @@ def _report_to_workbench_hypotheses(
         local_scope = {
             "verified_conditional_local_operation_failure": "observed_operation_given_realized_inputs",
             "verified_local_database_concurrency_failure": "observed_local_database_concurrency_failure",
+            "verified_local_database_capacity_failure": "observed_local_database_capacity_failure",
+            "verified_local_queue_admission_failure": "observed_local_queue_admission_failure",
         }.get(hyp.temporal_precedence)
         if (assessment_invalidated
                 or (not allow_recommendations and report.decision == "ABSTAIN" and role == "ROOT_CAUSE")):
@@ -1130,6 +1173,7 @@ async def inspect_operational_incident(
     observed_witnesses: set[str] = set()
     relevant_runtime = False
     functional_trial_observed = False
+    queue_trial_observed = False
 
     # The registry supplies possible paths for scheduling only. The analyzer
     # still needs a separately bound, fresh topology receipt before using edges.
@@ -1165,7 +1209,7 @@ async def inspect_operational_incident(
         if session is None:
             async with sessions() as read_session:
                 return await _evaluate_persisted(read_session)
-        nonlocal relevant_runtime, functional_trial_observed
+        nonlocal relevant_runtime, functional_trial_observed, queue_trial_observed
         now_utc = datetime.now(UTC)
         ev_rows, evidence_ids, rejected = await _bound_operational_receipts(
             session, tenant_id, incident_id, target_id, collected,
@@ -1182,15 +1226,18 @@ async def inspect_operational_incident(
                 r.source_kind for r in recs if r.freshness(now_utc) == "FRESH"
             )
         source = target_cfg.runtime_diagnostics
-        trials = [r for r in recs if r.source_id == "ops.runtime"]
-        newest = max((r.ingested_at for r in trials), default=None)
-        heads = [r for r in trials if r.ingested_at == newest]
-        functional_trial_observed = (
-            not corrupted and bool(heads)
-            and len({r.sha256 for r in heads}) == 1
-            and all(r.freshness(now_utc) == "FRESH"
-                    and r.payload.get("functional_observation_available") is True for r in heads)
-        )
+        def current_registered_measurement(probe: str, marker: str) -> bool:
+            trials = [r for r in recs if r.source_id == probe]
+            newest = max((r.ingested_at for r in trials), default=None)
+            heads = [r for r in trials if r.ingested_at == newest]
+            return (
+                not corrupted and bool(heads)
+                and len({r.sha256 for r in heads}) == 1
+                and all(r.freshness(now_utc) == "FRESH" and r.payload.get(marker) is True for r in heads)
+            )
+
+        functional_trial_observed = current_registered_measurement("ops.runtime", "functional_observation_available")
+        queue_trial_observed = current_registered_measurement("ops.resources", "queue_measurement_available")
         relevant_runtime = bool(source and any(
             r.source_kind == "service_health" and r.target_service == source.service
             and r.freshness(now_utc) == "FRESH"
@@ -1201,7 +1248,9 @@ async def inspect_operational_incident(
             # Admission and probe time are not verified degradation onset.
             recs, now=now_utc, onset_time=None,
             runtime_diagnostics_service=source.service if source is not None else None,
-            include_compositional_findings=bool(source and source.functional_contract),
+            include_compositional_findings=bool(
+                (source and source.functional_contract) or target_cfg.resource_measurement_profile
+            ),
         )
         # A returned marker is insufficient unless it resolves to the current
         # incident's verified persisted timeout receipt.
@@ -1215,6 +1264,7 @@ async def inspect_operational_incident(
         return rep, corrupted, verified_timeout, evidence_ids
 
     required_trial = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.functional_contract)
+    required_queue = target_cfg.resource_measurement_profile is not None
     timed_out_health = _health_collection_timed_out(health_res)
     if (not probe_denied and not target_changed and health_res is not None
             and (health_res.outcome == "OK" or timed_out_health)):
@@ -1230,7 +1280,7 @@ async def inspect_operational_incident(
             awaiting_topology = _awaiting_topology(rep)
 
             def priority(probe: str) -> int:
-                if required_trial and probe == "ops.runtime":
+                if (required_trial and probe == "ops.runtime") or (required_queue and probe == "ops.resources"):
                     return -1
                 if OPS_KIND.get(probe) in requested_witnesses:
                     return 0
@@ -1253,7 +1303,7 @@ async def inspect_operational_incident(
         healthy_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and interim_report.decision == "NO_FAULT_CONFIRMED"
-            and not required_trial
+            and not required_trial and not required_queue
             and interim_report.evidence_summary["stale"] == 0
             and interim_report.evidence_summary["unavailable"] == 0
         )
@@ -1264,7 +1314,9 @@ async def inspect_operational_incident(
         def _report_ready(rep: InvestigationReport) -> bool:
             if (
                 rep.decision != "RECOMMEND_RECOVERY"
+                or _dependency_cause_incomplete(rep)
                 or (required_trial and "ops.runtime" not in already_probed)
+                or (required_queue and "ops.resources" not in already_probed)
                 or (target_cfg.dependencies and not rep.dependency_edges)
                 or not _witnesses_observed()
             ):
@@ -1291,6 +1343,8 @@ async def inspect_operational_incident(
         elif not interim_corrupted and not healthy_early_stop and not stale_early_stop and not already_sufficient:
             if strategy == "FIXED_RUNBOOK":
                 order = FIXED_OPS_PROBE_ORDER[1:]
+                if required_queue:
+                    order = ("ops.resources", *(p for p in order if p != "ops.resources"))
                 if target_cfg.runtime_diagnostics is not None:
                     order = ("ops.runtime", *order)
                 next_probes = [p for p in order if p not in already_probed]
@@ -1363,9 +1417,7 @@ async def inspect_operational_incident(
             target_changed = True
 
         topology_missing = _awaiting_topology(final_report)
-        actionable_roots = tuple(
-            rc for rc in final_report.root_causes if rc.get("incident_cause_certificate") is not False
-        )
+        actionable_roots = _actionable_report_roots(final_report)
         if target_changed:
             assessment_reason = "TARGET_CONFIG_CHANGED"
             step_decision = "ABSTAINED_TARGET_CHANGED"
@@ -1378,7 +1430,8 @@ async def inspect_operational_incident(
         elif "ALL_EVIDENCE_STALE" in final_report.abstention_reasons or "STALE_PRIMARY_TELEMETRY" in final_report.abstention_reasons:
             assessment_reason = "STALE_EVIDENCE"
             step_decision = "ABSTAINED_STALE"
-        elif required_trial and not functional_trial_observed and final_report.decision == "NO_FAULT_CONFIRMED":
+        elif (((required_trial and not functional_trial_observed) or (required_queue and not queue_trial_observed))
+                and final_report.decision == "NO_FAULT_CONFIRMED"):
             assessment_reason = "INSUFFICIENT_EVIDENCE"
             step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"
         elif final_report.decision == "NO_FAULT_CONFIRMED":

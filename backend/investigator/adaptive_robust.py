@@ -21,6 +21,7 @@ from collections.abc import Mapping
 from dataclasses import replace
 from datetime import datetime
 from functools import lru_cache
+from itertools import combinations
 from typing import Any
 
 from backend.investigator import causal_engine as ce
@@ -298,10 +299,8 @@ def _certify_root_causes(
     # Build strict whitelist of fresh, observed, non-health records keyed by (evidence_id -> target_service).
     valid_direct_owner: dict[str, str] = {
         r.evidence_id: r.target_service
-        for r in records
+        for r in classify_evidence_records(records, now).fresh_records
         if r.source_kind != "service_health"
-        and r.availability == "OBSERVED"
-        and r.freshness(now) == "FRESH"
     }
     # Identify any service/fault-class hypothesis carrying contradictory evidence IDs.
     contradicted_pairs: set[tuple[str, str]] = set()
@@ -337,7 +336,10 @@ def _certify_root_causes(
         incomplete_scope = (
             summary.get("required_probe_observation_complete") is False
             or summary.get("functional_crosscheck_scope") == "observed_unprofiled_local_integer_operations"
+            or summary.get("diversified_crosscheck_scope") == "observed_unprofiled_operational_evidence"
             or bool(summary.get("disputed_direct_mechanisms"))
+            or summary.get("root_set_scope") == "observed_dependency_rejection_incomplete_cause"
+            or bool(summary.get("unresolved_observed_dependency_rejections"))
         )
         status = "CERTIFIED_DIRECT" if len(certifiable) == len(rep.root_causes) and not incomplete_scope else "PARTIALLY_CERTIFIED_DIRECT"
     elif rep.root_causes:
@@ -738,6 +740,304 @@ def _scope_unresolved_bound_mismatches(report, records, now):
                    evidence_summary=summary, recommendations=())
 
 
+# Potential observation families, not assumed observations or calibrated
+# probabilities. Runtime and metric collectors can both carry local operation
+# trials; other direct modalities cover different physical mechanisms.
+_DIVERSE_FAMILIES: dict[EvidenceSourceKind, frozenset[str]] = {
+    "postgresql_observation": frozenset({"database"}),
+    "resource_queue_metrics": frozenset({"resource_queue"}),
+    "deployment_config_change": frozenset({"configuration"}),
+    "application_logs": frozenset({"event_logs"}),
+    "timeseries_metrics": frozenset({"telemetry", "local_operation"}),
+    "runtime_diagnostics": frozenset({"runtime_state", "local_operation"}),
+}
+_PRIMARY_TYPED = frozenset({
+    "postgresql_observation", "resource_queue_metrics",
+    "deployment_config_change", "runtime_diagnostics",
+})
+_DIVERSE_SCOPE = "observed_unprofiled_operational_evidence"
+
+
+def _observed_operation_families(records, now):
+    """Credit only paid admitted nonempty observations for replanning."""
+    valid, _ = _admitted_operation_records(records, now)
+    covered = set()
+    for row in valid:
+        if row.source_kind in _DIVERSE_FAMILIES and row.payload:
+            covered.update(_DIVERSE_FAMILIES[row.source_kind] - {"local_operation"})
+    for (service, _), (trial, _) in direct._current_trials(valid, records, now).items():
+        if trial.sample is not None and trial.contract_identity is not None:
+            operator, operands = trial.contract_identity
+            if _matches_required_operation(trial, (service, trial.sample.operation, operator, operands)):
+                covered.add("local_operation")
+    return covered, valid
+
+
+def _select_diverse_probe(report, remaining, tariffs, calls, budget, records, now, trace_affordable):
+    """Search every feasible static direct-modality portfolio (at most 63).
+
+    First advance specific typed-mechanism gaps exposed by *paid* evidence,
+    then maximize potential distinct observation families. This does not
+    assert that any unmeasured modality actually contains an observation.
+    Replan after each read. Without a target profile there are no invented
+    prevalence priors or guaranteed complete incident coverage.
+    """
+    if not remaining or calls <= 0 or budget <= 0:
+        return None
+    covered, valid = _observed_operation_families(records, now)
+    options = tuple(sorted(k for k in remaining if tariffs[k] <= budget))
+    if not options:
+        return None
+    obligations: dict[tuple[str, str], frozenset[EvidenceSourceKind]] = {}
+    for hypothesis in report.hypotheses:
+        if hypothesis.role not in {"ROOT_CAUSE", "CONTRIBUTING_FACTOR", "INSUFFICIENT_EVIDENCE"}:
+            continue
+        needed = ce._DIRECT_MECHANISM_KINDS.get(hypothesis.fault_class, frozenset())
+        owned = {
+            row.source_kind for row in valid
+            if row.target_service == hypothesis.service and row.source_kind != "service_health"
+            and row.evidence_id in hypothesis.supporting_evidence_ids
+        }
+        possible = needed.intersection(options)
+        if owned and possible and not needed.intersection(owned):
+            obligations[(hypothesis.service, hypothesis.fault_class)] = possible
+
+    best_key = None
+    best = ()
+    for width in range(1, min(calls, len(options)) + 1):
+        for subset in combinations(options, width):
+            cost = sum(tariffs[k] for k in subset)
+            if cost > budget:
+                continue
+            union = frozenset().union(*(_DIVERSE_FAMILIES[k] for k in subset))
+            fresh = union - covered
+            # Prefer new physical observations; duplicated potential scope
+            # cannot count twice. Direct typed modalities win ties over
+            # merely generic event observations.
+            overlap = sum(len(_DIVERSE_FAMILIES[k]) for k in subset) - len(fresh)
+            key = (
+                sum(bool(v.intersection(subset)) for v in obligations.values()),
+                len(fresh),
+                # At equal diversity preserve the option to inspect broad
+                # fleet telemetry while its enclosing proof still fits.
+                # Runtime state is often endpoint-scoped; telemetry need
+                # not be. This is selection opportunity, not evidence.
+                "local_operation" not in covered and "timeseries_metrics" in subset
+                and calls >= 2 and trace_affordable("timeseries_metrics"),
+                len(_PRIMARY_TYPED.intersection(subset)),
+                -overlap, len(subset), -cost, subset,
+            )
+            if best_key is None or key > best_key:
+                best_key, best = key, subset
+    if not best:
+        return None
+    # When a potential operation proof will still fit, inspect it early so an
+    # actual enclosing obligation can reserve its trace. At equal price,
+    # fleet telemetry is broader than a dedicated runtime state endpoint.
+    return max(best, key=lambda k: (
+        sum(k in v for v in obligations.values()),
+        k in _REQUIRED_PROBE_KINDS and calls >= 2 and trace_affordable(k),
+        len(_DIVERSE_FAMILIES[k] - covered),
+        -len(_DIVERSE_FAMILIES[k].intersection(covered)),
+        -tariffs[k], k == "timeseries_metrics", k in _PRIMARY_TYPED, k,
+    ))
+
+
+def _explicit_measured_cell(row, now, verified_refs):
+    """Recognize existing observed typed/counter evidence, not an absent flag."""
+    if row.evidence_id in verified_refs:
+        return True
+    if row.source_kind == "runtime_diagnostics":
+        # This is an observed *runtime state*, not functional correctness.
+        return type(row.payload.get("process_running")) is bool
+    if row.source_kind == "timeseries_metrics":
+        values = row.payload.get("indicator_scores")
+        if row.payload.get("anomalous") is False and isinstance(values, dict) and values:
+            return all(isinstance(v, dict) and ce._finite_observed_number(v.get("score"))
+                       for v in values.values())
+    if row.source_kind == "application_logs":
+        total, errors = row.payload.get("total_lines"), row.payload.get("error_count")
+        if type(total) is not int or type(errors) is not int or not 0 <= errors <= total or total <= 0:
+            return False
+        if row.payload.get("truncated") is True:
+            return False
+    # Reuse the detector's typed signal interpretation, including its pinned
+    # resource/database contracts; a presence bit or broad payload digest is
+    # not a negative observation.
+    try:
+        signals = ce._infer_service_fault_signals(
+            row.target_service, [row], now=now, onset_time=None, needs_runtime_evidence=True,
+        )
+    except (TypeError, ValueError, OverflowError):
+        return False
+    return any(row.evidence_id in ids for group in ("fault_support", "fault_counter")
+               for ids in signals[group].values())
+
+
+def _diversified_scope(report, records, now, eligible, attempted):
+    valid, _ = _admitted_operation_records(records, now)
+    origins = ce.infer_request_origins(valid, records, now=now)
+    trials = direct.verified_current_trials(valid, records, now=now, request_origins=origins)
+    qualified_refs: dict[str, set[str]] = {}
+    for _, refs in trials.values():
+        for ref in refs:
+            qualified_refs.setdefault(ref, set()).update(refs)
+    verified_refs = set(qualified_refs)
+    fresh_ids = {id(row) for row in valid}
+    observed: dict[EvidenceSourceKind, set[str]] = {kind: set() for kind in attempted}
+    observed_services: dict[EvidenceSourceKind, set[str]] = {kind: set() for kind in attempted}
+    covered_services: set[str] = set()
+    incomplete = False
+    for row in records:
+        if row.source_kind not in attempted:
+            continue
+        if id(row) not in fresh_ids or row.payload.get("functional_observation_available") is False:
+            incomplete = True
+            continue
+        # Explicit operation claims remain incomplete unless the exact paid
+        # receipt and its proof dependencies really survived the shared gate.
+        for field in ("functional_observations", "execution_observations"):
+            if field not in row.payload:
+                continue
+            claims = row.payload[field]
+            if not isinstance(claims, list) or not claims or any(
+                not isinstance(claim, dict) or not isinstance(claim.get("trial_id"), str)
+                or row.evidence_id not in trials.get((row.target_service, claim["trial_id"]), (None, set()))[1]
+                for claim in claims
+            ):
+                incomplete = True
+        if _explicit_measured_cell(row, now, verified_refs):
+            observed[row.source_kind].update(qualified_refs.get(row.evidence_id, {row.evidence_id}))
+            observed_services[row.source_kind].add(row.target_service)
+            covered_services.add(row.target_service)
+        else:
+            incomplete = True
+    green = {r.target_service for r in valid if r.source_kind == "service_health"
+             and ce._health_outcome(r, now) == "HEALTHY"}
+    full_observed_scope = (
+        bool(eligible) and set(eligible) == set(attempted)
+        and bool(green)
+        # In the absence of an approved applicability roster, coverage of
+        # different services by different modalities cannot establish a clear
+        # service-by-modality scope. Conservatively require actual cells.
+        and all(green.issubset(observed_services.get(kind, set())) for kind in eligible)
+        and not incomplete and not report.evidence_summary.get("disputed_direct_mechanisms")
+    )
+    summary = {
+        **report.evidence_summary,
+        "diversified_crosscheck_scope": _DIVERSE_SCOPE,
+        "diversified_crosscheck_phase": "green_transport_diverse_audit",
+        "diversified_crosscheck_observations": [
+            {"kind": kind, "status": "OBSERVED" if observed.get(kind) else "UNOBSERVED",
+             "supporting_evidence_ids": sorted(observed.get(kind, ())),
+             "unobserved_health_services": sorted(green - observed_services.get(kind, set()))}
+            for kind in eligible
+        ],
+        "diversified_crosscheck_unobserved_health_services": sorted(green - covered_services),
+        "diversified_crosscheck_observed_scope_complete": full_observed_scope,
+        "diversified_crosscheck_no_fault_scope": "paid_current_measurement_cells_not_declared_operation_roster",
+        "functional_operation_roster_complete": False,
+        "root_set_complete": False,
+    }
+    decision = report.decision
+    reasons = set(report.abstention_reasons)
+    # Even complete *paid measurement cells* do not identify the
+    # independently required operation roster. This unprofiled audit can
+    # establish scoped positive findings, not a healthy functional outcome.
+    if decision == "NO_FAULT_CONFIRMED":
+        decision = "ABSTAIN"
+    if decision == "ABSTAIN":
+        reasons.add("UNPROFILED_OPERATION_ROSTER_UNKNOWN")
+        if not full_observed_scope:
+            reasons.add("DIVERSIFIED_OPERATIONAL_OBSERVATIONS_INCOMPLETE")
+    if decision == "ABSTAIN" and report.decision == "NO_FAULT_CONFIRMED" and any(
+        trial.arithmetic_violation for trial, _ in trials.values()
+    ):
+        reasons.add("OBSERVED_FUNCTIONAL_RESULT_CONTRADICTS_CLEAR")
+    return replace(report, decision=decision, abstention_reasons=tuple(sorted(reasons)),
+                   evidence_summary=summary, recommendations=())
+
+
+def _green_diversified_cross_check(report, read, tariffs, available, records, now, chosen, limit, budget):
+    """Acquire diverse authorized direct evidence, replanning only after paid reads."""
+    eligible = tuple(sorted(_DIVERSE_FAMILIES.keys() & available))
+    attempted: list[EvidenceSourceKind] = []
+    trace_requested = False
+
+    def remaining_budget():
+        return budget - sum(tariffs[k] for k in chosen)
+
+    while len(chosen) < limit and remaining_budget() > 0:
+        if _FATAL_OBSERVATION_REASONS.intersection(report.abstention_reasons):
+            break
+        if (not trace_requested and "distributed_traces" in available
+                and _needs_enclosing_trace(records, now, mismatch_only=True)):
+            trace_requested = True
+            more = read("distributed_traces", "observed_enclosing_trace_obligation")
+            if more is not None:
+                report = more
+                continue
+        candidates = set(eligible) - set(chosen)
+        next_kind = _select_diverse_probe(
+            report, candidates, tariffs, limit - len(chosen), remaining_budget(),
+            records, now,
+            lambda kind: "distributed_traces" in available and "distributed_traces" not in chosen
+                         and tariffs[kind] + tariffs["distributed_traces"] <= remaining_budget(),
+        )
+        if next_kind is None:
+            # A completed clean operation may still depend on an enclosing
+            # trace. Only use otherwise unused budget for this proof.
+            if (not trace_requested and "distributed_traces" in available
+                    and _needs_enclosing_trace(records, now)):
+                trace_requested = True
+                more = read("distributed_traces", "observed_enclosing_trace_obligation")
+                if more is not None:
+                    report = more
+            break
+        more = read(next_kind, "green_transport_diversified_observation")
+        if more is None:
+            break
+        attempted.append(next_kind)
+        report = more
+    return _diversified_scope(report, records, now, eligible, attempted)
+
+
+def _mark_diversified_scope(report):
+    """Outside green triage this opt-in retains the ordinary adaptive path.
+
+    A degraded or unavailable-health result must not imply that the broader
+    green audit ran, or confer whole-incident recovery authority.
+    """
+    if report.evidence_summary.get("diversified_crosscheck_scope") == _DIVERSE_SCOPE:
+        # Fail closed even if a future caller bypasses the green scope helper.
+        if report.decision == "NO_FAULT_CONFIRMED":
+            return replace(
+                report, decision="ABSTAIN",
+                abstention_reasons=tuple(sorted(set(report.abstention_reasons) | {
+                    "UNPROFILED_OPERATION_ROSTER_UNKNOWN",
+                })),
+                recommendations=(),
+            )
+        return report
+    summary = {
+        **report.evidence_summary,
+        "diversified_crosscheck_scope": _DIVERSE_SCOPE,
+        "diversified_crosscheck_phase": "ordinary_adaptive_no_green_audit",
+        "diversified_crosscheck_observed_scope_complete": False,
+        "functional_operation_roster_complete": False,
+        "root_set_complete": False,
+    }
+    reasons = set(report.abstention_reasons)
+    decision = report.decision
+    if decision == "NO_FAULT_CONFIRMED":
+        decision = "ABSTAIN"
+    if decision == "ABSTAIN":
+        reasons.add("UNPROFILED_OPERATION_ROSTER_UNKNOWN")
+        reasons.add("DIVERSIFIED_OPERATIONAL_OBSERVATIONS_INCOMPLETE")
+    return replace(report, decision=decision, abstention_reasons=tuple(sorted(reasons)),
+                   evidence_summary=summary, recommendations=())
+
+
 def run_robust_adaptive_investigation(
     *,
     available_probes: dict[EvidenceSourceKind, list[OperationalEvidenceRecord]],
@@ -751,6 +1051,7 @@ def run_robust_adaptive_investigation(
     include_compositional_findings: bool = False,
     required_probes: RequiredProbes | None = None,
     functional_cross_check: bool = False,
+    diversified_cross_check: bool = False,
 ) -> dict[str, Any]:
     """Read-only adaptive evidence investigator with strict budgets & Bayesian belief updates."""
     if not isinstance(available_probes, dict):
@@ -764,8 +1065,9 @@ def run_robust_adaptive_investigation(
         raise ValueError("invalid prior hyperparameters")
 
     required = _validate_required_probes(required_probes)
-    if type(functional_cross_check) is not bool or required and functional_cross_check:
-        raise ValueError("functional_cross_check must be Boolean and cannot be combined with required_probes")
+    if (type(functional_cross_check) is not bool or type(diversified_cross_check) is not bool
+            or sum((bool(required), functional_cross_check, diversified_cross_check)) > 1):
+        raise ValueError("required_probes, functional_cross_check and diversified_cross_check are mutually exclusive")
     avail = set(available_probes)
     chosen: list[EvidenceSourceKind] = []
     records: list[OperationalEvidenceRecord] = []
@@ -791,7 +1093,7 @@ def run_robust_adaptive_investigation(
         chosen.append(k)
         cost_used += c
         batch = available_probes.get(k, [])
-        if required or functional_cross_check:
+        if required or functional_cross_check or diversified_cross_check:
             # Do not certify an unpurchased modality masquerading as a paid read.
             batch = [r for r in batch if isinstance(r, OperationalEvidenceRecord) and r.source_kind == k]
         records.extend(batch)
@@ -808,6 +1110,8 @@ def run_robust_adaptive_investigation(
         rep = ce.analyze_operational_evidence([], now=now, detect_latent_confounders=True,
                                                include_compositional_findings=include_compositional_findings)
         rep = _required_probe_gate(rep, required, records, now)
+        if diversified_cross_check:
+            rep = _mark_diversified_scope(rep)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep,
@@ -823,14 +1127,19 @@ def run_robust_adaptive_investigation(
             "trace": trace,
         }
 
-    cross_checked = functional_cross_check and rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
+    cross_checked = (functional_cross_check or diversified_cross_check) and rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
     if cross_checked:
-        rep = _green_functional_cross_check(rep, _exec, cost_map, avail, records, now)
+        if diversified_cross_check:
+            rep = _green_diversified_cross_check(rep, _exec, cost_map, avail, records, now, chosen, max_probes, max_cost_units)
+        else:
+            rep = _green_functional_cross_check(rep, _exec, cost_map, avail, records, now)
     if (
         cross_checked or rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
         or required and (transport_green or _FATAL_OBSERVATION_REASONS.intersection(rep.abstention_reasons))
     ):
         rep = _required_probe_gate(rep, required, records, now)
+        if diversified_cross_check:
+            rep = _mark_diversified_scope(rep)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
         return {
             "report": rep,
@@ -862,7 +1171,7 @@ def run_robust_adaptive_investigation(
     trace_priority_checked = False
     while len(chosen) < max_probes and cost_used < max_cost_units:
         proof, trace_priority_checked = _prioritize_bound_trace(
-            functional_cross_check, trace_priority_checked, rep, records, now, chosen, _exec
+            functional_cross_check or diversified_cross_check, trace_priority_checked, rep, records, now, chosen, _exec
         )
         if proof is not None:
             rep = proof
@@ -932,8 +1241,10 @@ def run_robust_adaptive_investigation(
         )
 
     rep = _required_probe_gate(rep, required, records, now)
-    if functional_cross_check:
+    if functional_cross_check or diversified_cross_check:
         rep = _scope_unresolved_bound_mismatches(rep, records, now)
+    if diversified_cross_check:
+        rep = _mark_diversified_scope(rep)
     cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
     return {
         "report": rep,

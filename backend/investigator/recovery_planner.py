@@ -326,6 +326,15 @@ def build_recovery_plan(
         # Without a declared operation roster the cross-check never establishes
         # completeness of the functional or physical incident diagnosis.
         blocked.append("UNPROFILED_FUNCTIONAL_SCOPE_NOT_COMPLETE")
+    if (isinstance(summary, dict)
+            and summary.get("diversified_crosscheck_scope") == "observed_unprofiled_operational_evidence"):
+        # Diverse paid observations can isolate a local mechanism but cannot
+        # establish a closed incident roster or a complete recovery plan.
+        blocked.append("UNPROFILED_OPERATIONAL_SCOPE_NOT_COMPLETE")
+    if (isinstance(summary, dict) and (
+            summary.get("root_set_scope") == "observed_dependency_rejection_incomplete_cause"
+            or summary.get("unresolved_observed_dependency_rejections"))):
+        blocked.append("UNRESOLVED_OBSERVED_DEPENDENCY_REJECTION")
 
     if blocked:
         empty_digest = _digest({"tenant_id": tenant_id, "incident_id": incident_id, "blocked": sorted(set(blocked))})

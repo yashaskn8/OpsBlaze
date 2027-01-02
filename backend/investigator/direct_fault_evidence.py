@@ -12,10 +12,14 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from fractions import Fraction
-from math import isfinite, prod
+from math import prod
 from typing import Any
 
 from backend.investigator.evidence_model import OperationalEvidenceRecord as Receipt
+from backend.investigator.local_measurements import (
+    TypedLocalMeasurement as TypedLocalMeasurement,
+    classify_pinned_local_measurement as classify_pinned_local_measurement,
+)
 from backend.investigator.partial_findings import _Execution, _Functional, _execution_payload, _functional_payload
 
 
@@ -44,121 +48,18 @@ def replay_integer_contract(contract: object) -> int | None:
 
 
 
-@dataclass(frozen=True)
-class TypedLocalMeasurement:
-    """Scope-specific interpretation of a structured current collector point.
-
-    None is reserved for historical shapes lacking the scoped measurement
-    contract. UNSCOPED and INVALID are never local negative or positive proofs.
-    """
-
-    fault_class: str
-    status: str
-    scope: str
-    strength: float = 0.0
-
-
-def _count(value: object) -> bool:
-    return type(value) is int and 0 <= value <= 2**53-1
-
-
-def _nonnegative(value: object) -> bool:
-    if type(value) not in (int,float):
-        return False
-    try:
-        return isfinite(value) and value >= 0
-    except OverflowError:
-        return False
-
-
-def _postgres_measurement(p: Mapping[str,Any]) -> TypedLocalMeasurement | None:
-    scope=p.get("stats_scope")
-    if scope is None:
-        return None
-    def result(status, detail, strength=0.0):
-        return TypedLocalMeasurement("database_contention",status,detail,strength)
-
-    if scope not in ("shared_cluster","database_bound_plus_cluster_capacity"):
-        return result("UNSCOPED","unknown_database_measurement_scope")
-    waits, locks, delay, util, contended=(p.get(k) for k in (
-        "lock_waiting_queries","ungranted_locks","max_lock_wait_seconds","connection_utilization","contended",
-    ))
-    if (p.get("reachable") is not True or not _count(waits) or not _count(locks)
-            or not _nonnegative(delay) or not _nonnegative(util) or type(contended) is not bool
-            or ((waits or locks) and not contended)
-            or delay > 0 and not waits):
-        return result("INVALID","inconsistent_database_lock_measurement")
-    if scope == "database_bound_plus_cluster_capacity":
-        database=p.get("database_name")
-        own,active,cluster,maxconn,shared,cluster_util=(p.get(k) for k in (
-            "total_connections","active_connections","cluster_connections","max_connections",
-            "shared_ungranted_locks","cluster_connection_utilization",
-        ))
-        if (not isinstance(database,str) or not database or len(database)>128 or not database.isprintable()
-                or not all(_count(v) for v in (own,active,cluster,maxconn,shared))
-                or maxconn==0 or active>own or own>cluster or waits>own
-                or not _nonnegative(cluster_util)
-                or abs(util-round(own/maxconn,4))>1e-8
-                or abs(cluster_util-round(cluster/maxconn,4))>1e-8
-                or contended != bool(waits or locks or cluster_util>=.85)):
-            return result("INVALID","inconsistent_database_and_cluster_counters")
-    # The gateway's compact shared_cluster scope still carries genuine
-    # database-specific local lock counts, but not a local connection quota.
-    # Its overall contended flag includes cluster connection pressure.
-    if waits or locks:
-        return result("POSITIVE","database_bound_lock_acquisition",5.0+min(2.0,delay*.5))
-    if contended:
-        return result("UNSCOPED","shared_cluster_capacity_not_localized")
-    return result("NEGATIVE","no_local_lock_wait_observed")
-
-
-def _queue_measurement(p: Mapping[str,Any]) -> TypedLocalMeasurement | None:
-    keys=("queue_capacity","enqueue_attempt_count","blocked_enqueue_count","failed_enqueue_count")
-    if not any(k in p for k in keys):
-        return None
-    def result(status, detail, strength=0.0):
-        return TypedLocalMeasurement("resource_pressure",status,detail,strength)
-
-    capacity,total,blocked,failed=(p.get(k) for k in keys)
-    depth,wait,sat=(p.get(k) for k in ("queue_depth","queue_wait_ms","saturated"))
-    if (not all(_count(v) for v in (capacity,total,blocked,failed,depth))
-            or capacity==0 or total==0 or not 0<=failed<=blocked<=total
-            or depth>capacity or type(sat) is not bool or not _nonnegative(wait)
-            or blocked>0 and (depth!=capacity or wait<=0)
-            or depth==capacity and not sat):
-        return result("INVALID","inconsistent_bounded_queue_counters")
-    for key in ("cpu_utilization","memory_utilization","pool_utilization"):
-        util=p.get(key)
-        if util is not None and (not _nonnegative(util) or util>1):
-            return result("INVALID","invalid_resource_utilization")
-    if failed:
-        # An actual terminal enqueue failed while the measured queue was at
-        # capacity. This establishes local resource admission pressure, not
-        # evidence that CPU, memory, another service or a user caused it.
-        return result("POSITIVE","observed_failed_enqueue_at_queue_capacity",5.0)
-    if sat or blocked:
-        return result("UNSCOPED","saturation_or_recovered_wait_without_terminal_enqueue_failure")
-    return result("NEGATIVE","observed_enqueue_without_local_admission_failure")
-
-
-def classify_pinned_local_measurement(record: Receipt) -> TypedLocalMeasurement | None:
-    """Replay scoped PostgreSQL/queue measurements without relabeling legacy shapes."""
-    if record.source_kind=="postgresql_observation":
-        return _postgres_measurement(record.payload)
-    if record.source_kind=="resource_queue_metrics":
-        return _queue_measurement(record.payload)
-    return None
-
-
 # Primary and documented extended SQLite busy/locked result codes. These
 # identify an engine concurrency conflict, not the lock holder or an exclusive
 # incident initiator. https://www.sqlite.org/rescode.html
 _SQLITE_CONCURRENCY_CODES=frozenset({5,6,261,262,517,773})
+# SQLITE_FULL identifies a storage admission boundary. It may be a configured
+# page quota rather than a filled physical disk; do not infer either cause.
+_SQLITE_CAPACITY_CODES=frozenset({13})
 
 
-def _sqlite_concurrency_code(raw: Mapping[str,Any], execution: _Execution) -> int | None:
+def _sqlite_terminal_failure_code(raw: Mapping[str,Any], execution: _Execution) -> int | None:
     code=raw.get("sqlite_errorcode")
-    if (type(code) is int and code in _SQLITE_CONCURRENCY_CODES
+    if (type(code) is int and code in _SQLITE_CONCURRENCY_CODES | _SQLITE_CAPACITY_CODES
             and raw.get("database_engine")=="sqlite" and execution.outcome=="EXCEPTION"
             and execution.exception=="OperationalError" and not execution.child_failed):
         return code
@@ -197,7 +98,7 @@ class _Trial:
     limit: int | None
     version: str | None
     enclosing: _EnclosingSpan | None
-    sqlite_concurrency_code: int | None
+    sqlite_terminal_failure_code: int | None
 
 
 def _current_streams(valid: Sequence[Receipt], original: Sequence[Receipt], now: datetime):
@@ -265,7 +166,7 @@ def _current_trials(valid: Sequence[Receipt], original: Sequence[Receipt], now: 
             if not _integer(elapsed) or not _integer(limit) or elapsed < 0 or limit <= 0:
                 elapsed, limit = None,None
             alternatives[(svc,tid)][_Trial(sample,exe,violation,checked,identity,elapsed,limit,record.target_version,enclosing,
-                                           _sqlite_concurrency_code(raw_execution,exe))].update(refs)
+                                           _sqlite_terminal_failure_code(raw_execution,exe))].update(refs)
     # An attempt ID cannot represent multiple unrelated logical invocations.
     groups: dict[str,set[tuple[str,str]]] = defaultdict(set)
     spans: dict[str,set[tuple[str,str]]] = defaultdict(set)
@@ -507,7 +408,7 @@ def typed_sqlite_failures(
     valid: Sequence[Receipt], original: Sequence[Receipt], *,
     now: datetime, request_origins: Mapping[str,Any] | None,
 ) -> dict[str,list[dict[str,Any]]]:
-    """Direct local SQLite concurrency failures; do not promote recovered attempts."""
+    """Direct local SQLite concurrency/capacity failures, not recovered attempts."""
     trials=_current_trials(valid,original,now)
     seen_results,_=_observed_trace_results(valid,now)
     traces, trace_refs=(_complete_traces(valid,request_origins) if request_origins is not None else ({},{}))
@@ -517,7 +418,7 @@ def typed_sqlite_failures(
                for sid,outcome in attempts[:-1] if outcome=="FAILED"}
     confirmed: dict[str,list[dict[str,Any]]]=defaultdict(list)
     for (service,tid),(trial,refs) in sorted(trials.items()):
-        code=trial.sqlite_concurrency_code
+        code=trial.sqlite_terminal_failure_code
         if code is None or (service,tid) in recovered:
             continue
         observations=seen_results.get((service,tid),set())
@@ -527,9 +428,12 @@ def typed_sqlite_failures(
             continue
         for site,_trace in containing:
             refs=refs | trace_refs[site["trace_id"]]
+        capacity = code in _SQLITE_CAPACITY_CODES
         confirmed[service].append({
-            "service":service,"trial_id":tid,"fault_class":"database_contention",
-            "mechanism":"observed_sqlite_concurrency_result","scope":"observed_local_database_operation",
+            "service":service,"trial_id":tid,
+            "fault_class":"resource_pressure" if capacity else "database_contention",
+            "mechanism":"observed_sqlite_capacity_result" if capacity else "observed_sqlite_concurrency_result",
+            "scope":"observed_local_database_operation",
             "sqlite_errorcode":code,"supporting_evidence_ids":sorted(refs),
         })
     return dict(confirmed)

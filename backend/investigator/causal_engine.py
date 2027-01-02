@@ -1155,6 +1155,178 @@ def _earlier_direct_epochs(
     return superseded
 
 
+def _observed_dependency_only_callers(
+    admitted: Sequence[OperationalEvidenceRecord],
+    original: Sequence[OperationalEvidenceRecord],
+    request_origins: dict[str, Any] | None,
+    *,
+    now: datetime,
+) -> dict[str, dict[str, Any]]:
+    """Cross-bind observed caller rejections, never infer an unseen child's cause.
+
+    A generic 503 is not a separate local root when the *observed* failed
+    invocations all explicitly rejected an actual outbound result. Require
+    both the current local execution roster and request trace identities,
+    with no independent local error evidence. Incomplete child telemetry
+    may explain a caller's uncertainty, never localize that hidden child.
+    """
+    if request_origins is None:
+        return {}
+    from backend.investigator.direct_fault_evidence import _current_streams, _current_trials
+
+    rejected = set(request_origins["rejected_evidence_ids"])
+    permitted_gaps = {"MISSING_CHILD", "MISSING_PARENT", "UNEXPLAINED_FAILED_OPERATION"}
+    invalid_traces = {
+        row["trace_id"] for row in request_origins["unresolved_requests"]
+        if set(row["reasons"]) - permitted_gaps
+    }
+    traces: dict[str, tuple[dict[str, dict[str, Any]], set[str]]] = {}
+    sites: dict[tuple[str, str], set[str]] = {}
+    for rec in admitted:
+        if not _is_request_trace(rec) or rec.evidence_id in rejected or not rec.observed_at <= rec.ingested_at <= now:
+            continue
+        parsed = _parse_request_trace(rec)
+        if not parsed:
+            continue
+        trace_id = next(iter(parsed.values()))["trace_id"]
+        if trace_id in invalid_traces:
+            continue
+        if trace_id not in traces:
+            traces[trace_id] = parsed, set()
+        traces[trace_id][1].add(rec.evidence_id)
+        for span_id, span in parsed.items():
+            sites.setdefault((span["service"], span_id), set()).add(trace_id)
+
+    trials = _current_trials(admitted, original, now)
+    streams: dict[str, list[tuple[OperationalEvidenceRecord, set[str]]]] = {}
+    for svc, row, refs in _current_streams(admitted, original, now):
+        if "execution_observations" in row.payload:
+            streams.setdefault(svc, []).append((row, refs))
+    # Only explicit dependency-category logs are admitted to this bounded
+    # diagnostic correction. Generic local errors (even in one fresh source)
+    # leave the independent-local explanation open.
+    remote_categories = {
+        "upstream", "downstream", "upstream_error", "downstream_error",
+        "dependency_failure", "dependency_rejection", "dep_unavailable",
+        "dependency_unavailable", "connect_refused", "connection_refused",
+    }
+    log_by_service: dict[str, list[OperationalEvidenceRecord]] = {}
+    for row in admitted:
+        if row.source_kind == "application_logs":
+            log_by_service.setdefault(row.target_service, []).append(row)
+
+    source_keys: dict[str, set[tuple[str, str]]] = {}
+    for other in original:
+        if (isinstance(other, OperationalEvidenceRecord) and isinstance(other.target_service, str)
+                and isinstance(other.source_kind, str) and isinstance(other.source_id, str)
+                and isinstance(other.payload, dict) and "execution_observations" in other.payload):
+            source_keys.setdefault(other.target_service, set()).add((other.source_kind, other.source_id))
+    receipt_times = {r.evidence_id: r.observed_at for r in admitted if _is_request_trace(r)}
+    result = {}
+    for svc, current in sorted(streams.items()):
+        # A single coherent measured execution roster is currently supported;
+        # an omitted, stale, duplicate or conflicting second execution stream
+        # cannot be silently declared absent.
+        if len(current) != 1:
+            continue
+        row, refs = current[0]
+        if source_keys.get(svc, set()) != {(row.source_kind, row.source_id)}:
+            continue
+        raw = row.payload["execution_observations"]
+        if not isinstance(raw, list) or not raw:
+            continue
+        expected = {
+            e.get("trial_id") for e in raw if isinstance(e, dict) and isinstance(e.get("trial_id"), str)
+        }
+        if len(expected) != len(raw) or len(expected) != row.payload.get("attempted_sample_count"):
+            continue
+        local = {tid: trials[(svc, tid)][0] for tid in expected if (svc, tid) in trials}
+        if set(local) != expected or any(
+            t.arithmetic_violation or t.sample is not None and not t.sample.matches
+            or t.execution.outcome not in {"RETURNED", "DEPENDENCY_FAILURE"}
+            for t in local.values()
+        ):
+            continue
+        failed = {tid: t for tid, t in local.items() if t.execution.outcome == "DEPENDENCY_FAILURE"}
+        if not failed:
+            continue
+        logs = log_by_service.get(svc, [])
+        log_refs = set()
+        valid_logs = bool(logs)
+        for log in logs:
+            payload = log.payload
+            count, cats = payload.get("error_count"), payload.get("error_categories")
+            if (type(count) is not int or count < 0 or payload.get("truncated") is True
+                    or not isinstance(cats, dict)
+                    or any(not isinstance(k, str) or k.lower() not in remote_categories
+                           or type(v) is not int or v < 0 for k, v in cats.items())
+                    or sum(cats.values()) != count):
+                valid_logs = False
+                break
+            if count:
+                if log.observed_at != row.observed_at:
+                    # No common observation window was established. A
+                    # later generic failure might be a separate incident.
+                    valid_logs = False
+                    break
+                log_refs.add(log.evidence_id)
+        if not valid_logs or not log_refs:
+            continue
+
+        proof_refs = set(refs) | log_refs
+        children, missing_children = set(), set()
+        all_bound = True
+        for tid, trial in sorted(failed.items()):
+            trace_ids = sites.get((svc, tid), set())
+            if len(trace_ids) != 1:
+                all_bound = False
+                break
+            trace_id = next(iter(trace_ids))
+            spans, span_refs = traces[trace_id]
+            span_refs = {ref for ref in span_refs if receipt_times.get(ref) == row.observed_at}
+            if not span_refs:
+                all_bound = False
+                break
+            caller = spans[tid]
+            observed = {sid: (child, status)
+                        for _, child, attempts in trial.execution.groups for sid, status in attempts}
+            final_failed = {attempts[-1][0] for _, _, attempts in trial.execution.groups
+                            if attempts[-1][1] == "FAILED"}
+            cited = set(caller["failed_dependency_span_ids"])
+            if (caller["outcome"] != "dependency_rejection"
+                    or set(observed) != set(caller["child_span_ids"])
+                    or not cited or not cited <= final_failed
+                    or any(observed[child_id][0] == svc for child_id in cited)):
+                all_bound = False
+                break
+            for child_id, (child_service, child_status) in observed.items():
+                child = spans.get(child_id)
+                if child is not None and (
+                    child["service"] != child_service
+                    or (child["status_code"] >= 400) != (child_status == "FAILED")
+                ):
+                    all_bound = False
+                    break
+                if child_id in cited:
+                    children.add(child_service)
+                    if child is None:
+                        missing_children.add(child_service)
+            if not all_bound:
+                break
+            proof_refs.update(span_refs)
+            proof_refs.update(trials[(svc, tid)][1])
+        if all_bound:
+            result[svc] = {
+                "affected_caller": svc, "observed_at": row.observed_at.isoformat(),
+                "observed_failed_dependencies": sorted(children),
+                "dependencies_missing_child_observation": sorted(missing_children),
+                "observed_rejected_trials": sorted(failed),
+                "supporting_evidence_ids": sorted(proof_refs),
+                "scope": "observed_dependency_result_rejection_not_complete_incident_cause",
+            }
+    return result
+
+
 def analyze_operational_evidence(
     records: Sequence[OperationalEvidenceRecord],
     *,
@@ -1343,9 +1515,33 @@ def analyze_operational_evidence(
             ).items() if witnesses and svc in signals
         }
     sqlite_refs = {
-        svc: sorted({ref for witness in witnesses for ref in witness["supporting_evidence_ids"]})
+        svc: {
+            fault: sorted({ref for witness in witnesses if witness["fault_class"] == fault
+                           for ref in witness["supporting_evidence_ids"]})
+            for fault in sorted({w["fault_class"] for w in witnesses})
+        }
         for svc, witnesses in sqlite_operations.items()
     }
+    sqlite_scopes = {
+        "database_contention": ("verified_local_database_concurrency_failure",
+                                "observed_local_database_concurrency_failure"),
+        "resource_pressure": ("verified_local_database_capacity_failure",
+                              "observed_local_database_capacity_failure"),
+    }
+    # A newly governed bounded queue profile is a measured local admission
+    # failure, not a new authorization to adjust CPU, memory, or pool sizes.
+    # Independent legacy resource observations retain their incumbent route.
+    governed_queue_refs: dict[str, set[str]] = {}
+    for svc, rows in by_service.items():
+        observed = set()
+        for rec in rows:
+            if rec.source_kind != "resource_queue_metrics":
+                continue
+            pinned = classify_pinned_local_measurement(rec)
+            if rec.source_id == "ops.resources" and pinned is not None and pinned.status == "POSITIVE":
+                observed.add(rec.evidence_id)
+        if observed:
+            governed_queue_refs[svc] = observed
 
     # Retain the original mechanism ranking; a typed direct observation
     # remains more specific than a generic application fault. Replayed local
@@ -1422,7 +1618,8 @@ def analyze_operational_evidence(
 
     # Identify each service's strongest local fault signal.
     primary_local: dict[str, tuple[FaultClass, float, list[str], list[str]]] = {}
-    sqlite_scoped_primary: set[str] = set()
+    sqlite_scoped_primary: dict[str, FaultClass] = {}
+    queue_scoped_primary: set[str] = set()
     for svc, sig in signals.items():
         ranked_faults = sorted(
             sig["fault_strength"].items(),
@@ -1447,15 +1644,18 @@ def analyze_operational_evidence(
                 if f not in disputed_direct.get(svc, ()) and sig["fault_strength"][f] >= 3.0
             }
             if not independent_typed:
-                primary_local[svc] = ("database_contention", 5.0, sqlite_refs[svc], [])
-                sqlite_scoped_primary.add(svc)
-                sig["degraded_ids"].extend(sqlite_refs[svc])
+                local_fault = min(f for f, refs in sqlite_refs[svc].items() if refs)
+                primary_local[svc] = (local_fault, 5.0, sqlite_refs[svc][local_fault], [])
+                sqlite_scoped_primary[svc] = local_fault
+                sig["degraded_ids"].extend(sqlite_refs[svc][local_fault])
                 continue
         if best_score >= 3.0:
             # Verify local counter-evidence does not completely contradict a weak single signal.
             sup = list(dict.fromkeys(sig["fault_support"][best_fault]))
             ctr = list(dict.fromkeys(sig["fault_counter"][best_fault]))
             primary_local[svc] = (best_fault, best_score, sup, ctr)
+            if best_fault == "resource_pressure" and svc in governed_queue_refs:
+                queue_scoped_primary.add(svc)
 
     # Dependency-aware causal classification: distinguish ROOT_CAUSE vs SYMPTOM vs CONTRIBUTING_FACTOR.
     temporal_relations: list[dict[str, Any]] = []
@@ -1470,13 +1670,15 @@ def analyze_operational_evidence(
             }),
         })
     for svc, witnesses in sorted(sqlite_operations.items()):
-        temporal_relations.append({
-            "relation": "OBSERVED_LOCAL_SQLITE_CONCURRENCY_FAILURE",
-            "service": svc,
-            "scope": "observed_local_database_concurrency_failure",
-            "witnesses": witnesses,
-            "supporting_evidence_ids": sqlite_refs[svc],
-        })
+        for fault, refs in sorted(sqlite_refs[svc].items()):
+            temporal_relations.append({
+                "relation": ("OBSERVED_LOCAL_SQLITE_CONCURRENCY_FAILURE" if fault == "database_contention"
+                             else "OBSERVED_LOCAL_SQLITE_CAPACITY_FAILURE"),
+                "service": svc,
+                "scope": sqlite_scopes[fault][1],
+                "witnesses": [w for w in witnesses if w["fault_class"] == fault],
+                "supporting_evidence_ids": refs,
+            })
     # Only services with a local candidate enter the comparison. Paths may
     # still cross an unmeasured intermediate, so keep the full adjacency.
     adjacency: dict[str, set[str]] = {}
@@ -1570,6 +1772,26 @@ def analyze_operational_evidence(
         else:
             service_roles[svc] = "ROOT_CAUSE"
             root_services.add(svc)
+
+    dependency_only = _observed_dependency_only_callers(
+        admitted_records, records, request_origins, now=ref_now,
+    )
+    demoted_dependency_callers: dict[str, dict[str, Any]] = {}
+    for svc, proof in sorted(dependency_only.items()):
+        if (service_roles.get(svc) != "ROOT_CAUSE" or primary_local[svc][0] != "application_failure"
+                or svc in direct_operation or svc in sqlite_scoped_primary):
+            continue
+        current_health_clock = signals[svc]["current_health_observed_at"]
+        if current_health_clock is not None and current_health_clock.isoformat() != proof["observed_at"]:
+            continue
+        # This changes only a previously inferred generic caller root.
+        # Observed rejection does not identify the underlying dependency cause,
+        # nor erase another actually measured typed root.
+        service_roles[svc] = "SYMPTOM"
+        root_services.discard(svc)
+        symptom_services.add(svc)
+        demoted_dependency_callers[svc] = proof
+        temporal_relations.append({"relation": "OBSERVED_DEPENDENCY_REJECTION", **proof})
 
     # Separate missing shared dependencies (1-hop AND multi-hop!) from multiple
     # observed local mechanisms. A fork of generic failures alone cannot distinguish them.
@@ -1735,11 +1957,16 @@ def analyze_operational_evidence(
                 })
                 precedence = "change_preceded_degradation"
             elif role == "ROOT_CAUSE" and svc in sqlite_scoped_primary:
-                precedence = "verified_local_database_concurrency_failure"
+                precedence = sqlite_scopes[sqlite_scoped_primary[svc]][0]
+            elif role == "ROOT_CAUSE" and svc in queue_scoped_primary:
+                precedence = "verified_local_queue_admission_failure"
             elif role == "ROOT_CAUSE" and svc in direct_operation and primary_fault == "application_failure":
                 precedence = "verified_conditional_local_operation_failure"
             elif corroborating_callers and role == "ROOT_CAUSE":
                 precedence = "downstream_onset_corroborated_by_callers"
+            elif role == "SYMPTOM" and svc in demoted_dependency_callers:
+                precedence = "observed_dependency_rejection_not_local_origin"
+                sup_ids = sorted(set(sup_ids) | set(demoted_dependency_callers[svc]["supporting_evidence_ids"]))
             elif role == "SYMPTOM":
                 precedence = "explained_by_downstream_dependency"
             elif role == "INSUFFICIENT_EVIDENCE":
@@ -1762,11 +1989,18 @@ def analyze_operational_evidence(
                 precedence = "local_primary_observation"
 
             scoped_operation = precedence == "verified_conditional_local_operation_failure"
-            scoped_sqlite = precedence == "verified_local_database_concurrency_failure"
+            scoped_sqlite = precedence in {v[0] for v in sqlite_scopes.values()}
+            scoped_queue = precedence == "verified_local_queue_admission_failure"
             if scoped_sqlite:
-                sup_ids = sqlite_refs[svc]
+                sup_ids = sqlite_refs[svc][primary_fault]
                 ctr_ids = []
                 final_score = 5.0
+            if scoped_queue:
+                sup_ids = sorted(governed_queue_refs[svc])
+                ctr_ids = []
+                # Keep the measured queue observation ordinal, not a
+                # downstream-correlation boost or calibrated probability.
+                final_score = round(base_score, 4)
             if scoped_operation:
                 # A successful HTTP response or quiet log cannot refute a
                 # replayed conditional value violation. Conversely correlated
@@ -1775,7 +2009,7 @@ def analyze_operational_evidence(
                 sup_ids = direct_operation_refs[svc]
                 ctr_ids = []
                 final_score = 4.5  # An uncalibrated direct-observation ordinal, not causal probability.
-            cal_prob = None if scoped_operation or scoped_sqlite else calibrated_ordinal(final_score)
+            cal_prob = None if scoped_operation or scoped_sqlite or scoped_queue else calibrated_ordinal(final_score)
             hypotheses.append(CompetingHypothesis(
                 hypothesis_id=f"hyp-{svc}-{primary_fault}",
                 service=svc,
@@ -1801,6 +2035,12 @@ def analyze_operational_evidence(
                     if precedence == "verified_conditional_local_operation_failure"
                     else f"SQLite returned a measured concurrency failure in a local invocation at {svc}; the independent lock holder and complete incident cause are not established."
                     if precedence == "verified_local_database_concurrency_failure"
+                    else f"SQLite returned a measured capacity rejection at {svc}; host resource cause and complete incident cause are not established."
+                    if precedence == "verified_local_database_capacity_failure"
+                    else f"A bounded local queue refused an actual enqueue at {svc}; this is a local admission failure, not proof of the complete incident cause."
+                    if precedence == "verified_local_queue_admission_failure"
+                    else f"Observed invocations at {svc} rejected actual dependency results; the underlying incident origin is unresolved."
+                    if precedence == "observed_dependency_rejection_not_local_origin"
                     else f"{svc} exhibits corroborated {primary_fault} ({len(sup_ids)} fresh evidence records"
                     + (f", corroborated by callers {corroborating_callers}" if corroborating_callers and role == "ROOT_CAUSE" else "")
                     + ")."
@@ -1813,21 +2053,35 @@ def analyze_operational_evidence(
             for alt_fault, alt_score in sorted(sig["fault_strength"].items(), key=lambda kv: (-kv[1], kv[0])):
                 if alt_fault == primary_fault:
                     continue
-                if alt_fault == "database_contention" and svc in sqlite_refs:
+                if alt_fault in sqlite_refs.get(svc, {}):
                     hypotheses.append(CompetingHypothesis(
                         hypothesis_id=f"hyp-{svc}-{alt_fault}",
                         service=svc,
                         fault_class=alt_fault,
                         role="INSUFFICIENT_EVIDENCE",
                         ordinal_score=5.0,
-                        supporting_evidence_ids=tuple(sqlite_refs[svc]),
+                        supporting_evidence_ids=tuple(sqlite_refs[svc][alt_fault]),
                         contradictory_evidence_ids=(),
                         missing_evidence_kinds=missing_kinds,
-                        temporal_precedence="verified_local_database_concurrency_failure",
+                        temporal_precedence=sqlite_scopes[alt_fault][0],
                         rationale=(
-                            f"A local SQLite invocation at {svc} returned an actual concurrency error. "
+                            f"A local SQLite invocation at {svc} returned an actual {alt_fault} result. "
                             f"The separate {primary_fault} diagnosis remains; incident contribution is unproven."
                         ),
+                    ))
+                    continue
+                if alt_fault == "resource_pressure" and svc in governed_queue_refs:
+                    hypotheses.append(CompetingHypothesis(
+                        hypothesis_id=f"hyp-{svc}-{alt_fault}",
+                        service=svc,
+                        fault_class=alt_fault,
+                        role="INSUFFICIENT_EVIDENCE",
+                        ordinal_score=round(alt_score, 4),
+                        supporting_evidence_ids=tuple(sorted(governed_queue_refs[svc])),
+                        contradictory_evidence_ids=(),
+                        missing_evidence_kinds=missing_kinds,
+                        temporal_precedence="verified_local_queue_admission_failure",
+                        rationale=f"A local queue refused an observed enqueue at {svc}; incident contribution is not established.",
                     ))
                     continue
                 if alt_fault == "application_failure" and svc in direct_operation_refs:
@@ -1946,6 +2200,16 @@ def analyze_operational_evidence(
                     rationale=f"Available evidence for {svc} is insufficient to establish or refute a root cause.",
                 ))
 
+    # Explicit producer-scoped typed observations with invalid counter/state
+    # semantics are not negative evidence. Even a successful HTTP response
+    # cannot establish an all-clear while such a measurement is unresolved.
+    # Independently supported roots keep their existing diagnostic paths.
+    invalid_scoped_typed_refs = sorted({
+        rec.evidence_id for rec in valid_records
+        if (measurement := classify_pinned_local_measurement(rec)) is not None
+        and measurement.status == "INVALID"
+    })
+
     # Detect uncorroborated degradation or missing telemetry -> ABSTAIN safely.
     any_degraded = any(bool(sig["degraded_ids"]) for sig in signals.values())
     if require_measured_dependency_order and any(
@@ -1986,6 +2250,8 @@ def analyze_operational_evidence(
     )
 
     root_hyps = [h for h in hypotheses_sorted if h.role == "ROOT_CAUSE"]
+    if demoted_dependency_callers and not root_hyps:
+        abstention_reasons.append("UNRESOLVED_PROPAGATION_ORIGIN")
     symptom_hyps = [h for h in hypotheses_sorted if h.role == "SYMPTOM"]
 
     if abstention_reasons:
@@ -2003,8 +2269,10 @@ def analyze_operational_evidence(
                 "supporting_evidence_ids": list(h.supporting_evidence_ids),
                 **({"scope": "observed_operation_given_realized_inputs", "incident_cause_certificate": False}
                    if h.fault_class == "application_failure" and h.service in direct_operation else {}),
-                **({"scope": "observed_local_database_concurrency_failure", "incident_cause_certificate": False}
-                   if h.fault_class == "database_contention" and h.service in sqlite_scoped_primary else {}),
+                **({"scope": sqlite_scopes[h.fault_class][1], "incident_cause_certificate": False}
+                   if h.fault_class == sqlite_scoped_primary.get(h.service) else {}),
+                **({"scope": "observed_local_queue_admission_failure", "incident_cause_certificate": False}
+                   if h.fault_class == "resource_pressure" and h.service in queue_scoped_primary else {}),
             }
             for h in root_hyps
         )
@@ -2012,7 +2280,8 @@ def analyze_operational_evidence(
         for h in root_hyps:
             tmpl = RECOVERY_TEMPLATES.get(h.fault_class)
             if (h.fault_class == "application_failure" and h.service in direct_operation
-                    or h.fault_class == "database_contention" and h.service in sqlite_scoped_primary):
+                    or h.fault_class == sqlite_scoped_primary.get(h.service)
+                    or h.fault_class == "resource_pressure" and h.service in queue_scoped_primary):
                 # Replayed operation evidence diagnoses a fault; it has not
                 # qualified a new recovery action or incident intervention.
                 continue
@@ -2027,7 +2296,7 @@ def analyze_operational_evidence(
                     postcondition_checks=tuple(tmpl["postcondition_checks"]),
                     auto_execute=False,
                 ))
-        recommendations = tuple(recs)
+        recommendations = () if demoted_dependency_callers else tuple(recs)
     elif not any_degraded and any(sig["healthy_ids"] for sig in signals.values()) and not unavailable_records:
         if missing_primary:
             decision = "ABSTAIN"
@@ -2035,6 +2304,9 @@ def analyze_operational_evidence(
         elif any(sig["ambiguous_health_ids"] for sig in signals.values()):
             decision = "ABSTAIN"
             abstention_reasons.append("AMBIGUOUS_PRIMARY_HEALTH")
+        elif invalid_scoped_typed_refs:
+            decision = "ABSTAIN"
+            abstention_reasons.append("INVALID_SCOPED_TYPED_MEASUREMENT")
         else:
             decision = "NO_FAULT_CONFIRMED"
         root_out = ()
@@ -2079,9 +2351,19 @@ def analyze_operational_evidence(
                if disputed_direct else {}),
             **({"root_set_complete": False, "root_set_scope": "observed_local_operation_diagnoses"}
                if direct_operation and not disputed_direct else {}),
-            **({"root_set_complete": False, "root_set_scope": "observed_local_database_concurrency_failures"}
+            **({"root_set_complete": False,
+                "root_set_scope": ("observed_local_database_failures"
+                                   if any("resource_pressure" in faults for faults in sqlite_refs.values())
+                                   else "observed_local_database_concurrency_failures")}
                if sqlite_operations and not direct_operation and not disputed_direct else {}),
+            **({"root_set_complete": False, "root_set_scope": "observed_local_queue_admission_failures"}
+               if governed_queue_refs and not sqlite_operations and not direct_operation and not disputed_direct else {}),
             **({"superseded_direct_evidence_ids": superseded_direct_refs} if superseded_direct_refs else {}),
+            **({"root_set_complete": False, "root_set_scope": "observed_dependency_rejection_incomplete_cause",
+                "unresolved_observed_dependency_rejections": list(demoted_dependency_callers.values())}
+               if demoted_dependency_callers else {}),
+            **({"invalid_scoped_typed_measurement_ids": invalid_scoped_typed_refs}
+               if invalid_scoped_typed_refs else {}),
             "total_records": len(records),
             "fresh_valid": len(valid_records),
             "stale": len(stale_records),
@@ -2097,7 +2379,7 @@ def analyze_operational_evidence(
             **({"calibration_status": calibration_status,
                 "calibration_scope": "per_hypothesis_not_complete_root_set"} if calibrator is not None else {}),
             **({"root_set_complete": False, "root_set_scope": "measured_dependency_order_hypotheses"}
-               if require_measured_dependency_order and not disputed_direct else {}),
+               if require_measured_dependency_order and not disputed_direct and not demoted_dependency_callers else {}),
             **({"conflicting_identities": len(conflicting_ids),
                 "conflicting_identity_records": conflicting_identity_records,
                 "identity_conflict_digest_overlap": conflict_digest_overlap} if conflicting_ids else {}),
