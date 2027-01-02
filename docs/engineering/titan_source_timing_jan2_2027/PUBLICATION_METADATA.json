@@ -1,0 +1,95 @@
+{
+  "schema": "opsblaze.research-archive/1",
+  "functional_commit_through": "d17937b573f4b9adc3c02677c92c55cd6e33085b",
+  "previous_functional_commit": "cb8a7289fc0e9c5d55b0f50d9f35bf766d5b341a",
+  "original_acquisition_base": "9dd50e016b9648485e4aeacc772e7ecd214c719b",
+  "main_history": {
+    "count": 1284,
+    "file": "main-history.jsonl",
+    "sha256": "37bbba804355aab64cfa89f2b6e937d16a67e5c6cccde090abf00aeb82f49367",
+    "all_parents_resolved": true,
+    "includes": [
+      "commit sha",
+      "parent shas",
+      "tree sha",
+      "author timestamp",
+      "committer timestamp",
+      "message"
+    ],
+    "omits": "personal email and contributor account fields; already stored by GitHub"
+  },
+  "archives": [
+    {
+      "file": "round2-research-history.zip",
+      "original_sha256": "a7c7895c3dfe59dc38187c17c00fbc45f54a5ade83d00dd2343517722fbcc050",
+      "published_sha256": "e66e09b28f71b2ead6f6ec202c2099dcaa7c959568c44c5d455dd6a8fbcc1eda",
+      "original_bytes": 436540,
+      "published_bytes": 436421
+    },
+    {
+      "file": "round3-research-history.zip",
+      "original_sha256": "6be5b6b4e93972f82b68e95b728ccd73ae282da9b1b37d39696569189cb34465",
+      "published_sha256": "40792475c2ca216df90204d36b6370fcd6c8c76de9249214e00edfbcc9879259",
+      "original_bytes": 242744,
+      "published_bytes": 242718
+    },
+    {
+      "file": "round4-research-history.zip",
+      "original_sha256": "aaf10d1c968ece34070b899a2f24d3dbb43dca6793088f6d693aaf26ed5f62fb",
+      "published_sha256": "e7be04cea0023b8ee154d9e2cafa6a328784e0738bda50d39e715187ff679d6b",
+      "original_bytes": 390631,
+      "published_bytes": 390588
+    }
+  ],
+  "public_path_redactions": [
+    {
+      "member": "OpsBlaze-Architecture-Recovery-Round2.zip!evidence/previous-round.zip!evidence/integrated-legacy-and-index.log",
+      "original_sha256": "f981dee6d439fe8d7d8b155d7063b4b45edb692fea48aab60ffd0ec63b9398ad",
+      "public_sha256": "f2b4e8ad08142a01a06f0db13671dc01289e66a04e2dc79b4a0ca2c4bc1f807f",
+      "reason": "nested redaction or local execution-path portability; no metric or observation modification"
+    },
+    {
+      "member": "OpsBlaze-Architecture-Recovery-Round2.zip!evidence/previous-round.zip!evidence/real-workload-replay.zip",
+      "original_sha256": "aa96105c9656b56966b5e701ae7709623f89e11c6f140ba88b45d479f9c6c928",
+      "public_sha256": "ebbd75a7813f5a22b706f2e2784a80917239263103ec1e2190e834ad167141e8",
+      "reason": "nested redaction or local execution-path portability; no metric or observation modification"
+    },
+    {
+      "member": "OpsBlaze-Architecture-Recovery-Round2.zip!evidence/previous-round.zip",
+      "original_sha256": "0107f74de29022806249ea0092fea8852b060d241a78614afdcbaf8bc97eb829",
+      "public_sha256": "8cd41ee66ebb252e5557f651034290b9d15cfb4be1ffc8ae7eb072839aa34e97",
+      "reason": "nested redaction or local execution-path portability; no metric or observation modification"
+    },
+    {
+      "member": "OpsBlaze-Architecture-Recovery-Round2.zip!research/load-conditioned-frozen-candidate.zip",
+      "original_sha256": "f82447b246af206bb679debe080a51d84e70d723f2ddb7157b03077cbf5ef87f",
+      "public_sha256": "95dad4adfd6dbffd7bc4d0a44b489c02378ad11ce99431e7771894df8ebc9486",
+      "reason": "nested redaction or local execution-path portability; no metric or observation modification"
+    },
+    {
+      "member": "OpsBlaze-Architecture-Recovery-Round3.zip!evidence/capture.py",
+      "original_sha256": "72ff4c8166fb976c2cce45204a48a0b5446bec50f5a926073f21b8eddd587662",
+      "public_sha256": "586740093ec7ad95a3a3a9b31628a624fbbc71e9dd6fa1947ac75dd3fd63a614",
+      "reason": "nested redaction or local execution-path portability; no metric or observation modification"
+    },
+    {
+      "member": "OpsBlaze-Architecture-Recovery-Round3.zip!research/channel-frozen-candidate.zip",
+      "original_sha256": "6d2cbbc06d2c2fdf2103e873f577093e0724f0bfe733bd5632e8723870c4407e",
+      "public_sha256": "7c2c586c5763662314f1a7393082178bfae4ac7ceb9cde08fbbc0bdb86e2b743",
+      "reason": "nested redaction or local execution-path portability; no metric or observation modification"
+    },
+    {
+      "member": "OpsBlaze-Source-Timing-Architecture-Round4.zip!evidence/capture.py",
+      "original_sha256": "ced53237c369a2f461293936562a8511f47c35eb3f53acdf224c0640617b0b0d",
+      "public_sha256": "b5095bd9d3df3c8f083979da6e232972f3f7389bce4a84ba307fb06b74fc22d0",
+      "reason": "nested redaction or local execution-path portability; no metric or observation modification"
+    },
+    {
+      "member": "OpsBlaze-Source-Timing-Architecture-Round4.zip!research/all-factorized-frozen-variants.zip",
+      "original_sha256": "de370cd5f6a4a4899384e844f610b1ac8918338cf5254ddaedd61b5534efc56d",
+      "public_sha256": "dfabe6bf2e471e0cf9fb3aaa802c208276ca8b2de9247a6453ac13f8ab1d169e",
+      "reason": "nested redaction or local execution-path portability; no metric or observation modification"
+    }
+  ],
+  "scope": "Owner-controlled local library workloads only; preserved rejected methods, measurement failures, research sources, workload inputs/outputs and receipts. Public research archive does not import, enable or deploy experimental models."
+}
