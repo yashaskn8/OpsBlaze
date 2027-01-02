@@ -25,7 +25,7 @@ ARMS = {"strict": STRICT, "context": FLOW | {Relation.AMBIENT}, "flow": FLOW}
 
 
 @contextmanager
-def observe(module):
+def observe(module, frame_type=ExceptionFrame):
     original = telemetry.trace_operation
     stack, relations, evidence = [], {}, []
 
@@ -33,7 +33,7 @@ def observe(module):
     def scoped(*args, **kwargs):
         with original(*args, **kwargs) as span:
             key = span.get_span_context().span_id
-            scope = stack[-1].watch(key) if stack else ExceptionFrame.root()
+            scope = stack[-1].watch(key) if stack else frame_type.root()
             try:
                 with scope as frame:
                     stack.append(frame)

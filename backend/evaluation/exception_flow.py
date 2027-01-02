@@ -16,6 +16,10 @@ class Relation(StrEnum):
     EXPLICIT = "explicit"
     SUPPRESSED = "suppressed"
     AMBIENT = "ambient"
+    # Optional in-process observations. The default observer never emits them.
+    LOCAL_IMPLICIT = "local_implicit"
+    LOCAL_SUPPRESSED = "local_suppressed"
+    LOCAL_PLAIN = "local_plain"
     # No observed continuation. Detached translations can look identical.
     RECOVERED = "recovered"
     UNKNOWN = "unknown"
@@ -60,6 +64,8 @@ def _resolve(error: Exception, children: dict[int, Exception]) -> dict[int, Rela
 class ExceptionFrame:
     """Hold direct child exceptions only until their enclosing scope exits."""
 
+    _classify = staticmethod(_resolve)
+
     def __init__(self):
         self.relations: dict[int, Relation] = {}
         self._children: dict[int, Exception] = {}
@@ -75,7 +81,7 @@ class ExceptionFrame:
             yield frame
         except Exception as error:
             if frame._children and not frame._incomplete:
-                frame.relations = _resolve(error, frame._children)
+                frame.relations = frame._classify(error, frame._children)
             raise
         finally:
             frame._children.clear()
