@@ -15,6 +15,8 @@ import json
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
+from backend.investigator.diagnosis_scope import incomplete_scope_reasons
+
 RECOVERY_TEMPLATES: dict[str, dict[str, Any]] = {
     "application_failure": {
         "action_objective": "Inspect application error traces and perform controlled restart or rollback of degraded service",
@@ -312,29 +314,9 @@ def build_recovery_plan(
     if any("scope" in rc or rc.get("incident_cause_certificate") is False
            for rc in report.root_causes):
         blocked.append("SCOPED_OBSERVATION_NOT_RECOVERY_CAUSE")
-    summary = getattr(report, "evidence_summary", None)
-    if isinstance(summary, dict) and summary.get("required_probe_observation_complete") is False:
-        # A separately observed typed fault cannot establish a complete
-        # actionable plan while a predeclared operation witness is absent.
-        blocked.append("REQUIRED_FUNCTIONAL_OBSERVATION_MISSING")
-    if isinstance(summary, dict) and summary.get("disputed_direct_mechanisms"):
-        # An independently observed typed root does not resolve opposing
-        # observations of another mechanism in the same investigation.
-        blocked.append("UNRESOLVED_DIRECT_MEASUREMENT_CONFLICT")
-    if (isinstance(summary, dict)
-            and summary.get("functional_crosscheck_scope") == "observed_unprofiled_local_integer_operations"):
-        # Without a declared operation roster the cross-check never establishes
-        # completeness of the functional or physical incident diagnosis.
-        blocked.append("UNPROFILED_FUNCTIONAL_SCOPE_NOT_COMPLETE")
-    if (isinstance(summary, dict)
-            and summary.get("diversified_crosscheck_scope") == "observed_unprofiled_operational_evidence"):
-        # Diverse paid observations can isolate a local mechanism but cannot
-        # establish a closed incident roster or a complete recovery plan.
-        blocked.append("UNPROFILED_OPERATIONAL_SCOPE_NOT_COMPLETE")
-    if (isinstance(summary, dict) and (
-            summary.get("root_set_scope") == "observed_dependency_rejection_incomplete_cause"
-            or summary.get("unresolved_observed_dependency_rejections"))):
-        blocked.append("UNRESOLVED_OBSERVED_DEPENDENCY_REJECTION")
+    # Keep the distinct scoped/incomplete decisions aligned with adaptive
+    # certification; a valid local diagnosis is not proof of the whole cause.
+    blocked.extend(incomplete_scope_reasons(getattr(report, "evidence_summary", None)))
 
     if blocked:
         empty_digest = _digest({"tenant_id": tenant_id, "incident_id": incident_id, "blocked": sorted(set(blocked))})

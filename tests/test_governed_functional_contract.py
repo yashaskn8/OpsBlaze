@@ -27,11 +27,14 @@ from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 
 
-@pytest.mark.parametrize("case", ["mismatch", "correct", "wrong_input", "stale", "caller_expected"])
+@pytest.mark.parametrize("case", ["mismatch", "correct", "wrong_input", "stale", "caller_expected", "quotient_mismatch", "quotient_correct"])
 @pytest.mark.parametrize("process_field", ["present", "absent"])
 async def test_registered_fixed_contract_observes_real_result(sessions_fixture, monkeypatch, tmp_path, case, process_field):
     requests = []
-    expected = 37
+    quotient = case.startswith("quotient_")
+    mismatch = case in {"mismatch", "quotient_mismatch"}
+    expected = -2 if quotient else 37
+    operator, operands = ("quotient_trunc", [-7, 3]) if quotient else ("sum", [12, 25])
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -42,12 +45,17 @@ async def test_registered_fixed_contract_observes_real_result(sessions_fixture, 
                 # A real local read-only SQLite arithmetic query. The defect
                 # omits a row. The probe observes results, never sends commands.
                 with sqlite3.connect(":memory:") as db:
-                    actual = db.execute(
-                        "SELECT SUM(x) FROM (SELECT 12 AS x UNION ALL SELECT 25) "
-                        + ("WHERE x <> 25" if case == "mismatch" else "")
-                    ).fetchone()[0]
+                    if quotient:
+                        # Incorrect floor-style adjustment of a signed integer
+                        # division vs SQLite's declared truncation toward zero.
+                        actual = db.execute("SELECT (-7-2)/3" if mismatch else "SELECT -7/3").fetchone()[0]
+                    else:
+                        actual = db.execute(
+                            "SELECT SUM(x) FROM (SELECT 12 AS x UNION ALL SELECT 25) "
+                            + ("WHERE x <> 25" if mismatch else "")
+                        ).fetchone()[0]
                 trial = {"trial_id": "settlement-1", "operation": "settlement-total",
-                         "operator": "sum", "operands": [12, 25], "actual": actual}
+                         "operator": operator, "operands": operands, "actual": actual}
                 if case == "wrong_input":
                     trial["operands"] = [12, 24]
                 if case == "caller_expected":
@@ -81,7 +89,7 @@ async def test_registered_fixed_contract_observes_real_result(sessions_fixture, 
         "tenant_id": "contract-team", "target_id": "local-check",
         "health_endpoints": {"local-api": url + "/health"},
         "runtime_diagnostics": {"service": "local-api", "endpoint": url + "/runtime",
-            "functional_contract": {"operation": "settlement-total", "operator": "sum", "operands": [12, 25]}},
+            "functional_contract": {"operation": "settlement-total", "operator": operator, "operands": operands}},
     }]}), encoding="utf-8")
     monkeypatch.setenv("OPSBLAZE_OPERATIONAL_TARGETS_FILE", str(registry))
     clear_operational_target_cache()
@@ -107,10 +115,10 @@ async def test_registered_fixed_contract_observes_real_result(sessions_fixture, 
             )
             assert not corrupted and len(normalized) == 1
             p = normalized[0].payload
-            if case in {"mismatch", "correct"}:
+            if mismatch or case in {"correct", "quotient_correct"}:
                 assert p["functional_observations"][0]["expected"] == expected
-                assert p["contract_failures"] == int(case == "mismatch")
-                assert p["functional_observations"][0]["actual"] == (12 if case == "mismatch" else 37)
+                assert p["contract_failures"] == int(mismatch)
+                assert p["functional_observations"][0]["actual"] == ((-3 if quotient else 12) if mismatch else expected)
             else:
                 if case == "stale":
                     assert normalized[0].freshness() == "STALE"
@@ -123,7 +131,7 @@ async def test_registered_fixed_contract_observes_real_result(sessions_fixture, 
             step = await session.scalar(select(HypothesisStep).where(HypothesisStep.incident_id == incident.id))
             scoped = [h for h in step.competing_hypotheses
                       if h.get("scope") == "observed_operation_given_realized_inputs"]
-            if case == "mismatch":
+            if mismatch:
                 assert len(scoped) == 1 and scoped[0]["cause"] == "application_failure"
                 assert scoped[0]["incident_cause_certificate"] is False
                 assert scoped[0]["status"] == "SUPPORTED"

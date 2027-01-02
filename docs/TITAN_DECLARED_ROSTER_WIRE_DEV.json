@@ -1,0 +1,5532 @@
+{
+  "actual_business_spans": 600,
+  "actual_liveness_gets": 100,
+  "baseline": {
+    "blocked_lanes": {
+      "required": {
+        "completed_cases_before_rejection": 0,
+        "error": "unsupported or invalid required integer operation contract"
+      }
+    },
+    "predictions": {
+      "default": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.649358,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.475552,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.510598,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.512451,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.494036,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.492774,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.4212,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.497693,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.564117,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.478708,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.558607,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.483096,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.520986,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.520647,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.515386,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.523833,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.531857,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.497973,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "ms": 10.443552,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.440927,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "diversified": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 19.967529,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 19.927966,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 19.912767,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 21.276484,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 20.028894,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 20.555663,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 22.061806,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 20.433934,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 19.442546,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 20.685877,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 21.088522,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 22.763041,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 19.468704,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 19.331527,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 19.222854,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 20.315342,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 17.979241,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 18.90114,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "ms": 14.105368,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 13.561588,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "fixed_heuristic": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.157105,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_CLEAN",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.135965,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_CLEAN",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.124293,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_CLEAN",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.138991,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.123001,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.138239,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.17614,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.133631,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "quote",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.130966,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.125776,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.177764,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.134853,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "mail_queue",
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.165541,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.124304,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.125735,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.108413,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.119203,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.1117,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.110497,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.091511,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "fixed_scope": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.644423,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.126662,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.597917,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.393182,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.625739,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.746986,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.635838,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.692814,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.426705,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.551469,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.613956,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.661325,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.510041,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 3.508518,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 3.350222,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.275201,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.214607,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.939832,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 3.008622,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 2.254757,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "fixed_trace": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.710452,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 5.998777,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.878608,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.15454,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 5.487309,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.50655,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.309972,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.223068,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 5.938125,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.662501,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.163637,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.46362,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.455875,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 6.068338,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 6.360386,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.412314,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 5.811387,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 5.26942,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 5.195792,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 4.603031,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "functional": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.315853,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 13.522365,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.305794,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.273704,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 11.617935,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.525917,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 13.65836,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.587843,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 12.370846,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 12.078697,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.209163,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.262121,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 12.316844,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.161063,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 11.884805,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 11.263028,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 11.253862,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.219773,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "ms": 13.340674,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 7.779527,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "required": []
+    },
+    "summary": {
+      "default": {
+        "FN": 16,
+        "FP": 0,
+        "TP": 0,
+        "abstentions": 1,
+        "cost_total": 25,
+        "exact": 6,
+        "f1": 0.0,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 0,
+        "max_analysis_ms": 10.443552,
+        "max_cost": 6,
+        "median_analysis_ms": 0.5115244999999999,
+        "n": 20,
+        "precision": null,
+        "raw_false_healthy": 16,
+        "raw_fault_false_healthy": 13,
+        "raw_incomplete_clear": 3,
+        "reads_total": 23,
+        "recall": 0.0,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "diversified": {
+        "FN": 9,
+        "FP": 0,
+        "TP": 7,
+        "abstentions": 14,
+        "cost_total": 139,
+        "exact": 5,
+        "f1": 0.6086956521739131,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 5,
+        "max_analysis_ms": 22.763041,
+        "max_cost": 7,
+        "median_analysis_ms": 19.9477475,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 0,
+        "raw_fault_false_healthy": 0,
+        "raw_incomplete_clear": 0,
+        "reads_total": 80,
+        "recall": 0.4375,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "fixed_heuristic": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 13,
+        "abstentions": 10,
+        "cost_total": 140,
+        "exact": 10,
+        "f1": 0.896551724137931,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 10,
+        "max_analysis_ms": 0.177764,
+        "max_cost": 7,
+        "median_analysis_ms": 0.128371,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 0,
+        "raw_fault_false_healthy": 0,
+        "raw_incomplete_clear": 0,
+        "reads_total": 80,
+        "recall": 0.8125,
+        "scoped_fault_exact": 10,
+        "verified_scope_clean": 3
+      },
+      "fixed_scope": {
+        "FN": 9,
+        "FP": 0,
+        "TP": 7,
+        "abstentions": 4,
+        "cost_total": 140,
+        "exact": 10,
+        "f1": 0.6086956521739131,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 5,
+        "max_analysis_ms": 3.746986,
+        "max_cost": 7,
+        "median_analysis_ms": 3.5092795,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 7,
+        "raw_fault_false_healthy": 5,
+        "raw_incomplete_clear": 2,
+        "reads_total": 80,
+        "recall": 0.4375,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "fixed_trace": {
+        "FN": 9,
+        "FP": 0,
+        "TP": 7,
+        "abstentions": 4,
+        "cost_total": 160,
+        "exact": 10,
+        "f1": 0.6086956521739131,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 5,
+        "max_analysis_ms": 6.710452,
+        "max_cost": 8,
+        "median_analysis_ms": 6.159088499999999,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 7,
+        "raw_fault_false_healthy": 5,
+        "raw_incomplete_clear": 2,
+        "reads_total": 80,
+        "recall": 0.4375,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "functional": {
+        "FN": 12,
+        "FP": 0,
+        "TP": 4,
+        "abstentions": 16,
+        "cost_total": 101,
+        "exact": 3,
+        "f1": 0.4,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 3,
+        "max_analysis_ms": 13.65836,
+        "max_cost": 6,
+        "median_analysis_ms": 12.267912500000001,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 0,
+        "raw_fault_false_healthy": 0,
+        "raw_incomplete_clear": 0,
+        "reads_total": 61,
+        "recall": 0.25,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      }
+    }
+  },
+  "baseline_revision": "9245404ab397c232ed602058d22a90839e1c5bb4",
+  "baseline_source_sha256": {
+    "backend/investigator/adaptive_robust.py": "dc3d817a979adc3317095d31507143c343ab00daf2050f16d8bf402dd301c2e8",
+    "backend/investigator/causal_engine.py": "16e58632211f027198fced18122866657fbb49a43ba9a4643c277eae0db975d0",
+    "backend/investigator/direct_fault_evidence.py": "99485f653a333f203e9d5213d2cbcdfedad1d17f8fd5453f1df805054884c547"
+  },
+  "candidate": {
+    "blocked_lanes": {},
+    "exact_casewise_scope_and_site_consensus_with_fixed_comparator": true,
+    "predictions": {
+      "default": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.250554,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.481893,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.342662,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.585867,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.038625,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.500406,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.554689,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.628155,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.607246,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.551343,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.908672,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.499526,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.612226,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.543428,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.513512,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.547676,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.452659,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.472676,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "ms": 18.573796,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.546644,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "diversified": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 55.318643,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 31.227505,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 48.284364,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 23.449876,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 24.033079,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 22.65041,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 23.793109,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 24.095607,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 26.169298,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 20.563032,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 48.182344,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 23.866964,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue",
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 25.528676,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 17.2041,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 16.764868,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 16.919367,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 18.114215,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 20.031958,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "ms": 17.8505,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 43.804381,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "fixed_heuristic": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.195637,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_CLEAN",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.450935,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_CLEAN",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.126567,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_CLEAN",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.091641,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.135734,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.18684,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.131757,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.130074,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "quote",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.123081,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.22106,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.190807,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.132348,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "mail_queue",
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.105748,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.104636,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.103204,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.09604,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.119484,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.173575,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.1334,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.10649,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "fixed_scope": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.796398,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 5.350388,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 19.553526,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.196337,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.617195,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.115987,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.669181,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.965866,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 13.260799,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 14.904657,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 5.358273,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 4.220346,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue",
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.270827,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 2.970005,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 3.014718,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.699186,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.453469,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.353162,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 3.868117,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 3.529062,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "fixed_trace": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.920849,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.786016,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.481008,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.668856,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 18.569529,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.377872,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.729951,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.758885,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.056341,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 20.457876,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.364436,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.611148,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue",
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.346359,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 5.418141,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 5.149998,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 5.315619,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.355196,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 8,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.631845,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 6.811651,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 8,
+          "decision": "ABSTAIN",
+          "ms": 6.982822,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "functional": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 5,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 35.653276,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 5,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 14.135868,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 5,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 45.818466,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 16.073625,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 15.441342,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 37.421185,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 14.917339,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 16.902417,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote",
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 14.236455,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 13.0261,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 18.099188,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 15.296226,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 5,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 12.274985,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 11.006399,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 10.215017,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 9.187592,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 9.334016,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 5,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 15.344757,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "ms": 18.838533,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "service_dependencies",
+            "timeseries_metrics",
+            "runtime_diagnostics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 5,
+          "decision": "ABSTAIN",
+          "ms": 12.460115,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "service_health",
+            "runtime_diagnostics",
+            "timeseries_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "required": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 3,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 9.370285,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 3,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 8.593791,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 3,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 19.263338,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 3,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 18.354884,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 3,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 19.773114,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 3,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.477518,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 3,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.820089,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 3,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.942849,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote",
+            "stock"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 3,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.798069,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 3,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 49.448558,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 3,
+          "decision": "ABSTAIN",
+          "ms": 21.144851,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 3,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.781993,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 3,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.681605,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 3,
+          "decision": "ABSTAIN",
+          "ms": 10.46772,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 3,
+          "decision": "ABSTAIN",
+          "ms": 8.338943,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 3,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 7.736433,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 3,
+          "decision": "ABSTAIN",
+          "ms": 8.419012,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 3,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 8.77526,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 6,
+          "decision": "ABSTAIN",
+          "ms": 19.44583,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health",
+            "service_dependencies",
+            "runtime_diagnostics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 3,
+          "decision": "ABSTAIN",
+          "ms": 22.409452,
+          "observation_roster_complete": null,
+          "observation_roster_status": null,
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "service_health"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ],
+      "roster": [
+        {
+          "case": "healthy_scope",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 26.083658,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_CLEAN",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_nonroster_logs_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 40.502945,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_CLEAN",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_trace_unavailable",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 29.762024,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_CLEAN",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "stock_min_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 25.977432,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_distinct_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 58.368434,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "quote_negative_trunc_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 29.544046,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "quote"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "aggregate_sum_wrong",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 37.857492,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "aggregate"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "aggregate"
+          ]
+        },
+        {
+          "case": "two_independent_arithmetic",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 43.276989,
+          "observation_roster_complete": true,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "quote",
+            "stock"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "quote"
+          ]
+        },
+        {
+          "case": "stock_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 32.984348,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "stock"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "ledger_sqlite_busy",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 78.70746,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "ledger"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        },
+        {
+          "case": "mail_real_capacity_failure",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 43.510381,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "mail_queue"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_and_quote",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 34.318393,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "mail_queue",
+            "quote"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue",
+            "quote"
+          ]
+        },
+        {
+          "case": "typed_dual_db_and_queue",
+          "cost_units": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 25.777983,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_FAULT",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 19.619656,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_required_metrics",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 19.354249,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "quote"
+          ]
+        },
+        {
+          "case": "healthy_missing_sqlite_terminal",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 21.52244,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 24.24944,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "healthy_missing_queue_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 26.85459,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "healthy_missing_health_cell",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 26.800488,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": []
+        },
+        {
+          "case": "fault_all_local_sources_missing",
+          "cost_units": 7,
+          "decision": "ABSTAIN",
+          "ms": 41.652141,
+          "observation_roster_complete": false,
+          "observation_roster_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "roots": [],
+          "selected": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "truth": [
+            "ledger"
+          ]
+        }
+      ]
+    },
+    "roster_status_counts": {
+      "OBSERVED_SCOPE_CLEAN": 3,
+      "OBSERVED_SCOPE_FAULT": 10,
+      "OBSERVED_SCOPE_INCOMPLETE": 7
+    },
+    "summary": {
+      "default": {
+        "FN": 16,
+        "FP": 0,
+        "TP": 0,
+        "abstentions": 1,
+        "cost_total": 25,
+        "exact": 6,
+        "f1": 0.0,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 0,
+        "max_analysis_ms": 18.573796,
+        "max_cost": 6,
+        "median_analysis_ms": 0.5495095000000001,
+        "n": 20,
+        "precision": null,
+        "raw_false_healthy": 16,
+        "raw_fault_false_healthy": 13,
+        "raw_incomplete_clear": 3,
+        "reads_total": 23,
+        "recall": 0.0,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "diversified": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 13,
+        "abstentions": 10,
+        "cost_total": 139,
+        "exact": 10,
+        "f1": 0.896551724137931,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 10,
+        "max_analysis_ms": 55.318643,
+        "max_cost": 7,
+        "median_analysis_ms": 23.8300365,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 0,
+        "raw_fault_false_healthy": 0,
+        "raw_incomplete_clear": 0,
+        "reads_total": 80,
+        "recall": 0.8125,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "fixed_heuristic": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 13,
+        "abstentions": 10,
+        "cost_total": 140,
+        "exact": 10,
+        "f1": 0.896551724137931,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 10,
+        "max_analysis_ms": 3.22106,
+        "max_cost": 7,
+        "median_analysis_ms": 0.13091550000000002,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 0,
+        "raw_fault_false_healthy": 0,
+        "raw_incomplete_clear": 0,
+        "reads_total": 80,
+        "recall": 0.8125,
+        "scoped_fault_exact": 10,
+        "verified_scope_clean": 3
+      },
+      "fixed_scope": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 13,
+        "abstentions": 4,
+        "cost_total": 140,
+        "exact": 15,
+        "f1": 0.896551724137931,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 10,
+        "max_analysis_ms": 19.553526,
+        "max_cost": 7,
+        "median_analysis_ms": 3.9169915,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 3,
+        "raw_fault_false_healthy": 1,
+        "raw_incomplete_clear": 2,
+        "reads_total": 80,
+        "recall": 0.8125,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "fixed_trace": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 13,
+        "abstentions": 4,
+        "cost_total": 160,
+        "exact": 15,
+        "f1": 0.896551724137931,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 10,
+        "max_analysis_ms": 20.457876,
+        "max_cost": 8,
+        "median_analysis_ms": 6.744418,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 3,
+        "raw_fault_false_healthy": 1,
+        "raw_incomplete_clear": 2,
+        "reads_total": 80,
+        "recall": 0.8125,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "functional": {
+        "FN": 6,
+        "FP": 0,
+        "TP": 10,
+        "abstentions": 7,
+        "cost_total": 101,
+        "exact": 11,
+        "f1": 0.7692307692307693,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 7,
+        "max_analysis_ms": 45.818466,
+        "max_cost": 6,
+        "median_analysis_ms": 15.106782500000001,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 1,
+        "raw_fault_false_healthy": 0,
+        "raw_incomplete_clear": 1,
+        "reads_total": 61,
+        "recall": 0.625,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "required": {
+        "FN": 6,
+        "FP": 0,
+        "TP": 10,
+        "abstentions": 6,
+        "cost_total": 63,
+        "exact": 12,
+        "f1": 0.7692307692307693,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 7,
+        "max_analysis_ms": 49.448558,
+        "max_cost": 6,
+        "median_analysis_ms": 10.6377935,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 2,
+        "raw_fault_false_healthy": 0,
+        "raw_incomplete_clear": 2,
+        "reads_total": 42,
+        "recall": 0.625,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "roster": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 13,
+        "abstentions": 10,
+        "cost_total": 140,
+        "exact": 10,
+        "f1": 0.896551724137931,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 10,
+        "max_analysis_ms": 78.70746,
+        "max_cost": 7,
+        "median_analysis_ms": 29.653035000000003,
+        "n": 20,
+        "precision": 1.0,
+        "raw_false_healthy": 0,
+        "raw_fault_false_healthy": 0,
+        "raw_incomplete_clear": 0,
+        "reads_total": 80,
+        "recall": 0.8125,
+        "scoped_fault_exact": 10,
+        "verified_scope_clean": 3
+      }
+    }
+  },
+  "candidate_source_sha256": {
+    "backend/integer_contracts.py": "4ff009ee17626d98a700a614687b9057ba32cdbbaf1579b4c312440a882eb0b7",
+    "backend/investigator/adaptive_robust.py": "794ee18fe34c91940b321b555d40e7148aefbefb67750a9db2c68bfb7ac73af2",
+    "backend/investigator/belief_investigator.py": "03d3214567cc8e931778c5ec1355cc562d3f1217193400be34d4ff5d4e5a27ee",
+    "backend/investigator/causal_engine.py": "de0759275d2e37dab44baaf7e186f11f4e3cd6b27f2e66490372ee6085fb3a3c",
+    "backend/investigator/diagnosis_scope.py": "ed925713454bbbd3be2958adcb31577015bc058a859786c382e46249a2227796",
+    "backend/investigator/direct_fault_evidence.py": "566871999c317ac83131a7972df03e407f86d7e5a849f51bfb1bf257bd4c2897",
+    "backend/investigator/observation_roster.py": "b81465bfa6d6b49be32d963285d21d9982a16c3b7a93f6d97bb014f51e5e5048",
+    "backend/investigator/recovery_planner.py": "457591ad549d95c91c635764b5070fff9f6495a0c1b2299c4c5a18be4a3a3d95",
+    "backend/investigator/runtime_causal.py": "d54232396639d21ba6781064d66e34e9288ba7581a66f853d69825d1247ec460",
+    "backend/probes/operational_gateway.py": "6ce3439e3098cc64e1c40f4a8383e281a4e73522279c580f9b4e369cb6804e60",
+    "backend/probes/operational_targets.py": "78f87cee00b78c6d9190b2491134d89ec1aa8fb450f13c2b502cef49fd307b69",
+    "scripts/titan_roster_wire.py": "cd0decabb706e088cc371592a8c1df0d820bb591896dfb16952915087b97e09f"
+  },
+  "cases_sha256": "a2db055372cb657ecc0113b2f5c5b2931c4cb9411c2cba7375dd45bc98c9bce7",
+  "clean_complete_controls": 3,
+  "declared_roster": {
+    "resource_queue_metrics": [
+      [
+        "mail_queue",
+        "roster:resource_queue_metrics:mail_queue",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "queue_admission"
+        ]
+      ]
+    ],
+    "runtime_diagnostics": [
+      [
+        "stock",
+        "ops.runtime",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "sqlite_terminal",
+          "min_available"
+        ]
+      ],
+      [
+        "ledger",
+        "ops.runtime",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "sqlite_terminal",
+          "count_reference"
+        ]
+      ]
+    ],
+    "service_health": [
+      [
+        "stock",
+        "roster:service_health:stock",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ],
+      [
+        "ledger",
+        "roster:service_health:ledger",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ],
+      [
+        "quote",
+        "roster:service_health:quote",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ],
+      [
+        "mail_queue",
+        "roster:service_health:mail_queue",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ],
+      [
+        "aggregate",
+        "roster:service_health:aggregate",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ]
+    ],
+    "timeseries_metrics": [
+      [
+        "stock",
+        "roster:timeseries_metrics:stock",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ],
+      [
+        "ledger",
+        "roster:timeseries_metrics:ledger",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ],
+      [
+        "quote",
+        "roster:timeseries_metrics:quote",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ],
+      [
+        "mail_queue",
+        "roster:timeseries_metrics:mail_queue",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ],
+      [
+        "aggregate",
+        "roster:timeseries_metrics:aggregate",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ]
+    ]
+  },
+  "fault_cases": 13,
+  "limits": [
+    "Disclosed owner-created development workflow of actual local TCP HTTP operations; 600 business spans and 100 independent liveness requests. No external hosts or naturally occurring incident ground truth. SQLite SELECT MIN/MAX and COUNT(DISTINCT)/COUNT of measured rows, genuine signed refund truncation, actual bounded queue timeout and native SQLite lock, local aggregation and propagation.",
+    "Exact independently declared scalar operands, operation names and source/cell applicability were frozen before observations. The same actual local SQLite operation trial may appear in metrics and runtime envelopes; this is the same observation, not two independent witnesses. Non-applicable cells are absent by design.",
+    "Three clean complete declared-scope controls, including optional (non-roster) log or trace loss; four true clean cases omit a required current cell and must remain incomplete. There are thirteen fault cases; seven total missing-cell cases overlap four clean and three faulty cases.",
+    "Raw integrated exact verdict score is retained, but an empty global root list / NO_FAULT_CONFIRMED never counts as verified scope clean. Only actual explicit OBSERVED_SCOPE_CLEAN and complete true declared scope qualifies, separate scoped faults/false scope clean, raw false fault healthy and incomplete clears. Fixed transparent comparator checks actual named cell evidence and exact independently supplied operations; it is not a full causal certifier.",
+    "Prior required-probe API rejects this exact new arithmetic contract schema before scoring (unsupported operation types). This missing capability is recorded as blocked, not zero measured accuracy. Fixed scope and trace policies share the same 4-class/8-unit cap; actual replay costs are declared probe-class units, not charges or live target execution.",
+    "No global clean, root-set completeness, physical initiating cause or recovery certificate established. Candidate-specific evidence scope measured independently of exact site matches. Raw capture kept private.",
+    "Final exact declared roster mode detects 10/13 fault cases exactly, TP13 FP0 FN3, F1 89.66%; separately qualifies all 3 complete healthy declared scopes. All seven deliberately missing required-current-cell cases are OBSERVED_SCOPE_INCOMPLETE (including three actual fault cases). No false scoped clean and no raw global false clear.",
+    "The new roster result matches the strongest predeclared fixed-scope heuristic case by case for service set, status and completeness, at identical modeled cost 140 units and 80 class reads (maximum 7). This is a scoped integrity capability, not evidence of superior detection or efficiency.",
+    "All three complete clean scopes deliberately return ABSTAIN for the global report, keeping OBSERVED_SCOPE_CLEAN separate from NO_FAULT_CONFIRMED. Positive scoped root lists do not establish global recovery authority or physical cause. Of ten detected faults, five still have incomplete overall declared scope because a terminal error prevents a completed arithmetic observation.",
+    "Final prior diversified mode also detects 10/13 exact faults with no raw false clears, improved from 5/13 before the shared arithmetic and typed operator upgrades, but lacks explicit scoped-clean result. Required mode now accepts new operator contracts and detects 7/13 fault cases with two raw incomplete clears; prior required mode was unsupported before execution. Default remains zero exact fault detection and thirteen raw false healthy fault cases plus three incomplete clean clears.",
+    "Same exact frozen operation observations. Final replay median analysis latency roster 29.65 ms vs transparent fixed scoped heuristic 0.13 ms, maximum 78.71 vs 3.22 ms, host-specific. No speed or generalization claim."
+  ],
+  "missing_required_cell_cases": 7,
+  "protocol_sha256": "88643d5bf355b2b98722c94d92a6059ddfddbea8fe706b34a5075c4e122fff0e",
+  "required_operations": {
+    "timeseries_metrics": [
+      [
+        "stock",
+        "min_available",
+        "minimum",
+        [
+          9,
+          4,
+          9,
+          2
+        ]
+      ],
+      [
+        "ledger",
+        "count_reference",
+        "distinct_count",
+        [
+          1,
+          1,
+          3,
+          4
+        ]
+      ],
+      [
+        "quote",
+        "refund_share",
+        "quotient_trunc",
+        [
+          -17,
+          5
+        ]
+      ],
+      [
+        "mail_queue",
+        "acknowledge",
+        "identity",
+        [
+          1
+        ]
+      ],
+      [
+        "aggregate",
+        "combine_fixed",
+        "sum",
+        [
+          10,
+          -3
+        ]
+      ]
+    ]
+  }
+}

@@ -37,6 +37,11 @@ from backend.investigator.causal_engine import (
     analyze_operational_evidence,
     health_witnesses,
 )
+from backend.investigator.diagnosis_scope import incomplete_scope_reasons
+from backend.investigator.direct_fault_evidence import (
+    _SQLITE_CAPACITY_CODES,
+    _SQLITE_CONCURRENCY_CODES,
+)
 from backend.investigator.evidence_model import (
     OperationalEvidenceRecord,
     build_evidence_record,
@@ -63,6 +68,7 @@ from backend.probes.operational_targets import (
     bounded_queue_measurement,
     get_operational_target,
     parse_compact_runtime_trial,
+    parse_compact_sqlite_terminal,
     runtime_diagnostic_fields_valid,
 )
 from backend.settings import get_settings
@@ -376,11 +382,50 @@ def _runtime_functional_payload(
     return payload
 
 
+def _runtime_sqlite_payload(
+    body: dict[str, Any], config: OperationalTargetConfig | None,
+) -> dict[str, Any]:
+    source = config.runtime_diagnostics if config is not None else None
+    profile = source.sqlite_operation_profile if source is not None else None
+    if profile is None:
+        return {}
+    terminal = parse_compact_sqlite_terminal(body.get("sqlite_terminal"))
+    if terminal is None:
+        return {"sqlite_terminal_observation_available": False}
+    payload: dict[str, Any] = {
+        "sqlite_terminal_observation_available": True,
+        "sqlite_terminal_outcome": terminal.outcome,
+        "sqlite_terminal_operation": profile.operation,
+        "sqlite_terminal_trial_id": terminal.trial_id,
+        "sqlite_terminal_code": terminal.code,
+        "sqlite_terminal_exception_type": terminal.exception_type,
+    }
+    if (terminal.outcome == "EXCEPTION" and terminal.exception_type == "OperationalError"
+            and terminal.code in _SQLITE_CONCURRENCY_CODES | _SQLITE_CAPACITY_CODES):
+        # Only a recognized measured local failure is fed to the direct detector.
+        # Other native codes remain observed terminal events, unclassified.
+        # A returned event carries neither fabricated arithmetic data nor a
+        # statement about the correctness of its returned value.
+        payload.update({
+            "attempted_sample_count": 1, "completed_sample_count": 0,
+            "contract_failures": 0, "functional_observations": [],
+            "execution_observations": [{
+                "trial_id": terminal.trial_id, "operation": profile.operation,
+                "outcome": "EXCEPTION", "exception_type": terminal.exception_type,
+                "dependency_attempts": [], "database_engine": "sqlite",
+                "sqlite_errorcode": terminal.code,
+            }],
+        })
+    return payload
+
+
 def _registered_missing_cell(
     row: Evidence, config: OperationalTargetConfig | None,
 ) -> tuple[str, str | None]:
     if config is not None:
-        if row.source == "ops.runtime" and config.runtime_diagnostics is not None and config.runtime_diagnostics.functional_contract is not None:
+        if (row.source == "ops.runtime" and config.runtime_diagnostics is not None
+                and (config.runtime_diagnostics.functional_contract is not None
+                     or config.runtime_diagnostics.sqlite_operation_profile is not None)):
             return config.runtime_diagnostics.service, config.revision
         if row.source == "ops.resources" and config.resource_measurement_profile is not None:
             return config.resource_measurement_profile.service, config.revision
@@ -488,8 +533,13 @@ def _evidence_rows_to_records(
                 corrupted_ids.append(ev_id)
                 continue
             if kind == "runtime_diagnostics":
-                functional_payload = _runtime_functional_payload(body, expected_target_config)
-                if body.get("trial") is not None and not functional_payload.get("functional_observation_available"):
+                functional_payload = {
+                    **_runtime_functional_payload(body, expected_target_config),
+                    **_runtime_sqlite_payload(body, expected_target_config),
+                }
+                if ((body.get("trial") is not None and not functional_payload.get("functional_observation_available"))
+                    or (body.get("sqlite_terminal") is not None
+                        and not functional_payload.get("sqlite_terminal_observation_available"))):
                     corrupted_ids.append(ev_id)
                     continue
             if kind == "resource_queue_metrics":
@@ -504,7 +554,10 @@ def _evidence_rows_to_records(
                 elif profile is not None:
                     queue_payload = {"queue_measurement_available": False}
             measurement_state = _current_measurement_state(
-                kind, body, registered_trial=functional_payload.get("functional_observation_available") is True,
+                kind, body, registered_trial=(
+                    functional_payload.get("functional_observation_available") is True
+                    or functional_payload.get("sqlite_terminal_observation_available") is True
+                ),
                 registered_queue=queue_payload.get("queue_measurement_available") is True,
             )
             if queue_payload.get("queue_measurement_available") is False and measurement_state == "OBSERVED":
@@ -789,13 +842,13 @@ def project_operational_dependency_impact(
     return out
 
 
-def _dependency_cause_incomplete(report: InvestigationReport) -> bool:
-    """A downstream rejection does not grant incident recovery authority."""
-    return report.evidence_summary.get("root_set_scope") == "observed_dependency_rejection_incomplete_cause"
+def _incident_scope_incomplete(report: InvestigationReport) -> bool:
+    """Explicit incomplete/scoped observations do not grant recovery authority."""
+    return bool(incomplete_scope_reasons(report.evidence_summary))
 
 
 def _actionable_report_roots(report: InvestigationReport) -> tuple[dict[str, Any], ...]:
-    if _dependency_cause_incomplete(report):
+    if _incident_scope_incomplete(report):
         return ()
     return tuple(rc for rc in report.root_causes if rc.get("incident_cause_certificate") is not False)
 
@@ -812,7 +865,7 @@ def _report_to_workbench_hypotheses(
     Preserves all 5 roles faithfully (never maps INSUFFICIENT_EVIDENCE to REFUTED) and only
     attaches recommendations when `allow_recommendations` is True.
     """
-    allow_recommendations = allow_recommendations and not _dependency_cause_incomplete(report)
+    allow_recommendations = allow_recommendations and not _incident_scope_incomplete(report)
     recs_by_key = (
         {
             (rec.target_service, rec.fault_class): {
@@ -1249,7 +1302,7 @@ async def inspect_operational_incident(
             recs, now=now_utc, onset_time=None,
             runtime_diagnostics_service=source.service if source is not None else None,
             include_compositional_findings=bool(
-                (source and source.functional_contract) or target_cfg.resource_measurement_profile
+                (source and (source.functional_contract or source.sqlite_operation_profile)) or target_cfg.resource_measurement_profile
             ),
         )
         # A returned marker is insufficient unless it resolves to the current
@@ -1263,7 +1316,9 @@ async def inspect_operational_incident(
                                         for r in recs))
         return rep, corrupted, verified_timeout, evidence_ids
 
+    required_sqlite = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.sqlite_operation_profile)
     required_trial = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.functional_contract)
+    required_runtime = required_trial or required_sqlite
     required_queue = target_cfg.resource_measurement_profile is not None
     timed_out_health = _health_collection_timed_out(health_res)
     if (not probe_denied and not target_changed and health_res is not None
@@ -1280,7 +1335,7 @@ async def inspect_operational_incident(
             awaiting_topology = _awaiting_topology(rep)
 
             def priority(probe: str) -> int:
-                if (required_trial and probe == "ops.runtime") or (required_queue and probe == "ops.resources"):
+                if (required_runtime and probe == "ops.runtime") or (required_queue and probe == "ops.resources"):
                     return -1
                 if OPS_KIND.get(probe) in requested_witnesses:
                     return 0
@@ -1303,7 +1358,7 @@ async def inspect_operational_incident(
         healthy_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and interim_report.decision == "NO_FAULT_CONFIRMED"
-            and not required_trial and not required_queue
+            and not required_runtime and not required_queue
             and interim_report.evidence_summary["stale"] == 0
             and interim_report.evidence_summary["unavailable"] == 0
         )
@@ -1314,8 +1369,8 @@ async def inspect_operational_incident(
         def _report_ready(rep: InvestigationReport) -> bool:
             if (
                 rep.decision != "RECOMMEND_RECOVERY"
-                or _dependency_cause_incomplete(rep)
-                or (required_trial and "ops.runtime" not in already_probed)
+                or _incident_scope_incomplete(rep)
+                or (required_runtime and "ops.runtime" not in already_probed)
                 or (required_queue and "ops.resources" not in already_probed)
                 or (target_cfg.dependencies and not rep.dependency_edges)
                 or not _witnesses_observed()
@@ -1430,8 +1485,11 @@ async def inspect_operational_incident(
         elif "ALL_EVIDENCE_STALE" in final_report.abstention_reasons or "STALE_PRIMARY_TELEMETRY" in final_report.abstention_reasons:
             assessment_reason = "STALE_EVIDENCE"
             step_decision = "ABSTAINED_STALE"
-        elif (((required_trial and not functional_trial_observed) or (required_queue and not queue_trial_observed))
+        elif (((required_trial and not functional_trial_observed) or (required_queue and not queue_trial_observed)
+               or required_sqlite)
                 and final_report.decision == "NO_FAULT_CONFIRMED"):
+            # Even a fresh successful terminal SQLite operation is not a
+            # returned-value or whole-database health certificate.
             assessment_reason = "INSUFFICIENT_EVIDENCE"
             step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"
         elif final_report.decision == "NO_FAULT_CONFIRMED":

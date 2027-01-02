@@ -12,40 +12,18 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import datetime
 from fractions import Fraction
-from math import prod
 from typing import Any
 
+from backend.integer_contracts import (
+    is_int64 as _integer,
+    replay_integer_contract as replay_integer_contract,
+)
 from backend.investigator.evidence_model import OperationalEvidenceRecord as Receipt
 from backend.investigator.local_measurements import (
     TypedLocalMeasurement as TypedLocalMeasurement,
     classify_pinned_local_measurement as classify_pinned_local_measurement,
 )
 from backend.investigator.partial_findings import _Execution, _Functional, _execution_payload, _functional_payload
-
-
-def _integer(x: Any) -> bool:
-    return type(x) is int and -(2**63) <= x < 2**63
-
-
-def replay_integer_contract(contract: object) -> int | None:
-    """Small declarative integer algebra; malformed inputs never become evidence."""
-    if not isinstance(contract, dict) or set(contract) != {"operator","operands"}:
-        return None
-    op, values = contract["operator"], contract["operands"]
-    if not isinstance(values, list) or not 1 <= len(values) <= 16 or not all(_integer(x) for x in values):
-        return None
-    if op == "identity" and len(values) == 1:
-        result = values[0]
-    elif op == "sum":
-        result = sum(values)
-    elif op == "product":
-        result = prod(values)
-    elif op == "difference" and len(values) == 2:
-        result = values[0] - values[1]
-    else:
-        return None
-    return result if _integer(result) else None
-
 
 
 # Primary and documented extended SQLite busy/locked result codes. These
@@ -291,6 +269,7 @@ def _verify_trial_bindings(
     trials: Mapping[tuple[str,str], tuple[_Trial,set[str]]],
     valid: Sequence[Receipt], *, now: datetime, request_origins: Mapping[str,Any] | None,
     trace_sites: Mapping[tuple[str,str], list[tuple[Mapping[str,Any],Mapping[str,Any]]]],
+    require_arithmetic: bool = True,
 ) -> dict[tuple[str,str],tuple[_Trial,set[str]]]:
     """One shared proof gate for clean completion and detected mismatches."""
     verified = {}
@@ -306,7 +285,9 @@ def _verify_trial_bindings(
         if (len(sites)>1 or len(reported)>1 or any(outcome != "success" for _,outcome in reported)
                 or any(not _agrees(trial.execution,site,trace) for site,trace in sites)):
             continue
-        if not trial.arithmetic_checked:
+        if require_arithmetic and not trial.arithmetic_checked:
+            continue
+        if not require_arithmetic and (trial.execution.outcome != "RETURNED" or trial.execution.child_failed):
             continue
         if trial.enclosing is not None:
             binding=trial.enclosing
@@ -342,6 +323,24 @@ def verified_current_trials(
     traces,_ = _complete_traces(valid,request_origins) if request_origins is not None else ({},{})
     return _verify_trial_bindings(trials,valid,now=now,request_origins=request_origins,
                                   trace_sites=_trace_sites(traces))
+
+
+def verified_terminal_return_trials(
+    valid: Sequence[Receipt], original: Sequence[Receipt], *,
+    now: datetime, request_origins: Mapping[str,Any] | None,
+) -> dict[tuple[str,str],tuple[_Trial,set[str]]]:
+    """Current returned invocations, not semantic output or no-fault conclusions.
+
+    The caller must still independently require an actual terminal engine,
+    operation and exact source revision. This deliberately uses the same
+    trace consistency and enclosing proof gate as arithmetic verification.
+    """
+    trials = _current_trials(valid, original, now)
+    traces,_ = _complete_traces(valid, request_origins) if request_origins is not None else ({},{})
+    return _verify_trial_bindings(
+        trials, valid, now=now, request_origins=request_origins,
+        trace_sites=_trace_sites(traces), require_arithmetic=False,
+    )
 
 
 def direct_failure_witnesses(

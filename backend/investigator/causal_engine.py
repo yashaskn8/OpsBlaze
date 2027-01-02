@@ -1112,47 +1112,120 @@ def _direct_point_polarity(record: OperationalEvidenceRecord) -> str | None:
     return None
 
 
+def _quantified_direct_clear(record: OperationalEvidenceRecord) -> bool:
+    """A measured clear is narrower than an aggregate healthy flag."""
+    pinned = classify_pinned_local_measurement(record)
+    if pinned is not None:
+        return pinned.status == "NEGATIVE"
+    p = record.payload
+    if record.source_kind == "postgresql_observation":
+        counts = [p.get(k) for k in ("lock_waiting_queries", "ungranted_locks")]
+        wait = p.get("max_lock_wait_seconds", 0)
+        return (
+            p.get("reachable") is True and p.get("contended") is False
+            and all(type(v) is int and v == 0 for v in counts)
+            and _finite_observed_number(wait) and wait == 0
+        )
+    if record.source_kind == "deployment_config_change":
+        expected, observed = p.get("expected_version"), p.get("observed_version")
+        return (
+            p.get("config_mismatch") is False and p.get("change_detected") is False
+            and isinstance(expected, str) and bool(expected) and expected == observed
+        )
+    # A legacy saturation flag does not prove a successful bounded admission.
+    return False
+
+
+def _transition_profile(record: OperationalEvidenceRecord) -> tuple[Any, ...]:
+    """Do not compare states across a changed measurement specification."""
+    p = record.payload
+    if record.source_kind == "resource_queue_metrics":
+        pinned = classify_pinned_local_measurement(record)
+        return ("bounded_queue", p.get("queue_capacity")) if pinned is not None else ("legacy_queue",)
+    if record.source_kind == "postgresql_observation":
+        return ("database", p.get("stats_scope"), p.get("database_name"))
+    return ("configuration", p.get("expected_version"))
+
+
 def _earlier_direct_epochs(
     classified: Sequence[tuple[OperationalEvidenceRecord, AdmissionState]],
     admitted: Sequence[OperationalEvidenceRecord],
     now: datetime,
-) -> set[int]:
-    """An earlier clear reading from the same stream doesn't refute a later fault.
+) -> tuple[set[int], list[dict[str, Any]]]:
+    """Keep current point evidence distinct from earlier measured episodes.
 
-    A newer explicit positive head is required. Equal-time disagreement,
-    another producer or target/source revision, a missing head, or a
-    healthy-after-fault transition never authorizes a new root or all-clear.
-    Old same-polarity receipts within the latest positive episode remain
-    available for the existing bounded modality scoring.
+    A newer explicit positive head may supersede an earlier clear. A strictly
+    newer *quantified* clear of the exact same measurement scope makes the
+    earlier positive historical, not proof of sustained recovery. Invalid,
+    missing or contradictory heads cannot establish either transition.
     """
     groups: dict[tuple[str, ...], list[tuple[OperationalEvidenceRecord, str | None]]] = {}
+    blocked_streams: set[tuple[str, ...]] = set()
     admitted_ids = {id(rec) for rec in admitted}
     direct_kinds = {"resource_queue_metrics", "postgresql_observation", "deployment_config_change"}
     for rec, state in classified:
-        if (state not in {"FRESH", "MISSING", "UNAVAILABLE", "STALE"}
-                or rec.source_kind not in direct_kinds or not rec.observed_at <= now):
+        # Invalid envelopes can still identify their purported stream.
+        # Never advance that stream on the basis of a different valid head.
+        identity = (rec.target_service, rec.source_kind, rec.source_id, rec.source_version)
+        if (not all(isinstance(v, str) for v in identity) or rec.source_kind not in direct_kinds
+                or rec.target_version is not None and not isinstance(rec.target_version, str)):
             continue
-        key = (rec.target_service, rec.source_kind, rec.source_id, rec.source_version,
-               rec.target_version or "")
+        key = (*identity, rec.target_version or "")
+        if state in {"INVALID_ENVELOPE", "CORRUPTED"}:
+            blocked_streams.add(key)
+            continue
+        if state not in {"FRESH", "MISSING", "UNAVAILABLE", "STALE"}:
+            continue
+        if not rec.observed_at <= rec.ingested_at <= now:
+            blocked_streams.add(key)
+            continue
         polarity = _direct_point_polarity(rec) if id(rec) in admitted_ids else None
         groups.setdefault(key, []).append((rec, polarity))
 
     superseded: set[int] = set()
-    for rows in groups.values():
-        latest = max(rec.observed_at for rec, _ in rows)
-        latest_rows = [rec for rec, polarity in rows if rec.observed_at == latest and polarity == "positive"]
-        if not latest_rows or any(polarity != "positive" for rec, polarity in rows if rec.observed_at == latest):
+    transitions: list[dict[str, Any]] = []
+    for key, rows in sorted(groups.items()):
+        if key in blocked_streams:
             continue
-        newest_ingestion = max(rec.ingested_at for rec in latest_rows)
+        latest = max(rec.observed_at for rec, _ in rows)
+        heads = [rec for rec, _ in rows if rec.observed_at == latest]
+        head_states = {polarity for rec, polarity in rows if rec.observed_at == latest}
+        if len(head_states) != 1 or None in head_states:
+            continue
+        newest_ingestion = max(rec.ingested_at for rec in heads)
         if any(polarity is None and rec.ingested_at > newest_ingestion for rec, polarity in rows):
             continue
-        earlier_clear = [rec.observed_at for rec, polarity in rows
-                         if polarity == "negative" and rec.observed_at < latest]
-        if earlier_clear:
-            boundary = max(earlier_clear)
-            superseded.update(id(rec) for rec, polarity in rows
-                              if polarity in {"positive", "negative"} and rec.observed_at <= boundary)
-    return superseded
+        state = next(iter(head_states))
+        if state == "positive":
+            earlier_clear = [rec.observed_at for rec, polarity in rows
+                             if polarity == "negative" and rec.observed_at < latest]
+            if earlier_clear:
+                boundary = max(earlier_clear)
+                superseded.update(id(rec) for rec, polarity in rows
+                                  if polarity in {"positive", "negative"} and rec.observed_at <= boundary)
+            continue
+        # A positive-to-clear transition requires actual local quantitative
+        # absence/observed admission, not merely the collector's boolean.
+        if not all(_quantified_direct_clear(rec) for rec in heads):
+            continue
+        profiles = [_transition_profile(rec) for rec in heads]
+        if any(profile != profiles[0] for profile in profiles[1:]):
+            continue
+        previous = [rec for rec, polarity in rows if polarity == "positive" and rec.observed_at < latest]
+        if not previous or any(_transition_profile(rec) != profiles[0] for rec in previous):
+            continue
+        superseded.update(id(rec) for rec in previous)
+        transitions.append({
+            "service": key[0],
+            "source_kind": key[1],
+            "source_id": key[2],
+            "previous_positive_evidence_ids": sorted({rec.evidence_id for rec in previous}),
+            "current_clear_evidence_ids": sorted({rec.evidence_id for rec in heads}),
+            "latest_positive_observed_at": max(rec.observed_at for rec in previous).isoformat(),
+            "current_clear_observed_at": latest.isoformat(),
+            "scope": "observed_point_transition_not_stable_incident_recovery",
+        })
+    return superseded, transitions
 
 
 def _observed_dependency_only_callers(
@@ -1463,7 +1536,9 @@ def analyze_operational_evidence(
         | {b for _, b in edges}
     )
 
-    earlier_direct_epochs = _earlier_direct_epochs(classified, valid_records, ref_now)
+    earlier_direct_epochs, unresolved_direct_transitions = _earlier_direct_epochs(
+        classified, valid_records, ref_now,
+    )
     superseded_direct_refs = sorted({r.evidence_id for r in valid_records if id(r) in earlier_direct_epochs})
     by_service: dict[str, list[OperationalEvidenceRecord]] = {s: [] for s in services}
     for rec in valid_records:
@@ -1679,6 +1754,10 @@ def analyze_operational_evidence(
                 "witnesses": [w for w in witnesses if w["fault_class"] == fault],
                 "supporting_evidence_ids": refs,
             })
+    temporal_relations.extend(
+        {"relation": "OBSERVED_DIRECT_MEASUREMENT_TRANSITION", **transition}
+        for transition in unresolved_direct_transitions
+    )
     # Only services with a local candidate enter the comparison. Paths may
     # still cross an unmeasured intermediate, so keep the full adjacency.
     adjacency: dict[str, set[str]] = {}
@@ -2250,6 +2329,8 @@ def analyze_operational_evidence(
     )
 
     root_hyps = [h for h in hypotheses_sorted if h.role == "ROOT_CAUSE"]
+    if unresolved_direct_transitions and not root_hyps:
+        abstention_reasons.append("DIRECT_MEASUREMENT_TRANSITION_UNRESOLVED")
     if demoted_dependency_callers and not root_hyps:
         abstention_reasons.append("UNRESOLVED_PROPAGATION_ORIGIN")
     symptom_hyps = [h for h in hypotheses_sorted if h.role == "SYMPTOM"]
@@ -2296,7 +2377,7 @@ def analyze_operational_evidence(
                     postcondition_checks=tuple(tmpl["postcondition_checks"]),
                     auto_execute=False,
                 ))
-        recommendations = () if demoted_dependency_callers else tuple(recs)
+        recommendations = () if demoted_dependency_callers or unresolved_direct_transitions else tuple(recs)
     elif not any_degraded and any(sig["healthy_ids"] for sig in signals.values()) and not unavailable_records:
         if missing_primary:
             decision = "ABSTAIN"
@@ -2364,6 +2445,9 @@ def analyze_operational_evidence(
                if demoted_dependency_callers else {}),
             **({"invalid_scoped_typed_measurement_ids": invalid_scoped_typed_refs}
                if invalid_scoped_typed_refs else {}),
+            **({"root_set_complete": False, "root_set_scope": "observed_direct_transition_incomplete_cause",
+                "unresolved_direct_measurement_transitions": unresolved_direct_transitions}
+               if unresolved_direct_transitions else {}),
             "total_records": len(records),
             "fresh_valid": len(valid_records),
             "stale": len(stale_records),
@@ -2379,7 +2463,8 @@ def analyze_operational_evidence(
             **({"calibration_status": calibration_status,
                 "calibration_scope": "per_hypothesis_not_complete_root_set"} if calibrator is not None else {}),
             **({"root_set_complete": False, "root_set_scope": "measured_dependency_order_hypotheses"}
-               if require_measured_dependency_order and not disputed_direct and not demoted_dependency_callers else {}),
+               if require_measured_dependency_order and not disputed_direct and not demoted_dependency_callers
+               and not unresolved_direct_transitions else {}),
             **({"conflicting_identities": len(conflicting_ids),
                 "conflicting_identity_records": conflicting_identity_records,
                 "identity_conflict_digest_overlap": conflict_digest_overlap} if conflicting_ids else {}),

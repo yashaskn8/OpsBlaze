@@ -20,6 +20,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from urllib.parse import urlparse
 
+from backend.integer_contracts import replay_integer_contract
 from backend.settings import get_settings
 from backend.strict_json import strict_json_loads
 
@@ -82,23 +83,11 @@ def parse_runtime_functional_contract(value: object) -> RuntimeFunctionalContrac
         return None
     operation, operator, operands = (value[k] for k in ("operation", "operator", "operands"))
     if (not isinstance(operation, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9._-]{0,31}", operation)
-            or operator not in ("identity", "sum", "product", "difference")
             or not isinstance(operands, list) or not 1 <= len(operands) <= 4
             or any(type(x) is not int or not -(2**31) <= x < 2**31 for x in operands)):
         return None
-    if operator == "identity":
-        if len(operands) != 1:
-            return None
-        expected = operands[0]
-    elif operator == "difference":
-        if len(operands) != 2:
-            return None
-        expected = operands[0] - operands[1]
-    elif operator == "sum":
-        expected = sum(operands)
-    else:
-        expected = math.prod(operands)
-    if not -(2**53 - 1) <= expected <= 2**53 - 1:
+    expected = replay_integer_contract({"operator": operator, "operands": operands})
+    if expected is None or not -(2**53 - 1) <= expected <= 2**53 - 1:
         return None
     return RuntimeFunctionalContract(operation, operator, tuple(operands), expected)
 
@@ -114,10 +103,57 @@ def parse_compact_runtime_trial(value: object) -> RuntimeTrialResult | None:
     if not isinstance(value, dict) or set(value) != {"id", "actual"}:
         return None
     trial, actual = value["id"], value["actual"]
-    if (not isinstance(trial, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", trial)
+    if (not valid_runtime_trial_id(trial)
             or type(actual) is not int or not -(2**53 - 1) <= actual <= 2**53 - 1):
         return None
     return RuntimeTrialResult(trial, actual)
+
+
+def valid_runtime_trial_id(value: object) -> bool:
+    return isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", value) is not None
+
+
+@dataclass(frozen=True)
+class RuntimeSQLiteOperationProfile:
+    operation: str
+
+
+@dataclass(frozen=True)
+class RuntimeSQLiteTerminalResult:
+    trial_id: str
+    outcome: str
+    code: int | None
+    exception_type: str | None
+
+
+def parse_compact_sqlite_terminal(value: object) -> RuntimeSQLiteTerminalResult | None:
+    """One terminal read-only observation; never a command or database location."""
+    if not isinstance(value, dict) or set(value) != {"id", "outcome", "code", "exception_type"}:
+        return None
+    trial, outcome, code, exception = (value[k] for k in ("id", "outcome", "code", "exception_type"))
+    if not valid_runtime_trial_id(trial):
+        return None
+    if outcome == "RETURNED":
+        if code is not None or exception is not None:
+            return None
+    elif outcome == "EXCEPTION":
+        if (type(code) is not int or not 1 <= code <= 2**31 - 1
+                or exception not in ("OperationalError", "IntegrityError", "DatabaseError",
+                                     "ProgrammingError", "InterfaceError", "DataError",
+                                     "InternalError", "NotSupportedError")):
+            return None
+    else:
+        return None
+    return RuntimeSQLiteTerminalResult(trial, outcome, code, exception)
+
+
+def parse_sqlite_operation_profile(value: object) -> RuntimeSQLiteOperationProfile | None:
+    if (not isinstance(value, dict) or set(value) != {"profile", "operation"}
+            or value["profile"] != "sqlite_terminal_v1"
+            or not isinstance(value["operation"], str)
+            or not re.fullmatch(r"[A-Za-z][A-Za-z0-9._-]{0,31}", value["operation"])):
+        return None
+    return RuntimeSQLiteOperationProfile(value["operation"])
 
 
 def runtime_diagnostic_fields_valid(running: object, schema: object, engine: object) -> bool:
@@ -136,6 +172,7 @@ class RuntimeDiagnosticsSource:
     database_engine: str | None
     source_location: RuntimeSourceLocation | None = None
     functional_contract: RuntimeFunctionalContract | None = None
+    sqlite_operation_profile: RuntimeSQLiteOperationProfile | None = None
 
 
 @dataclass(frozen=True)
@@ -295,7 +332,7 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
     runtime = None
     if entry.get("runtime_diagnostics") is not None:
         source = entry["runtime_diagnostics"]
-        if not isinstance(source, dict) or set(source) - {"service", "endpoint", "database_engine", "source_location", "functional_contract"}:
+        if not isinstance(source, dict) or set(source) - {"service", "endpoint", "database_engine", "source_location", "functional_contract", "sqlite_operation_profile"}:
             raise ValueError("invalid runtime diagnostics source")
         service = _service_name(source.get("service"))
         engine = source.get("database_engine")
@@ -310,7 +347,10 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
         contract = parse_runtime_functional_contract(source.get("functional_contract"))
         if "functional_contract" in source and contract is None:
             raise ValueError("invalid pinned functional contract")
-        runtime = RuntimeDiagnosticsSource(service, endpoint, engine, location, contract)
+        sqlite_profile = parse_sqlite_operation_profile(source.get("sqlite_operation_profile"))
+        if "sqlite_operation_profile" in source and (sqlite_profile is None or engine != "sqlite" or contract is not None):
+            raise ValueError("invalid SQLite terminal operation profile")
+        runtime = RuntimeDiagnosticsSource(service, endpoint, engine, location, contract, sqlite_profile)
     canonical = json.dumps(entry, sort_keys=True, separators=(",", ":"))
     return OperationalTargetConfig(
         tenant_id=tenant_id, target_id=target_id, service_archetype=archetype,

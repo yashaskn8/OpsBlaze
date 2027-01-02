@@ -41,6 +41,7 @@ from backend.probes.operational_targets import (
     compact_bounded_queue_measurement,
     get_operational_target,
     parse_compact_runtime_trial,
+    parse_compact_sqlite_terminal,
     parse_runtime_source_location,
     runtime_diagnostic_fields_valid,
 )
@@ -276,6 +277,24 @@ def _runtime_trial(data: dict[str, Any], source: RuntimeDiagnosticsSource) -> di
     return {"id": trial.trial_id, "actual": trial.actual} if trial is not None else None
 
 
+def _runtime_sqlite_terminal(data: dict[str, Any], source: RuntimeDiagnosticsSource) -> dict[str, Any] | None:
+    profile = source.sqlite_operation_profile
+    row = data.get("sqlite_terminal_observation")
+    if profile is None or not isinstance(row, dict) or set(row) != {
+        "trial_id", "operation", "database_engine", "outcome", "sqlite_errorcode", "exception_type",
+    }:
+        return None
+    if row["operation"] != profile.operation or row["database_engine"] != "sqlite":
+        return None
+    terminal = parse_compact_sqlite_terminal({
+        "id": row["trial_id"], "outcome": row["outcome"], "code": row["sqlite_errorcode"],
+        "exception_type": row["exception_type"],
+    })
+    return ({"id": terminal.trial_id, "outcome": terminal.outcome, "code": terminal.code,
+             "exception_type": terminal.exception_type}
+            if terminal is not None else None)
+
+
 async def _collect_operational_payload(
     sessions: async_sessionmaker[AsyncSession], catalog_id: str, cfg: OperationalTargetConfig,
     collected: datetime, timeout_ms: int,
@@ -333,8 +352,9 @@ async def _collect_operational_payload(
             return _unavailable(catalog_id, ts_err or "INVALID_TIMESTAMP"), "INVALID", collected
         running, schema = data.get("process_running"), data.get("schema_present")
         trial = _runtime_trial(data, source)
+        sqlite_terminal = _runtime_sqlite_terminal(data, source)
         if (not runtime_diagnostic_fields_valid(running, schema, source.database_engine)
-                or (running is None and schema is None and trial is None)):
+                or (running is None and schema is None and trial is None and sqlite_terminal is None)):
             return bad
         payload: dict[str, Any] = {
             "kind": "runtime_diagnostics", "service": source.service, "process_running": running,
@@ -342,6 +362,8 @@ async def _collect_operational_payload(
         }
         if source.functional_contract is not None:
             payload["trial"] = trial
+        if source.sqlite_operation_profile is not None:
+            payload["sqlite_terminal"] = sqlite_terminal
         if (source.source_location is not None
                 and parse_runtime_source_location(data.get("source_frame")) == source.source_location):
             payload["source_location"] = asdict(source.source_location)

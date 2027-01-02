@@ -243,7 +243,15 @@ def test_queue_profile_cannot_expand_existing_registered_authority(mutation):
         _parse_entry(target, "development")
 
 
-def test_incomplete_dependency_cause_cannot_publish_recovery_even_with_root_shape():
+@pytest.mark.parametrize("scope_summary", [
+    {"root_set_scope": "observed_dependency_rejection_incomplete_cause",
+     "root_set_complete": False, "unresolved_observed_dependency_rejections": ["local"]},
+    {"root_set_scope": "observed_direct_transition_incomplete_cause",
+     "root_set_complete": False, "unresolved_direct_measurement_transitions": ["local"]},
+    {"observation_roster_scope": "prospectively_declared_current_local_measurements"},
+    {"required_probe_observation_complete": False},
+])
+def test_incomplete_dependency_cause_cannot_publish_recovery_even_with_root_shape(scope_summary):
     from uuid import uuid4
 
     from backend.investigator.causal_engine import (
@@ -273,8 +281,7 @@ def test_incomplete_dependency_cause_cannot_publish_recovery_even_with_root_shap
         root_causes=({"service": "root", "fault_class": "resource_pressure", "ordinal_score": 5.0},),
         contributing_factors=(), symptoms=(), hypotheses=(hyp,), recommendations=(recommendation,),
         multi_fault_detected=False, abstention_reasons=(),
-        evidence_summary={"root_set_scope": "observed_dependency_rejection_incomplete_cause",
-                          "root_set_complete": False, "unresolved_observed_dependency_rejections": ["local"]},
+        evidence_summary=scope_summary,
         temporal_relations=(), dependency_edges=(),
     )
     assert not _actionable_report_roots(report)

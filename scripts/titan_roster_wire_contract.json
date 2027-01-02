@@ -1,0 +1,467 @@
+{
+  "authorized_probes": {
+    "application_logs": 2,
+    "distributed_traces": 3,
+    "resource_queue_metrics": 2,
+    "runtime_diagnostics": 2,
+    "service_dependencies": 1,
+    "service_health": 1,
+    "timeseries_metrics": 2
+  },
+  "baseline_revision": "9245404ab397c232ed602058d22a90839e1c5bb4",
+  "budget": {
+    "max_cost_units": 8,
+    "max_probes": 4
+  },
+  "cases": [
+    [
+      "healthy_scope",
+      {},
+      [],
+      []
+    ],
+    [
+      "healthy_nonroster_logs_missing",
+      {},
+      [
+        [
+          "quote",
+          "application_logs"
+        ]
+      ],
+      []
+    ],
+    [
+      "healthy_trace_unavailable",
+      {},
+      [
+        [
+          "aggregate",
+          "distributed_traces"
+        ]
+      ],
+      []
+    ],
+    [
+      "stock_min_wrong",
+      {
+        "stock": "wrong"
+      },
+      [],
+      [
+        "stock"
+      ]
+    ],
+    [
+      "ledger_distinct_wrong",
+      {
+        "ledger": "wrong"
+      },
+      [],
+      [
+        "ledger"
+      ]
+    ],
+    [
+      "quote_negative_trunc_wrong",
+      {
+        "quote": "wrong"
+      },
+      [],
+      [
+        "quote"
+      ]
+    ],
+    [
+      "aggregate_sum_wrong",
+      {
+        "aggregate": "wrong"
+      },
+      [],
+      [
+        "aggregate"
+      ]
+    ],
+    [
+      "two_independent_arithmetic",
+      {
+        "quote": "wrong",
+        "stock": "wrong"
+      },
+      [],
+      [
+        "stock",
+        "quote"
+      ]
+    ],
+    [
+      "stock_sqlite_busy",
+      {
+        "stock": "locked"
+      },
+      [],
+      [
+        "stock"
+      ]
+    ],
+    [
+      "ledger_sqlite_busy",
+      {
+        "ledger": "locked"
+      },
+      [],
+      [
+        "ledger"
+      ]
+    ],
+    [
+      "mail_real_capacity_failure",
+      {
+        "mail_queue": "full"
+      },
+      [],
+      [
+        "mail_queue"
+      ]
+    ],
+    [
+      "mixed_queue_and_quote",
+      {
+        "mail_queue": "full",
+        "quote": "wrong"
+      },
+      [],
+      [
+        "mail_queue",
+        "quote"
+      ]
+    ],
+    [
+      "typed_dual_db_and_queue",
+      {
+        "mail_queue": "full",
+        "stock": "locked"
+      },
+      [],
+      [
+        "stock",
+        "mail_queue"
+      ]
+    ],
+    [
+      "healthy_missing_required_metrics",
+      {},
+      [
+        [
+          "quote",
+          "timeseries_metrics"
+        ]
+      ],
+      []
+    ],
+    [
+      "fault_missing_required_metrics",
+      {
+        "quote": "wrong"
+      },
+      [
+        [
+          "quote",
+          "timeseries_metrics"
+        ]
+      ],
+      [
+        "quote"
+      ]
+    ],
+    [
+      "healthy_missing_sqlite_terminal",
+      {},
+      [
+        [
+          "stock",
+          "runtime_diagnostics"
+        ]
+      ],
+      []
+    ],
+    [
+      "fault_missing_queue_cell",
+      {
+        "mail_queue": "full"
+      },
+      [
+        [
+          "mail_queue",
+          "resource_queue_metrics"
+        ]
+      ],
+      [
+        "mail_queue"
+      ]
+    ],
+    [
+      "healthy_missing_queue_cell",
+      {},
+      [
+        [
+          "mail_queue",
+          "resource_queue_metrics"
+        ]
+      ],
+      []
+    ],
+    [
+      "healthy_missing_health_cell",
+      {},
+      [
+        [
+          "aggregate",
+          "service_health"
+        ]
+      ],
+      []
+    ],
+    [
+      "fault_all_local_sources_missing",
+      {
+        "ledger": "wrong"
+      },
+      [
+        [
+          "ledger",
+          "timeseries_metrics"
+        ],
+        [
+          "ledger",
+          "application_logs"
+        ],
+        [
+          "ledger",
+          "runtime_diagnostics"
+        ]
+      ],
+      [
+        "ledger"
+      ]
+    ]
+  ],
+  "db_timeout_ms": 35,
+  "fixed_scope": [
+    "service_health",
+    "timeseries_metrics",
+    "runtime_diagnostics",
+    "resource_queue_metrics"
+  ],
+  "fixed_trace": [
+    "service_health",
+    "timeseries_metrics",
+    "distributed_traces",
+    "resource_queue_metrics"
+  ],
+  "graph": [
+    [
+      "aggregate",
+      "stock"
+    ],
+    [
+      "aggregate",
+      "ledger"
+    ],
+    [
+      "aggregate",
+      "quote"
+    ],
+    [
+      "aggregate",
+      "mail_queue"
+    ]
+  ],
+  "measurements": "Predeclared exact local operation names and operands. Direct operations return their own measured result; workflow compound arithmetic depends on actual returned child results. SQLite read transaction begins IMMEDIATE to exercise a real local write-lock conflict; queue fullness tested with actual blocking put. Green liveness independent from operation outcome.",
+  "observation_roster": {
+    "resource_queue_metrics": [
+      [
+        "mail_queue",
+        "roster:resource_queue_metrics:mail_queue",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "queue_admission"
+        ]
+      ]
+    ],
+    "runtime_diagnostics": [
+      [
+        "stock",
+        "ops.runtime",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "sqlite_terminal",
+          "min_available"
+        ]
+      ],
+      [
+        "ledger",
+        "ops.runtime",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "sqlite_terminal",
+          "count_reference"
+        ]
+      ]
+    ],
+    "service_health": [
+      [
+        "stock",
+        "roster:service_health:stock",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ],
+      [
+        "ledger",
+        "roster:service_health:ledger",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ],
+      [
+        "quote",
+        "roster:service_health:quote",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ],
+      [
+        "mail_queue",
+        "roster:service_health:mail_queue",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ],
+      [
+        "aggregate",
+        "roster:service_health:aggregate",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "transport_health"
+        ]
+      ]
+    ],
+    "timeseries_metrics": [
+      [
+        "stock",
+        "roster:timeseries_metrics:stock",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ],
+      [
+        "ledger",
+        "roster:timeseries_metrics:ledger",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ],
+      [
+        "quote",
+        "roster:timeseries_metrics:quote",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ],
+      [
+        "mail_queue",
+        "roster:timeseries_metrics:mail_queue",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ],
+      [
+        "aggregate",
+        "roster:timeseries_metrics:aggregate",
+        "roster-wire-v1",
+        "roster-workload-v1",
+        [
+          "integer_operation"
+        ]
+      ]
+    ]
+  },
+  "protocol": "titan-declared-scope-wire-07",
+  "queue_timeout_ms": 35,
+  "requests": 3,
+  "required_probes": {
+    "timeseries_metrics": [
+      [
+        "stock",
+        "min_available",
+        "minimum",
+        [
+          9,
+          4,
+          9,
+          2
+        ]
+      ],
+      [
+        "ledger",
+        "count_reference",
+        "distinct_count",
+        [
+          1,
+          1,
+          3,
+          4
+        ]
+      ],
+      [
+        "quote",
+        "refund_share",
+        "quotient_trunc",
+        [
+          -17,
+          5
+        ]
+      ],
+      [
+        "mail_queue",
+        "acknowledge",
+        "identity",
+        [
+          1
+        ]
+      ],
+      [
+        "aggregate",
+        "combine_fixed",
+        "sum",
+        [
+          10,
+          -3
+        ]
+      ]
+    ]
+  },
+  "scope": "Owner-authored controlled direct HTTP operation specifications plus real local SQLite and bounded queue evidence; no global clean/cause claim.",
+  "scope_scoring": "Report exact site set for fault cases and scoped-clean cases separately. In missing required-cell cases, never award clean merely because root set empty or global NO_FAULT; scope-complete-clean requires actual roster status OBSERVED_SCOPE_CLEAN with all required cells admitted current, and known clean/no missing applicable cell. Report false scoped clear and false healthy raw, root detections P/R/F1, actual cost and abstentions. Non-applicable cells absent by design. No physical initiating cause certification."
+}
