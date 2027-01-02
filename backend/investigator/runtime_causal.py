@@ -21,6 +21,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 import time
 from datetime import UTC, datetime, timedelta
 from typing import Any, Literal
@@ -340,6 +341,41 @@ def _matches_registered_producer_scope(
     return endpoint is not None and service in config.services
 
 
+def _runtime_functional_payload(
+    body: dict[str, Any], config: OperationalTargetConfig | None,
+) -> dict[str, Any]:
+    source = config.runtime_diagnostics if config is not None else None
+    contract = source.functional_contract if source is not None else None
+    if contract is None:
+        return {}
+    trial = body.get("trial")
+    payload: dict[str, Any] = {"functional_observation_available": False}
+    measured = (
+        isinstance(trial, dict)
+        and set(trial) == {"id", "actual"}
+        and isinstance(trial["id"], str)
+        and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,31}", trial["id"]) is not None
+        and type(trial["actual"]) is int and -(2**53 - 1) <= trial["actual"] <= 2**53 - 1
+    )
+    if measured:
+        payload = {
+            "functional_observation_available": True,
+            "attempted_sample_count": 1,
+            "completed_sample_count": 1,
+            "contract_failures": int(contract.expected != trial["actual"]),
+            "functional_observations": [{
+                "trial_id": trial["id"], "operation": contract.operation,
+                "expected": contract.expected, "actual": trial["actual"],
+                "equality_contract": {"operator": contract.operator, "operands": list(contract.operands)},
+            }],
+            "execution_observations": [{
+                "trial_id": trial["id"], "operation": contract.operation, "outcome": "RETURNED",
+                "dependency_attempts": [],
+            }],
+        }
+    return payload
+
+
 def _evidence_rows_to_records(
     rows: list[Evidence],
     *,
@@ -419,7 +455,11 @@ def _evidence_rows_to_records(
                 records.append(build_evidence_record(
                     evidence_id=ev_id,
                     source_kind=sk,  # type: ignore[arg-type]
-                    target_service=row.target_id,
+                    target_service=(expected_target_config.runtime_diagnostics.service
+                        if row.source == "ops.runtime" and expected_target_config is not None
+                        and expected_target_config.runtime_diagnostics is not None
+                        and expected_target_config.runtime_diagnostics.functional_contract is not None
+                        else row.target_id),
                     source_id=row.source,
                     source_version=row.source_version,
                     observed_at=obs_at,
@@ -524,10 +564,16 @@ def _evidence_rows_to_records(
             if not isinstance(service, str) or not 1 <= len(service) <= 64:
                 corrupted_ids.append(ev_id)
                 continue
+            functional_payload = _runtime_functional_payload(body, expected_target_config)
+            if body.get("trial") is not None and not functional_payload.get("functional_observation_available"):
+                corrupted_ids.append(ev_id)
+                continue
             records.append(build_evidence_record(
                 evidence_id=ev_id, source_kind="runtime_diagnostics", target_service=service,
                 source_id=row.source, source_version=row.source_version, observed_at=obs_at, ingested_at=col_at,
-                payload={key: body.get(key) for key in ("process_running", "schema_present", "database_engine")},
+                target_version=expected_target_config.revision if functional_payload and expected_target_config else None,
+                payload={**{key: body.get(key) for key in ("process_running", "schema_present", "database_engine")},
+                         **functional_payload},
             ))
         elif kind == "service_dependencies" and isinstance(body.get("edges"), list):
             records.append(build_evidence_record(
@@ -745,10 +791,14 @@ def _report_to_workbench_hypotheses(
             continue
         seen_causes.add(key)
         role = hyp.role
+        scoped_operation = hyp.temporal_precedence == "verified_conditional_local_operation_failure"
         if (assessment_invalidated
                 or (not allow_recommendations and report.decision == "ABSTAIN" and role == "ROOT_CAUSE")):
             role = "INSUFFICIENT_EVIDENCE"
         status = _ROLE_TO_STATUS.get(role, "INSUFFICIENT_EVIDENCE")
+        if scoped_operation and not assessment_invalidated:
+            # Supported local operation, not an incident-cause certificate.
+            role, status = "SYMPTOM", "SUPPORTED"
         entry: dict[str, Any] = {
             "cause": hyp.fault_class,
             "service": hyp.service,
@@ -758,7 +808,10 @@ def _report_to_workbench_hypotheses(
             "counter_evidence_ids": list(hyp.contradictory_evidence_ids),
             "score": 0 if assessment_invalidated else int(min(100, round(hyp.ordinal_score * 10))),
         }
-        if key in recs_by_key and role == "ROOT_CAUSE":
+        if scoped_operation and not assessment_invalidated:
+            entry.update({"scope": "observed_operation_given_realized_inputs",
+                          "incident_cause_certificate": False})
+        if key in recs_by_key and role == "ROOT_CAUSE" and not scoped_operation:
             entry["recommendation"] = recs_by_key[key]
         out.append(entry)
 
@@ -1067,6 +1120,7 @@ async def inspect_operational_incident(
     requested_witnesses: set[str] = set()
     observed_witnesses: set[str] = set()
     relevant_runtime = False
+    functional_trial_observed = False
 
     # The registry supplies possible paths for scheduling only. The analyzer
     # still needs a separately bound, fresh topology receipt before using edges.
@@ -1102,7 +1156,7 @@ async def inspect_operational_incident(
         if session is None:
             async with sessions() as read_session:
                 return await _evaluate_persisted(read_session)
-        nonlocal relevant_runtime
+        nonlocal relevant_runtime, functional_trial_observed
         now_utc = datetime.now(UTC)
         ev_rows, evidence_ids, rejected = await _bound_operational_receipts(
             session, tenant_id, incident_id, target_id, collected,
@@ -1119,6 +1173,15 @@ async def inspect_operational_incident(
                 r.source_kind for r in recs if r.freshness(now_utc) == "FRESH"
             )
         source = target_cfg.runtime_diagnostics
+        trials = [r for r in recs if r.source_id == "ops.runtime"]
+        newest = max((r.ingested_at for r in trials), default=None)
+        heads = [r for r in trials if r.ingested_at == newest]
+        functional_trial_observed = (
+            not corrupted and bool(heads)
+            and len({r.sha256 for r in heads}) == 1
+            and all(r.freshness(now_utc) == "FRESH"
+                    and r.payload.get("functional_observation_available") is True for r in heads)
+        )
         relevant_runtime = bool(source and any(
             r.source_kind == "service_health" and r.target_service == source.service
             and r.freshness(now_utc) == "FRESH"
@@ -1129,6 +1192,7 @@ async def inspect_operational_incident(
             # Admission and probe time are not verified degradation onset.
             recs, now=now_utc, onset_time=None,
             runtime_diagnostics_service=source.service if source is not None else None,
+            include_compositional_findings=bool(source and source.functional_contract),
         )
         # A returned marker is insufficient unless it resolves to the current
         # incident's verified persisted timeout receipt.
@@ -1141,6 +1205,7 @@ async def inspect_operational_incident(
                                         for r in recs))
         return rep, corrupted, verified_timeout, evidence_ids
 
+    required_trial = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.functional_contract)
     timed_out_health = _health_collection_timed_out(health_res)
     if (not probe_denied and not target_changed and health_res is not None
             and (health_res.outcome == "OK" or timed_out_health)):
@@ -1156,6 +1221,8 @@ async def inspect_operational_incident(
             awaiting_topology = _awaiting_topology(rep)
 
             def priority(probe: str) -> int:
+                if required_trial and probe == "ops.runtime":
+                    return -1
                 if OPS_KIND.get(probe) in requested_witnesses:
                     return 0
                 if awaiting_topology:
@@ -1177,6 +1244,7 @@ async def inspect_operational_incident(
         healthy_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and interim_report.decision == "NO_FAULT_CONFIRMED"
+            and not required_trial
             and interim_report.evidence_summary["stale"] == 0
             and interim_report.evidence_summary["unavailable"] == 0
         )
@@ -1187,6 +1255,7 @@ async def inspect_operational_incident(
         def _report_ready(rep: InvestigationReport) -> bool:
             if (
                 rep.decision != "RECOMMEND_RECOVERY"
+                or (required_trial and "ops.runtime" not in already_probed)
                 or (target_cfg.dependencies and not rep.dependency_edges)
                 or not _witnesses_observed()
             ):
@@ -1285,6 +1354,9 @@ async def inspect_operational_incident(
             target_changed = True
 
         topology_missing = _awaiting_topology(final_report)
+        actionable_roots = tuple(
+            rc for rc in final_report.root_causes if rc.get("incident_cause_certificate") is not False
+        )
         if target_changed:
             assessment_reason = "TARGET_CONFIG_CHANGED"
             step_decision = "ABSTAINED_TARGET_CHANGED"
@@ -1297,6 +1369,9 @@ async def inspect_operational_incident(
         elif "ALL_EVIDENCE_STALE" in final_report.abstention_reasons or "STALE_PRIMARY_TELEMETRY" in final_report.abstention_reasons:
             assessment_reason = "STALE_EVIDENCE"
             step_decision = "ABSTAINED_STALE"
+        elif required_trial and not functional_trial_observed and final_report.decision == "NO_FAULT_CONFIRMED":
+            assessment_reason = "INSUFFICIENT_EVIDENCE"
+            step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"
         elif final_report.decision == "NO_FAULT_CONFIRMED":
             assessment_reason = "TARGET_ALREADY_HEALTHY"
             step_decision = "ABSTAINED_NO_FAILURE"
@@ -1305,7 +1380,7 @@ async def inspect_operational_incident(
             # connected generic and downstream symptoms are independent roots.
             assessment_reason = "INSUFFICIENT_EVIDENCE"
             step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"
-        elif final_report.decision == "RECOMMEND_RECOVERY":
+        elif final_report.decision == "RECOMMEND_RECOVERY" and actionable_roots:
             assessment_reason = "READ_ONLY_RECOMMENDATION"
             step_decision = "CAUSAL_RECOMMENDATION_READY"
         else:
@@ -1323,7 +1398,7 @@ async def inspect_operational_incident(
         cause_scores = (
             {
                 rc["fault_class"]: int(min(100, round(rc["ordinal_score"] * 10)))
-                for rc in final_report.root_causes
+                for rc in actionable_roots
             }
             if allow_recommendations
             else {}

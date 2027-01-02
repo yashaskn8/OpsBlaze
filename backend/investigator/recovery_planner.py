@@ -304,6 +304,14 @@ def build_recovery_plan(
         blocked.extend(report.abstention_reasons or ("NON_ACTIONABLE_DIAGNOSIS",))
     if not report.root_causes:
         blocked.append("NO_CORROBORATED_ROOT_CAUSE")
+    # The detector can identify a concrete local operation mismatch even if
+    # the complete incident cause and safe recovery remain unestablished.
+    # Do not let an observational site claim acquire a generic restart or
+    # rollback template via this separate planning entry point. A mixed
+    # diagnosis is not a complete plan either.
+    if any("scope" in rc or rc.get("incident_cause_certificate") is False
+           for rc in report.root_causes):
+        blocked.append("SCOPED_OBSERVATION_NOT_RECOVERY_CAUSE")
 
     if blocked:
         empty_digest = _digest({"tenant_id": tenant_id, "incident_id": incident_id, "blocked": sorted(set(blocked))})

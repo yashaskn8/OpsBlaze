@@ -1174,6 +1174,7 @@ def analyze_operational_evidence(
         else:
             valid_records.append(rec)
 
+    admitted_records = valid_records
     request_origins = infer_request_origins(valid_records, records, now=ref_now)
     if request_origins is not None:
         valid_records = [rec for rec in valid_records if not _is_request_trace(rec)]
@@ -1260,6 +1261,46 @@ def analyze_operational_evidence(
         for svc in services
     }
 
+    direct_operation: dict[str, list[dict[str, Any]]] = {}
+    if any(
+        "functional_observations" in r.payload and (
+            r.source_kind == "timeseries_metrics"
+            or (r.source_kind == "runtime_diagnostics" and r.source_id == "ops.runtime")
+        )
+        for r in valid_records
+    ):
+        from backend.investigator.direct_fault_evidence import direct_failure_witnesses
+
+        # The producer's expected scalar alone is not a causal witness.
+        # The bounded replay validates the concrete operation against the
+        # realized operands. Exception and elapsed-time observations alone
+        # do not become independent local root diagnoses.
+        operation_evidence = direct_failure_witnesses(
+            admitted_records, records, now=ref_now, request_origins=request_origins,
+        )
+        direct_operation = {
+            svc: [w for w in witnesses if w["mechanism"] in {
+                "observed_conditional_operation_mismatch",
+            }]
+            for svc, witnesses in operation_evidence["confirmed"].items()
+        }
+        direct_operation = {svc: witnesses for svc, witnesses in direct_operation.items()
+                            if witnesses and svc in signals}
+
+    # Retain the original mechanism ranking; a typed direct observation
+    # remains more specific than a generic application fault. Replayed local
+    # violations make an actual observed fault eligible even when HTTP
+    # health is green or a different dependency is also failing.
+    for svc, witnesses in direct_operation.items():
+        refs = sorted({ref for witness in witnesses for ref in witness["supporting_evidence_ids"]})
+        sig = signals[svc]
+        if not refs:
+            continue
+        sig["fault_support"]["application_failure"].extend(refs)
+        if not sig["direct_faults"]:
+            sig["fault_strength"]["application_failure"] = max(4.5, sig["fault_strength"]["application_failure"])
+        sig["degraded_ids"].extend(refs)
+
     # A failed child request is a symptom on that observed edge, not new
     # evidence of its local mechanism. Many callers can share one failure and
     # one receipt; cap the trace modality at its strongest direct edge rather
@@ -1301,6 +1342,16 @@ def analyze_operational_evidence(
 
     # Dependency-aware causal classification: distinguish ROOT_CAUSE vs SYMPTOM vs CONTRIBUTING_FACTOR.
     temporal_relations: list[dict[str, Any]] = []
+    for svc, witnesses in sorted(direct_operation.items()):
+        temporal_relations.append({
+            "relation": "REPLAYED_LOCAL_OPERATION_FAILURE",
+            "service": svc,
+            "scope": "observed_operation_not_exclusive_incident_cause",
+            "witnesses": witnesses,
+            "supporting_evidence_ids": sorted({
+                ref for witness in witnesses for ref in witness["supporting_evidence_ids"]
+            }),
+        })
     # Only services with a local candidate enter the comparison. Paths may
     # still cross an unmeasured intermediate, so keep the full adjacency.
     adjacency: dict[str, set[str]] = {}
@@ -1339,7 +1390,7 @@ def analyze_operational_evidence(
                     continue
                 if (order != "dependency_earlier" or (svc, dep) not in trace_error_edges
                         or caller_clock is None or dep_clock is None):
-                    if fault_cls == "application_failure":
+                    if fault_cls == "application_failure" and svc not in direct_operation:
                         unresolved_order.add(svc)
                     continue
                 # One observed direct failed edge plus compatible clocked
@@ -1359,7 +1410,7 @@ def analyze_operational_evidence(
                                                        trace_error_edges[(svc, dep)][1]}),
                 })
                 witnessed_callers.setdefault(dep, set()).add(svc)
-                if fault_cls == "application_failure":
+                if fault_cls == "application_failure" and svc not in direct_operation:
                     explained_by_dep = True
                 continue
             svc_off = signals[svc]["earliest_onset_offset"]
@@ -1368,7 +1419,7 @@ def analyze_operational_evidence(
                 # A feedback cycle provides no direction by itself. Require
                 # measured onset separation beyond the usual two-second tolerance.
                 if svc_off is None or dep_off is None or abs(svc_off - dep_off) <= 2.0:
-                    if fault_cls == primary_local[dep][0] == "application_failure":
+                    if fault_cls == primary_local[dep][0] == "application_failure" and svc not in direct_operation:
                         ambiguous_cycle = True
                     continue
                 if dep_off > svc_off:
@@ -1384,7 +1435,7 @@ def analyze_operational_evidence(
             })
             # Preserve typed local failures; generic application degradation
             # can instead be explained by the earlier downstream failure.
-            if fault_cls == "application_failure":
+            if fault_cls == "application_failure" and svc not in direct_operation:
                 explained_by_dep = True
         if explained_by_dep:
             service_roles[svc] = "SYMPTOM"
@@ -1398,8 +1449,9 @@ def analyze_operational_evidence(
     # Separate missing shared dependencies (1-hop AND multi-hop!) from multiple
     # observed local mechanisms. A fork of generic failures alone cannot distinguish them.
     generic_roots = sorted(
-        s for s in root_services if primary_local[s][0] == "application_failure"
+        s for s in root_services if primary_local[s][0] == "application_failure" and s not in direct_operation
     )
+
     if len(generic_roots) >= 2:
         hop_closures = {s: _downstream_closure_with_hops(adjacency, s) for s in generic_roots}
         common_deps: dict[str, tuple[set[str], int]] = {}
@@ -1556,6 +1608,8 @@ def analyze_operational_evidence(
                     "evidence_id": witness[1],
                 })
                 precedence = "change_preceded_degradation"
+            elif role == "ROOT_CAUSE" and svc in direct_operation and primary_fault == "application_failure":
+                precedence = "verified_conditional_local_operation_failure"
             elif corroborating_callers and role == "ROOT_CAUSE":
                 precedence = "downstream_onset_corroborated_by_callers"
             elif role == "SYMPTOM":
@@ -1577,7 +1631,8 @@ def analyze_operational_evidence(
             else:
                 precedence = "local_primary_observation"
 
-            cal_prob = calibrated_ordinal(final_score)
+            cal_prob = (None if precedence == "verified_conditional_local_operation_failure"
+                        else calibrated_ordinal(final_score))
             hypotheses.append(CompetingHypothesis(
                 hypothesis_id=f"hyp-{svc}-{primary_fault}",
                 service=svc,
@@ -1599,6 +1654,8 @@ def analyze_operational_evidence(
                      if svc in unresolved_order else
                      f"Failing dependencies form a cycle around {svc} without a clear onset order.")
                     if role == "INSUFFICIENT_EVIDENCE"
+                    else f"Replaying the supplied local operation over its observed inputs disagrees with the observed result at {svc}. This does not establish the complete incident root set."
+                    if precedence == "verified_conditional_local_operation_failure"
                     else f"{svc} exhibits corroborated {primary_fault} ({len(sup_ids)} fresh evidence records"
                     + (f", corroborated by callers {corroborating_callers}" if corroborating_callers and role == "ROOT_CAUSE" else "")
                     + ")."
@@ -1745,12 +1802,18 @@ def analyze_operational_evidence(
                 "ordinal_score": h.ordinal_score,
                 "calibrated_probability": h.calibrated_probability,
                 "supporting_evidence_ids": list(h.supporting_evidence_ids),
+                **({"scope": "observed_operation_given_realized_inputs", "incident_cause_certificate": False}
+                   if h.fault_class == "application_failure" and h.service in direct_operation else {}),
             }
             for h in root_hyps
         )
         recs = []
         for h in root_hyps:
             tmpl = RECOVERY_TEMPLATES.get(h.fault_class)
+            if h.fault_class == "application_failure" and h.service in direct_operation:
+                # Replayed operation evidence diagnoses a fault; it has not
+                # qualified a new recovery action or incident intervention.
+                continue
             if tmpl is not None and h.supporting_evidence_ids:
                 recs.append(RecoveryRecommendation(
                     target_service=h.service,
@@ -1809,6 +1872,8 @@ def analyze_operational_evidence(
         evidence_summary={
             **compositional,
             **({"request_origin_findings": request_origins} if request_origins is not None else {}),
+            **({"root_set_complete": False, "root_set_scope": "observed_local_operation_diagnoses"}
+               if direct_operation else {}),
             "total_records": len(records),
             "fresh_valid": len(valid_records),
             "stale": len(stale_records),

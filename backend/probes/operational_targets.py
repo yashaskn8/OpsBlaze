@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 from dataclasses import dataclass, field, replace
@@ -65,11 +66,47 @@ def parse_runtime_source_location(value: object) -> RuntimeSourceLocation | None
 
 
 @dataclass(frozen=True)
+class RuntimeFunctionalContract:
+    """A server-pinned integer operation and its exact fixed input."""
+    operation: str
+    operator: str
+    operands: tuple[int, ...]
+    expected: int
+
+
+def parse_runtime_functional_contract(value: object) -> RuntimeFunctionalContract | None:
+    if not isinstance(value, dict) or set(value) != {"operation", "operator", "operands"}:
+        return None
+    operation, operator, operands = (value[k] for k in ("operation", "operator", "operands"))
+    if (not isinstance(operation, str) or not re.fullmatch(r"[A-Za-z][A-Za-z0-9._-]{0,31}", operation)
+            or operator not in ("identity", "sum", "product", "difference")
+            or not isinstance(operands, list) or not 1 <= len(operands) <= 4
+            or any(type(x) is not int or not -(2**31) <= x < 2**31 for x in operands)):
+        return None
+    if operator == "identity":
+        if len(operands) != 1:
+            return None
+        expected = operands[0]
+    elif operator == "difference":
+        if len(operands) != 2:
+            return None
+        expected = operands[0] - operands[1]
+    elif operator == "sum":
+        expected = sum(operands)
+    else:
+        expected = math.prod(operands)
+    if not -(2**53 - 1) <= expected <= 2**53 - 1:
+        return None
+    return RuntimeFunctionalContract(operation, operator, tuple(operands), expected)
+
+
+@dataclass(frozen=True)
 class RuntimeDiagnosticsSource:
     service: str
     endpoint: str
     database_engine: str | None
     source_location: RuntimeSourceLocation | None = None
+    functional_contract: RuntimeFunctionalContract | None = None
 
 
 @dataclass(frozen=True)
@@ -180,7 +217,7 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
     runtime = None
     if entry.get("runtime_diagnostics") is not None:
         source = entry["runtime_diagnostics"]
-        if not isinstance(source, dict) or set(source) - {"service", "endpoint", "database_engine", "source_location"}:
+        if not isinstance(source, dict) or set(source) - {"service", "endpoint", "database_engine", "source_location", "functional_contract"}:
             raise ValueError("invalid runtime diagnostics source")
         service = _service_name(source.get("service"))
         engine = source.get("database_engine")
@@ -192,7 +229,10 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
         location = parse_runtime_source_location(source.get("source_location"))
         if "source_location" in source and location is None:
             raise ValueError("invalid runtime diagnostics source location")
-        runtime = RuntimeDiagnosticsSource(service, endpoint, engine, location)
+        contract = parse_runtime_functional_contract(source.get("functional_contract"))
+        if "functional_contract" in source and contract is None:
+            raise ValueError("invalid pinned functional contract")
+        runtime = RuntimeDiagnosticsSource(service, endpoint, engine, location, contract)
     canonical = json.dumps(entry, sort_keys=True, separators=(",", ":"))
     return OperationalTargetConfig(
         tenant_id=tenant_id, target_id=target_id, service_archetype=archetype,

@@ -1,0 +1,1887 @@
+{
+  "acquisition_wall_ms": 1389.3794379999918,
+  "actual_requests": 360,
+  "baseline": {
+    "predictions": {
+      "comparator": [
+        {
+          "case": "healthy",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.086302,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "shared_db_lock",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.061415,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "shared_wrong_data",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.062478,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "queue_capacity_timeout",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.089568,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.072215,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.062757,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.05838,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "shipping_local_delay",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.073307,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "quota_and_orders_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.09064,
+          "roots": [
+            "orders",
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        },
+        {
+          "case": "vault_and_portal_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.071324,
+          "roots": [
+            "portal",
+            "vault"
+          ],
+          "truth": [
+            "vault",
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.036008,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.042079,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.036409,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.058369,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.060914,
+          "roots": [
+            "orders",
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 0.041057,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 0.034043,
+          "roots": [],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "missing_vault_otherwise_healthy",
+          "decision": "ABSTAIN",
+          "ms": 0.03219,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "trace_only_missing_healthy_service",
+          "decision": "ABSTAIN",
+          "ms": 0.040717,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "two_origins_trace_missing_one_probe_missing_other",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.083907,
+          "roots": [
+            "orders",
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        }
+      ],
+      "current": [
+        {
+          "case": "healthy",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.934126,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "shared_db_lock",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.089216,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "shared_wrong_data",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.100963,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "queue_capacity_timeout",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.047834,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_wrong_transform",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.942327,
+          "roots": [],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_wrong_transform",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.887043,
+          "roots": [],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_wrong_transform",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.798817,
+          "roots": [],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "shipping_local_delay",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.925214,
+          "roots": [],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "quota_and_orders_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.399543,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        },
+        {
+          "case": "vault_and_portal_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.800055,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault",
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.365464,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.812358,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_trace_missing_probe_retained",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.565405,
+          "roots": [],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.361873,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_probe_missing_trace_retained",
+          "decision": "ABSTAIN",
+          "ms": 1.848675,
+          "roots": [],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 1.999668,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_all_telemetry_missing",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.014442,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "missing_vault_otherwise_healthy",
+          "decision": "ABSTAIN",
+          "ms": 2.031589,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "trace_only_missing_healthy_service",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.856004,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "two_origins_trace_missing_one_probe_missing_other",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.7072,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        }
+      ],
+      "primary_rich": [
+        {
+          "case": "healthy",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.174736,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "shared_db_lock",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.968751,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "shared_wrong_data",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 6.742979,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "queue_capacity_timeout",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.923857,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_wrong_transform",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.300167,
+          "roots": [],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_wrong_transform",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.635169,
+          "roots": [],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_wrong_transform",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.767383,
+          "roots": [],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "shipping_local_delay",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.816605,
+          "roots": [],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "quota_and_orders_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.735748,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        },
+        {
+          "case": "vault_and_portal_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.478015,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault",
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.467325,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.269744,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_trace_missing_probe_retained",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.366997,
+          "roots": [],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.247012,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_probe_missing_trace_retained",
+          "decision": "ABSTAIN",
+          "ms": 1.572227,
+          "roots": [],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 1.337668,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_all_telemetry_missing",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.402393,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "missing_vault_otherwise_healthy",
+          "decision": "ABSTAIN",
+          "ms": 1.054457,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "trace_only_missing_healthy_service",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 1.291161,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "two_origins_trace_missing_one_probe_missing_other",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.028347,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        }
+      ],
+      "request_origin": [
+        {
+          "case": "healthy",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 7.697516,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "shared_db_lock",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.701504,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "shared_wrong_data",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.417086,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "queue_capacity_timeout",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.169708,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.806386,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.447117,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.970724,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "shipping_local_delay",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.428918,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "quota_and_orders_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.759814,
+          "roots": [
+            "orders",
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        },
+        {
+          "case": "vault_and_portal_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.727768,
+          "roots": [
+            "portal",
+            "vault"
+          ],
+          "truth": [
+            "vault",
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_trace_missing_probe_retained",
+          "decision": "ABSTAIN",
+          "ms": 2.939971,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_trace_missing_probe_retained",
+          "decision": "ABSTAIN",
+          "ms": 3.711066,
+          "roots": [],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_trace_missing_probe_retained",
+          "decision": "ABSTAIN",
+          "ms": 2.173744,
+          "roots": [],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 1.658608,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.110456,
+          "roots": [
+            "orders",
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 1.948382,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 2.965008,
+          "roots": [],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "missing_vault_otherwise_healthy",
+          "decision": "ABSTAIN",
+          "ms": 1.668087,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "trace_only_missing_healthy_service",
+          "decision": "ABSTAIN",
+          "ms": 1.493169,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "two_origins_trace_missing_one_probe_missing_other",
+          "decision": "ABSTAIN",
+          "ms": 1.874574,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        }
+      ]
+    },
+    "results": {
+      "comparator": {
+        "FN": 2,
+        "FP": 1,
+        "TP": 18,
+        "abstentions": 4,
+        "exact": 15,
+        "f1": 0.9230769230769231,
+        "false_shams": 0,
+        "max_analysis_ms": 0.09064,
+        "median_analysis_ms": 0.0611645,
+        "n": 20,
+        "precision": 0.9473684210526315,
+        "recall": 0.9,
+        "site_set_equal": 17
+      },
+      "current": {
+        "FN": 13,
+        "FP": 2,
+        "TP": 7,
+        "abstentions": 3,
+        "exact": 6,
+        "f1": 0.4827586206896552,
+        "false_shams": 0,
+        "max_analysis_ms": 2.365464,
+        "median_analysis_ms": 1.4824739999999998,
+        "n": 20,
+        "precision": 0.7777777777777778,
+        "recall": 0.35,
+        "site_set_equal": 7
+      },
+      "primary_rich": {
+        "FN": 13,
+        "FP": 2,
+        "TP": 7,
+        "abstentions": 3,
+        "exact": 6,
+        "f1": 0.4827586206896552,
+        "false_shams": 0,
+        "max_analysis_ms": 6.742979,
+        "median_analysis_ms": 2.2108739999999996,
+        "n": 20,
+        "precision": 0.7777777777777778,
+        "recall": 0.35,
+        "site_set_equal": 7
+      },
+      "request_origin": {
+        "FN": 6,
+        "FP": 1,
+        "TP": 14,
+        "abstentions": 8,
+        "exact": 11,
+        "f1": 0.8,
+        "false_shams": 0,
+        "max_analysis_ms": 7.697516,
+        "median_analysis_ms": 2.140082,
+        "n": 20,
+        "precision": 0.9333333333333333,
+        "recall": 0.7,
+        "site_set_equal": 13
+      }
+    },
+    "source_sha256": {
+      "backend/investigator/causal_engine.py": "0ca82bb1a8c2a95aaccf1e86bafee9f6a8b7c25c5d5792ffa2518c13aeed4924",
+      "backend/investigator/partial_findings.py": "6a9614e18f536ee64e7af3314eee019e0d4ee00ff1c42c281eb88e7938a33150",
+      "backend/probes/read_only_collectors.py": "9b2bde6aa44de2830f6bb1d3eb6c4e8ff0cc809969bc8747bf4b1a36050c0ef1"
+    }
+  },
+  "baseline_revision": "6aa85e2f83ef52fb19e1f620635f70eaf8f569d6",
+  "candidate": {
+    "complete_causal_certificates_established": 0,
+    "disclosed_residual_failures": [
+      {
+        "case": "shipping_local_delay",
+        "decision": "NO_FAULT_CONFIRMED",
+        "expected_sites": [
+          "shipping"
+        ],
+        "reported_roots": []
+      },
+      {
+        "case": "vault_and_portal_independent",
+        "decision": "RECOMMEND_RECOVERY",
+        "expected_sites": [
+          "vault",
+          "portal"
+        ],
+        "reported_roots": [
+          "vault"
+        ]
+      },
+      {
+        "case": "shipping_probe_missing_trace_retained",
+        "decision": "RECOMMEND_RECOVERY",
+        "expected_sites": [
+          "shipping"
+        ],
+        "reported_roots": [
+          "portal"
+        ]
+      },
+      {
+        "case": "portal_probe_missing_trace_retained",
+        "decision": "ABSTAIN",
+        "expected_sites": [
+          "portal"
+        ],
+        "reported_roots": []
+      },
+      {
+        "case": "vault_all_telemetry_missing",
+        "decision": "ABSTAIN",
+        "expected_sites": [
+          "vault"
+        ],
+        "reported_roots": []
+      },
+      {
+        "case": "quota_all_telemetry_missing",
+        "decision": "RECOMMEND_RECOVERY",
+        "expected_sites": [
+          "quota"
+        ],
+        "reported_roots": [
+          "shipping"
+        ]
+      },
+      {
+        "case": "missing_vault_otherwise_healthy",
+        "decision": "ABSTAIN",
+        "expected_sites": [],
+        "reported_roots": []
+      },
+      {
+        "case": "two_origins_trace_missing_one_probe_missing_other",
+        "decision": "RECOMMEND_RECOVERY",
+        "expected_sites": [
+          "quota",
+          "orders"
+        ],
+        "reported_roots": [
+          "quota"
+        ]
+      }
+    ],
+    "predictions": {
+      "comparator": [
+        {
+          "case": "healthy",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.151573,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "shared_db_lock",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.089418,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "shared_wrong_data",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.09605,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "queue_capacity_timeout",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.092253,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.093075,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.091752,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.092844,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "shipping_local_delay",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.089607,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "quota_and_orders_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.097923,
+          "roots": [
+            "orders",
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        },
+        {
+          "case": "vault_and_portal_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.095218,
+          "roots": [
+            "portal",
+            "vault"
+          ],
+          "truth": [
+            "vault",
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.039885,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.0482,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.041537,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.139381,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.088035,
+          "roots": [
+            "orders",
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 0.09117,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 0.048361,
+          "roots": [],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "missing_vault_otherwise_healthy",
+          "decision": "ABSTAIN",
+          "ms": 0.037801,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "trace_only_missing_healthy_service",
+          "decision": "ABSTAIN",
+          "ms": 0.056736,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "two_origins_trace_missing_one_probe_missing_other",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.050565,
+          "roots": [
+            "orders",
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        }
+      ],
+      "current": [
+        {
+          "case": "healthy",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 8.573231,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "shared_db_lock",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.621625,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "shared_wrong_data",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.621696,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "queue_capacity_timeout",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.567113,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.621525,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.429836,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.394701,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "shipping_local_delay",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.382909,
+          "roots": [],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "quota_and_orders_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.789128,
+          "roots": [
+            "orders",
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        },
+        {
+          "case": "vault_and_portal_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.670827,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault",
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.266621,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.331322,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.276821,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.446167,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_probe_missing_trace_retained",
+          "decision": "ABSTAIN",
+          "ms": 2.216527,
+          "roots": [],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 1.871732,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_all_telemetry_missing",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.187973,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "missing_vault_otherwise_healthy",
+          "decision": "ABSTAIN",
+          "ms": 1.851344,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "trace_only_missing_healthy_service",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.392868,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "two_origins_trace_missing_one_probe_missing_other",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.166743,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        }
+      ],
+      "primary_rich": [
+        {
+          "case": "healthy",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.887603,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "shared_db_lock",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.187965,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "shared_wrong_data",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.9712,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "queue_capacity_timeout",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.089972,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.975537,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.002017,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.112173,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "shipping_local_delay",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.34045,
+          "roots": [],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "quota_and_orders_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.211198,
+          "roots": [
+            "orders",
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        },
+        {
+          "case": "vault_and_portal_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.134515,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault",
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.716312,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.945471,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_trace_missing_probe_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.755246,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.919553,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_probe_missing_trace_retained",
+          "decision": "ABSTAIN",
+          "ms": 2.57027,
+          "roots": [],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 2.280517,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_all_telemetry_missing",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.723075,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "missing_vault_otherwise_healthy",
+          "decision": "ABSTAIN",
+          "ms": 2.320482,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "trace_only_missing_healthy_service",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 2.74669,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "two_origins_trace_missing_one_probe_missing_other",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.625192,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        }
+      ],
+      "request_origin": [
+        {
+          "case": "healthy",
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 3.385594,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "shared_db_lock",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.252025,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "shared_wrong_data",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.365066,
+          "roots": [
+            "vault"
+          ],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "queue_capacity_timeout",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.058783,
+          "roots": [
+            "quota"
+          ],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.133212,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.036202,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_wrong_transform",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.014681,
+          "roots": [
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "shipping_local_delay",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.339749,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "quota_and_orders_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.315574,
+          "roots": [
+            "orders",
+            "quota"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        },
+        {
+          "case": "vault_and_portal_independent",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 3.139885,
+          "roots": [
+            "portal",
+            "vault"
+          ],
+          "truth": [
+            "vault",
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_trace_missing_probe_retained",
+          "decision": "ABSTAIN",
+          "ms": 2.788868,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_trace_missing_probe_retained",
+          "decision": "ABSTAIN",
+          "ms": 3.101283,
+          "roots": [],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "orders_trace_missing_probe_retained",
+          "decision": "ABSTAIN",
+          "ms": 2.936945,
+          "roots": [],
+          "truth": [
+            "orders"
+          ]
+        },
+        {
+          "case": "shipping_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.83797,
+          "roots": [
+            "shipping"
+          ],
+          "truth": [
+            "shipping"
+          ]
+        },
+        {
+          "case": "portal_probe_missing_trace_retained",
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 2.739506,
+          "roots": [
+            "orders",
+            "portal"
+          ],
+          "truth": [
+            "portal"
+          ]
+        },
+        {
+          "case": "vault_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 2.3041,
+          "roots": [],
+          "truth": [
+            "vault"
+          ]
+        },
+        {
+          "case": "quota_all_telemetry_missing",
+          "decision": "ABSTAIN",
+          "ms": 2.692027,
+          "roots": [],
+          "truth": [
+            "quota"
+          ]
+        },
+        {
+          "case": "missing_vault_otherwise_healthy",
+          "decision": "ABSTAIN",
+          "ms": 2.480431,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "trace_only_missing_healthy_service",
+          "decision": "ABSTAIN",
+          "ms": 3.149222,
+          "roots": [],
+          "truth": []
+        },
+        {
+          "case": "two_origins_trace_missing_one_probe_missing_other",
+          "decision": "ABSTAIN",
+          "ms": 2.633798,
+          "roots": [
+            "orders"
+          ],
+          "truth": [
+            "quota",
+            "orders"
+          ]
+        }
+      ]
+    },
+    "results": {
+      "comparator": {
+        "FN": 2,
+        "FP": 1,
+        "TP": 18,
+        "abstentions": 4,
+        "exact": 15,
+        "f1": 0.9230769230769231,
+        "false_shams": 0,
+        "max_analysis_ms": 0.151573,
+        "median_analysis_ms": 0.09038850000000001,
+        "n": 20,
+        "precision": 0.9473684210526315,
+        "recall": 0.9,
+        "site_set_equal": 17
+      },
+      "current": {
+        "FN": 7,
+        "FP": 2,
+        "TP": 13,
+        "abstentions": 3,
+        "exact": 12,
+        "f1": 0.7428571428571429,
+        "false_shams": 0,
+        "max_analysis_ms": 8.573231,
+        "median_analysis_ms": 2.3937844999999998,
+        "n": 20,
+        "precision": 0.8666666666666667,
+        "recall": 0.65,
+        "site_set_equal": 13
+      },
+      "primary_rich": {
+        "FN": 7,
+        "FP": 2,
+        "TP": 13,
+        "abstentions": 3,
+        "exact": 12,
+        "f1": 0.7428571428571429,
+        "false_shams": 0,
+        "max_analysis_ms": 3.34045,
+        "median_analysis_ms": 2.932512,
+        "n": 20,
+        "precision": 0.8666666666666667,
+        "recall": 0.65,
+        "site_set_equal": 13
+      },
+      "request_origin": {
+        "FN": 6,
+        "FP": 1,
+        "TP": 14,
+        "abstentions": 8,
+        "exact": 11,
+        "f1": 0.8,
+        "false_shams": 0,
+        "max_analysis_ms": 3.385594,
+        "median_analysis_ms": 3.0474924999999997,
+        "n": 20,
+        "precision": 0.9333333333333333,
+        "recall": 0.7,
+        "site_set_equal": 13
+      }
+    },
+    "source_sha256": {
+      "backend/investigator/causal_engine.py": "0a4637199f7268ee23b6c22017cb18a5536aecef7c44ec1a8286afc87ab66026",
+      "backend/investigator/direct_fault_evidence.py": "11f31a799db5ef0ca11c167d40ebe36a60819990a791e20147bc367574dab7fc",
+      "backend/investigator/runtime_causal.py": "b64e3f908a21d2c1f4b02912c9320bf771758f011c3b02ff686d620b34b5bdaa",
+      "backend/probes/operational_gateway.py": "0342a8dc75394aeb3aa73733d2fe1934101f5d5651104f39a8087cb7065d20be",
+      "backend/probes/operational_targets.py": "4fb1b77e718a38cec881548eee41193f4d56a45097c43a0a5eb9c8cdadbf9368",
+      "backend/probes/read_only_collectors.py": "9b2bde6aa44de2830f6bb1d3eb6c4e8ff0cc809969bc8747bf4b1a36050c0ef1",
+      "scripts/titan_detection_workload.py": "1fbe49f626238af39a2a11f81a9f01d150c5505b86b4d44d9cc2f12ad93823a3"
+    }
+  },
+  "cases_sha256": "23c474d353968ce4a7d136cce0d0a0c99265be2f281a185aa4e459c827bbd0ad",
+  "protocol_sha256": "7b21ad516eff78ab9131edaa33ca03ecb6ce0ff538c1a541107d6627be904814",
+  "scope": [
+    "Owner-controlled disclosed development population; not independent unseen or natural industrial accuracy.",
+    "Primary compact and primary rich arms assess actual report decision/root_causes, abstentions counted as misses. The request-origin arm assesses local event sites, not root conclusions; site_set_equal ignores completeness and is diagnostic only. No new causal certificates.",
+    "Comparator uses local trial failures plus observed origin spans (union), cannot infer an unobserved physical fault. Its one false positive, orders, arose from a genuine captured 59.129349 ms exclusive elapsed span under unrelated portal failure; site set error recorded, not removed or tuned.",
+    "Starlette and HTTPX execute actual requests; shared on-disk SQLite temporary database lock produces SQLITE_BUSY, actual asyncio capacity timeout produces TimeoutError. No third-party remote targets or infrastructure.",
+    "Reacquiring can produce different timing. The actual frozen capture, not rerendered timing, is shared by all qualification arms.",
+    "Final candidate improves exact integrated diagnostic recovery on the controlled intervention-site ground truth, not a guarantee of physical causes or outage-wide causal closure. The recovery recommendation is a hypothesis on local observed evidence and does not establish execution, authorization or a recovery certificate.",
+    "The whole-incident integrated diagnostic still has two incorrect site assignments, six additional exact case recoveries and seven missed true sites. There are three abstentions; the strongest matched transparent heuristic remains ahead at 15/20.",
+    "The local exception, conditional arithmetic violation, or elapsed-budget exceedance observed at a service remains distinct from its physical fault cause and downstream outage effect. An observed local timing effect can be real yet irrelevant to the injected root intervention."
+  ],
+  "visible_request_spans": 327
+}

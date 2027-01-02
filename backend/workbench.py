@@ -72,7 +72,10 @@ def _project_recommendations(values: object, scoped_ids: set[UUID]) -> list[dict
     out: list[dict] = []
     seen: set[tuple[str, str]] = set()
     for value in values[:16]:
-        if not isinstance(value, dict):
+        if (not isinstance(value, dict) or "scope" in value
+                or value.get("incident_cause_certificate") is False):
+            # Observation-only evidence is not a recovery cause, even if a
+            # stored row contains a recommendation-shaped payload.
             continue
         rec = value.get("recommendation")
         if not isinstance(rec, dict):
@@ -154,6 +157,21 @@ def project_hypotheses(
             hypothesis["status"] = "INSUFFICIENT_EVIDENCE"
             if "role" in hypothesis:
                 hypothesis["role"] = "INSUFFICIENT_EVIDENCE"
+        if "scope" in value or value.get("incident_cause_certificate") is False:
+            # Preserve the precisely bounded operation observation without
+            # letting a scoped claim render or project as a whole-incident root.
+            if (cause == "application_failure"
+                    and value.get("scope") == "observed_operation_given_realized_inputs"
+                    and value.get("incident_cause_certificate") is False):
+                hypothesis["scope"] = "observed_operation_given_realized_inputs"
+                hypothesis["incident_cause_certificate"] = False
+                if hypothesis["status"] == "SUPPORTED" and not lacks_basis:
+                    hypothesis["role"] = "SYMPTOM"
+                else:
+                    hypothesis["status"] = hypothesis["role"] = "INSUFFICIENT_EVIDENCE"
+            else:
+                hypothesis["status"] = hypothesis["role"] = "INSUFFICIENT_EVIDENCE"
+                lacks_basis = True
         incomplete |= lacks_basis
         hypotheses[dedup_key] = hypothesis
     return list(hypotheses.values()), incomplete

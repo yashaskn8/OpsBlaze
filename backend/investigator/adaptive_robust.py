@@ -311,6 +311,11 @@ def _certify_root_causes(
 
     certifiable: list[dict[str, Any]] = []
     for rc in rep.root_causes:
+        if (rc.get("incident_cause_certificate") is False
+                or rc.get("scope") == "observed_operation_given_realized_inputs"):
+            # A scoped measured operation diagnosis cannot become a legacy
+            # incident root certificate merely by appearing in root_causes.
+            continue
         svc = rc.get("service")
         fc = rc.get("fault_class")
         eids = rc.get("supporting_evidence_ids", ())

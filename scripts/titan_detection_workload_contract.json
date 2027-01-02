@@ -1,0 +1,32 @@
+{
+ "protocol":"titan-detection-diamond-03",
+ "baseline_revision":"6aa85e2f83ef52fb19e1f620635f70eaf8f569d6",
+ "scope":"Development-only observed local operation-fault detection in real local ASGI, SQLite and asyncio workloads. Not whole-system causal ground truth.",
+ "graph":[["portal","orders"],["portal","shipping"],["orders","vault"],["shipping","vault"],["shipping","quota"]],
+ "cases":[
+   ["healthy",{},[],[],[]],
+   ["shared_db_lock",{"vault":"locked"},[],[],["vault"]],
+   ["shared_wrong_data",{"vault":"wrong"},[],[],["vault"]],
+   ["queue_capacity_timeout",{"quota":"full"},[],[],["quota"]],
+   ["orders_wrong_transform",{"orders":"wrong"},[],[],["orders"]],
+   ["shipping_wrong_transform",{"shipping":"wrong"},[],[],["shipping"]],
+   ["portal_wrong_transform",{"portal":"wrong"},[],[],["portal"]],
+   ["shipping_local_delay",{"shipping":"slow"},[],[],["shipping"]],
+   ["quota_and_orders_independent",{"quota":"full","orders":"wrong"},[],[],["quota","orders"]],
+   ["vault_and_portal_independent",{"vault":"locked","portal":"exception"},[],[],["vault","portal"]],
+   ["vault_trace_missing_probe_retained",{"vault":"locked"},["vault"],[],["vault"]],
+   ["quota_trace_missing_probe_retained",{"quota":"full"},["quota"],[],["quota"]],
+   ["orders_trace_missing_probe_retained",{"orders":"wrong"},["orders"],[],["orders"]],
+   ["shipping_probe_missing_trace_retained",{"shipping":"exception"},[],["shipping"],["shipping"]],
+   ["portal_probe_missing_trace_retained",{"portal":"exception"},[],["portal"],["portal"]],
+   ["vault_all_telemetry_missing",{"vault":"wrong"},["vault"],["vault"],["vault"]],
+   ["quota_all_telemetry_missing",{"quota":"full"},["quota"],["quota"],["quota"]],
+   ["missing_vault_otherwise_healthy",{},["vault"],["vault"],[]],
+   ["trace_only_missing_healthy_service",{},["quota"],[],[]],
+   ["two_origins_trace_missing_one_probe_missing_other",{"quota":"full","orders":"wrong"},["quota"],["orders"],["quota","orders"]]
+ ],
+ "observation_limits":{"requests":3,"queue_timeout_ms":25,"local_delay_ms":65,"local_slo_ms":28},
+ "oracle":"Fault sites are only intervened operations actually executed. Fixed units=3; vault declared expected 3, quota declared expected 2. orders checks sum of observed vault value and 1; shipping checks sum of observed vault and quota; portal checks sum of independently observed child results. Inherited wrong values are not local failures.",
+ "score":"Separately report exact observed event-site set, site-level precision/recall/F1, missing-source behavior, and legacy primary root predictions. Partial set equality must not imply complete capture. Cases marked withheld trace are visible to metric comparator only where local measurements remain. No hidden labels or intervention mode given to detectors.",
+ "same_information_comparator":"Union local measured EXCEPTION sites with all logical dependency groups resolved, direct value mismatches, direct local median elapsed above threshold where known, and first-hand trace exceptions/contract failures from intact source, with no inferred site from a parent's failed downstream request. Emit abstention for missing-data completeness and no positive observations."
+}
