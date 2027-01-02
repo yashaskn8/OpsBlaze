@@ -281,7 +281,7 @@ export function OperationsOverview({ scope, authenticated, headers, chooseIncide
         </dl>
       </aside>
       {current?.error && <p role="alert" className="ov-notice">Snapshot unavailable. Use Refresh snapshot to retry.</p>}
-      <div className="ov-kpis" aria-label="Operations indicators">
+      <div className="ov-kpis" data-active-incidents={typeof queue?.active_incidents === "number" && queue.active_incidents > 0} aria-label="Operations indicators">
         <OverviewMetric tone="red" icon="alert" title="Active Incidents" value={queue?.active_incidents} samples={current?.samples.map(s => s.active)}>Tenant queue</OverviewMetric>
         <OverviewMetric tone="green" icon="check" title="Healthy Services" value={services?.length ? serviceHealthy + " / " + services.length : undefined}>
           {services?.length ? "Within configured thresholds · " + freshness : monitoring && !currentObservation ? "Observation " + freshness : "Inventory unavailable"}

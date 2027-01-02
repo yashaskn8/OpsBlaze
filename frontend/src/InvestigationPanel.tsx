@@ -1,6 +1,7 @@
 import { useState } from "react";
 import "./casebook.css";
 import type { Investigation } from "./api";
+import { OverviewIcon } from "./overviewArt";
 import { advisoryFallbackMessage, handoffGuidance } from "./investigationGuidance";
 
 function humanize(value: string): string {
@@ -128,11 +129,11 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
   const adverse = outcome === "FAILED" || outcome === "INCONCLUSIVE" || outcome === "DISPUTED";
 
   return <div className="audit casebook" aria-labelledby="investigation-title">
-    <header className="casebook-title"><div><span className="casebook-kicker">Incident dossier</span><h3 id="investigation-title">Investigation</h3></div>
+    <header className="casebook-title"><div className="atlas-title"><span className="atlas-emblem"><OverviewIcon name="files"/></span><div><span className="casebook-kicker">Incident dossier</span><h3 id="investigation-title">Investigation</h3></div></div>
       <span className="casebook-id" title={report.incident.id}>{report.incident.id}</span></header>
     {stale && <p className="muted">Last fetched details</p>}
     {handoff && <div className="audit-item casebook-handoff" role="status">
-      <strong>{stale ? "Last recorded handoff" : "Operator handoff"}</strong>
+      <strong className="casebook-heading-with-icon"><OverviewIcon name="person"/>{stale ? "Last recorded handoff" : "Operator handoff"}</strong>
       <p>{handoffReason ? humanize(handoffReason) : "Review required"}</p>
       {operatorHandoff ? <ol>
         {operatorHandoff.next_steps.map((step, index) => <li key={index}>{step}</li>)}
@@ -151,7 +152,7 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
     </dl>
     {unresolved && <p role="status" className="error">Effect is UNKNOWN. Independent confirmation is pending.</p>}
     <section id="investigation-outcome" tabIndex={-1} aria-labelledby="investigation-outcome-title" className="audit-item casebook-outcome" data-adverse={adverse || undefined}>
-      <h4 id="investigation-outcome-title">Outcome record</h4>
+      <h4 id="investigation-outcome-title" className="casebook-heading-with-icon"><OverviewIcon name="files"/>Outcome record</h4>
       <p role="status" className={adverse ? "error" : "muted"}>{outcome
         ? `${humanize(outcome)} · revision ${recovery?.latest_outcome_revision}`
         : pending ? "Pending independent confirmation" : "No outcome recorded"}</p>
@@ -171,7 +172,7 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
       </dl>}
     </section>
     {report.recommendations && report.recommendations.length > 0 && <section aria-label="Read-only recovery recommendations" className="audit-item casebook-recommendations">
-      <header><span className="casebook-kicker">Advisory</span><h4>Read-only recovery recommendations</h4></header>
+      <header><span className="casebook-kicker">Advisory</span><h4 className="casebook-heading-with-icon"><OverviewIcon name="layers"/>Read-only recovery recommendations</h4></header>
       <p className="muted">Advisory only. External execution is disabled and requires explicit human approval.</p>
       <ul className="casebook-recommendation-list">
         {report.recommendations.map(rec => <li key={`${rec.target_service}:${rec.fault_class}`}>
@@ -185,7 +186,7 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
       </ul>
     </section>}
     {report.dependency_impact && report.dependency_impact.length > 0 && <section aria-label="Potential dependency impact" className="audit-item casebook-dependencies">
-      <header><span className="casebook-kicker">Recorded dependencies</span><h4>Potential dependency impact</h4></header>
+      <header><span className="casebook-kicker">Recorded dependencies</span><h4 className="casebook-heading-with-icon"><OverviewIcon name="trace"/>Potential dependency impact</h4></header>
       <p className="muted">These services depend on a recommended target. Health is shown separately; a dependency does not prove an outage or its cause.</p>
       {report.dependency_impact.map(group => <div className="casebook-impact" key={group.target_service}>
         <strong>If {group.target_service} is interrupted</strong>

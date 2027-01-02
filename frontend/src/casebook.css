@@ -156,3 +156,130 @@
  .casebook-summary>div { display:block; padding:1rem; border:0; border-inline-end:1px solid var(--case-line); }
  .casebook-summary>div:last-child { border:0; }.casebook-summary dt { margin-block-end:.45rem; }
 }
+
+/* V3 material refinement — machined graphite, smoked optical glass and exact
+   interaction-linked illumination. The evidence hierarchy remains independent
+   of colour: every status and source is still available as text. */
+.ov-shell :is(.atlas,.casebook,.ledger-workspace,.governance-desk,.replay-ledger,.record-panel) {
+  --ob-graphite:#0e0f12;
+  --ob-face:#181a1e;
+  --ob-edge:#6b6f76;
+  --ob-metal:linear-gradient(135deg,#ffffff76 0%,#ffffff21 14%,#777a802e 42%,#ffffff0d 76%,#ffffff30 100%);
+  --ob-glass:radial-gradient(ellipse at 14% -48%,#dbe2f31d 0%,transparent 68%),linear-gradient(155deg,#24272ce6 0%,#17191ded 24%,#101114f4 80%,#17181bf5 100%);
+  --ob-well:linear-gradient(160deg,#090a0c,#111216 45%,#090a0d);
+  --case-text:#cfd0d5; --case-soft:#a9adb7; --case-line:#ffffff21;
+}
+.atlas-title { display:flex; align-items:center; min-width:0; gap:.8rem; }.atlas-title>div{min-width:0;}
+.ov-shell .atlas-emblem { display:inline-grid; place-items:center; flex:0 0 2.65rem; width:2.65rem; height:2.65rem; border:1px solid #7b7a81; border-radius:11px;
+ background:radial-gradient(ellipse at 25% -10%,#e6ded143,transparent 64%),linear-gradient(143deg,#34353a,#1c1c20 55%,#15161a 95%);
+ box-shadow:0 7px 16px #0008,inset 0 1px #ffffff36,inset 0 -1px #0009; }
+.ov-shell .atlas-emblem svg { width:1.3rem; height:1.3rem; color:#f4c7a0; }
+.ov-shell .atlas-heading h4 { font-size:clamp(1.32rem,2vw,1.65rem); line-height:1.12; }
+.ov-shell .atlas .atlas-facts { border:1px solid transparent; border-radius:11px; background:var(--ob-glass) padding-box,var(--ob-metal) border-box;
+  box-shadow:0 10px 24px #0005,inset 0 1px #ffffff06; padding-inline:.45rem; margin-block:1.1rem; }
+.atlas .atlas-facts>div { padding:1rem .8rem; background:none; }.atlas .atlas-facts>div:first-child{padding-inline-start:.8rem}
+.atlas .atlas-facts dd { font-size:clamp(1.45rem,2.6vw,1.8rem); font-weight:560; }
+.atlas .atlas-facts dt { font-size:.75rem; color:#c1c4cb; }
+.ov-shell .atlas select,.ov-shell .casebook select { background:var(--ob-well); border:1px solid #777980; min-block-size:40px; border-radius:8px;
+  box-shadow:inset 0 2px 5px #0009; }
+.atlas-frame { border:1px solid transparent; border-radius:15px; padding:5px;
+  background:linear-gradient(148deg,#27292d,#0d0e11 48%,#17191e) padding-box,
+  linear-gradient(140deg,#d2d5dc96,#686d7669 18%,#34394170 43%,#e58c4055 69%,#72737880 100%) border-box;
+  box-shadow:inset 0 1px #ffffff18,0 14px 28px #0007,0 2px 6px #0009; }
+.atlas .atlas-legend { padding:.9rem .35rem; border:0; border-radius:10px 10px 0 0; font-size:.68rem;
+  background:repeating-linear-gradient(178deg,#ffffff07 0 1px,transparent 1px 4px),linear-gradient(180deg,#24262b,#15171a); }
+.atlas .atlas-stage { border:1px solid #777b853f; border-radius:8px; height:310px; background:
+  radial-gradient(ellipse at 50% 48%,#36271c50,transparent 52%),
+  radial-gradient(ellipse at 50% 49%,transparent 24%,#0b0c10a8 85%),
+  linear-gradient(90deg,transparent calc(29% - 1px),#838b9718 29%,transparent calc(29% + 1px),transparent calc(71% - 1px),#838b9718 71%,transparent calc(71% + 1px)),
+  repeating-linear-gradient(0deg,#8b92a215 0 1px,transparent 1px 20px),
+  repeating-linear-gradient(90deg,#8b92a215 0 1px,transparent 1px 20px),linear-gradient(125deg,#0c0e13,#0b0c0f);
+  box-shadow:inset 0 4px 24px #000b,inset 0 -1px #faf9ff0e; }
+.atlas-stage>svg path { stroke:#afb7c1; opacity:.76; stroke-width:1.3; }.atlas-stage>svg .atlas-tip { stroke-width:1.8; }
+.atlas-stage>svg g[data-inspected="true"] path { stroke:#ffae70; opacity:1; stroke-width:2.3; filter:drop-shadow(0 0 3px #ff9c536b); }
+.atlas-stage>svg g[data-inspected="true"] path.atlas-tip { stroke-width:2.3; }
+.atlas .atlas-node>button,.atlas .atlas-static { border:1px solid transparent; border-radius:10px; background:
+  radial-gradient(ellipse at 20% -30%,#c6cdd923,transparent 70%),linear-gradient(156deg,#272a30,#14161a 80%) padding-box;
+  /* Keep one continuous metallic rim; node face doesn't float above its labelled record. */
+  border-color:#777b83; border-top-color:#b0b3b9; border-bottom-color:#373a40;
+  box-shadow:inset 0 1px #ffffff12,inset 0 -2px #0005,0 6px 15px #0007; padding:.65rem .7rem; min-block-size:76px;
+}
+.atlas .atlas-node[data-inspected="true"]>button { border-color:#f8ad75; background:radial-gradient(ellipse at 18% 0%,#d999602d,transparent 62%),linear-gradient(145deg,#342c27,#201d1d); box-shadow:0 0 0 1px #df895233,0 7px 20px #0008,inset 0 1px #ffe3bc20; }
+.atlas .atlas-node .atlas-type { display:flex; align-items:center; gap:.35rem; }
+.ov-shell .atlas-node .atlas-type svg { width:.87rem; height:.87rem; flex:0 0 auto; color:#bfc5cf; }
+.atlas .atlas-type,.atlas .atlas-core>code,.atlas .atlas-node code {color:#cdd1d9}
+.atlas-node-in>*::after,.atlas-node-out>*::before { background:#111216; border-color:#b0b8c4; box-shadow:0 0 0 2px #111216; }
+.atlas-node[data-inspected="true"]>*::after,.atlas-node[data-inspected="true"]>*::before { border-color:#ffae70; background:#ffad72; }
+.atlas .atlas-core { border:1px solid transparent; border-radius:14px; padding:1.15rem .6rem;
+  background:radial-gradient(ellipse at 27% -20%,#eaba8633,transparent 67%),linear-gradient(147deg,#353238,#242226 56%,#201b19) padding-box,
+  linear-gradient(135deg,#ffdaa7,#9c7962 36%,#424046 74%,#b29983) border-box;
+  box-shadow:0 14px 33px #000a,inset 0 1px #fff0d723,inset 0 -1px #0008;
+}
+.atlas-coremark { width:2rem; height:2rem; display:grid; place-items:center; border:1px solid #c38c60;
+  background:linear-gradient(145deg,#47372d,#262024); border-radius:8px; box-shadow:inset 0 1px #ffffff26,0 3px 8px #0007; }
+.ov-shell .atlas-coremark svg { width:1rem; height:1rem; color:#ffc99d; }
+.atlas .atlas-core strong,.atlas .atlas-node strong { font-size:.92rem; font-weight:600; }
+.atlas-core[data-inspected="true"] { box-shadow:0 0 0 1px #e08b4c66,0 14px 33px #000a,inset 0 1px #fff0d723; }
+.atlas .atlas-swatch { background:#aeb6c0; }
+.atlas .atlas-transcript { border:1px solid #ffffff2a; border-radius:9px; overflow:hidden; background:linear-gradient(150deg,#1b1d21bf,#0d0f12de); }
+.atlas .atlas-transcript summary { padding:.8rem .85rem; background:linear-gradient(180deg,#2e303677,#18191cd9); box-shadow:inset 0 1px #ffffff17; }
+.atlas .atlas-transcript>ol>li,.atlas .atlas-transcript>.atlas-note { padding-inline:.8rem; }
+.atlas .atlas-pager {padding:.65rem .8rem}
+.casebook .casebook-heading-with-icon { display:flex; gap:.55rem; align-items:center; }
+.ov-shell .casebook-heading-with-icon svg { color:#e5bfa1; width:1.05rem; height:1.05rem; flex:0 0 auto; }
+.ov-shell .casebook .casebook-summary { border:1px solid transparent; border-radius:11px; overflow:hidden; background:var(--ob-glass) padding-box,var(--ob-metal) border-box;
+  box-shadow:0 8px 24px #0005,inset 0 1px #ffffff0d; }
+.casebook .casebook-summary>div { background:#ffffff02; }.casebook .casebook-budget-num { font-weight:620; font-size:1.5rem; color:#fff4e3; }
+.casebook .casebook-gauge::-webkit-meter-bar { background:#090a0d; border:1px solid #71747b55; box-shadow:inset 0 2px 3px #000c; }
+.casebook .casebook-gauge::-webkit-meter-optimum-value { background:linear-gradient(180deg,#ffcf9c,#d88d53); }
+.casebook .casebook-step { border-inline-start-color:#7f838a; background:linear-gradient(112deg,#3033394e,#14161910 60%,transparent); }
+.casebook .casebook-marker { border:1px solid #a5a0a0; border-top-color:#ebe5de; color:#ffdab9; background:linear-gradient(145deg,#383a41,#1c1e21); box-shadow:inset 0 1px #ffffff23,0 4px 8px #0006; }
+.casebook .casebook-outcome,.casebook .casebook-recommendations,.casebook .casebook-dependencies,.casebook .casebook-handoff { border:1px solid transparent; border-radius:11px; padding:1rem; background:var(--ob-glass) padding-box,var(--ob-metal) border-box;
+  box-shadow:inset 0 1px #fff1,0 10px 23px #0004; }
+.casebook .casebook-handoff { border-inline-start-color:#ffb476; background:radial-gradient(ellipse at 0 0,#b4723f30,transparent 70%),linear-gradient(150deg,#27262a,#17181c); border-top-color:#8e7a70; border-bottom-color:#4a4342; border-right-color:#555157; }
+.casebook .casebook-outcome[data-adverse="true"] { border-inline-start-color:#edac9c; }
+.casebook .casebook-source { background:var(--ob-well); border-color:#62666d; border-inline-start-color:#a0948a; border-radius:8px; box-shadow:inset 0 2px 9px #0007; }
+.casebook .casebook-step-head>div>span { font-size:1.18rem; }
+.casebook .casebook-source-meta { display:block; padding-block:.2rem; }.casebook .casebook-source-meta strong { color:#fff0dd; }
+
+/* Internal feature surfaces across the secondary workspaces, with opaque
+   evidence substrate and offset satin edges. These leave shell width/route
+   controls untouched. */
+.ov-shell :is(.workspace-feature,.workspace-sheet) .record-panel,.ov-shell .record-panel.replay-ledger {
+  background:radial-gradient(ellipse at 14% -30%,#d7deeb14,transparent 65%),linear-gradient(155deg,#1e2025eb,#101216f2 76%) padding-box,linear-gradient(135deg,#e1e3e960,#777b8550 20%,#ffffff13 62%,#b9bec42c) border-box;
+  border:1px solid transparent; border-radius:12px; box-shadow:0 10px 23px #0006,inset 0 1px #ffffff0c; padding:1rem;
+}
+.ov-shell .workspace-feature .overview-table,.ov-shell .workspace-sheet .overview-table { background:linear-gradient(140deg,#0b0d11,#111316); border-radius:9px; border:1px solid #72778056; box-shadow:inset 0 2px 8px #0009; }
+.ov-shell :is(.workspace-feature,.workspace-sheet) .overview-table th { background:linear-gradient(180deg,#303238,#22242a); color:#e1e3e8; border-bottom-color:#7b7f884f; box-shadow:inset 0 1px #ffffff0c; }
+.ov-shell :is(.workspace-feature,.workspace-sheet) .overview-table tr[data-selected="true"],.ov-shell .record-panel tr[data-selected="true"] { background:linear-gradient(90deg,#6841274f,#28212460 65%,transparent); }
+.ov-shell :is(.workspace-feature,.workspace-sheet) .overview-table tr[data-selected="true"] td:first-child { box-shadow:inset 2px 0 #e7a771; }
+.ov-shell .record-select:hover:not(:disabled),.ov-shell .record-select[aria-pressed="true"] { border-color:#c48d64; background:linear-gradient(#4b3428,#292326); }
+.ov-shell .trace-inspector .source-inspector { background:radial-gradient(ellipse at 12% -26%,#c5cfdf27,transparent 65%),linear-gradient(148deg,#272a2de2,#131519f5) padding-box,linear-gradient(135deg,#e6e7ec73,#7479824d 31%,#ffffff19 74%,#bb967a55) border-box;
+ border:1px solid transparent; border-radius:13px; padding:1.15rem; box-shadow:0 14px 26px #0008,inset 0 1px #ffffff24; }
+.ov-shell .trace-inspector .source-inspector>h4 {padding-bottom:.7rem;border-bottom:1px solid #ffffff28}
+.ov-shell .trace-inspector .source-inspector .audit-item { padding-block:.75rem; }
+.ov-shell .trace-inspector .source-inspector code { color:#e0d3c7; }
+@supports (backdrop-filter:blur(8px)) { .ov-shell .trace-inspector .source-inspector { backdrop-filter:blur(8px); } }
+.ov-shell .governance-desk .record-facts>div { border-bottom-color:#ffffff21; }
+.ov-shell :is(.workspace-feature,.workspace-sheet) .workspace-controls :is(input,select) { border:1px solid #797b8490; background:linear-gradient(155deg,#121317,#090a0d);
+ box-shadow:inset 0 2px 5px #000a; border-radius:8px; }
+@media (prefers-reduced-motion:no-preference) {
+ .atlas-stage>svg g { animation:atlas-route-in 230ms cubic-bezier(.18,.74,.33,1) both; }
+ .atlas-stage>svg path { transition:stroke 190ms ease,opacity 190ms ease,stroke-width 190ms ease; }
+ .atlas .atlas-node>button,.atlas .atlas-core,.casebook .casebook-source { transition:box-shadow 190ms ease,border-color 190ms ease,background-color 190ms ease; }
+ @keyframes atlas-route-in { from { opacity:.28; } to { opacity:1; } }
+}
+@container (max-width:520px) {
+ .atlas .atlas-stage {height:auto}
+ .atlas .atlas-node>button,.atlas .atlas-static {min-block-size:52px}
+ .atlas .atlas-facts>div {padding:.75rem .35rem}.atlas .atlas-facts>div:first-child{padding-inline-start:.35rem}
+}
+@media (forced-colors:active) {
+ .atlas-frame,.atlas .atlas-node>button,.atlas .atlas-core,.ov-shell .trace-inspector .source-inspector { border:1px solid CanvasText; }
+ .atlas-stage>svg path,.atlas-stage>svg g[data-inspected="true"] path { stroke:CanvasText;filter:none; }
+}
+
+/* QA refinement: preserve long state names on narrower graph columns. */
+.atlas .atlas-node strong { white-space:normal; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:2; overflow:hidden; overflow-wrap:anywhere; }
+@container (min-width:521px) and (max-width:750px) { .atlas .atlas-stage {height:342px} }
+@container (max-width:520px) { .atlas .atlas-node strong {-webkit-line-clamp:unset; display:block;} }

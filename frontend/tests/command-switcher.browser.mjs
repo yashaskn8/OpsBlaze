@@ -25,6 +25,18 @@ try {
     assert.deepEqual(audit.violations.map(item => [item.id,item.nodes.map(node=>node.target)]), []);
   }
   await open.waitFor();
+  const instrument = page.locator(".desk-operational-context");
+  const bounds = await instrument.boundingBox();
+  assert.ok(bounds, "operational context is visible");
+  await page.mouse.move(bounds.x + bounds.width*.65, bounds.y + bounds.height*.5);
+  await page.waitForFunction(() => document.querySelector(".desk-operational-context")?.getAttribute("data-optical-highlight")==="true");
+  assert.ok(await instrument.evaluate(el => el.style.getPropertyValue("--ops-light-x").endsWith("%")));
+  await page.mouse.move(8,8);
+  await page.waitForFunction(() => !document.querySelector("[data-optical-highlight]"));
+  await page.emulateMedia({reducedMotion:"reduce"});
+  await page.mouse.move(bounds.x+bounds.width*.65,bounds.y+bounds.height*.5);
+  assert.equal(await instrument.getAttribute("data-optical-highlight"), null, "reduced motion disables pointer reflection");
+  await page.emulateMedia({reducedMotion:"no-preference"});
   await verifyVisibleLabel();
   await page.getByRole("button", { name: "Collapse navigation" }).click();
   await verifyVisibleLabel();

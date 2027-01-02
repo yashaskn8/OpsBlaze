@@ -6,6 +6,7 @@ import { workspaces, type WorkspaceId } from "./workspacePaths";
 export function WorkspaceSwitcher({ active }: { active: WorkspaceId }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const openedAtHash = useRef("");
   const [query, setQuery] = useState("");
   const words = query.trim().toLowerCase().split(/\s+/u).filter(Boolean);
   const destinations = workspaces.filter(item => {
@@ -16,13 +17,18 @@ export function WorkspaceSwitcher({ active }: { active: WorkspaceId }) {
   function open() {
     const element = dialog.current;
     if (!element || document.querySelector("dialog[open]")) return;
+    openedAtHash.current = window.location.hash;
     setQuery("");
     element.showModal();
     input.current?.focus();
   }
 
   useEffect(() => {
-    const navigate = () => dialog.current?.close();
+    // Hashchange is queued asynchronously. An old notification must not close
+    // a new switcher opened after the URL already changed.
+    const navigate = () => {
+      if (dialog.current?.open && window.location.hash !== openedAtHash.current) dialog.current.close();
+    };
     function shortcut(event: globalThis.KeyboardEvent) {
       if (!event.defaultPrevented && !event.repeat && event.altKey && !event.shiftKey && !event.ctrlKey &&
         !event.metaKey && (event.key === "/" || event.code === "Slash")) {
