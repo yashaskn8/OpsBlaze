@@ -1,0 +1,156 @@
+/* Obsidian optical control surface. The underlying controls and geometry are
+   unchanged; these materials provide physically distinct foreground layers. */
+:root {
+  --ops-carbon: #080a0d;
+  --ops-metal: #15181c;
+  --ops-metal-rim: #a8b2bf45;
+  --ops-tint: #171b20;
+  --ops-recess: #090b0e;
+  --ops-amber: #ff781b;
+  --ops-lens-shadow: 0 20px 70px #000a, inset 0 1px #e2e8f133;
+}
+.desk-shell :is(.desk-switcher,.incident-drawer) {
+  background: linear-gradient(145deg,#242931 0%,#15191e 32%,#0e1116 72%,#1c1717 100%);
+  border: 1px solid #aab8cc52;
+  box-shadow: var(--ops-lens-shadow), inset 0 0 0 1px #050608;
+  color: #f5f5f5;
+}
+.desk-shell .desk-switcher {
+  border-radius: 16px;
+}
+.desk-shell .incident-drawer:not([data-expanded="true"]) {
+  border-radius: 18px;
+}
+.desk-shell :is(.desk-switcher,.incident-drawer)::backdrop {
+  background: #030405b0;
+}
+@supports (backdrop-filter: blur(14px)) {
+  @media (min-width: 900px) {
+    .desk-shell :is(.desk-switcher,.incident-drawer) {
+      background: linear-gradient(148deg,#242931ef 0%,#15191ef2 32%,#0e1116f5 72%,#1c1717f2 100%);
+      backdrop-filter: blur(14px) saturate(1.15);
+    }
+  }
+}
+.desk-shell .incident-drawer-header {
+  background: linear-gradient(150deg,#242930,#15181ded 62%,#121417f7);
+  box-shadow: inset 0 1px #eef4ff21, 0 6px 18px #0005;
+}
+.desk-shell :is(.workspace-sheet,.workspace-feature,.incident-drawer) :is(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  background-color: var(--ops-recess);
+  border-color: #727982;
+  color: #f5f5f5;
+  box-shadow: inset 0 2px 4px #0009, inset 0 -1px #ffffff0a;
+}
+.desk-shell :is(.workspace-sheet,.workspace-feature,.incident-drawer) :is(input,select,textarea):focus-visible {
+  border-color: #ffb05d;
+  outline: 2px solid #ffb05d;
+  outline-offset: 2px;
+}
+.desk-shell :is(.workspace-sheet,.workspace-feature,.incident-drawer) button.secondary:not(:disabled) {
+  background: linear-gradient(160deg,#30353c,#171a1e 48%,#131619);
+  color: #f5f5f5;
+  border-color: #7d8693;
+  box-shadow: inset 0 1px #d8e3f226, 0 2px 4px #0007;
+}
+.desk-shell :is(.workspace-sheet,.workspace-feature,.incident-drawer) button.secondary:not(:disabled):hover {
+  background: linear-gradient(160deg,#404750,#24292f 52%,#181b20);
+  border-color: #b9c0ca;
+}
+.desk-shell :is(.workspace-sheet,.workspace-feature,.incident-drawer) button.secondary:not(:disabled):active {
+  box-shadow: inset 0 2px 5px #000b, inset 0 -1px #ffffff0b;
+}
+.desk-shell .desk-switcher > header {
+  border-bottom: 1px solid #ffffff1f;
+  background: linear-gradient(180deg,#dce8ff0d,transparent);
+}
+.desk-shell .desk-switch-input {
+  background: #090c10;
+  box-shadow: inset 0 2px 4px #0009, inset 0 -1px #ffffff0d;
+}
+.desk-shell .desk-choices > a[aria-current="location"] {
+  color:#fff6ec;
+  background: linear-gradient(95deg,#ff781b1c,#e0e8ff0a 90%);
+  box-shadow: inset 2px 0 #ff9b55, inset 0 1px #ffe0bf12;
+}
+@media (prefers-reduced-transparency: reduce) {
+  .desk-shell :is(.desk-switcher,.incident-drawer) {
+    background: #191d22;
+    backdrop-filter: none;
+  }
+}
+@media (forced-colors: active) {
+  .desk-shell :is(.desk-switcher,.incident-drawer,.desk-switch-input),
+  .desk-shell :is(.workspace-sheet,.workspace-feature,.incident-drawer) :is(input,select,textarea,button.secondary) {
+    border: 1px solid CanvasText;
+    background: Canvas;
+    color: CanvasText;
+    box-shadow: none;
+  }
+}
+
+/* Only a single actual pointer-targeted rim catches the light. The centre of
+   the material is masked out, keeping all content and contrast unaffected. */
+@supports (mask-composite: exclude) {
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .desk-shell :is(.desk-operational-context,.ov-kpis .ov-metric,.ov-incidents)[data-optical-highlight] {
+      position: relative;
+      isolation: isolate;
+    }
+    .desk-shell :is(.desk-operational-context,.ov-kpis .ov-metric,.ov-incidents)[data-optical-highlight]::after {
+      content:"";
+      position:absolute;
+      inset:0;
+      border-radius:inherit;
+      padding:1px;
+      background:radial-gradient(ellipse 170px 115px at var(--ops-light-x,50%) var(--ops-light-y,50%), #f9d6a7a6, #f08d494d 50%, transparent 100%);
+      mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+      mask-composite:exclude;
+      pointer-events:none;
+      z-index:1;
+    }
+  }
+}
+
+@media (forced-colors: active) {
+  .desk-shell :is(.desk-switcher,.incident-drawer)[open]::backdrop {
+    background: Canvas;
+    opacity: 1;
+  }
+  .desk-shell .incident-drawer-header,
+  .desk-shell :is(.desk-switcher,.incident-drawer) :is(.record-panel,.overview-card,.incident-drawer-section) {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+  }
+}
+
+/* Forced-colors is a distinct system theme, not a dimmed approximation of
+   the normal graphite scheme. Explicit system colors also make the author
+   contrast contract inspectable by accessibility tooling. */
+@media (forced-colors: active) {
+  .desk-shell :is(.desk-switcher,.incident-drawer) {
+    background: Canvas !important;
+    color: CanvasText !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+  .desk-shell :is(.desk-switcher,.incident-drawer) :is(h1,h2,h3,h4,h5,h6,p,span,dt,dd,code,strong,small,time,li,label,summary) {
+    color: CanvasText !important;
+  }
+  .desk-shell :is(.desk-switcher,.incident-drawer) :is(button,input,select,textarea) {
+    color: ButtonText !important;
+    background: ButtonFace !important;
+    border-color: ButtonText !important;
+  }
+  .desk-shell :is(.desk-switcher,.incident-drawer) :is(button,input,select,textarea):disabled {
+    color: GrayText !important;
+  }
+  .desk-shell :is(.desk-switcher,.incident-drawer) a,
+  .desk-shell :is(.desk-switcher,.incident-drawer) a :is(span,strong,small,code) {
+    color: LinkText !important;
+  }
+  .desk-shell :is(.desk-switcher,.incident-drawer) :is(a,button,input,select,textarea,summary):focus-visible {
+    outline-color: Highlight !important;
+  }
+}

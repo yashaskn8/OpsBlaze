@@ -57,7 +57,7 @@ test("invalid hints keep the normal reconnect interval", async (t) => {
 });
 
 test("both response paths feed the incident reconnect controller", () => {
-  const source = fs.readFileSync(new URL("../src/main.tsx", import.meta.url), "utf8");
+  const source = fs.readFileSync(new URL("../src/WorkbenchApp.tsx", import.meta.url), "utf8");
   assert.match(source, /observeRetry\(response\);\s+if \(await resyncAfterGap\(response\)\) return/);
   assert.match(source, /retry\.observe\(response\);\s+if \(await resyncAfterGap\(response\)\) continue/);
   assert.match(source, /pollFallback\(retry\.observe\)/);

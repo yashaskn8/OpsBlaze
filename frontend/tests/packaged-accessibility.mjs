@@ -348,8 +348,25 @@ try {
         await page.getByRole("region", { name: "Release information" }).getByText("Simulator only", { exact: true }).waitFor();
       }
       if (width === 1280 && link === "Replay lab") {
-        await page.getByRole("button", { name: "Run paired replay", exact: true }).press("Enter");
+        const runReplay = page.getByRole("button", { name: "Run paired replay", exact: true });
+        const seed = page.getByLabel("Seed", { exact: true });
+        const replayHeaders = { "X-Tenant-Id": "demo", "X-OpsBlaze-Token": operator };
+        const replayRecords = async () => {
+          const response = await context.request.get(origin + "/v1/experiments", { headers: replayHeaders });
+          assert.equal(response.status(), 200);
+          return (await response.json()).records;
+        };
+        const before = await replayRecords();
+        await seed.fill("");
+        assert.equal(await seed.evaluate(el => el.validity.valueMissing), true, "blank seeds are not zero");
+        await runReplay.press("Enter");
+        await page.waitForFunction(() => document.activeElement?.getAttribute("name") === "seed");
+        assert.deepEqual(await replayRecords(), before, "blank seeds must not create experiments");
+        await seed.fill("0");
+        await runReplay.press("Enter");
         await page.getByRole("region", { name: "Paired replay results" }).getByRole("row").nth(2).waitFor();
+        assert.equal((await replayRecords()).length, before.length + 1);
+        assert.ok((await replayRecords()).some(record => record.seed === 0), "explicit zero remains a valid replay seed");
         await page.getByRole("region", { name: "Replay experiments" }).getByRole("button").first().press("Enter");
         await page.getByRole("region", { name: "Paired replay results" }).getByRole("row").nth(2).waitFor();
       }

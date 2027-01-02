@@ -1,0 +1,189 @@
+/* Original incident cross-section visual refinement.
+   Material light is illustrative, independent from evidence and results.
+   Import after journey.css; no extra controls or dependencies. */
+.ol-page.ol-journey{
+  --rf-satin:#e7d8c54d;
+  --rf-ease:cubic-bezier(.21,.79,.26,1);
+}
+.ol-journey.ol-page .ol-mast-inner{
+  border-color:#d0c6bb39;
+  background:linear-gradient(180deg,#2a292be8 0%,#171719eb 13%,#121214f0 76%,#171619ed 100%);
+  box-shadow:inset 0 1px #f5eee42e,0 10px 38px #0008,0 1px #000;
+}
+.ol-journey.ol-page .ol-mast-launch{
+  border-color:#c9b9a548;
+  background:linear-gradient(180deg,#383538,#242326 18%,#19191b);
+  box-shadow:inset 0 1px #fff5e625,inset 0 -1px #0004,0 3px 10px #0006;
+}
+.ol-journey.ol-page .ol-mast-launch:hover{
+  border-color:#f3ad795e;
+  background:linear-gradient(180deg,#49352c,#292225 32%,#201c1c);
+}
+.ol-journey .ol-hero:not([data-scene-ready=true]) .ol-hero-media .ol-hero-scrim{
+  background:
+    linear-gradient(90deg,#080809f9 0%,#080809f5 14%,#080809c8 31%,#08080934 46%,transparent 64%),
+    linear-gradient(0deg,#080809 0%,#080809e9 8%,#08080936 24%,transparent 51%),
+    linear-gradient(180deg,#08080953 0%,transparent 16%);
+}
+.ol-journey .ol-journey-pin::before{
+  position:absolute;content:"";inset:0;z-index:1;pointer-events:none;
+  /* Static microtexture, no filter stack or external dependency. */
+  background-image:var(--obsidian-grain,none);
+  background-size:128px 128px;opacity:.035;mix-blend-mode:soft-light;
+}
+.ol-journey .ol-hero-content{z-index:2}
+.ol-journey .ol-hero h1 em{color:#e8d5c4}
+.ol-journey .ol-hero .ol-hero-content h1{letter-spacing:-.064em;line-height:1.01}
+.ol-journey.ol-page .ol-hero-intro{color:#ded9d4;max-width:42ch}
+.ol-journey .ol-journey-boundary{color:#cbbcae}
+
+/* Three distinct lights registered to the raster plates: checkout, considered
+   host and observed inventory comparison. No animated path of uncertainty. */
+.ol-journey .ol-journey-light{
+  mix-blend-mode:screen;width:26%;height:21%;filter:none;border-radius:0;
+  transition:opacity 520ms var(--rf-ease);
+  background:radial-gradient(ellipse 45% 28% at center,#ffc17a43 0%,#f5954c16 45%,transparent 100%);
+}
+.ol-journey .ol-journey-light-a{
+  left:54%;top:72%;width:38%;height:23%;
+  transform:translate(-50%,-50%) rotate(-12deg);
+}
+.ol-journey .ol-journey-light-b{
+  left:91%;top:18%;width:18%;height:24%;
+  background:radial-gradient(ellipse 43% 25% at center,#b7babf3b 0%,#9ea4ad11 54%,transparent 100%);
+  transform:translate(-50%,-50%) rotate(-10deg);
+}
+.ol-journey .ol-journey-light-c{
+  left:80%;top:44%;width:31%;height:18%;
+  background:radial-gradient(ellipse 42% 26% at center,#ffd19a5e 0%,#f0a15a1f 50%,transparent 100%);
+  transform:translate(-50%,-50%) rotate(-10deg);
+}
+.ol-journey .ol-journey-art-overlay::after{
+  content:"";position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;opacity:.52;
+  background:linear-gradient(156deg,transparent 54%,#c5915b10 59%,#ffead936 61%,transparent 67%);
+  clip-path:polygon(37.5% 67.8%,51.9% 55.9%,71.2% 62.7%,58.4% 76.5%);
+}
+.ol-journey .ol-hero[data-stage="1"] .ol-journey-art-overlay::after{
+  opacity:.65;background:linear-gradient(158deg,transparent 13%,#d9dbe033 17%,#d3d8df10 19%,transparent 22%);
+  clip-path:polygon(84.8% 16.7%,90.8% 13.4%,98% 15.3%,94.2% 19.7%);
+}
+.ol-journey .ol-hero[data-stage="2"] .ol-journey-art-overlay::after{
+  opacity:.68;background:linear-gradient(156deg,transparent 33%,#ffbd733b 37%,#ffeed531 39%,transparent 44%);
+  clip-path:polygon(68% 36.8%,76.8% 30.6%,89.9% 34.1%,83% 40.6%);
+}
+.ol-journey .ol-hero[data-stage="1"] .ol-journey-node-c strong{color:#e6e5e4}
+.ol-journey .ol-hero[data-stage="2"] .ol-journey-node-b strong{color:#ffcf9f}
+.ol-journey .ol-journey-observed{stroke:#ffd9ac;stroke-width:1.5;opacity:.76}
+.ol-journey .ol-journey-trace-pulse{stroke:#fff7e8;stroke-width:3.5}
+.ol-journey .ol-journey-uncertain{stroke:#dad5cf;stroke-width:1.45}
+.ol-journey .ol-journey-node{
+  font-size:clamp(11px,1.12vw,16px);
+  text-shadow:0 1px 2px #000,0 1px 8px #000,0 3px 16px #000;
+}
+.ol-journey .ol-journey-node small{color:#efc9a0;font-size:9px}
+.ol-journey .ol-journey-node-c{font-size:clamp(10px,.93vw,13px)}
+.ol-journey .ol-journey-node-c small{color:#ddd6cd}
+.ol-journey .ol-journey-node span{color:#e3d6ca}
+
+/* A single smoked-metal lower apron makes the chapter foreground materially
+   distinct from the artwork. Larger copy, consistent rail, no extra card. */
+.ol-journey .ol-journey-chapter{
+  padding:16px 16px 10px;border:0;border-radius:0 0 8px 8px;
+  background:linear-gradient(160deg,#1d1c1ef5,#131315f7 36%,#111113fc 78%,#181819ee);
+  box-shadow:0 14px 40px #0008,inset 0 -1px #ffffff0d;
+  text-shadow:none;
+}
+.ol-journey .ol-journey-chapter::before{
+  content:"";position:absolute;inset:0 0 auto;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,#edc49d,#946746 34%,#cfbaa37d 66%,#806e5d10);
+  box-shadow:0 1px #281c15;
+}
+.ol-journey .ol-journey-chapter-top{color:#e5c9af;font-size:11px;letter-spacing:.07em}
+.ol-journey .ol-journey-chapter-type{color:#d9b9a0;font-size:11px}
+.ol-journey .ol-journey-chapter h2{color:#fff4e9;letter-spacing:-.035em;font-weight:615}
+.ol-journey .ol-journey-chapter p{color:#e0d9d1;font-size:15px;line-height:1.47}
+.ol-journey .ol-journey-chapter p.ol-journey-insight{color:#ffd1ad}
+.ol-journey .ol-journey-tracks{gap:8px;margin-top:12px}
+.ol-journey .ol-journey-tracks button{color:#d8d0c9;min-height:44px;align-content:center}
+.ol-journey .ol-journey-tracks button[aria-pressed=true],
+.ol-journey .ol-journey-tracks button:hover{color:#ffe0be}
+.ol-journey .ol-journey-bar{height:3px;border-radius:0;background:linear-gradient(#7f7a76,#5c5651)}
+.ol-journey .ol-journey-bar::after{background:linear-gradient(180deg,#ffd7ae,#ff9e4e);box-shadow:inset 0 1px #fff6}
+.ol-journey .ol-journey-instruction{color:#c7b9ab;letter-spacing:.045em}
+
+/* The downstream workbench remains its exact existing screenshot and real
+   links. Add material mass rather than fake another analytical panel. */
+.ol-journey .ol-case-grid{
+  border-color:#c9b5a137;background:linear-gradient(140deg,#29282a,#121315 58%,#1c1715 100%);
+  box-shadow:inset 0 1px #f3e4d92b,0 26px 70px #0008;
+}
+.ol-journey .ol-record{background:linear-gradient(145deg,#2b292b 0%,#1d1d20 12%,#141517 66%,#1c1918 100%)}
+.ol-journey .ol-diagram{background:radial-gradient(ellipse 64% 48% at 50% 42%,#52342130,transparent 95%),linear-gradient(152deg,#1c1c1f,#111214 84%)}
+.ol-journey.ol-page .ol-preview-frame>a{
+  border-color:#bbad9e5c;border-radius:11px;
+  box-shadow:0 0 0 6px #d9d6d20a,0 1px 0 6px #c2b5a31a,0 36px 90px #000c;
+}
+.ol-journey .ol-preview{
+  background:radial-gradient(ellipse 47% 39% at 65% 36%,#56311c45,transparent 100%),linear-gradient(176deg,#121215,#0b0b0c 45%,#14100f 100%);
+}
+.ol-journey .ol-section-head h2{color:#f5ede5}
+.ol-journey .ol-fields-list a:hover{background:linear-gradient(90deg,#c88a5217,transparent 75%)}
+
+/* Reversible camera: approach, inspection, settle. No stage-specific jump. */
+@media (min-width:1024px) and (min-height:650px) and (prefers-reduced-motion:no-preference){
+  .ol-journey .ol-hero{
+    --rf-approach:clamp(0,calc(var(--journey-progress) / .56),1);
+    --rf-settle:clamp(0,calc((var(--journey-progress) - .56) / .44),1);
+  }
+  .ol-journey .ol-hero[data-journey-scroll=true]:not([data-scene-ready=true]) .ol-photo-viewport[data-available=true] .ol-photo-world{
+    transform-origin:82% 39%;
+    animation:none;
+    transform:translate3d(calc(-50% - var(--rf-approach) * 3.8% + var(--rf-settle) * 2.5%),calc(-50% + var(--rf-approach) * 1.2% - var(--rf-settle) * .5%),0)
+      scale(calc(1.015 + var(--rf-approach) * .145 - var(--rf-settle) * .09));
+  }
+  .ol-journey .ol-hero[data-stage="0"][data-running=true] .ol-journey-trace-pulse{
+    animation-duration:3.4s;animation-iteration-count:2;animation-fill-mode:forwards;
+  }
+  .ol-journey .ol-hero:not([data-running=true]) .ol-journey-trace-pulse,
+  .ol-journey[data-motion-paused=true] .ol-journey-trace-pulse{animation:none;opacity:0}
+}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .ol-journey .ol-journey-tracks button,.ol-journey .ol-workflow a,.ol-journey .ol-fields-list a{
+    transition:color 180ms var(--rf-ease),background-color 180ms var(--rf-ease);
+  }
+  .ol-journey .ol-workflow a .ol-link-arrow,.ol-journey .ol-fields-list a .ol-link-arrow{transition:transform 240ms var(--rf-ease)}
+  .ol-journey .ol-workflow a:is(:hover,:focus-visible) .ol-link-arrow,.ol-journey .ol-fields-list a:is(:hover,:focus-visible) .ol-link-arrow{transform:translateX(3px)}
+}
+@media (min-width:1024px) and (min-height:650px) and (max-height:760px){
+  .ol-journey .ol-journey-chapter{padding:11px 10px 6px;bottom:58px}
+  .ol-journey .ol-journey-chapter-copy{min-height:110px}
+  .ol-journey .ol-journey-chapter p{font-size:13px}
+  .ol-journey .ol-journey-tracks{margin-top:8px}
+  .ol-journey .ol-journey-instruction{margin-top:8px}
+}
+@media (max-width:1023px), (max-height:649px){
+  .ol-journey .ol-hero:not([data-scene-ready=true]) .ol-hero-media .ol-hero-scrim{
+    background:linear-gradient(180deg,#080809 0%,#080809 27%,#080809a0 36%,transparent 54%,#08080918 65%,#080809 80%);
+  }
+  .ol-journey .ol-journey-chapter{padding-inline:10px}
+}
+@media (max-width:760px){
+  .ol-journey .ol-journey-pin::before{display:none}
+  .ol-journey .ol-journey-node{font-size:10px}
+  .ol-journey .ol-journey-node small{font-size:7px}
+  .ol-journey .ol-journey-node-c{font-size:9px}
+  .ol-journey .ol-journey-chapter{padding-inline:8px}
+  .ol-journey .ol-journey-chapter p{font-size:13px}
+  .ol-journey .ol-journey-tracks{gap:5px}
+  .ol-journey .ol-journey-tracks button{font-size:11px;column-gap:4px}
+  .ol-journey.ol-page .ol-preview-frame>a{box-shadow:0 0 0 3px #e6d7c50f,0 22px 45px #0008}
+}
+@media (prefers-reduced-motion:reduce){
+  .ol-journey .ol-journey-light,.ol-journey .ol-journey-art-overlay::after,.ol-journey .ol-journey-trace-pulse{animation:none!important;transition:none!important}
+  .ol-journey .ol-journey-trace-pulse{opacity:0}
+}
+@media (forced-colors:active){
+  .ol-journey .ol-journey-pin::before,.ol-journey .ol-journey-art-overlay::after,.ol-journey .ol-journey-chapter::before{display:none}
+  .ol-journey .ol-journey-chapter{background:Canvas;box-shadow:none}
+  .ol-journey .ol-journey-tracks button[aria-pressed=true]{outline:2px solid Highlight}
+}

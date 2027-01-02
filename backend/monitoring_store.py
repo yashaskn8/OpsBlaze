@@ -123,16 +123,25 @@ def _scoped_observations(tenant, source):
     )
 
 
-def _view(row):
+def _view(row, *, sqlite_read=False):
+    stamp = row.observed_at
+    if stamp.tzinfo is None and sqlite_read:
+        # project() stores an aware UTC timestamp. SQLite's DateTime
+        # representation drops that zone in disposable read projections.
+        # Reattach its storage convention only on this read path; do not
+        # accept naive timestamps from PostgreSQL or change the stored row.
+        stamp = stamp.replace(tzinfo=UTC)
+    if stamp.tzinfo is None or stamp.utcoffset() is None:
+        raise ValueError("stored monitoring observation timezone required")
     return MonitoringView(source_id=row.source_id, snapshot_sha256=row.snapshot_sha256,
-                          observed_at=row.observed_at, summary=_read_summary(row.summary))
+                          observed_at=stamp, summary=_read_summary(row.summary))
 
 
 async def latest_summary(session: AsyncSession, tenant, source):
     row = await session.scalar(_scoped_observations(tenant, source).order_by(
         MonitoringObservation.observed_at.desc(),
         MonitoringObservation.snapshot_sha256.desc()).limit(1))
-    return None if row is None else _view(row)
+    return None if row is None else _view(row, sqlite_read=session.get_bind().dialect.name == "sqlite")
 
 
 async def repolens_witness_pair(session, tenant, source, before_pin, after_pin, *, latest=False):
@@ -155,7 +164,9 @@ async def repolens_witness_pair(session, tenant, source, before_pin, after_pin, 
     pinned = {row.snapshot_sha256: row for row in rows}
     if len(pinned) != 2:
         return None
-    before, after = _view(pinned[before_pin]), _view(pinned[after_pin])
+    sqlite_read = session.get_bind().dialect.name == "sqlite"
+    before = _view(pinned[before_pin], sqlite_read=sqlite_read)
+    after = _view(pinned[after_pin], sqlite_read=sqlite_read)
     if (before.observed_at >= after.observed_at or before.summary.repolens_http_success != 0
             or after.summary.repolens_http_success != 1 or after.summary.decision != "NO_ACTIVE_ALERTS" or any(
                 v.summary.review_kind != "LOCAL_RULE_TRIAGE" or not v.summary.telemetry_complete
@@ -195,6 +206,7 @@ async def summary_history(session: AsyncSession, tenant, source, window, *, limi
         MonitoringObservation.observed_at <= end,
     ).order_by(MonitoringObservation.observed_at.desc(),
                MonitoringObservation.snapshot_sha256.desc()).limit(limit + 1))).all()
+    sqlite_read = session.get_bind().dialect.name == "sqlite"
     return MonitoringHistory(source_id=source, window=window, start_at=start, end_at=end,
-                             observations=[_view(row) for row in reversed(rows[:limit])],
+                             observations=[_view(row, sqlite_read=sqlite_read) for row in reversed(rows[:limit])],
                              truncated=len(rows) > limit)

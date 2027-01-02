@@ -1,50 +1,86 @@
-import { useId } from "react";
+import { useId, useMemo, useState } from "react";
 import { OverviewIcon } from "./overviewArt";
+import { lineageNeighborhood, type AtlasNode, type AtlasEdge } from "./lineageAtlas";
+import "./casebook.css";
 
-type Node = { id: string; kind: string; status: string };
-type Edge = { from: string; to: string; relation: string };
+const human = (s: string) => s.replaceAll("_", " ");
+const VISIBLE = 3;
+const TRANSCRIPT_PAGE = 10;
 
 export function LineageGraph({ nodes, edges, busy, inspect }: {
-  nodes: Node[]; edges: Edge[]; busy: boolean; inspect: (node: Node) => void;
+  nodes: AtlasNode[]; edges: AtlasEdge[]; busy: boolean; inspect: (node: AtlasNode) => void;
 }) {
-  const marker = useId();
-  const representatives = new Map<string, Node>();
-  for (const node of nodes) if (!representatives.has(node.kind)) representatives.set(node.kind, node);
-  const chosen = new Set(representatives.values());
-  const visible = [...chosen, ...nodes.filter(node => !chosen.has(node))].slice(0, 12);
-  const rows = Math.ceil(visible.length / 3);
-  const height = Math.max(100, rows * 90);
-  const positions = new Map(visible.map((node, index) => [node.id, {
-    x: 100 + (index % 3) * 200, y: 45 + Math.floor(index / 3) * 90,
-  }]));
-  const links = edges.filter(edge => edge.from !== edge.to && positions.has(edge.from) && positions.has(edge.to));
-  return <div className="lineage-preview">
-    <p>{visible.length} of {nodes.length} loaded records · {links.length} visible relationships. The record list includes all loaded records.</p>
-    <div className="lineage-scroll" role="region" aria-label="Durable lineage graph" tabIndex={0}>
-      <div className="lineage-stage" style={{ aspectRatio: `600/${height}` }}>
-        <svg viewBox={`0 0 600 ${height}`} aria-hidden="true" preserveAspectRatio="none">
-          <defs><marker id={marker} markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6Z" fill="#dd9863"/></marker></defs>
-          {links.map((edge, index) => {
-            const from = positions.get(edge.from)!;
-            const to = positions.get(edge.to)!;
-            const dx = to.x - from.x, dy = to.y - from.y;
-            const inset = 1 / Math.max(Math.abs(dx) / 79, Math.abs(dy) / 23);
-            return <path key={`${edge.from}/${edge.to}/${index}`}
-              d={`M ${from.x + dx * inset} ${from.y + dy * inset} L ${to.x - dx * inset} ${to.y - dy * inset}`}
-              stroke="#dd9863" strokeOpacity=".7" fill="none" markerEnd={`url(#${marker})`}>
-              <title>{edge.relation.replaceAll("_", " ")}</title></path>;
+  const id = useId();
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const [page, setPage] = useState(0);
+  const [inspectedId, setInspectedId] = useState<string | null>(null);
+  const model = useMemo(() => lineageNeighborhood(nodes, edges, focusId), [nodes, edges, focusId]);
+  const { records, focus, links, incoming, outgoing } = model;
+  const index = Math.min(page, Math.max(0, Math.ceil(links.length / TRANSCRIPT_PAGE) - 1));
+  const choose = (next: string) => { setFocusId(next); setPage(0); setInspectedId(null); };
+  const examine = (node: AtlasNode) => { setInspectedId(node.id); inspect(node); };
+  const inspectable = (n: AtlasNode) => n.kind !== "incident" && n.id.includes(":") && !!n.id.split(":")[1];
+  if (!focus) return <p role="status" className="atlas-empty">No durable records are loaded for this incident.</p>;
+  const y = (n: number, i: number) => n === 1 ? 50 : n === 2 ? 31 + i * 38 : 17 + i * 33;
+  const missing = links.filter(link => !link.peer).length;
+  const inspectTitle = (n: AtlasNode) => `${human(n.kind)} · ${human(n.status)} · ${n.id}`;
+  const cluster = (list: AtlasNode[], lane: "in" | "out") => list.slice(0, VISIBLE).map((node, i) => {
+    const contents = <><span className="atlas-type"><OverviewIcon name={node.kind === "incident" ? "alert" : node.kind === "evidence" ? "files" : node.kind === "probe" ? "target" : node.kind === "outcome" ? "files" : node.kind === "effect" ? "bolt" : "trace"}/>{human(node.kind)}</span>{" "}<strong>{human(node.status)}</strong>{" "}<code>{node.id}</code></>;
+    return <div key={node.id} className={"atlas-node atlas-node-" + lane} style={{ top: y(Math.min(list.length, VISIBLE), i) + "%" }} data-status={node.status} data-inspected={inspectedId === node.id || undefined}>
+      {inspectable(node) ? <button type="button" disabled={busy}
+        title={inspectTitle(node)} onClick={() => examine(node)}>{contents}{" "}<span className="sr-only">Inspect {human(node.kind)} {node.status} in graph</span></button> : <div className="atlas-static" title={inspectTitle(node)}>{contents}</div>}
+    </div>;
+  });
+  return <section className="atlas" aria-label="Durable lineage graph">
+    <div className="atlas-heading"><div className="atlas-title"><span className="atlas-emblem"><OverviewIcon name="trace"/></span><div><span className="casebook-kicker">Durable lineage</span><h4>Record neighborhood</h4></div></div>
+      <span className="atlas-scope">Loaded records only</span></div>
+    <dl className="atlas-facts"><div><dt>Records loaded</dt><dd>{records.length}</dd></div>
+      <div><dt>Focused links</dt><dd>{links.length}</dd></div>
+      <div><dt>Missing peers</dt><dd data-missing={missing > 0}>{missing}</dd></div></dl>
+    <label className="atlas-select">Focus record<select value={focus.id} onChange={event => choose(event.target.value)}>
+      {records.map(node => <option value={node.id} key={node.id}>{human(node.kind)} · {node.id}</option>)}
+    </select></label>
+    <div className="atlas-frame">
+      <div className="atlas-legend" aria-hidden="true"><span><small>01 /</small> Incoming <b>{incoming.length}</b></span><span><small>02 /</small> Focus</span><span><small>03 /</small> Outgoing <b>{outgoing.length}</b></span></div>
+      <div className="atlas-stage" data-focused={focus.id}>
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          {(["in", "out"] as const).map(lane => {
+            const peers = (lane === "in" ? incoming : outgoing).slice(0, VISIBLE);
+            return peers.map((peer, i) => {
+              const h = y(peers.length, i);
+              const x = lane === "in" ? 35 : 76;
+              return <g key={focus.id + lane + peer.id} data-inspected={inspectedId === peer.id || undefined}><path d={lane === "in"
+                ? `M 24 ${h} H 29 L 35 50` : `M 65 50 L 71 ${h} H 76`} vectorEffect="non-scaling-stroke"/>
+                <path className="atlas-tip" d={`M ${x - 0.9} ${(lane === "in" ? 50 : h) - 1.3} L ${x} ${lane === "in" ? 50 : h} l -0.9 1.3`} vectorEffect="non-scaling-stroke"/></g>;
+            });
           })}
         </svg>
-        {visible.map(node => {
-          const position = positions.get(node.id)!;
-          const name = node.kind.replaceAll("_", " ");
-          const style = { left: `${position.x / 6}%`, top: `${100 * position.y / height}%` };
-          const content = <><OverviewIcon name={node.kind === "incident" ? "alert" : "trace"}/><span>{name}{" "}<small>{node.status}</small></span></>;
-          return node.kind === "incident" ? <span key={node.id} className="lineage-node lineage-root" style={style}>{content}</span>
-            : <button key={node.id} type="button" className="lineage-node" style={style} disabled={busy}
-              aria-label={`Inspect ${name} ${node.status} in graph, ${node.id}`} onClick={() => inspect(node)}>{content}</button>;
-        })}
+        {cluster(incoming,"in")}
+        {!incoming.length && <span className="atlas-vacant atlas-vacant-in">No loaded incoming peers</span>}
+        <div className="atlas-core" data-status={focus.status} data-inspected={inspectedId === focus.id || undefined} title={inspectTitle(focus)}><span className="atlas-coremark"><OverviewIcon name={focus.kind === "incident" ? "alert" : "trace"}/></span><span className="atlas-type">{human(focus.kind)}</span>
+          <strong>{human(focus.status)}</strong><code title={focus.id}>{focus.id}</code>
+          {inspectable(focus) && <button type="button" disabled={busy} aria-label={`Inspect record: Inspect ${human(focus.kind)} ${focus.status} in graph, ${focus.id}`} onClick={()=>examine(focus)}>Inspect record</button>}
+        </div>
+        {cluster(outgoing,"out")}
+        {!outgoing.length && <span className="atlas-vacant atlas-vacant-out">No loaded outgoing peers</span>}
       </div>
     </div>
-  </div>;
+    <p className="atlas-note"><span className="atlas-swatch" aria-hidden="true"/> <span>Arrows follow recorded references, not proven causes. Amber emphasis marks the requested source record, not proof strength. {Math.min(incoming.length,VISIBLE)} of {incoming.length} incoming and {Math.min(outgoing.length,VISIBLE)} of {outgoing.length} outgoing peers shown.</span></p>
+    <details className="atlas-transcript"><summary>Relationships for this record <span>{links.length}</span></summary>
+      {!links.length ? <p className="atlas-note">No direct relationships in the loaded pages.</p> : <>
+        <p className="atlas-note">Read each row from source to destination. Choose a connected record to recenter the diagram.</p>
+        <ol start={index * TRANSCRIPT_PAGE + 1}>{links.slice(index * TRANSCRIPT_PAGE, (index + 1) * TRANSCRIPT_PAGE).map(({edge,peer,direction}, i) =>
+          <li key={i}><span className="atlas-direction">{direction === "self" ? "Self reference" : direction}</span>
+            <strong>{human(edge.relation)}</strong>
+            <p><code>{edge.from}</code><span aria-label="to"> → </span><code>{edge.to}</code></p>
+            {direction !== "self" && (peer ? <button type="button" onClick={()=>choose(peer.id)}>Focus {human(peer.kind)}</button> : <small>Other endpoint not loaded</small>)}
+          </li>)}</ol>
+        {links.length > TRANSCRIPT_PAGE && <div className="atlas-pager" role="group" aria-label="Relationship pages">
+          <button type="button" disabled={!index} onClick={()=>setPage(index-1)}>Previous</button>
+          <span id={id} aria-live="polite">Page {index+1} of {Math.ceil(links.length / TRANSCRIPT_PAGE)}</span>
+          <button type="button" disabled={(index+1)*TRANSCRIPT_PAGE >= links.length} onClick={()=>setPage(index+1)}>Next</button>
+        </div>}
+      </>}
+    </details>
+  </section>;
 }

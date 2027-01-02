@@ -1,32 +1,4 @@
-html:has(.ov-shell) {
-  scrollbar-gutter: stable;
-  background: #080809;
-  color-scheme: dark;
-  scrollbar-color: #655041 #111112;
-}
 html:has(.incident-drawer[open]) { overflow-y: hidden; }
-
-.ov-shell {
-  --canvas: #080809;
-  --paper: #171718;
-  --paper-strong: #202021;
-  --paper-muted: #242223;
-  --ink: var(--ov-ink);
-  --ink-muted: var(--ov-muted);
-  --rule: var(--ov-border);
-  --control-rule: #626164;
-  --signal: #ab4b14;
-  --signal-hover: #8d3b11;
-  --signal-soft: #472614;
-  --failure: #ffaaa4;
-  --good: #82e5ac;
-  --good-soft: #20392d;
-  --warning: #ffd36a;
-  --warning-soft: #453317;
-  --danger: #ffaaa4;
-  --danger-soft: #49201f;
-  --focus: var(--ov-focus);
-}
 
 .incident-command { display: grid; gap: 14px; }
 .incident-command .ov-header { margin-block-end: 6px; }

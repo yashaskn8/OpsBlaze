@@ -1,0 +1,41 @@
+/* Operators must be able to read the final value and follow their focus even
+   while the material beneath it moves. Never animate the data itself. */
+.ov-metric-value > strong {
+  display: inline-block;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ov-shell .ov-rail nav :is(a, button) > svg,
+  .ov-shell .ov-collapse > svg,
+  .ov-shell :is(.ov-primary, .ov-control) > svg {
+    transition: transform 160ms cubic-bezier(.22,.78,.24,1);
+  }
+
+  /* Press feedback works for keyboard, touch and pointer. Keep the target
+     stationary: the activation point and focus ring never shift. */
+  .ov-shell .ov-rail nav :is(a, button:enabled):active > svg,
+  .ov-shell button.ov-collapse:enabled:active > svg,
+  .ov-shell :is(button.ov-primary:enabled, button.ov-control:enabled, a.ov-control):active > svg {
+    transform: scale(.92);
+  }
+
+  .ov-shell .ov-details[open] > :is(form, dl, ul, p) {
+    animation: ob-disclosure-in 160ms cubic-bezier(.22,.78,.24,1);
+  }
+
+  /* A fresh response may be current or partial; stale and unavailable are
+     deliberately quiet. This is never a fake heartbeat or polling signal. */
+  .ov-shell .ov-health-pill:is([data-state="current"], [data-state="partial"]) > i {
+    animation: ob-state-arrival 220ms ease-out;
+  }
+
+  @keyframes ob-disclosure-in {
+    from { opacity: .8; transform: translateY(-3px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes ob-state-arrival {
+    from { opacity: .72; transform: scale(.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}

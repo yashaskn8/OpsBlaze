@@ -1,3 +1,4 @@
+import "./casebook.css";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { Incident } from "./api";
 import { parseEvolutionReport } from "./evolutionReport";
@@ -73,7 +74,7 @@ export function MonitoringWorkspace({mode,source,setSource,period,setPeriod,...a
     {mode==="services"?<div className="records-split records-split-detail"><section className="record-panel" aria-label="Service status">
       <h3><OverviewIcon name="apps"/>Service inventory</h3>
       {services?<><ServiceInventory services={services} selected={selected?.slot} onSelect={slot=>setSelection({scope:access.scope,source,slot})}/>
-        <details><summary>Regional classification</summary><RegionStatus services={services}/></details></>:<p>No configured inventory in this observation.</p>}
+        <details><summary>Regional classification</summary><RegionStatus services={services}/></details></>:<p>{!access.authenticated?"Sign in to load approved service inventory.":latest.failed?"Service inventory unavailable. Refresh to retry.":latest.data===undefined?"Loading approved service inventory…":latest.data===null?"No recorded observation for this source.":"No configured inventory in this observation."}</p>}
       <p>Trusted dependency and incident mappings are unavailable for these service slots.</p><a href="#queue-health">Explore telemetry</a>
     </section><section className="record-panel" aria-label="Service details">
       <h3><OverviewIcon name="pulse"/>{selected?`Service ${selected.slot}`:"Service details"}</h3>
@@ -323,7 +324,7 @@ export function AuditWorkspace({approvalHistory=false,...access}:Access&{approva
   const rowKey=(row:typeof records[number])=>[filtersKey,row.incident,row.id].join(":");
   const selected=inspected?.scope===access.scope?records.find(row=>rowKey(row)===inspected.key):undefined;
   const title=approvalHistory?"Recorded approval decisions":"Tenant-wide retained audit records";
-  return <section className="surface workspace-feature" aria-label={title}><h2>{title}</h2>
+  return <section className="surface workspace-feature ledger-workspace" aria-label={title}><header className="ledger-head"><div><span className="casebook-kicker">{approvalHistory ? "Decision history" : "Audit register"}</span><h2>{title}</h2></div><span className="ledger-mode">Read only</span></header>
     <p>Read-only metadata across incidents. Retention and source coverage differ; this is not an immutable compliance ledger.</p>
     <div className="workspace-controls"><label>Record category<select value={category} onChange={e=>{const value=auditCategories.find(x=>x===e.target.value);if(value){setCategory(value);setPaging(null);setInspected(null);}}}>{(approvalHistory?["approvals","revocations"]:auditCategories).map(x=><option key={x} value={x}>{x}</option>)}</select></label>
     <label>Time window<select value={window} onChange={e=>{const value=auditWindows.find(x=>x===e.target.value);if(value){setWindow(value);setPaging(null);setInspected(null);}}}>{auditWindows.map(x=><option key={x} value={x}>{x}</option>)}</select></label>
@@ -419,15 +420,15 @@ export function GovernanceSettings(access:Access){
     if(data.profile!=="community"||data.effect_scope!=="simulator_only"||data.live_policy_promotion!==false)throw new Error("Unexpected release profile");
     return {version:bounded(data.architecture_version,16),acceptance:bounded(data.enterprise_acceptance,32)};
   });
-  return <div className="records-split">
-    <section className="surface workspace-feature" aria-label="Consent and privacy"><h2>Consent and privacy</h2>
+  return <div className="records-split governance-desk">
+    <section className="surface workspace-feature" aria-label="Consent and privacy"><header className="ledger-head"><div><span className="casebook-kicker">Tenant policy</span><h2>Consent and privacy</h2></div></header>
       {consent.failed?<p role="alert">Tenant consent unavailable.</p>:consent.data?<dl className="record-facts">
         <div><dt>Experience policy</dt><dd>{consent.data.allowed===null?"Per-incident consent":consent.data.allowed?"Tenant policy allows capture":"Tenant policy blocks capture"}</dd></div>
         <div><dt>Policy epoch</dt><dd>{consent.data.epoch}</dd></div><div><dt>Snapshot</dt><dd>{consent.stale?"Stale":"Current read"}</dd></div>
       </dl>:<p>{access.authenticated?"Loading tenant consent…":"Sign in to view tenant consent."}</p>}
       <a href="#experience-review">Review retained experiences</a>
     </section>
-    <section className="surface workspace-feature" aria-label="Release information"><h2>Release information</h2>
+    <section className="surface workspace-feature" aria-label="Release information"><header className="ledger-head"><div><span className="casebook-kicker">Runtime boundaries</span><h2>Release information</h2></div></header>
       {release.failed?<p role="alert">Release profile unavailable.</p>:release.data?<>
         <dl className="record-facts"><div><dt>Edition</dt><dd>Community</dd></div><div><dt>Architecture</dt><dd>{release.data.version}</dd></div>
           <div><dt>Effect scope</dt><dd>Simulator only</dd></div><div><dt>Enterprise acceptance</dt><dd>{release.data.acceptance.replaceAll("_"," ").toLowerCase()}</dd></div></dl>
@@ -450,7 +451,7 @@ export function ReplayHistory({version,onSelect,...access}:Access&{version:strin
       return {id:uuid(row.id),fixture:bounded(row.fixture_id,64),seed:integer(row.seed),status:bounded(row.status,32)};
     })};
   });
-  return <section className="record-panel" aria-label="Replay history"><h3><OverviewIcon name="repeat"/>Experiment history</h3>
+  return <section className="record-panel replay-ledger" aria-label="Replay history"><header className="ledger-head"><div><span className="casebook-kicker">Retained simulator runs</span><h3><OverviewIcon name="repeat"/>Experiment history</h3></div></header>
     {snapshot.failed?<p role="alert">Replay history unavailable.</p>:snapshot.data?<>
       <p role="status">{snapshot.data.records.length} experiments on this page{snapshot.stale?" · stale":""}</p>
       <div className="overview-table" tabIndex={0} role="region" aria-label="Replay experiments"><table>
