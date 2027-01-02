@@ -2147,7 +2147,7 @@ class ExperimentRequest(BaseModel):
     fixture_id: Literal[
         "recoverable-v1", "false-ack-v1", "already-healthy-v1"
     ]
-    seed: int = Field(ge=0, le=1_000_000)
+    seed: int = Field(strict=True, ge=0, le=1_000_000)
 
 
 @app.post("/v1/experiments", status_code=201)
@@ -2171,25 +2171,17 @@ async def list_replay_experiments(
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
-    from backend.experiments.replay import list_pairs_page
+    from backend.experiments.replay import list_pair_reports_page
 
-    rows, next_cursor = await list_pairs_page(
+    reports, next_cursor = await list_pair_reports_page(
         session, tenant_id, cursor=cursor, limit=limit,
     )
+    fields = (
+        "id", "fixture_id", "fixture_digest", "seed", "status", "workload_version",
+        "evidence_policy_version", "invalidation_reason", "integrity_status",
+    )
     return {
-        "records": [
-            {
-                "id": str(row.id),
-                "fixture_id": row.fixture_id,
-                "fixture_digest": row.fixture_digest,
-                "seed": row.seed,
-                "status": row.status,
-                "workload_version": row.workload_version,
-                "evidence_policy_version": row.evidence_policy_version,
-                "invalidation_reason": row.invalidation_reason,
-            }
-            for row in rows
-        ],
+        "records": [{key: report[key] for key in fields} for report in reports],
         "next_cursor": next_cursor,
         "measured_ai_comparison": False,
     }

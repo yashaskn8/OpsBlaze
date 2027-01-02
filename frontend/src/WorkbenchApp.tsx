@@ -1,3 +1,4 @@
+import { parseReplayReport, type ReplayFixture, type ReplayReport } from "./replayReport";
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { apiFetch } from "./transport.ts";
 import { type MonitoringWindow } from "./monitoring.ts";
@@ -125,21 +126,7 @@ type UIEvent = {
 
 type UIEventPage = { events: UIEvent[]; last_id: number };
 
-type ReplayFixture = "recoverable-v1" | "false-ack-v1" | "already-healthy-v1";
-type ReplayReport = {
-  id: string;
-  fixture_id: ReplayFixture;
-  status: string;
-  seed: number;
-  measured_ai_comparison: boolean;
-  arms: {
-    kind: string;
-    outcome: string;
-    probe_cost: number;
-    oracle_passed: boolean;
-    virtual_time: number;
-  }[];
-};
+
 
 export default function WorkbenchApp() {
   useOpticalMaterial();
@@ -1111,8 +1098,8 @@ export default function WorkbenchApp() {
     const response = await apiFetch("/v1/experiments/" + id + "/results", { headers: headers(), signal });
     const result = await response.json();
     if (!response.ok) throw new Error(detail(result));
-    if (result?.id !== id || result.measured_ai_comparison !== false || !Array.isArray(result.arms)) throw new Error("Invalid experiment result");
-    if (!signal.aborted) setReplay(result as ReplayReport);
+    const checked = parseReplayReport(result, id);
+    if (!signal.aborted) setReplay(checked);
   }
 
   async function openReplay(id: string) {
@@ -1617,6 +1604,7 @@ export default function WorkbenchApp() {
         {!replayBusy && !replay && !replayError && <p>Run a paired replay or select a recorded experiment.</p>}
         {replay && <>
           <p className="muted">Experiment {replay.id}, {replay.status}, Seed {replay.seed}</p>
+          {replay.integrity_status === "WITHHELD" && <p role="alert">Stored replay results were withheld: {replay.invalidation_reason ?? "integrity verification failed"}.</p>}
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Paired replay results">
             <table className="comparison-table">
               <caption className="sr-only">Results for each simulator strategy</caption>
@@ -1624,15 +1612,15 @@ export default function WorkbenchApp() {
               <tbody>{replay.arms.map(arm => (
                 <tr key={arm.kind}>
                   <th scope="row">{arm.kind.toLowerCase().replaceAll("_", " ")}</th>
-                  <td>{arm.outcome}</td><td>{arm.oracle_passed ? "Yes" : "No"}</td>
-                  <td>{arm.probe_cost}</td><td>{arm.virtual_time}</td>
+                  <td>{arm.outcome}</td><td>{arm.oracle_passed === null ? "Unavailable" : arm.oracle_passed ? "Yes" : "No"}</td>
+                  <td>{arm.probe_cost ?? "Unavailable"}</td><td>{arm.virtual_time ?? "Unavailable"}</td>
                 </tr>
               ))}</tbody>
             </table>
           </div>
-          {replay.arms.length > 0 && <div className="replay-meters"><h4>Read probe comparison</h4>
+          {replay.integrity_status !== "WITHHELD" && replay.arms.length > 0 && replay.arms.every(arm => arm.probe_cost !== null) && <div className="replay-meters"><h4>Read probe comparison</h4>
             {replay.arms.map(arm => <label key={arm.kind}>{arm.kind.toLowerCase().replaceAll("_", " ")} · {arm.probe_cost}
-              <meter min={0} max={Math.max(1, ...replay.arms.map(item => item.probe_cost))} value={arm.probe_cost}/>
+              <meter min={0} max={Math.max(1, ...replay.arms.map(item => item.probe_cost ?? 0))} value={arm.probe_cost ?? 0}/>
             </label>)}
           </div>}
           {!replay.measured_ai_comparison &&

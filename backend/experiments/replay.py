@@ -8,6 +8,7 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
 from backend.models import ReplayArm, ReplayExperiment
 
@@ -41,6 +42,10 @@ EVIDENCE_POLICY_VERSION = "causal-v1"
 RUNBOOK_POLICY_VERSION = "runbook-static-v1"
 ADAPTIVE_POLICY_VERSION = "adaptive-gated-v1"
 ARM_KINDS = ("RUNBOOK", "ADAPTIVE_BASELINE")
+_INVALIDATION_REASONS = frozenset({
+    "FIXTURE_DIGEST_MISMATCH", "STORED_ARM_MISMATCH", "PAIR_STATE_MISMATCH",
+    "FUTURE_EVIDENCE_OR_CONTAMINATION",
+})
 
 
 def fixture_digest(fixture: Fixture, seed: int) -> str:
@@ -148,14 +153,114 @@ def _arm_result(arm: ReplayArm) -> dict:
     }
 
 
+def _same_value(actual, expected) -> bool:
+    """Compare bounded expected shapes exactly, without serializing stored blobs."""
+    if type(actual) is not type(expected):
+        return False
+    if isinstance(expected, dict):
+        return len(actual) == len(expected) and actual.keys() == expected.keys() and all(
+            _same_value(actual[key], value) for key, value in expected.items()
+        )
+    if isinstance(expected, list):
+        return len(actual) == len(expected) and all(
+            _same_value(a, b) for a, b in zip(actual, expected, strict=True)
+        )
+    return actual == expected
+
+
+def _check_pair(
+    experiment: ReplayExperiment, arms: list[ReplayArm], *, unexpected_arm: bool = False,
+) -> tuple[str | None, dict[str, ReplayArm]]:
+    """One integrity contract for persisted replay reads and locked resume.
+
+    Independently reconstruct only the bounded deterministic simulator arms.
+    This is an internal consistency check, not external causal evidence.
+    """
+    fixture = FIXTURES.get(experiment.fixture_id)
+    if (
+        fixture is None
+        or type(experiment.seed) is not int
+        or not 0 <= experiment.seed <= 1_000_000
+        or type(experiment.budget) is not int
+        or experiment.budget != PROBE_BUDGET
+        or experiment.workload_version != WORKLOAD_VERSION
+        or experiment.evidence_policy_version != EVIDENCE_POLICY_VERSION
+        or experiment.fixture_digest != fixture_digest(fixture, experiment.seed)
+    ):
+        return "FIXTURE_DIGEST_MISMATCH", {}
+    expected = {
+        kind: _build_arm(experiment.id, fixture, experiment.seed, kind) for kind in ARM_KINDS
+    }
+    if experiment.status == "INVALIDATED":
+        return (
+            experiment.invalidation_reason
+            if experiment.invalidation_reason in _INVALIDATION_REASONS else "PAIR_STATE_MISMATCH"
+        ), expected
+    if (
+        unexpected_arm
+        or len(arms) > len(ARM_KINDS)
+        or len({arm.kind for arm in arms}) != len(arms)
+        or any(
+            arm.experiment_id != experiment.id
+            or arm.kind not in expected
+            or not _same_value(_arm_result(arm), _arm_result(expected[arm.kind]))
+            for arm in arms
+        )
+    ):
+        return "STORED_ARM_MISMATCH", expected
+    required_kinds = {"PENDING": set(), "RUNNING": {"RUNBOOK"}, "COMPLETE": set(ARM_KINDS)}
+    if (
+        experiment.status not in required_kinds
+        or {arm.kind for arm in arms} != required_kinds[experiment.status]
+        or experiment.invalidation_reason is not None
+    ):
+        return "PAIR_STATE_MISMATCH", expected
+    return None, expected
+
+
+def _pair_projection(experiment: ReplayExperiment, arms: list[ReplayArm], *, unexpected_arm: bool = False) -> dict:
+    reason, _ = _check_pair(experiment, arms, unexpected_arm=unexpected_arm)
+    if reason:
+        # Preserve all original rows in storage. Never expose corrupted
+        # results or fabricate numeric measurements as trusted comparison data.
+        projected = [
+            {
+                "kind": kind,
+                "namespace": f"{experiment.id}/{kind.lower()}",
+                "virtual_time": None,
+                "outcome": "INVALIDATED",
+                "probe_cost": None,
+                "oracle_passed": None,
+                "trace": [],
+            }
+            for kind in ARM_KINDS if any(arm.kind == kind for arm in arms)
+        ]
+    else:
+        projected = [_arm_result(arm) for arm in arms]
+    return {
+        "id": str(experiment.id), "fixture_id": experiment.fixture_id,
+        "fixture_digest": experiment.fixture_digest, "seed": experiment.seed,
+        "status": "INVALIDATED" if reason else experiment.status,
+        "integrity_status": "WITHHELD" if reason else "MATCHED",
+        "budget": experiment.budget,
+        "workload_version": experiment.workload_version,
+        "evidence_policy_version": experiment.evidence_policy_version,
+        "invalidation_reason": reason,
+        "measured_ai_comparison": False,
+        "observed_arm_count": len(arms),
+        "unexpected_arm_present": unexpected_arm,
+        "arms": projected,
+    }
+
+
 async def start_pair(
     session: AsyncSession, tenant_id: str, fixture_id: str, seed: int,
     *, initial_arms: int = 1,
 ) -> ReplayExperiment:
     """Create a durable paired experiment halted mid-flight for resumable replay."""
-    if fixture_id not in FIXTURES or not 0 <= seed <= 1_000_000:
+    if fixture_id not in FIXTURES or type(seed) is not int or not 0 <= seed <= 1_000_000:
         raise ValueError("unsupported replay fixture or seed")
-    if initial_arms not in (0, 1):
+    if type(initial_arms) is not int or initial_arms not in (0, 1):
         raise ValueError("initial_arms must be 0 or 1")
     fixture = FIXTURES[fixture_id]
     experiment_id = uuid4()
@@ -189,37 +294,20 @@ async def resume_pair(
         )
         if experiment is None:
             return None
-        if experiment.status in {"COMPLETE", "INVALIDATED"}:
+        if experiment.status == "INVALIDATED":
             return experiment
-        fixture = FIXTURES.get(experiment.fixture_id)
-        if (
-            fixture is None
-            or not 0 <= experiment.seed <= 1_000_000
-            or experiment.budget != PROBE_BUDGET
-            or experiment.workload_version != WORKLOAD_VERSION
-            or experiment.evidence_policy_version != EVIDENCE_POLICY_VERSION
-            or experiment.fixture_digest != fixture_digest(fixture, experiment.seed)
-        ):
+        arms = (await session.scalars(
+            select(ReplayArm).where(ReplayArm.experiment_id == experiment.id).limit(len(ARM_KINDS) + 1)
+        )).all()
+        reason, expected_arms = _check_pair(experiment, list(arms))
+        if reason:
             experiment.status = "INVALIDATED"
-            experiment.invalidation_reason = "FIXTURE_DIGEST_MISMATCH"
+            experiment.invalidation_reason = reason
             return experiment
-        existing_arms = {
-            arm.kind: arm for arm in (await session.scalars(
-                select(ReplayArm).where(ReplayArm.experiment_id == experiment.id)
-            )).all()
-        }
-        expected_arms = {
-            kind: _build_arm(experiment.id, fixture, experiment.seed, kind) for kind in ARM_KINDS
-        }
-        if any(
-            kind not in expected_arms
-            or json.dumps(_arm_result(stored), sort_keys=True)
-            != json.dumps(_arm_result(expected_arms[kind]), sort_keys=True)
-            for kind, stored in existing_arms.items()
-        ):
-            experiment.status = "INVALIDATED"
-            experiment.invalidation_reason = "STORED_ARM_MISMATCH"
+        if experiment.status == "COMPLETE":
             return experiment
+        fixture = FIXTURES[experiment.fixture_id]
+        existing_arms = {arm.kind: arm for arm in arms}
         if inject_leak:
             leaking = Twin(fixture, experiment.seed)
             try:
@@ -267,7 +355,7 @@ async def run_paired_trials(
     """S1-07: repeated paired comparison between RUNBOOK and ADAPTIVE_BASELINE arms."""
     if fixture_id not in FIXTURES:
         raise ValueError("unsupported replay fixture")
-    if not seeds or len(seeds) > 20 or any(not 0 <= s <= 1_000_000 for s in seeds):
+    if not seeds or len(seeds) > 20 or any(type(s) is not int or not 0 <= s <= 1_000_000 for s in seeds):
         raise ValueError("paired trials require 1–20 valid seeds")
     fixture = FIXTURES[fixture_id]
     runs: list[UUID] = []
@@ -311,7 +399,7 @@ async def run_paired_trials(
 async def create_pair(
     session: AsyncSession, tenant_id: str, fixture_id: str, seed: int,
 ) -> ReplayExperiment:
-    if fixture_id not in FIXTURES or not 0 <= seed <= 1_000_000:
+    if fixture_id not in FIXTURES or type(seed) is not int or not 0 <= seed <= 1_000_000:
         raise ValueError("unsupported replay fixture or seed")
     fixture = FIXTURES[fixture_id]
     experiment_id = uuid4()
@@ -329,11 +417,21 @@ async def create_pair(
     return experiment
 
 
+def _unexpected_arm_exists():
+    unexpected = aliased(ReplayArm)
+    return (
+        select(unexpected.id)
+        .where(unexpected.experiment_id == ReplayExperiment.id, unexpected.kind.not_in(ARM_KINDS))
+        .correlate(ReplayExperiment)
+        .exists()
+    )
+
+
 async def pair_report(session: AsyncSession, tenant_id: str, experiment_id: UUID):
     # A single statement observes the pair and its arms in the same snapshot.
     rows = (await session.execute(
-        select(ReplayExperiment, ReplayArm)
-        .outerjoin(ReplayArm, ReplayArm.experiment_id == ReplayExperiment.id)
+        select(ReplayExperiment, ReplayArm, _unexpected_arm_exists())
+        .outerjoin(ReplayArm, (ReplayArm.experiment_id == ReplayExperiment.id) & ReplayArm.kind.in_(ARM_KINDS))
         .where(
             ReplayExperiment.id == experiment_id,
             ReplayExperiment.tenant_id == tenant_id,
@@ -342,13 +440,36 @@ async def pair_report(session: AsyncSession, tenant_id: str, experiment_id: UUID
     if not rows:
         return None
     experiment = rows[0][0]
-    return {
-        "id": str(experiment.id), "fixture_id": experiment.fixture_id,
-        "fixture_digest": experiment.fixture_digest, "seed": experiment.seed,
-        "status": experiment.status, "budget": experiment.budget,
-        "workload_version": experiment.workload_version,
-        "evidence_policy_version": experiment.evidence_policy_version,
-        "invalidation_reason": experiment.invalidation_reason,
-        "measured_ai_comparison": False,
-        "arms": [_arm_result(arm) for _, arm in rows if arm is not None],
-    }
+    return _pair_projection(
+        experiment, [arm for _, arm, _ in rows if arm is not None],
+        unexpected_arm=bool(rows[0][2]),
+    )
+
+
+async def list_pair_reports_page(
+    session: AsyncSession, tenant_id: str, *, cursor: UUID | None = None, limit: int = 50,
+) -> tuple[list[dict], str | None]:
+    """Bound parent pagination before joining arms; one validated snapshot."""
+    if not 1 <= limit <= 50:
+        raise ValueError("experiment page limit must be 1–50")
+    parents = select(ReplayExperiment.id).where(ReplayExperiment.tenant_id == tenant_id)
+    if cursor is not None:
+        parents = parents.where(ReplayExperiment.id > cursor)
+    page = parents.order_by(ReplayExperiment.id).limit(limit + 1).subquery()
+    rows = (await session.execute(
+        select(ReplayExperiment, ReplayArm, _unexpected_arm_exists())
+        .join(page, ReplayExperiment.id == page.c.id)
+        .outerjoin(ReplayArm, (ReplayArm.experiment_id == ReplayExperiment.id) & ReplayArm.kind.in_(ARM_KINDS))
+        .order_by(ReplayExperiment.id, ReplayArm.kind)
+    )).all()
+    grouped: dict[UUID, tuple[ReplayExperiment, list[ReplayArm], bool]] = {}
+    for experiment, arm, unexpected in rows:
+        _, bucket, _ = grouped.setdefault(experiment.id, (experiment, [], bool(unexpected)))
+        if arm is not None:
+            bucket.append(arm)
+    visible = list(grouped.values())[:limit]
+    reports = [
+        _pair_projection(experiment, arms, unexpected_arm=unexpected)
+        for experiment, arms, unexpected in visible
+    ]
+    return reports, str(visible[-1][0].id) if len(grouped) > limit else None
