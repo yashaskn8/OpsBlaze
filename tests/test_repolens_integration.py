@@ -346,6 +346,8 @@ def test_live_selectors_collect_direct_causal_evidence_and_share_the_evaluator(s
     )
     assert [step["probe"] for step in plan["trace"]] == reads
     assert set(reads) == {"health", "telemetry_freshness", "runtime_evidence"}
+    assert plan["required_evidence"]["status"] == "COMPLETE"
+    assert plan["required_evidence"]["unmet_probes"] == []
     assert plan["probes_used"] == 3 and plan["probe_cost_units"] <= 8
     assert decision["ranked_candidates"] == [cause]
 
@@ -373,6 +375,9 @@ def test_live_selector_requires_observed_signals_for_telemetry_validation():
         read_runtime=lambda: {"dependencies": [["backend", "sqlite"]], "database_status": "migration_required"},
     )
     assert "telemetry_freshness" in plan["unavailable_probes"]
+    assert plan["required_evidence"]["status"] == "INCOMPLETE"
+    assert "telemetry_freshness" in plan["required_evidence"]["unmet_probes"]
+    assert "MISSING_REQUIRED_EVIDENCE" in plan["required_evidence"]["decision_guards"]
     assert decision["incident_detected"] and decision["abstained"] and decision["ranked_candidates"] == []
 
 

@@ -193,6 +193,19 @@ def _best_adaptive_probe(
     return chosen
 
 
+def _decision_guard_reasons(observed: Mapping[str, str], required: tuple[str, ...]) -> list[str]:
+    """One shared guard contract for scheduling and the final decision."""
+    return [
+        reason for condition, reason in (
+            (observed.get("telemetry_freshness") in {"STALE", "UNKNOWN"}, "STALE_OR_UNKNOWN_TELEMETRY"),
+            (observed.get("deploy_version") == "DRIFT", "VERSION_DRIFT"),
+            (observed.get("concurrency_lock") == "CONTENDED", "CONTENDED_LOCK"),
+            ("UNKNOWN" in observed.values(), "UNKNOWN_OBSERVATION"),
+            (not set(required) <= observed.keys(), "MISSING_REQUIRED_EVIDENCE"),
+        ) if condition
+    ]
+
+
 def run_diagnostic_investigation(
     training: tuple[DiagnosticTrainingCase, ...],
     observe: Callable[[str], str | None],
@@ -222,6 +235,11 @@ def run_diagnostic_investigation(
     specs = PROBE_SPECS if probe_specs is None else probe_specs
     if not set(required_probes) <= specs.keys():
         raise ValueError("Required probes must be configured")
+    if type(max_probes) is not int or max_probes < 0 or type(max_cost_units) is not int or max_cost_units < 0:
+        raise ValueError("Probe budgets must be nonnegative integers")
+    if any(type(spec.cost_units) is not int or spec.cost_units <= 0 for spec in specs.values()):
+        raise ValueError("Probe costs must be positive integers")
+    required = tuple(dict.fromkeys(required_probes))
     trace: list[dict] = []
     observed: dict[str, str] = {}
     unavailable_probes: list[str] = []
@@ -244,7 +262,24 @@ def run_diagnostic_investigation(
                 else None
             )
         elif strategy == "ADAPTIVE":
-            if _is_resolved(tuple(candidates), "health" in observed):
+            # Every supported conclusion must observe the mandatory evidence.
+            # Acquire it before discretionary discriminators: otherwise a cheap,
+            # informative optional probe can spend the only budget for a required
+            # witness and turn an identifiable case into an avoidable abstention.
+            # A failed mandatory observation still consumes its real cost. In that
+            # case collect remaining required checks for read-only triage, but do
+            # not spend further budget pursuing an impossible supported decision.
+            pending_required = [
+                p for p in required if p in remaining and specs[p].cost_units <= budget_left
+            ]
+            if pending_required:
+                next_probe = min(
+                    pending_required,
+                    key=lambda p: (p != "health", specs[p].cost_units, specs[p].latency_ms, p),
+                )
+            elif required and _decision_guard_reasons(observed, required):
+                break
+            elif _is_resolved(tuple(candidates), "health" in observed):
                 validation = (*required_probes, "health", "telemetry_freshness") if unavailable_probes else required_probes
                 next_probe = (next((probe for probe in validation
                                     if probe in remaining and specs[probe].cost_units <= budget_left), None)
@@ -286,14 +321,9 @@ def run_diagnostic_investigation(
             favored_causes = set()
 
     # Check explicit hard safety guards before allowing a non-ABSTAIN action proposal.
-    missing_required = not set(required_probes) <= observed.keys()
-    unsafe_signal = (
-        observed.get("telemetry_freshness") in {"STALE", "UNKNOWN"}
-        or observed.get("deploy_version") == "DRIFT"
-        or observed.get("concurrency_lock") == "CONTENDED"
-        or "UNKNOWN" in observed.values()
-        or missing_required
-    )
+    unmet_required = [probe for probe in required if probe not in observed]
+    decision_guards = _decision_guard_reasons(observed, required)
+    unsafe_signal = bool(decision_guards)
     missing_validation = bool(unavailable_probes) and (
         observed.get("health") != "DEGRADED"
         or observed.get("telemetry_freshness") != "FRESH"
@@ -313,10 +343,8 @@ def run_diagnostic_investigation(
         decision: Literal["PROPOSE", "ABSTAIN"] = "PROPOSE"
     elif (
         observed.get("health") == "OK"
-        and observed.get("telemetry_freshness") != "STALE"
-        and not missing_required
+        and not unsafe_signal
         and (not unavailable_probes or observed.get("telemetry_freshness") == "FRESH")
-        and "UNKNOWN" not in observed.values()
         and len(candidates) >= 1
         and surviving_causes == {"HEALTHY_NO_ACTION"}
     ):
@@ -341,6 +369,17 @@ def run_diagnostic_investigation(
         "trace": trace,
         "unavailable_probes": unavailable_probes,
         "matching_candidates": len(candidates),
+        "required_evidence": {
+            "required_probes": list(required),
+            "observed_probes": [probe for probe in required if probe in observed],
+            "unmet_probes": unmet_required,
+            "unknown_probes": [probe for probe in required if observed.get(probe) == "UNKNOWN"],
+            "status": (
+                "INCOMPLETE" if unmet_required or any(observed.get(p) == "UNKNOWN" for p in required)
+                else "COMPLETE" if required else "NOT_REQUIRED"
+            ),
+            "decision_guards": decision_guards,
+        },
         "lesson_rules_considered": list(used_rules),
         "memory_contradicted": memory_contradicted,
     }

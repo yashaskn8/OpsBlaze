@@ -465,7 +465,7 @@ def investigate_repolens_live_observation(
         diagnosis = evaluate(None)
     return diagnosis, {key: plan[key] for key in (
         "strategy", "probes_used", "probe_cost_units", "trace", "unavailable_probes",
-        "lesson_rules_considered", "memory_contradicted",
+        "lesson_rules_considered", "memory_contradicted", "required_evidence",
     )}
 
 
