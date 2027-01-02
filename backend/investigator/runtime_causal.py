@@ -1066,6 +1066,35 @@ async def inspect_operational_incident(
 
     requested_witnesses: set[str] = set()
     observed_witnesses: set[str] = set()
+    relevant_runtime = False
+
+    # The registry supplies possible paths for scheduling only. The analyzer
+    # still needs a separately bound, fresh topology receipt before using edges.
+    registered_dependencies: dict[str, set[str]] = {}
+    for caller, dependency in target_cfg.dependencies:
+        registered_dependencies.setdefault(caller, set()).add(dependency)
+
+    def _awaiting_topology(rep: InvestigationReport) -> bool:
+        if "service_dependencies" in observed_witnesses or not registered_dependencies:
+            return False
+        roots = {rc["service"] for rc in rep.root_causes}
+        for rc in rep.root_causes:
+            caller = rc["service"]
+            if rc["fault_class"] != "application_failure":
+                continue
+            # A generic caller may be only a symptom of a different candidate
+            # farther downstream. Bound traversal by the finite registered graph.
+            todo = [caller]
+            visited = {caller}
+            while todo:
+                for dependency in registered_dependencies.get(todo.pop(), ()):
+                    if dependency in visited:
+                        continue
+                    if dependency in roots:
+                        return True
+                    visited.add(dependency)
+                    todo.append(dependency)
+        return False
 
     async def _evaluate_persisted(
         session: AsyncSession | None = None,
@@ -1073,6 +1102,7 @@ async def inspect_operational_incident(
         if session is None:
             async with sessions() as read_session:
                 return await _evaluate_persisted(read_session)
+        nonlocal relevant_runtime
         now_utc = datetime.now(UTC)
         ev_rows, evidence_ids, rejected = await _bound_operational_receipts(
             session, tenant_id, incident_id, target_id, collected,
@@ -1089,6 +1119,12 @@ async def inspect_operational_incident(
                 r.source_kind for r in recs if r.freshness(now_utc) == "FRESH"
             )
         source = target_cfg.runtime_diagnostics
+        relevant_runtime = bool(source and any(
+            r.source_kind == "service_health" and r.target_service == source.service
+            and r.freshness(now_utc) == "FRESH"
+            and r.payload.get("health_state") in {"DEGRADED", "UNREACHABLE"}
+            for r in recs
+        ))
         rep = analyze_operational_evidence(
             # Admission and probe time are not verified degradation onset.
             recs, now=now_utc, onset_time=None,
@@ -1116,8 +1152,22 @@ async def inspect_operational_incident(
         # Spend the same finite probe budget on fresh health-derived obligations
         # before discretionary runtime/memory hints. Stable partitioning preserves
         # the preexisting order when priorities tie and on no-obligation runs.
-        def _prioritise(probes: list[str]) -> list[str]:
-            return sorted(probes, key=lambda p: OPS_KIND.get(p) not in requested_witnesses)
+        def _prioritise(probes: list[str], rep: InvestigationReport) -> list[str]:
+            awaiting_topology = _awaiting_topology(rep)
+
+            def priority(probe: str) -> int:
+                if OPS_KIND.get(probe) in requested_witnesses:
+                    return 0
+                if awaiting_topology:
+                    # Never displace an actively degraded service's direct
+                    # runtime witness with a graph that cannot verify its fault.
+                    if probe == "ops.runtime" and relevant_runtime:
+                        return 1
+                    if probe == "ops.dependencies":
+                        return 2
+                return 3
+
+            return sorted(probes, key=priority)
 
         def _witnesses_observed() -> bool:
             # Available registered witnesses must have *usable* observations;
@@ -1167,13 +1217,14 @@ async def inspect_operational_incident(
                     order = ("ops.runtime", *order)
                 next_probes = [p for p in order if p not in already_probed]
             else:
-                next_probes = _prioritise([p for p in adaptive_queue if p not in already_probed])
+                next_probes = [p for p in adaptive_queue if p not in already_probed]
         else:
             next_probes = []
 
+        cur_report = interim_report
         while next_probes and step_no < max_probes:
             if strategy != "FIXED_RUNBOOK" and not timed_out_health:
-                next_probes = _prioritise(next_probes)
+                next_probes = _prioritise(next_probes, cur_report)
             probe_id = next_probes.pop(0)
             next_step = step_no + 1
             try:
@@ -1233,6 +1284,7 @@ async def inspect_operational_incident(
         if current_target != target_cfg:
             target_changed = True
 
+        topology_missing = _awaiting_topology(final_report)
         if target_changed:
             assessment_reason = "TARGET_CONFIG_CHANGED"
             step_decision = "ABSTAINED_TARGET_CHANGED"
@@ -1248,6 +1300,11 @@ async def inspect_operational_incident(
         elif final_report.decision == "NO_FAULT_CONFIRMED":
             assessment_reason = "TARGET_ALREADY_HEALTHY"
             step_decision = "ABSTAINED_NO_FAILURE"
+        elif topology_missing:
+            # Budget exhaustion or a failed graph read cannot certify that
+            # connected generic and downstream symptoms are independent roots.
+            assessment_reason = "INSUFFICIENT_EVIDENCE"
+            step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"
         elif final_report.decision == "RECOMMEND_RECOVERY":
             assessment_reason = "READ_ONLY_RECOMMENDATION"
             step_decision = "CAUSAL_RECOMMENDATION_READY"
@@ -1259,7 +1316,7 @@ async def inspect_operational_incident(
         allow_recommendations = assessment_reason == "READ_ONLY_RECOMMENDATION"
         hypotheses_json = _report_to_workbench_hypotheses(
             final_report, target_id=target_id, allow_recommendations=allow_recommendations,
-            assessment_invalidated=assessment_reason in {
+            assessment_invalidated=topology_missing or assessment_reason in {
                 "TARGET_CONFIG_CHANGED", "HASH_MISMATCH", "TOOL_BLOCKED", "STALE_EVIDENCE",
             },
         )

@@ -35,6 +35,29 @@ class RepairFrontier:
         tuple[Repair, tuple[str, ...], tuple[str, ...], tuple[str, ...]], ...
     ]
 
+    # Exact additional-query bounds over arbitrary Boolean completions, under
+    # the condition that future comparisons return definitive observations.
+    # None means impossible (lower) or not guaranteed (upper). The bounds
+    # never assume that an already-attempted unknown can be replayed.
+    completion_cost_bounds: tuple[int | None, int | None]
+    mandatory_comparisons: tuple[Repair, ...]
+    irreducible_unknown_repairs: tuple[Repair, ...]
+
+    def completion_budget_status(self, remaining: int) -> str:
+        """Compare a declared query budget with sharp completion bounds."""
+        if type(remaining) is not int or remaining < 0:
+            raise ValueError("invalid remaining comparison budget")
+        lower, upper = self.completion_cost_bounds
+        if lower is None:
+            return "IMPOSSIBLE_UNRESOLVED_OBSERVATION"
+        if upper == 0:
+            return "COMPLETE"
+        if remaining < lower:
+            return "INSUFFICIENT_BUDGET"
+        if upper is not None and remaining >= upper:
+            return "GUARANTEED_IF_DEFINITIVE"
+        return "CONTINGENT"
+
     @property
     def effects_authorized(self) -> bool:
         return False
@@ -71,6 +94,10 @@ class RepairFrontier:
             "observations": self.observations,
             "incomplete_observations": self.incomplete_observations,
             "minimum_width_bounds": list(self.minimum_width_bounds),
+            "completion_cost_bounds": list(self.completion_cost_bounds),
+            "mandatory_comparisons": ordered(self.mandatory_comparisons),
+            "irreducible_unknown_repairs": ordered(self.irreducible_unknown_repairs),
+            "completion_bound_assumption": "FUTURE_COMPARISONS_DEFINITIVE_NO_IMPLICIT_RETRIES",
             "observed_footprints": [
                 {
                     "repair": sorted(repair),
@@ -115,6 +142,7 @@ def assess_repair_frontier(
     outcomes: Mapping[Repair, Outcome],
     *,
     max_width: int = 2,
+    allow_unverified_narrowing: bool = False,
 ) -> RepairFrontier:
     """Sharp inclusion-minimal repair envelope of a partially observed table.
 
@@ -129,11 +157,20 @@ def assess_repair_frontier(
     restoration footprints for speculative repairs.
     An observed successful subset excludes all its supersets from MINIMALITY,
     not from success. An attempted unknown result is never retried implicitly.
+
+    When no unattempted ready comparison remains, every still-possible
+    unattempted repair has an irreducible attempted-unknown strict subset.
+    None can become verified by further comparisons. Stop by default rather
+    than spend the query budget on non-certifying work. Explicit opt-in to
+    unverified narrowing permits the legacy nonready comparisons, which can
+    still prune possible alternatives but cannot establish a new minimal proof.
     """
     if not _roster(names, MAX_INPUTS) or not _roster(obligations, MAX_OBLIGATIONS):
         raise ValueError("invalid input or obligation roster")
     if type(max_width) is not int or not 1 <= max_width <= MAX_WIDTH:
         raise ValueError("invalid repair width")
+    if type(allow_unverified_narrowing) is not bool:
+        raise ValueError("invalid narrowing preference")
     universe = [
         frozenset(selection)
         for width in range(max_width + 1)
@@ -161,6 +198,9 @@ def assess_repair_frontier(
 
     aggregate = {key: _aggregate(value) for key, value in outcomes.items()}
     verified, possible = [], []
+    mandatory, blocked_unknown = [], []
+    unobserved_count = 0
+    has_unknown = False
     ready: list[tuple[int, int, tuple[str, ...], Repair]] = []
     # Evidence debt for already-observed successful repairs. A missing proper
     # subset may certify that repair's minimality, refute its minimality by
@@ -180,8 +220,24 @@ def assess_repair_frontier(
         if True in smaller:
             continue
         possible.append(repair)
+        missing = [subset for subset in subsets if subset not in outcomes]
+        # An unattempted row with no unattempted proper subset cannot be
+        # excluded by any future successful comparison other than itself.
+        # Thus every feasible complete frontier must measure it. Conversely,
+        # if all such inclusion-minimal unattempted rows succeed, their
+        # supersets are excluded and only irreducible unknown rows can block
+        # completeness. These give a sharp optimistic bound. With no
+        # attempted unknown, all remaining unattempted rows could fail, so
+        # their number is a sharp worst-case bound.
+        if repair not in outcomes:
+            unobserved_count += 1
+            if not missing:
+                mandatory.append(repair)
+        elif aggregate[repair] is None:
+            has_unknown = True
+            if not missing:
+                blocked_unknown.append(repair)
         if aggregate.get(repair) is True:
-            missing = [subset for subset in subsets if subset not in outcomes]
             if all(value is False for value in smaller):
                 verified.append(repair)
             elif missing and all(
@@ -261,6 +317,8 @@ def assess_repair_frontier(
             else min(ready)[-1]
             if ready
             else next((repair for repair in possible if repair not in outcomes), None)
+            if allow_unverified_narrowing
+            else None
         ),
         excluded_count=len(universe) - 1 - len(possible),
         observations=len(outcomes),
@@ -275,4 +333,10 @@ def assess_repair_frontier(
             ),
         ),
         observed_footprints=tuple(footprint),
+        completion_cost_bounds=(
+            None if blocked_unknown else len(mandatory),
+            None if has_unknown else unobserved_count,
+        ),
+        mandatory_comparisons=tuple(mandatory),
+        irreducible_unknown_repairs=tuple(blocked_unknown),
     )

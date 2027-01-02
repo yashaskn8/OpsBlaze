@@ -7,6 +7,7 @@ from temporalio import activity
 
 from backend.database import get_session_maker
 from backend.events import notify_ui_event
+from backend.lifecycle import TERMINAL_STATES
 from backend.models import Incident, UIEvent
 from backend.settings import get_settings
 from backend.telemetry import trace_operation
@@ -102,14 +103,29 @@ async def project_incident_status(
                 await notify_ui_event(session, tenant_id, source_id)
                 if cancel_aware and actual_state == "CANCELLED":
                     return "CANCELLED"
-            elif cancel_aware:
-                # The first activity may have committed before its Temporal
-                # acknowledgement was lost. Replay the terminal result without
-                # emitting another event or advancing the durable status version.
-                return await session.scalar(select(Incident.status_projection).where(
+            else:
+                # A rejected transition is not a successful projection.
+                # A scoped terminal row is conclusive, including a prior
+                # committed attempt whose Temporal acknowledgement was lost.
+                # Never allow a stale workflow to overwrite that terminal row.
+                current = await session.scalar(select(Incident.status_projection).where(
                     Incident.id == source_id, Incident.tenant_id == tenant_id,
-                    Incident.status_projection == "CANCELLED",
                 ))
+                if current in TERMINAL_STATES:
+                    return current
+                if current is None or current == state:
+                    return None
+                if state == "AWAITING_APPROVAL" and current in {
+                    "PLAN_DECIDED", "REVIEW_ACKNOWLEDGED",
+                }:
+                    # A version-fenced operator decision can legitimately win
+                    # between the original projection and its activity retry.
+                    # The workflow still needs to consume its durable signal.
+                    return None
+                # No durable terminal state was established. Keep the
+                # incumbent projection unchanged for reconciliation; do not
+                # claim completion, start a probe or schedule an effect.
+                return "PROJECTION_CONFLICT"
             # Keep the historical null output for ordinary projections.
             return None
 

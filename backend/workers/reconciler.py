@@ -11,7 +11,7 @@ import logging
 from datetime import UTC, datetime, timedelta
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import case, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from temporalio.client import Client
 
@@ -52,9 +52,14 @@ async def compare_temporal_projection(
                 OutboxEntry.kind == "START_WORKFLOW",
                 OutboxEntry.delivered_at.is_not(None),
                 Incident.phase_entered_at < cutoff,
-                Incident.status_projection.in_(STUCK_STATES),
+                Incident.status_projection.in_(STUCK_STATES | {"AWAITING_APPROVAL"}),
             )
-            .order_by(Incident.phase_entered_at, Incident.id)
+            # Normal approval waits may be very long; they must not crowd
+            # genuine worker stalls out of the bounded inspection roster.
+            .order_by(
+                case((Incident.status_projection == "AWAITING_APPROVAL", 1), else_=0),
+                Incident.phase_entered_at, Incident.id,
+            )
             .limit(limit)
         )).all()
 
@@ -83,6 +88,8 @@ async def compare_temporal_projection(
         if state in FINAL_TEMPORAL:
             issue = "PROJECTION_LAGS_TERMINAL_HISTORY"
         elif state == "RUNNING":
+            if projected == "AWAITING_APPROVAL":
+                continue  # Confirmed live human wait, not a worker stall.
             issue = "AGED_RUNNING_WORKFLOW"
         else:
             issue = "TEMPORAL_HISTORY_UNAVAILABLE_OR_UNKNOWN"

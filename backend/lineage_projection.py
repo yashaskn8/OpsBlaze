@@ -60,6 +60,42 @@ def source_query(kind, tenant_id, incident_id):
     return stmt
 
 
+def _target_ids(kind: str, source) -> set[UUID]:
+    if kind in {"hypothesis", "plan"}:
+        return evidence_candidates(source.evidence_ids)
+    target_id = getattr(source, DIRECT_REFERENCE_FIELDS[kind])
+    return {target_id} if isinstance(target_id, UUID) else set()
+
+
+async def _reconcile_edges(
+    session: AsyncSession, tenant_id: str, incident_id: UUID,
+    kind: str, source_id: UUID, links, current,
+) -> None:
+    """Preserve existing matching edges and replace only the differences."""
+    expected = set(links)
+    for edge in current:
+        key = (edge.to_type, edge.to_id, edge.relation)
+        if key in expected:
+            expected.remove(key)
+        else:
+            await session.delete(edge)
+    session.add_all([
+        LineageEdge(
+            tenant_id=tenant_id, incident_id=incident_id,
+            from_type=kind, from_id=source_id, to_type=target_kind,
+            to_id=target_id, relation=relation,
+        ) for target_kind, target_id, relation in expected
+    ])
+
+
+def _current_edges_stmt(tenant_id: str, incident_id: UUID, kind: str):
+    return select(LineageEdge).where(
+        LineageEdge.tenant_id == tenant_id,
+        LineageEdge.incident_id == incident_id,
+        LineageEdge.from_type == kind,
+    )
+
+
 async def replace_record_edges(
     session: AsyncSession, tenant_id: str, incident_id: UUID,
     kind: str, source,
@@ -96,11 +132,7 @@ async def replace_record_edges(
         links, _ = effect_relationships(source, plan, grant)
     else:
         target_kind, relation = EDGE_SPECS[kind]
-        if kind in {"hypothesis", "plan"}:
-            ids = evidence_candidates(source.evidence_ids)
-        else:
-            target_id = getattr(source, DIRECT_REFERENCE_FIELDS[kind])
-            ids = {target_id} if isinstance(target_id, UUID) else set()
+        ids = _target_ids(kind, source)
         target = TARGET_MODELS[target_kind]
         known = (await session.scalars(select(target.id).where(
             target.id.in_(ids), target.tenant_id == tenant_id,
@@ -110,24 +142,10 @@ async def replace_record_edges(
     if is_new:
         current = []
     else:
-        current = (await session.scalars(select(LineageEdge).where(
-            LineageEdge.tenant_id == tenant_id, LineageEdge.incident_id == incident_id,
-            LineageEdge.from_type == kind, LineageEdge.from_id == source.id,
-        ))).all()
-    expected = set(links)
-    for edge in current:
-        key = (edge.to_type, edge.to_id, edge.relation)
-        if key in expected:
-            expected.remove(key)
-        else:
-            await session.delete(edge)
-    session.add_all([
-        LineageEdge(
-            tenant_id=tenant_id, incident_id=incident_id,
-            from_type=kind, from_id=source.id, to_type=target_kind,
-            to_id=target_id, relation=relation,
-        ) for target_kind, target_id, relation in expected
-    ])
+        current = (await session.scalars(
+            _current_edges_stmt(tenant_id, incident_id, kind).where(LineageEdge.from_id == source.id)
+        )).all()
+    await _reconcile_edges(session, tenant_id, incident_id, kind, source.id, links, current)
 
 
 async def replace_evidence_edges(
@@ -144,6 +162,54 @@ async def replace_evidence_edges(
         session, tenant_id, incident_id, kind, source,
         is_new=is_new, incident_verified=incident_verified,
     )
+
+
+# Keep the parameter count below older SQLite's 999-bind ceiling.
+_TARGET_BATCH_SIZE = 400
+
+
+async def _repair_locked_page(
+    session: AsyncSession, tenant_id: str, incident_id: UUID, kind: str,
+    visible: list,
+) -> None:
+    """Resolve a locked, already scope-validated page without per-source reads."""
+    target_kind, relation = EDGE_SPECS[kind]
+    target = TARGET_MODELS[target_kind]
+    requested = {source.id: _target_ids(kind, source) for source in visible}
+    ids = sorted(set().union(*requested.values()))
+    known: set[UUID] = set()
+    for offset in range(0, len(ids), _TARGET_BATCH_SIZE):
+        known.update((await session.scalars(select(target.id).where(
+            target.id.in_(ids[offset:offset + _TARGET_BATCH_SIZE]),
+            target.tenant_id == tenant_id, target.incident_id == incident_id,
+        ))).all())
+
+    current_stmt = _current_edges_stmt(tenant_id, incident_id, kind)
+    # Bound the normal bulk cache read by the maximum legitimate evidence
+    # links per visible source. If the cache contains more inconsistent rows,
+    # repair one source at a time as before rather than materializing the
+    # whole corrupt page.
+    cap = len(visible) * MAX_EVIDENCE_REFS
+    current = (await session.scalars(
+        current_stmt.where(LineageEdge.from_id.in_(requested)).limit(cap + 1)
+    )).all()
+    fallback = len(current) > cap
+    current_by_source: dict[UUID, list[LineageEdge]] = {}
+    if fallback:
+        current = []
+    else:
+        for edge in current:
+            current_by_source.setdefault(edge.from_id, []).append(edge)
+
+    for source_id, refs in requested.items():
+        if fallback:
+            edges = (await session.scalars(
+                current_stmt.where(LineageEdge.from_id == source_id)
+            )).all()
+        else:
+            edges = current_by_source.get(source_id, [])
+        links = [(target_kind, ref, relation) for ref in refs & known]
+        await _reconcile_edges(session, tenant_id, incident_id, kind, source_id, links, edges)
 
 
 async def rebuild_evidence_page(
@@ -163,10 +229,15 @@ async def rebuild_evidence_page(
         stmt = stmt.where(model.id > cursor)
     rows = (await session.scalars(
         stmt.order_by(model.id).limit(limit + 1).with_for_update(of=model)
+        .execution_options(populate_existing=True)
     )).all()
     visible = rows[:limit]
-    for source in visible:
-        await replace_record_edges(session, tenant_id, incident_id, kind, source)
+    if kind == "effect":
+        # Effect edges have separate authority and receipt-state semantics.
+        for source in visible:
+            await replace_record_edges(session, tenant_id, incident_id, kind, source)
+    elif visible:
+        await _repair_locked_page(session, tenant_id, incident_id, kind, visible)
     await session.flush()
     return {
         "processed": len(visible),
