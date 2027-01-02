@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
-import { isPublicTour } from "./publicRoute";
+import { isPublicTour, publicHeroImage } from "./publicRoute";
 const OpsLanding = lazy(() => import("./OpsLanding"));
 import { apiFetch } from "./transport.ts";
 import { type MonitoringWindow } from "./monitoring.ts";
@@ -1680,6 +1680,20 @@ function Root() {
     };
   }, []);
   return tour ? <Suspense fallback={<main className="ops-tour-loading" role="status">Opening OpsBlaze product tour…</main>}><OpsLanding workspaceHref="#operations-overview" /></Suspense> : <App />;
+}
+
+// Start the LCP image request before the lazy tour module arrives. Never preload
+// decorative marketing imagery in an authenticated operational session.
+if (isPublicTour(window.location.pathname, window.location.hash, window.location.search)) {
+  const hero = publicHeroImage(import.meta.env.BASE_URL);
+  const link = document.createElement("link");
+  link.rel = "preload";
+  link.as = "image";
+  link.href = hero.full;
+  link.imageSrcset = hero.srcSet;
+  link.imageSizes = hero.sizes;
+  link.fetchPriority = "high";
+  document.head.appendChild(link);
 }
 
 createRoot(document.getElementById("root")!).render(<Root />);

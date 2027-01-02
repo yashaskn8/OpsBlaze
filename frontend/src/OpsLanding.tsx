@@ -3,6 +3,7 @@ import {OverviewFlame,OverviewIcon,OverviewLighting} from "./overviewArt";
 import SignalCutaway from "./SignalCutaway";
 import "./opsLanding.css";
 import {useCinematicDepth} from "./useCinematicDepth";
+import {publicHeroImage} from "./publicRoute";
 
 function LinkArrow({direction="diagonal"}: {direction?:"diagonal"|"down"|"forward"}) {
   return <span className={"ol-link-arrow ol-link-arrow-"+direction} aria-hidden="true"><OverviewIcon name="arrow"/></span>;
@@ -23,7 +24,7 @@ const probes=[
   {label:"Control request",headline:"The symptom follows the inventory path.",reading:"A matched request that bypasses inventory returns in 42 ms in this simulated comparison.",conclusion:"The inventory path warrants investigation. A healthy control does not authorize a restart.",kind:"Controlled observation"},
 ] as const;
 const previewUrl=import.meta.env.BASE_URL+"previews/opsblaze-workbench.webp";
-const heroUrl=import.meta.env.BASE_URL+"previews/obsidian-instrument.webp";
+const heroImage=publicHeroImage(import.meta.env.BASE_URL);
 function goTo(id:string) {const el=document.getElementById(id);if(el){el.focus({preventScroll:true});el.scrollIntoView({block:"start"});}}
 
 export default function OpsLanding({workspaceHref="#operations-overview"}:{workspaceHref?:string}) {
@@ -72,7 +73,7 @@ export default function OpsLanding({workspaceHref="#operations-overview"}:{works
     <section className="ol-hero" ref={hero} data-running={activeMotion&&heroView} aria-labelledby="ol-hero-title">
       <div className="ol-hero-media" aria-hidden="true">
         <div className="ol-hero-fallback"/>
-        {heroAvailable&&<img src={heroUrl} alt="" fetchPriority="high" loading="eager" decoding="sync" width={1672} height={941} onError={()=>setHeroAvailable(false)}/>}
+        {heroAvailable&&<img src={heroImage.full} srcSet={heroImage.srcSet} sizes={heroImage.sizes} alt="" fetchPriority="high" loading="eager" decoding="async" width={1672} height={941} onError={()=>setHeroAvailable(false)}/>}
         <div className="ol-hero-scrim"/>
         <span className="ol-light-scan"/>
         <div className="ol-atmosphere"><OverviewLighting/></div>
