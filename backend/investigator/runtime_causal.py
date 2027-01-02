@@ -37,7 +37,10 @@ from backend.investigator.causal_engine import (
     analyze_operational_evidence,
     health_witnesses,
 )
-from backend.investigator.diagnosis_scope import incomplete_scope_reasons
+from backend.investigator.diagnosis_scope import (
+    incomplete_scope_reasons,
+    root_claim_is_scoped,
+)
 from backend.investigator.direct_fault_evidence import (
     _SQLITE_CAPACITY_CODES,
     _SQLITE_CONCURRENCY_CODES,
@@ -69,6 +72,7 @@ from backend.probes.operational_targets import (
     get_operational_target,
     parse_compact_runtime_trial,
     parse_compact_sqlite_terminal,
+    parse_loaded_revision,
     runtime_diagnostic_fields_valid,
 )
 from backend.settings import get_settings
@@ -345,6 +349,8 @@ def _matches_registered_producer_scope(
         registered = config.runtime_diagnostics
         return (registered is not None and service == registered.service
                 and body.get("database_engine") == registered.database_engine)
+    if source == "ops.config" and config.config_measurement_profile is not None:
+        return service == config.config_measurement_profile.service
     if source == "ops.resources" and config.resource_measurement_profile is not None:
         return service == config.resource_measurement_profile.service
     endpoint = {
@@ -419,10 +425,35 @@ def _runtime_sqlite_payload(
     return payload
 
 
+def _registered_config_payload(body: dict[str, Any], config: OperationalTargetConfig | None) -> dict[str, Any] | None:
+    """Replay loaded-revision equality from the exact registry-bound receipt."""
+    profile = config.config_measurement_profile if config is not None else None
+    typed = any(k in body for k in ("cp", "pr", "lr"))
+    if profile is None:
+        return None if typed else {}
+    if not typed:
+        return {"config_measurement_available": False}
+    observed = parse_loaded_revision(body.get("lr"))
+    if (body.get("cp") != profile.profile or body.get("pr") != profile.expected_revision
+            or observed is None or type(body.get("mismatch")) is not bool
+            or body["mismatch"] != (profile.expected_revision != observed)
+            or body.get("changed") is not None or body.get("ca") is not None):
+        return None
+    return {
+        "config_measurement_available": True,
+        "configuration_measurement_scope": "registered_loaded_revision",
+        "expected_loaded_revision": profile.expected_revision,
+        "observed_loaded_revision": observed,
+        "config_mismatch": body["mismatch"],
+    }
+
+
 def _registered_missing_cell(
     row: Evidence, config: OperationalTargetConfig | None,
 ) -> tuple[str, str | None]:
     if config is not None:
+        if row.source == "ops.config" and config.config_measurement_profile is not None:
+            return config.config_measurement_profile.service, config.revision
         if (row.source == "ops.runtime" and config.runtime_diagnostics is not None
                 and (config.runtime_diagnostics.functional_contract is not None
                      or config.runtime_diagnostics.sqlite_operation_profile is not None)):
@@ -526,6 +557,7 @@ def _evidence_rows_to_records(
         kind = body.get("kind")
         functional_payload: dict[str, Any] = {}
         queue_payload: dict[str, Any] = {}
+        config_payload: dict[str, Any] = {}
         if row.source_version == OPS_SOURCE_VERSION:
             if expected_target_config is not None and not _matches_registered_producer_scope(
                 row.source, body, expected_target_config,
@@ -542,6 +574,12 @@ def _evidence_rows_to_records(
                         and not functional_payload.get("sqlite_terminal_observation_available"))):
                     corrupted_ids.append(ev_id)
                     continue
+            if kind == "deployment_config_change":
+                typed_config = _registered_config_payload(body, expected_target_config)
+                if typed_config is None:
+                    corrupted_ids.append(ev_id)
+                    continue
+                config_payload = typed_config
             if kind == "resource_queue_metrics":
                 profile = expected_target_config.resource_measurement_profile if expected_target_config else None
                 typed = any(k in body for k in ("qc", "qa", "qb", "qf"))
@@ -560,7 +598,8 @@ def _evidence_rows_to_records(
                 ),
                 registered_queue=queue_payload.get("queue_measurement_available") is True,
             )
-            if queue_payload.get("queue_measurement_available") is False and measurement_state == "OBSERVED":
+            if (queue_payload.get("queue_measurement_available") is False
+                    or config_payload.get("config_measurement_available") is False) and measurement_state == "OBSERVED":
                 measurement_state = "UNAVAILABLE"
             if measurement_state == "CORRUPTED":
                 corrupted_ids.append(ev_id)
@@ -575,7 +614,7 @@ def _evidence_rows_to_records(
                     source_id=row.source,
                     source_version=row.source_version, observed_at=obs_at,
                     ingested_at=col_at, availability="UNAVAILABLE",
-                    target_version=expected_target_config.revision if (functional_payload or queue_payload) and expected_target_config else None,
+                    target_version=expected_target_config.revision if (functional_payload or queue_payload or config_payload) and expected_target_config else None,
                     payload={"status": "UNAVAILABLE", "why": "MISSING_MEASUREMENTS"},
                 ))
                 continue
@@ -702,6 +741,14 @@ def _evidence_rows_to_records(
             ))
         elif kind == "deployment_config_change":
             svc = str(body.get("service") or row.target_id)
+            if config_payload:
+                records.append(build_evidence_record(
+                    evidence_id=ev_id, source_kind="deployment_config_change", target_service=svc,
+                    source_id=row.source, source_version=row.source_version,
+                    observed_at=obs_at, ingested_at=col_at, target_version=expected_target_config.revision,
+                    payload=config_payload,
+                ))
+                continue
             changed = body.get("changed")
             mismatch = body.get("mismatch")
             if not isinstance(changed, bool) or not isinstance(mismatch, bool):
@@ -850,7 +897,7 @@ def _incident_scope_incomplete(report: InvestigationReport) -> bool:
 def _actionable_report_roots(report: InvestigationReport) -> tuple[dict[str, Any], ...]:
     if _incident_scope_incomplete(report):
         return ()
-    return tuple(rc for rc in report.root_causes if rc.get("incident_cause_certificate") is not False)
+    return tuple(rc for rc in report.root_causes if not root_claim_is_scoped(rc))
 
 
 def _report_to_workbench_hypotheses(
@@ -866,6 +913,11 @@ def _report_to_workbench_hypotheses(
     attaches recommendations when `allow_recommendations` is True.
     """
     allow_recommendations = allow_recommendations and not _incident_scope_incomplete(report)
+    scoped_root_keys = {
+        (rc.get("service"), rc.get("fault_class")) for rc in report.root_causes
+        if isinstance(rc, dict) and root_claim_is_scoped(rc)
+        and isinstance(rc.get("service"), str) and isinstance(rc.get("fault_class"), str)
+    }
     recs_by_key = (
         {
             (rec.target_service, rec.fault_class): {
@@ -878,7 +930,7 @@ def _report_to_workbench_hypotheses(
                 "postcondition_checks": list(rec.postcondition_checks),
                 "auto_execute": False,
             }
-            for rec in report.recommendations
+            for rec in report.recommendations if (rec.target_service, rec.fault_class) not in scoped_root_keys
         }
         if allow_recommendations and not assessment_invalidated
         else {}
@@ -896,8 +948,10 @@ def _report_to_workbench_hypotheses(
             "verified_local_database_concurrency_failure": "observed_local_database_concurrency_failure",
             "verified_local_database_capacity_failure": "observed_local_database_capacity_failure",
             "verified_local_queue_admission_failure": "observed_local_queue_admission_failure",
+            "verified_local_loaded_revision_mismatch": "observed_local_loaded_revision_mismatch",
         }.get(hyp.temporal_precedence)
         if (assessment_invalidated
+                or (key in scoped_root_keys and local_scope is None)
                 or (not allow_recommendations and report.decision == "ABSTAIN" and role == "ROOT_CAUSE")):
             role = "INSUFFICIENT_EVIDENCE"
         status = _ROLE_TO_STATUS.get(role, "INSUFFICIENT_EVIDENCE")
@@ -1303,6 +1357,7 @@ async def inspect_operational_incident(
             runtime_diagnostics_service=source.service if source is not None else None,
             include_compositional_findings=bool(
                 (source and (source.functional_contract or source.sqlite_operation_profile)) or target_cfg.resource_measurement_profile
+                or target_cfg.config_measurement_profile
             ),
         )
         # A returned marker is insufficient unless it resolves to the current
@@ -1320,6 +1375,7 @@ async def inspect_operational_incident(
     required_trial = bool(target_cfg.runtime_diagnostics and target_cfg.runtime_diagnostics.functional_contract)
     required_runtime = required_trial or required_sqlite
     required_queue = target_cfg.resource_measurement_profile is not None
+    required_config = target_cfg.config_measurement_profile is not None
     timed_out_health = _health_collection_timed_out(health_res)
     if (not probe_denied and not target_changed and health_res is not None
             and (health_res.outcome == "OK" or timed_out_health)):
@@ -1335,7 +1391,8 @@ async def inspect_operational_incident(
             awaiting_topology = _awaiting_topology(rep)
 
             def priority(probe: str) -> int:
-                if (required_runtime and probe == "ops.runtime") or (required_queue and probe == "ops.resources"):
+                if ((required_runtime and probe == "ops.runtime") or (required_queue and probe == "ops.resources")
+                        or (required_config and probe == "ops.config")):
                     return -1
                 if OPS_KIND.get(probe) in requested_witnesses:
                     return 0
@@ -1358,7 +1415,7 @@ async def inspect_operational_incident(
         healthy_early_stop = (
             strategy != "FIXED_RUNBOOK"
             and interim_report.decision == "NO_FAULT_CONFIRMED"
-            and not required_runtime and not required_queue
+            and not required_runtime and not required_queue and not required_config
             and interim_report.evidence_summary["stale"] == 0
             and interim_report.evidence_summary["unavailable"] == 0
         )
@@ -1372,6 +1429,7 @@ async def inspect_operational_incident(
                 or _incident_scope_incomplete(rep)
                 or (required_runtime and "ops.runtime" not in already_probed)
                 or (required_queue and "ops.resources" not in already_probed)
+                or (required_config and "ops.config" not in already_probed)
                 or (target_cfg.dependencies and not rep.dependency_edges)
                 or not _witnesses_observed()
             ):
@@ -1398,6 +1456,8 @@ async def inspect_operational_incident(
         elif not interim_corrupted and not healthy_early_stop and not stale_early_stop and not already_sufficient:
             if strategy == "FIXED_RUNBOOK":
                 order = FIXED_OPS_PROBE_ORDER[1:]
+                if required_config:
+                    order = ("ops.config", *(p for p in order if p != "ops.config"))
                 if required_queue:
                     order = ("ops.resources", *(p for p in order if p != "ops.resources"))
                 if target_cfg.runtime_diagnostics is not None:
@@ -1486,10 +1546,10 @@ async def inspect_operational_incident(
             assessment_reason = "STALE_EVIDENCE"
             step_decision = "ABSTAINED_STALE"
         elif (((required_trial and not functional_trial_observed) or (required_queue and not queue_trial_observed)
-               or required_sqlite)
+               or required_sqlite or required_config)
                 and final_report.decision == "NO_FAULT_CONFIRMED"):
-            # Even a fresh successful terminal SQLite operation is not a
-            # returned-value or whole-database health certificate.
+            # A terminal SQLite success or the match of one loaded revision
+            # cannot establish whole-incident health.
             assessment_reason = "INSUFFICIENT_EVIDENCE"
             step_decision = "ABSTAINED_INSUFFICIENT_EVIDENCE"
         elif final_report.decision == "NO_FAULT_CONFIRMED":

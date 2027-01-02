@@ -15,7 +15,7 @@ import json
 from dataclasses import asdict, dataclass
 from typing import Any, Literal
 
-from backend.investigator.diagnosis_scope import incomplete_scope_reasons
+from backend.investigator.diagnosis_scope import incomplete_scope_reasons, root_claim_is_scoped
 
 RECOVERY_TEMPLATES: dict[str, dict[str, Any]] = {
     "application_failure": {
@@ -311,8 +311,7 @@ def build_recovery_plan(
     # Do not let an observational site claim acquire a generic restart or
     # rollback template via this separate planning entry point. A mixed
     # diagnosis is not a complete plan either.
-    if any("scope" in rc or rc.get("incident_cause_certificate") is False
-           for rc in report.root_causes):
+    if any(root_claim_is_scoped(rc) for rc in report.root_causes):
         blocked.append("SCOPED_OBSERVATION_NOT_RECOVERY_CAUSE")
     # Keep the distinct scoped/incomplete decisions aligned with adaptive
     # certification; a valid local diagnosis is not proof of the whole cause.

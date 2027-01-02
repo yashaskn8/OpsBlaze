@@ -7,6 +7,17 @@ reported claims; it only withholds whole-incident authority for known scopes.
 from __future__ import annotations
 
 
+def root_claim_is_scoped(root: object) -> bool:
+    """Scope presence is sufficient to deny whole-incident root authority.
+
+    Local producer shapes may omit the redundant noncertificate flag. Do
+    not let any scoped (including unknown or null scope) row acquire more
+    authority through a different downstream projection.
+    """
+    return (not isinstance(root, dict) or "scope" in root
+            or root.get("incident_cause_certificate") is False)
+
+
 def incomplete_scope_reasons(summary: object) -> tuple[str, ...]:
     """Return stable blocking reasons for explicitly scoped/incomplete reports."""
     if not isinstance(summary, dict):
@@ -28,4 +39,7 @@ def incomplete_scope_reasons(summary: object) -> tuple[str, ...]:
     if (summary.get("root_set_scope") == "observed_direct_transition_incomplete_cause"
             or summary.get("unresolved_direct_measurement_transitions")):
         reasons.append("UNRESOLVED_DIRECT_MEASUREMENT_TRANSITION")
+    if (summary.get("root_set_scope") == "unresolved_current_direct_measurements"
+            or summary.get("unresolved_direct_measurement_heads")):
+        reasons.append("UNRESOLVED_CURRENT_DIRECT_MEASUREMENTS")
     return tuple(reasons)

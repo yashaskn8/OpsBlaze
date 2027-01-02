@@ -24,6 +24,10 @@ from backend.investigator.local_measurements import classify_pinned_local_measur
 
 ObservationCell = tuple[str, str, str, str | None, tuple[str, ...]]
 ObservationRoster = Mapping[EvidenceSourceKind, tuple[ObservationCell, ...]]
+TraceSource = tuple[str, str, str, str | None]
+ObservationProofDependencies = tuple[
+    tuple[EvidenceSourceKind, ObservationCell, TraceSource], ...
+]
 ROSTER_SCOPE = "prospectively_declared_current_local_measurements"
 _SUPPORTED = {
     "service_health": frozenset({"transport_health"}),
@@ -109,6 +113,88 @@ def validate_roster(
     return out
 
 
+def validate_proof_dependencies(value: ObservationProofDependencies | None, roster):
+    """Bind predeclared enclosing-source obligations to exact integer cells."""
+    if value is None or type(value) is tuple and not value:
+        return {}
+    if type(value) is not tuple or not roster or len(value) > 128:
+        raise ValueError("proof dependencies require a bounded declared roster")
+    out = {}
+    for entry in value:
+        if type(entry) is not tuple or len(entry) != 3:
+            raise ValueError("expected (kind, exact roster cell, trace source)")
+        kind, cell, trace = entry
+        if (
+            not isinstance(kind, str)
+            or kind not in roster
+            or cell not in roster[kind]
+            or cell[4] != ("integer_operation",)
+        ):
+            raise ValueError(
+                "proof dependency must name a declared integer_operation cell"
+            )
+        if type(trace) is not tuple or len(trace) != 4:
+            raise ValueError(
+                "trace source must name service, source, source version and target version"
+            )
+        service, source, version, target = trace
+        if (
+            not _name(service)
+            or not _name(source)
+            or not _name(version, 256)
+            or target is not None
+            and not _name(target, 256)
+        ):
+            raise ValueError("invalid declared trace source identity")
+        key = kind, cell
+        if key in out:
+            raise ValueError("duplicate declared proof dependency")
+        out[key] = trace
+    return out
+
+
+def _current_trace_refs(source, records, admitted_ids, now):
+    """A paid source epoch may contain multiple distinct captured requests.
+
+    Unlike a scalar measurement head, distinct actual trace payloads can be
+    collected together. Retain only the most recent exact source collection
+    epoch, never previous epochs or missing/invalid revision fallbacks.
+    The actual enclosing proof is independently checked by the trace verifier.
+    """
+    service, source_id, version, target = source
+    stream = []
+    for row in records:
+        if (
+            not isinstance(row, OperationalEvidenceRecord)
+            or row.source_kind != "distributed_traces"
+            or row.target_service != service
+            or row.source_id != source_id
+        ):
+            continue
+        if any(
+            not isinstance(stamp, datetime)
+            or stamp.tzinfo is None
+            or stamp.utcoffset() is None
+            for stamp in (row.observed_at, row.ingested_at)
+        ):
+            return set()
+        if not row.observed_at <= row.ingested_at <= now:
+            return set()
+        stream.append(row)
+    if not stream:
+        return set()
+    epoch = max(row.ingested_at for row in stream)
+    heads = [row for row in stream if row.ingested_at == epoch]
+    if any(
+        id(row) not in admitted_ids
+        or row.source_version != version
+        or row.target_version != target
+        for row in heads
+    ):
+        return set()
+    return {row.evidence_id for row in heads}
+
+
 def _current_heads(kind, cell, records, admitted_ids, now):
     """Newest exact scoped producer head; no fallback across missing revisions."""
     service, source, version, target, _ = cell
@@ -165,13 +251,11 @@ def _current_heads(kind, cell, records, admitted_ids, now):
     return tuple(heads)
 
 
-def _operation_result(spec, service, trials, refs):
+def _matching_operation_trials(spec, service, trials, refs):
     _, operation, operator, operands = spec
     expected = replay_integer_contract(
         {"operator": operator, "operands": list(operands)}
     )
-    observed = []
-    evidence = set()
     for (svc, trial_id), (trial, supporting) in trials.items():
         sample = trial.sample
         if (
@@ -187,7 +271,24 @@ def _operation_result(spec, service, trials, refs):
             or type(sample.actual[1]) is not int
         ):
             continue
-        observed.append({"trial_id": trial_id, "actual": sample.actual[1]})
+        yield trial_id, trial, supporting
+
+
+def _operation_result(spec, service, trials, refs, proof_refs=None):
+    _, operation, operator, operands = spec
+    expected = replay_integer_contract(
+        {"operator": operator, "operands": list(operands)}
+    )
+    observed = []
+    evidence = set()
+    for trial_id, trial, supporting in _matching_operation_trials(
+        spec, service, trials, refs
+    ):
+        if proof_refs is not None and (
+            trial.enclosing is None or not proof_refs.intersection(supporting)
+        ):
+            continue
+        observed.append({"trial_id": trial_id, "actual": trial.sample.actual[1]})
         evidence.update(supporting)
     mismatch = any(item["actual"] != expected for item in observed)
     return {
@@ -233,6 +334,7 @@ def _evaluate_cell(
     seen,
     sites,
     now,
+    proof_refs=None,
 ):
     service, source, version, target, measurement = cell
     result = {
@@ -267,20 +369,43 @@ def _evaluate_cell(
             if mismatch:
                 result["fault_class"] = pinned.fault_class
     elif name == "config_version":
-        expected, actual = measurement[1], head.payload.get("observed_version")
-        if (
-            _name(actual, 256)
-            and head.payload.get("expected_version") == expected
-            and type(head.payload.get("config_mismatch")) is bool
-            and head.payload["config_mismatch"] == (actual != expected)
-        ):
-            mismatch = actual != expected
-            result.update(expected=expected, actual=actual)
-            if mismatch:
-                result["fault_class"] = "configuration_mismatch"
+        expected = measurement[1]
+        if {
+            "config_measurement_available",
+            "configuration_measurement_scope",
+            "expected_loaded_revision",
+            "observed_loaded_revision",
+        }.intersection(head.payload):
+            pinned = classify_pinned_local_measurement(head)
+            actual = head.payload.get("observed_loaded_revision")
+            if (
+                source == "ops.config"
+                and head.payload.get("config_measurement_available") is True
+                and head.payload.get("expected_loaded_revision") == expected
+                and _name(actual, 256)
+                and pinned is not None
+                and pinned.status in {"POSITIVE", "NEGATIVE"}
+                and (pinned.status == "POSITIVE") == (actual != expected)
+            ):
+                mismatch = actual != expected
+                result.update(expected=expected, actual=actual)
+                if mismatch:
+                    result["fault_class"] = "configuration_mismatch"
+        else:
+            actual = head.payload.get("observed_version")
+            if (
+                _name(actual, 256)
+                and head.payload.get("expected_version") == expected
+                and type(head.payload.get("config_mismatch")) is bool
+                and head.payload["config_mismatch"] == (actual != expected)
+            ):
+                mismatch = actual != expected
+                result.update(expected=expected, actual=actual)
+                if mismatch:
+                    result["fault_class"] = "configuration_mismatch"
     elif name == "integer_operation":
         operations = [
-            _operation_result(spec, service, verified, refs)
+            _operation_result(spec, service, verified, refs, proof_refs)
             for spec in required[kind]
             if spec[0] == service
         ]
@@ -413,7 +538,7 @@ def _evaluate_cell(
     return result
 
 
-def assess_roster(report, roster, required, records, now):
+def assess_roster(report, roster, required, records, now, proof_dependencies=None):
     """Separate observed declared work from any ordinary incident diagnosis."""
     valid = classify_evidence_records(records, now).fresh_records
     ids = {id(row) for row in valid}
@@ -447,24 +572,42 @@ def assess_roster(report, roster, required, records, now):
         direct._complete_traces(valid, origins) if origins is not None else ({}, {})
     )
     sites = direct._trace_sites(traces)
-    cells = [
-        _evaluate_cell(
-            kind,
-            cell,
-            _current_heads(kind, cell, records, ids, now),
-            required,
-            parsed,
-            verified,
-            terminal_returns,
-            sqlite,
-            compact_scopes,
-            seen,
-            sites,
-            now,
-        )
-        for kind, declarations in sorted(roster.items())
-        for cell in declarations
-    ]
+    dependencies = proof_dependencies or {}
+    cells = []
+    for kind, declarations in sorted(roster.items()):
+        for cell in declarations:
+            trace_source = dependencies.get((kind, cell))
+            proof_refs = (
+                _current_trace_refs(trace_source, records, ids, now)
+                if trace_source is not None
+                else None
+            )
+            result = _evaluate_cell(
+                kind,
+                cell,
+                _current_heads(kind, cell, records, ids, now),
+                required,
+                parsed,
+                verified,
+                terminal_returns,
+                sqlite,
+                compact_scopes,
+                seen,
+                sites,
+                now,
+                proof_refs,
+            )
+            if trace_source is not None:
+                result["declared_proof_dependency"] = {
+                    "kind": "distributed_traces",
+                    "target_service": trace_source[0],
+                    "source_id": trace_source[1],
+                    "source_version": trace_source[2],
+                    "target_version": trace_source[3],
+                    # A paid trace source alone does not meet the enclosing proof.
+                    "verified": result["observation_complete"],
+                }
+            cells.append(result)
     complete = all(cell["observation_complete"] for cell in cells)
     findings = [cell for cell in cells if cell["status"] == "OBSERVED_MISMATCH"]
     # Retain ordinary root rows only when their source-bound positive
@@ -501,6 +644,14 @@ def assess_roster(report, roster, required, records, now):
     summary = {
         **report.evidence_summary,
         "observation_roster_scope": ROSTER_SCOPE,
+        **(
+            {
+                "observation_roster_proof_mode": "prospectively_declared_enclosing_trace",
+                "observation_roster_declared_proof_count": len(dependencies),
+            }
+            if dependencies
+            else {}
+        ),
         "observation_roster_status": "OBSERVED_SCOPE_FAULT"
         if findings
         else "OBSERVED_SCOPE_CLEAN"
@@ -572,6 +723,187 @@ def _trace_needed(roster, required, records, now):
     return False
 
 
+def _paid_dependency_potential(kind, cell, required, parsed, records, ids, now):
+    """How many *observed* exact arithmetic obligations await an enclosing proof."""
+    service = cell[0]
+    refs = {row.evidence_id for row in _current_heads(kind, cell, records, ids, now)}
+    specs = [spec for spec in required.get(kind, ()) if spec[0] == service]
+    matches = [
+        [
+            t
+            for _, t, _ in _matching_operation_trials(spec, service, parsed, refs)
+            if t.enclosing is not None
+        ]
+        for spec in specs
+    ]
+    return bool(matches) and all(matches), sum(
+        any(t.arithmetic_violation for t in group) for group in matches
+    )
+
+
+def _proof_aware_portfolio(
+    roster,
+    dependencies,
+    required,
+    available,
+    tariffs,
+    chosen,
+    records,
+    now,
+    calls,
+    budget,
+):
+    """Enumerate feasible action subsets, counting only potentially closed proofs.
+
+    The objective is lexicographic: advance actual measured discrepancies,
+    then possible complete declared cells and service coverage, then cheaper
+    portfolios. No value is assigned to expected findings from unmeasured
+    cells; predeclared source availability is only a planning possibility.
+    """
+    if calls <= 0 or budget <= 0:
+        return ()
+    paid = set(chosen)
+    valid = classify_evidence_records(records, now).fresh_records
+    ids = {id(row) for row in valid}
+    parsed = direct._current_trials(valid, records, now)
+    trace_paid = "distributed_traces" in paid
+    paid_potential = {
+        (kind, cell): _paid_dependency_potential(
+            kind, cell, required, parsed, records, ids, now
+        )
+        for kind, cell in dependencies
+        if kind in paid and not trace_paid
+    }
+    observed_trace_sources = (
+        {
+            trace: bool(_current_trace_refs(trace, records, ids, now))
+            for trace in dependencies.values()
+        }
+        if trace_paid
+        else {}
+    )
+    undeclared = {
+        kind: tuple(cell for cell in cells if (kind, cell) not in dependencies)
+        for kind, cells in roster.items()
+    }
+    incidental_trace = not trace_paid and _trace_needed(
+        undeclared, required, records, now
+    )
+    actions = set(roster)
+    if not trace_paid and (dependencies or incidental_trace):
+        actions.add("distributed_traces")
+    actions = sorted(actions.intersection(available) - paid)
+    best = (0, 0, 0, 0, ())
+    for width in range(1, min(calls, len(actions)) + 1):
+        for subset in combinations(actions, width):
+            cost = sum(tariffs[k] for k in subset)
+            if cost > budget:
+                continue
+            projected = paid.union(subset)
+            new_trace = "distributed_traces" in subset
+            count = 0
+            mismatches = 0
+            services = set()
+            for kind, cells in roster.items():
+                for cell in cells:
+                    trace_source = dependencies.get((kind, cell))
+                    if trace_source is None:
+                        if kind in subset:
+                            count += 1
+                            services.add(cell[0])
+                        continue
+                    if kind not in projected or "distributed_traces" not in projected:
+                        continue
+                    if trace_paid and not observed_trace_sources.get(
+                        trace_source, False
+                    ):
+                        # A charged but wrong/missing source cannot complete
+                        # a proof, and the source will never be reread.
+                        continue
+                    if kind in paid:
+                        if not new_trace:
+                            continue
+                        can_close, actual_mismatches = paid_potential[(kind, cell)]
+                        mismatches += actual_mismatches
+                        if not can_close:
+                            continue
+                    count += 1
+                    services.add(cell[0])
+            # Existing acquired implicit bindings can still benefit from a
+            # trace even when not listed prospectively by the caller.
+            if incidental_trace and new_trace:
+                count += 1
+            key = (mismatches, count, len(services), -cost, subset)
+            best = max(best, key)
+    return best[-1]
+
+
+def _collect_proof_aware_roster(
+    roster,
+    dependencies,
+    required,
+    available,
+    tariffs,
+    chosen,
+    records,
+    now,
+    limit,
+    budget,
+    read,
+    fatal_reasons,
+):
+    report = None
+    while len(chosen) < limit:
+        if report is not None and fatal_reasons.intersection(report.abstention_reasons):
+            break
+        remaining = budget - sum(tariffs[k] for k in chosen)
+        portfolio = _proof_aware_portfolio(
+            roster,
+            dependencies,
+            required,
+            available,
+            tariffs,
+            chosen,
+            records,
+            now,
+            limit - len(chosen),
+            remaining,
+        )
+        if not portfolio:
+            break
+        primary = [k for k in portfolio if k != "distributed_traces"]
+        valid = classify_evidence_records(records, now).fresh_records
+        ids = {id(row) for row in valid}
+        parsed = direct._current_trials(valid, records, now)
+        # Prioritize a paid discrepancy awaiting actual enclosing proof.
+        # Otherwise inspect the primary receipt before spending its proof cost.
+        has_pending_mismatch = any(
+            _paid_dependency_potential(kind, cell, required, parsed, records, ids, now)[
+                1
+            ]
+            for kind, cell in dependencies
+            if kind in chosen
+        )
+        if "distributed_traces" in portfolio and (not primary or has_pending_mismatch):
+            kind = "distributed_traces"
+        else:
+            kind = max(
+                primary,
+                key=lambda k: (
+                    any(kind == k for kind, _ in dependencies)
+                    and "distributed_traces" in portfolio,
+                    len(roster[k]) / tariffs[k],
+                    -tariffs[k],
+                    k,
+                ),
+            )
+        result = read(kind, "declared_proof_aware_portfolio")
+        if result is None:
+            break
+        report = result
+    return report
+
+
 def collect_roster(
     roster,
     required,
@@ -584,12 +916,28 @@ def collect_roster(
     budget,
     read,
     fatal_reasons,
+    proof_dependencies=None,
 ):
     """Exact feasible static portfolios of declared measurement cells.
 
     Replan only after paid reads. A discovered enclosing proof obligation
     takes precedence over another speculative modality, if affordable.
     """
+    if proof_dependencies:
+        return _collect_proof_aware_roster(
+            roster,
+            proof_dependencies,
+            required,
+            available,
+            tariffs,
+            chosen,
+            records,
+            now,
+            limit,
+            budget,
+            read,
+            fatal_reasons,
+        )
     report = None
     trace_requested = False
 

@@ -42,6 +42,7 @@ from backend.probes.operational_targets import (
     get_operational_target,
     parse_compact_runtime_trial,
     parse_compact_sqlite_terminal,
+    parse_loaded_revision,
     parse_runtime_source_location,
     runtime_diagnostic_fields_valid,
 )
@@ -382,6 +383,23 @@ async def _collect_operational_payload(
 
     try:
         if catalog_id == "ops.config":
+            profile = cfg.config_measurement_profile
+            if profile is not None:
+                if svc != profile.service:
+                    return _unavailable(catalog_id, "SERVICE_NOT_AUTHORIZED"), "INVALID", collected
+                # This profile requires an actual source clock and loaded
+                # identity. Older endpoints' reported flags and desired labels
+                # are not the declared comparison contract.
+                if "observed_at" not in data:
+                    return _unavailable(catalog_id, "MISSING_TIMESTAMP"), "INVALID", collected
+                loaded = parse_loaded_revision(data.get("loaded_revision"))
+                if loaded is None:
+                    return bad
+                return ({
+                    "kind":"deployment_config_change", "service":svc,
+                    "cp":profile.profile, "pr":profile.expected_revision, "lr":loaded,
+                    "mismatch":profile.expected_revision != loaded,
+                }, "VALID", observed)
             changed, mismatch = data.get("change_detected"), data.get("config_mismatch")
             if not isinstance(changed, bool) or not isinstance(mismatch, bool):
                 return bad

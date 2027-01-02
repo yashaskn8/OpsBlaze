@@ -29,6 +29,8 @@ def replay_integer_contract(contract: object) -> int | None:
 
     Aggregate operators act only on 1..16 actual measured, non-null integer
     operands. Distinct count compares integer identities without coercion.
+    dot_product uses the ordered flattened measured record pairs
+    [q1,p1,q2,p2,...]; each product and running total must fit signed int64.
     quotient_trunc/remainder_trunc follow the explicitly declared signed
     integer truncation contract, not an ambiguous '%' implementation.
     SQLite reference semantics: https://www.sqlite.org/lang_aggfunc.html
@@ -53,6 +55,15 @@ def replay_integer_contract(contract: object) -> int | None:
         result = max(values)
     elif op == "distinct_count":
         result = len(set(values))
+    elif op == "dot_product" and len(values) % 2 == 0:
+        result = 0
+        for left, right in zip(values[::2],values[1::2],strict=True):
+            term = left * right
+            if not is_int64(term):
+                return None
+            result += term
+            if not is_int64(result):
+                return None
     elif op in ("quotient_trunc", "remainder_trunc") and len(values) == 2:
         a, b = values
         quotient = _truncated_quotient(a, b)

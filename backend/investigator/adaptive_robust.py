@@ -28,9 +28,9 @@ from backend.investigator import causal_engine as ce
 from backend.investigator import direct_fault_evidence as direct
 from backend.investigator.direct_fault_evidence import replay_integer_contract
 from backend.investigator.evidence_admission import classify_evidence_records
-from backend.investigator.diagnosis_scope import incomplete_scope_reasons
+from backend.investigator.diagnosis_scope import incomplete_scope_reasons, root_claim_is_scoped
 from backend.investigator.evidence_model import EvidenceSourceKind, OperationalEvidenceRecord
-from backend.investigator.observation_roster import ObservationRoster, assess_roster, collect_roster, validate_roster
+from backend.investigator.observation_roster import (ObservationRoster, ObservationProofDependencies, assess_roster, collect_roster, validate_roster, validate_proof_dependencies)
 
 _SENSORS: tuple[EvidenceSourceKind, ...] = (
     "postgresql_observation",
@@ -317,8 +317,7 @@ def _certify_root_causes(
 
     certifiable: list[dict[str, Any]] = []
     for rc in rep.root_causes:
-        if (rc.get("incident_cause_certificate") is False
-                or rc.get("scope") == "observed_operation_given_realized_inputs"):
+        if root_claim_is_scoped(rc):
             # A scoped measured operation diagnosis cannot become a legacy
             # incident root certificate merely by appearing in root_causes.
             continue
@@ -1048,6 +1047,7 @@ def run_robust_adaptive_investigation(
     functional_cross_check: bool = False,
     diversified_cross_check: bool = False,
     observation_roster: ObservationRoster | None = None,
+    observation_proof_dependencies: ObservationProofDependencies | None = None,
 ) -> dict[str, Any]:
     """Read-only adaptive evidence investigator with strict budgets & Bayesian belief updates."""
     if not isinstance(available_probes, dict):
@@ -1062,6 +1062,7 @@ def run_robust_adaptive_investigation(
 
     required = _validate_required_probes(required_probes)
     roster = validate_roster(observation_roster, required)
+    proof_dependencies = validate_proof_dependencies(observation_proof_dependencies, roster)
     if (type(functional_cross_check) is not bool or type(diversified_cross_check) is not bool
             or sum((bool(required or roster), functional_cross_check, diversified_cross_check)) > 1):
         raise ValueError("declared observations and unprofiled cross-check modes are mutually exclusive")
@@ -1101,13 +1102,13 @@ def run_robust_adaptive_investigation(
     transport_green = False
     if roster:
         rep = collect_roster(roster, required, avail, cost_map, chosen, records, now,
-                             max_probes, max_cost_units, _exec, _FATAL_OBSERVATION_REASONS)
+                             max_probes, max_cost_units, _exec, _FATAL_OBSERVATION_REASONS, proof_dependencies)
         targets = {cell[0] for cells in roster.values() for cell in cells}
         last_plan_meta.update(
-            planning_mode="declared_observation_roster",
+            planning_mode="declared_proof_aware_roster" if proof_dependencies else "declared_observation_roster",
             evaluated_targets=len(targets), omitted_targets=0,
-            evaluated_probes=len(set(roster).intersection(avail)),
-            omitted_probes=len(set(roster) - avail),
+            evaluated_probes=len((set(roster) | ({"distributed_traces"} if proof_dependencies else set())).intersection(avail)),
+            omitted_probes=len((set(roster) | ({"distributed_traces"} if proof_dependencies else set())) - avail),
             completeness_status="DECLARED_SCOPE_ONLY",
         )
     elif required:
@@ -1117,7 +1118,7 @@ def run_robust_adaptive_investigation(
     if rep is None:
         rep = ce.analyze_operational_evidence([], now=now, detect_latent_confounders=True,
                                                include_compositional_findings=include_compositional_findings)
-        rep = assess_roster(rep, roster, required, records, now) if roster else _required_probe_gate(rep, required, records, now)
+        rep = assess_roster(rep, roster, required, records, now, proof_dependencies) if roster else _required_probe_gate(rep, required, records, now)
         if diversified_cross_check:
             rep = _mark_diversified_scope(rep)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)
@@ -1145,7 +1146,7 @@ def run_robust_adaptive_investigation(
         roster or cross_checked or rep.decision == "NO_FAULT_CONFIRMED" and not rep.evidence_summary["unavailable"]
         or required and (transport_green or _FATAL_OBSERVATION_REASONS.intersection(rep.abstention_reasons))
     ):
-        rep = assess_roster(rep, roster, required, records, now) if roster else _required_probe_gate(rep, required, records, now)
+        rep = assess_roster(rep, roster, required, records, now, proof_dependencies) if roster else _required_probe_gate(rep, required, records, now)
         if diversified_cross_check:
             rep = _mark_diversified_scope(rep)
         cert_rc, unavail_svcs, cert_status = _certify_root_causes(rep, records, now)

@@ -35,7 +35,7 @@ _DSN_ENV_RE = re.compile(r"^OPSBLAZE_OPS_PG_[A-Z0-9_]{1,40}$")
 _ENTRY_KEYS = frozenset({
     "tenant_id", "target_id", "service_archetype", "services", "health_endpoints", "dependencies",
     "postgres_service", "postgres_database", "postgres_dsn_env", "postgres_control_plane",
-    "config_endpoint", "resources_endpoint", "logs_endpoint", "runtime_diagnostics", "resource_measurement_profile",
+    "config_endpoint", "resources_endpoint", "logs_endpoint", "runtime_diagnostics", "resource_measurement_profile", "config_measurement_profile",
 })
 
 _log = logging.getLogger(__name__)
@@ -214,6 +214,21 @@ def compact_bounded_queue_measurement(value: dict) -> dict | None:
 
 
 @dataclass(frozen=True)
+class ConfigMeasurementProfile:
+    """One owner-pinned desired loaded revision at an existing source."""
+    profile: str
+    service: str
+    expected_revision: str
+
+
+def parse_loaded_revision(value: object) -> str | None:
+    """Exact bounded identity, never a file path, free-text report or version ordering."""
+    if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}", value):
+        return value
+    return None
+
+
+@dataclass(frozen=True)
 class OperationalTargetConfig:
     tenant_id: str
     target_id: str
@@ -231,6 +246,7 @@ class OperationalTargetConfig:
     revision: str = ""
     runtime_diagnostics: RuntimeDiagnosticsSource | None = None
     resource_measurement_profile: ResourceMeasurementProfile | None = None
+    config_measurement_profile: ConfigMeasurementProfile | None = None
 
 
 def _validate_endpoint_url(url: object, *, environment: str) -> str:
@@ -319,6 +335,17 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
     cfg_ep = _optional_endpoint(entry, "config_endpoint", environment)
     res_ep = _optional_endpoint(entry, "resources_endpoint", environment)
     log_ep = _optional_endpoint(entry, "logs_endpoint", environment)
+    config_profile = None
+    if "config_measurement_profile" in entry:
+        profile = entry["config_measurement_profile"]
+        if (not isinstance(profile, dict) or set(profile) != {"profile", "service", "expected_revision"}
+                or profile["profile"] != "loaded_revision_v1" or cfg_ep is None):
+            raise ValueError("invalid registered loaded revision profile")
+        service = _service_name(profile["service"])
+        expected_revision = parse_loaded_revision(profile["expected_revision"])
+        if service not in declared or expected_revision is None:
+            raise ValueError("loaded revision profile service or pin invalid")
+        config_profile = ConfigMeasurementProfile(profile["profile"], service, expected_revision)
     resource_profile = None
     if "resource_measurement_profile" in entry:
         profile = entry["resource_measurement_profile"]
@@ -360,6 +387,7 @@ def _parse_entry(entry: object, environment: str) -> OperationalTargetConfig:
         logs_endpoint=log_ep, services=tuple(sorted(declared)),
         revision=hashlib.sha256(canonical.encode("utf-8")).hexdigest()[:12],
         runtime_diagnostics=runtime, resource_measurement_profile=resource_profile,
+        config_measurement_profile=config_profile,
     )
 
 

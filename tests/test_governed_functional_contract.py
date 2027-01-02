@@ -27,14 +27,20 @@ from backend.schemas import IncidentCreate
 from backend.services import admit_incident
 
 
-@pytest.mark.parametrize("case", ["mismatch", "correct", "wrong_input", "stale", "caller_expected", "quotient_mismatch", "quotient_correct"])
+@pytest.mark.parametrize("case", ["mismatch", "correct", "wrong_input", "stale", "caller_expected", "quotient_mismatch", "quotient_correct", "dot_mismatch", "dot_correct"])
 @pytest.mark.parametrize("process_field", ["present", "absent"])
 async def test_registered_fixed_contract_observes_real_result(sessions_fixture, monkeypatch, tmp_path, case, process_field):
     requests = []
     quotient = case.startswith("quotient_")
-    mismatch = case in {"mismatch", "quotient_mismatch"}
-    expected = -2 if quotient else 37
-    operator, operands = ("quotient_trunc", [-7, 3]) if quotient else ("sum", [12, 25])
+    dot = case.startswith("dot_")
+    mismatch = case in {"mismatch", "quotient_mismatch", "dot_mismatch"}
+    expected = -2 if quotient else 26 if dot else 37
+    if quotient:
+        operator, operands = "quotient_trunc", [-7, 3]
+    elif dot:
+        operator, operands = "dot_product", [2, 3, 4, 5]
+    else:
+        operator, operands = "sum", [12, 25]
 
     class Handler(BaseHTTPRequestHandler):
         def do_GET(self):
@@ -49,6 +55,11 @@ async def test_registered_fixed_contract_observes_real_result(sessions_fixture, 
                         # Incorrect floor-style adjustment of a signed integer
                         # division vs SQLite's declared truncation toward zero.
                         actual = db.execute("SELECT (-7-2)/3" if mismatch else "SELECT -7/3").fetchone()[0]
+                    elif dot:
+                        actual = db.execute(
+                            "SELECT SUM(q*p) FROM (SELECT 2 AS q, 3 AS p UNION ALL SELECT 4, 5) "
+                            + ("WHERE q <> 4" if mismatch else "")
+                        ).fetchone()[0]
                     else:
                         actual = db.execute(
                             "SELECT SUM(x) FROM (SELECT 12 AS x UNION ALL SELECT 25) "
@@ -115,10 +126,11 @@ async def test_registered_fixed_contract_observes_real_result(sessions_fixture, 
             )
             assert not corrupted and len(normalized) == 1
             p = normalized[0].payload
-            if mismatch or case in {"correct", "quotient_correct"}:
+            if mismatch or case in {"correct", "quotient_correct", "dot_correct"}:
                 assert p["functional_observations"][0]["expected"] == expected
                 assert p["contract_failures"] == int(mismatch)
-                assert p["functional_observations"][0]["actual"] == ((-3 if quotient else 12) if mismatch else expected)
+                incorrect = -3 if quotient else 6 if dot else 12
+                assert p["functional_observations"][0]["actual"] == (incorrect if mismatch else expected)
             else:
                 if case == "stale":
                     assert normalized[0].freshness() == "STALE"

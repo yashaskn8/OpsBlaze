@@ -603,6 +603,16 @@ def _infer_service_fault_signals(
     known_onset = onset_time if (onset_time is not None and onset_time.tzinfo is not None
                                  and onset_time.utcoffset() is not None and onset_time <= now) else None
     for rec in by_kind.get("deployment_config_change", []):
+        pinned = classify_pinned_local_measurement(rec)
+        if pinned is not None:
+            if pinned.status == "POSITIVE":
+                direct_faults.add("configuration_mismatch")
+                degraded_ids.append(rec.evidence_id)
+                fault_support["configuration_mismatch"].append(rec.evidence_id)
+                config_strength = max(config_strength, pinned.strength)
+            elif pinned.status == "NEGATIVE":
+                fault_counter["configuration_mismatch"].append(rec.evidence_id)
+            continue
         p = rec.payload
         if p.get("config_mismatch") is True:
             direct_faults.add("configuration_mismatch")
@@ -1144,6 +1154,8 @@ def _transition_profile(record: OperationalEvidenceRecord) -> tuple[Any, ...]:
         return ("bounded_queue", p.get("queue_capacity")) if pinned is not None else ("legacy_queue",)
     if record.source_kind == "postgresql_observation":
         return ("database", p.get("stats_scope"), p.get("database_name"))
+    if classify_pinned_local_measurement(record) is not None:
+        return ("loaded_revision", p.get("configuration_measurement_scope"), p.get("expected_loaded_revision"))
     return ("configuration", p.get("expected_version"))
 
 
@@ -1193,7 +1205,13 @@ def _earlier_direct_epochs(
         if len(head_states) != 1 or None in head_states:
             continue
         newest_ingestion = max(rec.ingested_at for rec in heads)
-        if any(polarity is None and rec.ingested_at > newest_ingestion for rec, polarity in rows):
+        pinned_stream = any(
+            id(rec) in admitted_ids and classify_pinned_local_measurement(rec) is not None
+            for rec, _ in rows
+        )
+        if any(polarity is None and (
+            rec.ingested_at > newest_ingestion or pinned_stream and rec.ingested_at == newest_ingestion
+        ) for rec, polarity in rows):
             continue
         state = next(iter(head_states))
         if state == "positive":
@@ -1226,6 +1244,118 @@ def _earlier_direct_epochs(
             "scope": "observed_point_transition_not_stable_incident_recovery",
         })
     return superseded, transitions
+
+
+
+def _unresolved_pinned_direct_heads(
+    classified: Sequence[tuple[OperationalEvidenceRecord, AdmissionState]],
+    admitted: Sequence[OperationalEvidenceRecord],
+    superseded: set[int],
+    now: datetime,
+) -> tuple[set[int], list[dict[str, Any]]]:
+    """Prevent historical scoped positives from authorizing a current action.
+
+    A failed later collection is not a negative measurement. Compare only
+    observations attributed to the same collector and named target. Keep
+    actual earlier fault receipts for audit, but exclude their mechanisms
+    from current root scoring when an admitted comparable head is absent.
+    """
+    admitted_ids = {id(rec) for rec in admitted}
+    groups: dict[tuple[str, str, str], list[tuple[OperationalEvidenceRecord, AdmissionState]]] = {}
+    for rec, state in classified:
+        if (not all(isinstance(v, str) for v in (rec.target_service, rec.source_kind, rec.source_id))
+                or rec.source_kind not in {"resource_queue_metrics", "postgresql_observation", "deployment_config_change"}):
+            continue
+        groups.setdefault((rec.target_service, rec.source_kind, rec.source_id), []).append((rec, state))
+
+    def current_clock(rec: OperationalEvidenceRecord) -> bool:
+        try:
+            return rec.observed_at <= rec.ingested_at <= now
+        except (TypeError, ValueError, OverflowError):
+            return False
+
+    excluded: set[int] = set()
+    unresolved: list[dict[str, Any]] = []
+    for key, rows in sorted(groups.items()):
+        # Explicit structured positive is the precondition. Do not silently
+        # change the established treatment of solely legacy aggregate cues.
+        candidates = [
+            rec for rec, _ in rows
+            if id(rec) in admitted_ids and id(rec) not in superseded
+            and (typed := classify_pinned_local_measurement(rec)) is not None
+            and typed.status == "POSITIVE"
+        ]
+        if not candidates:
+            continue
+
+        comparable: list[tuple[OperationalEvidenceRecord, str]] = []
+        unknown: list[OperationalEvidenceRecord] = []
+        for rec, _ in rows:
+            if id(rec) in superseded:
+                continue
+            typed = classify_pinned_local_measurement(rec) if id(rec) in admitted_ids else None
+            if current_clock(rec) and typed is not None and typed.status in {"POSITIVE", "NEGATIVE"}:
+                comparable.append((rec, typed.status))
+            else:
+                unknown.append(rec)
+
+        # Both clocks matter: a newly ingested stale cached value or
+        # unavailable poll can invalidate an older captured positive even
+        # when the payload's observed clock has not advanced.
+        if comparable:
+            latest_obs = max(rec.observed_at for rec, _ in comparable)
+            heads = [(rec, status) for rec, status in comparable if rec.observed_at == latest_obs]
+            latest_ingested = max(rec.ingested_at for rec, _ in heads)
+            blockers = [
+                rec for rec in unknown
+                if not current_clock(rec) or rec.observed_at >= latest_obs or rec.ingested_at >= latest_ingested
+            ]
+        else:
+            heads, blockers = [], unknown
+
+        def profile(rec: OperationalEvidenceRecord) -> tuple[Any, ...]:
+            return rec.source_version, rec.target_version, _transition_profile(rec)
+
+        compatible_heads = bool(heads) and all(
+            status == heads[0][1] and profile(rec) == profile(heads[0][0])
+            for rec, status in heads
+        )
+        changed_profile = bool(heads) and any(profile(rec) != profile(heads[0][0]) for rec in candidates)
+        # The earlier-epoch logic already handles a strict quantified clear.
+        # Any remaining positive alongside a comparable negative head is
+        # unresolved, not silently converted to a negative or healthy point.
+        opposing_head = bool(heads) and heads[0][1] != "POSITIVE"
+        if not blockers and compatible_heads and not changed_profile and not opposing_head:
+            continue
+
+        # A uniquely current, valid positive can still establish a local
+        # observation under a *new* profile. Its predecessor is incomparable.
+        # Unknown or conflicting current heads cannot support either state.
+        keep = ({id(rec) for rec, _ in heads}
+                if not blockers and compatible_heads and not opposing_head else set())
+        withheld = [rec for rec, _ in rows if id(rec) in admitted_ids and id(rec) not in keep]
+        if not withheld:
+            continue
+        excluded.update(id(rec) for rec in withheld)
+        head_refs = sorted({rec.evidence_id for rec, _ in heads} | {rec.evidence_id for rec in blockers})
+        reasons = []
+        if blockers:
+            reasons.append("UNAVAILABLE_OR_UNADMITTED_CURRENT_HEAD")
+        if not compatible_heads:
+            reasons.append("INCOMPATIBLE_CURRENT_HEADS")
+        if changed_profile:
+            reasons.append("MEASUREMENT_PROFILE_CHANGED")
+        if opposing_head:
+            reasons.append("UNRESOLVED_OPPOSING_CURRENT_POINT")
+        unresolved.append({
+            "service": key[0], "source_kind": key[1], "source_id": key[2],
+            "historical_positive_evidence_ids": sorted({rec.evidence_id for rec in candidates if id(rec) not in keep}),
+            "withheld_evidence_ids": sorted({rec.evidence_id for rec in withheld}),
+            "current_head_evidence_ids": head_refs,
+            "reasons": reasons,
+            "scope": "current_mechanism_unresolved_not_observed_recovery",
+        })
+    return excluded, unresolved
 
 
 def _observed_dependency_only_callers(
@@ -1540,9 +1670,13 @@ def analyze_operational_evidence(
         classified, valid_records, ref_now,
     )
     superseded_direct_refs = sorted({r.evidence_id for r in valid_records if id(r) in earlier_direct_epochs})
+    withheld_direct_heads, unresolved_direct_heads = _unresolved_pinned_direct_heads(
+        classified, valid_records, earlier_direct_epochs, ref_now,
+    )
     by_service: dict[str, list[OperationalEvidenceRecord]] = {s: [] for s in services}
     for rec in valid_records:
-        if rec.target_service in by_service and id(rec) not in earlier_direct_epochs:
+        if (rec.target_service in by_service and id(rec) not in earlier_direct_epochs
+                and id(rec) not in withheld_direct_heads):
             by_service[rec.target_service].append(rec)
 
     signals = {
@@ -1607,16 +1741,18 @@ def analyze_operational_evidence(
     # failure, not a new authorization to adjust CPU, memory, or pool sizes.
     # Independent legacy resource observations retain their incumbent route.
     governed_queue_refs: dict[str, set[str]] = {}
+    governed_config_refs: dict[str, set[str]] = {}
     for svc, rows in by_service.items():
-        observed = set()
         for rec in rows:
-            if rec.source_kind != "resource_queue_metrics":
+            if (rec.source_kind, rec.source_id) not in {
+                ("resource_queue_metrics", "ops.resources"),
+                ("deployment_config_change", "ops.config"),
+            }:
                 continue
             pinned = classify_pinned_local_measurement(rec)
-            if rec.source_id == "ops.resources" and pinned is not None and pinned.status == "POSITIVE":
-                observed.add(rec.evidence_id)
-        if observed:
-            governed_queue_refs[svc] = observed
+            if pinned is not None and pinned.status == "POSITIVE":
+                target = governed_queue_refs if rec.source_kind == "resource_queue_metrics" else governed_config_refs
+                target.setdefault(svc, set()).add(rec.evidence_id)
 
     # Retain the original mechanism ranking; a typed direct observation
     # remains more specific than a generic application fault. Replayed local
@@ -1691,10 +1827,23 @@ def analyze_operational_evidence(
             elif supports and sig["fault_strength"][fault] >= 3.0:
                 clean_direct.setdefault(svc, set()).add(fault)
 
+    unresolved_faults: dict[str, set[str]] = {}
+    for head in unresolved_direct_heads:
+        affected_fault = next(fault for fault, kind in direct_modalities.items() if kind == head["source_kind"])
+        unresolved_faults.setdefault(head["service"], set()).add(affected_fault)
+
+    def lacks_independent_current_support(svc: str, fault: str) -> bool:
+        if svc not in unresolved_faults:
+            return False
+        if fault == "application_failure":
+            return svc not in direct_operation
+        return fault in unresolved_faults[svc] and fault not in signals[svc]["direct_faults"]
+
     # Identify each service's strongest local fault signal.
     primary_local: dict[str, tuple[FaultClass, float, list[str], list[str]]] = {}
     sqlite_scoped_primary: dict[str, FaultClass] = {}
     queue_scoped_primary: set[str] = set()
+    config_scoped_primary: set[str] = set()
     for svc, sig in signals.items():
         ranked_faults = sorted(
             sig["fault_strength"].items(),
@@ -1709,6 +1858,16 @@ def analyze_operational_evidence(
             # despite a separate disputed observation on the same service.
             # Generic symptoms cannot overrule that direct measurement.
             best_fault, best_score = next(item for item in ranked_faults if item[0] in clean_direct[svc])
+        if lacks_independent_current_support(svc, best_fault):
+            # Old scoped evidence and generic health/metric echoes cannot
+            # crowd out an independently observed, compatible local fault.
+            independently_measured = [
+                (fault, strength) for fault, strength in ranked_faults
+                if strength >= 3.0 and not lacks_independent_current_support(svc, fault)
+                and (fault in sig["direct_faults"] or fault == "application_failure" and svc in direct_operation)
+            ]
+            if independently_measured:
+                best_fault, best_score = independently_measured[0]
         if svc in sqlite_refs:
             # Local SQLite result codes establish a database operation's
             # concurrency failure, not the lock holder or an unrestricted
@@ -1731,6 +1890,8 @@ def analyze_operational_evidence(
             primary_local[svc] = (best_fault, best_score, sup, ctr)
             if best_fault == "resource_pressure" and svc in governed_queue_refs:
                 queue_scoped_primary.add(svc)
+            if best_fault == "configuration_mismatch" and svc in governed_config_refs:
+                config_scoped_primary.add(svc)
 
     # Dependency-aware causal classification: distinguish ROOT_CAUSE vs SYMPTOM vs CONTRIBUTING_FACTOR.
     temporal_relations: list[dict[str, Any]] = []
@@ -1758,6 +1919,15 @@ def analyze_operational_evidence(
         {"relation": "OBSERVED_DIRECT_MEASUREMENT_TRANSITION", **transition}
         for transition in unresolved_direct_transitions
     )
+    temporal_relations.extend(
+        {"relation": "UNRESOLVED_CURRENT_DIRECT_MEASUREMENT", **head}
+        for head in unresolved_direct_heads
+    )
+    unresolved_head_services = set(unresolved_faults)
+    blocked_primary = {
+        svc for svc, (fault, _, _, _) in primary_local.items()
+        if svc not in sqlite_scoped_primary and lacks_independent_current_support(svc, fault)
+    }
     # Only services with a local candidate enter the comparison. Paths may
     # still cross an unmeasured intermediate, so keep the full adjacency.
     adjacency: dict[str, set[str]] = {}
@@ -1766,7 +1936,7 @@ def analyze_operational_evidence(
         adjacency.setdefault(caller, set()).add(dep)
         callers_of.setdefault(dep, set()).add(caller)
     downstream_map = {
-        svc: _reachable_downstream(adjacency, svc).intersection(primary_local)
+        svc: _reachable_downstream(adjacency, svc).intersection(primary_local).difference(blocked_primary)
         for svc in primary_local
     }
 
@@ -1781,6 +1951,9 @@ def analyze_operational_evidence(
     # Pass 1: Determine which degraded services are explained by a failing downstream dependency.
     for svc in services:
         if svc not in primary_local:
+            continue
+        if svc in blocked_primary:
+            service_roles[svc] = "INSUFFICIENT_EVIDENCE"
             continue
         fault_cls = primary_local[svc][0]
         failing_deps = sorted(downstream_map[svc])
@@ -2027,7 +2200,9 @@ def analyze_operational_evidence(
             if role == "SYMPTOM":
                 final_score = round(base_score * 0.45, 4)
             witness = sig["change_witness"]
-            if witness is not None and primary_fault == "configuration_mismatch":
+            if role == "ROOT_CAUSE" and svc in config_scoped_primary:
+                precedence = "verified_local_loaded_revision_mismatch"
+            elif witness is not None and primary_fault == "configuration_mismatch":
                 temporal_relations.append({
                     "relation": "CHANGE_PRECEDED_DEGRADATION",
                     "service": svc,
@@ -2049,7 +2224,9 @@ def analyze_operational_evidence(
             elif role == "SYMPTOM":
                 precedence = "explained_by_downstream_dependency"
             elif role == "INSUFFICIENT_EVIDENCE":
-                if svc in disputed_direct:
+                if svc in unresolved_head_services:
+                    precedence = "unresolved_current_direct_measurement"
+                elif svc in disputed_direct:
                     precedence = "conflicting_direct_measurements"
                 elif svc in root_services:
                     precedence = (
@@ -2070,6 +2247,7 @@ def analyze_operational_evidence(
             scoped_operation = precedence == "verified_conditional_local_operation_failure"
             scoped_sqlite = precedence in {v[0] for v in sqlite_scopes.values()}
             scoped_queue = precedence == "verified_local_queue_admission_failure"
+            scoped_config = precedence == "verified_local_loaded_revision_mismatch"
             if scoped_sqlite:
                 sup_ids = sqlite_refs[svc][primary_fault]
                 ctr_ids = []
@@ -2080,6 +2258,10 @@ def analyze_operational_evidence(
                 # Keep the measured queue observation ordinal, not a
                 # downstream-correlation boost or calibrated probability.
                 final_score = round(base_score, 4)
+            if scoped_config:
+                sup_ids = sorted(governed_config_refs[svc])
+                ctr_ids = []
+                final_score = 4.5
             if scoped_operation:
                 # A successful HTTP response or quiet log cannot refute a
                 # replayed conditional value violation. Conversely correlated
@@ -2088,7 +2270,7 @@ def analyze_operational_evidence(
                 sup_ids = direct_operation_refs[svc]
                 ctr_ids = []
                 final_score = 4.5  # An uncalibrated direct-observation ordinal, not causal probability.
-            cal_prob = None if scoped_operation or scoped_sqlite or scoped_queue else calibrated_ordinal(final_score)
+            cal_prob = None if scoped_operation or scoped_sqlite or scoped_queue or scoped_config or svc in blocked_primary else calibrated_ordinal(final_score)
             hypotheses.append(CompetingHypothesis(
                 hypothesis_id=f"hyp-{svc}-{primary_fault}",
                 service=svc,
@@ -2106,6 +2288,8 @@ def analyze_operational_evidence(
                      if precedence == "unobserved_shared_dependency" else
                      f"Resolve opposing primary measurements of {', '.join(sorted(disputed_direct.get(svc, (primary_fault,))))} on {svc}."
                      if precedence == "conflicting_direct_measurements" else
+                     f"Current direct measurements at {svc} are unavailable, incompatible or unresolved."
+                     if precedence == "unresolved_current_direct_measurement" else
                      f"Available observations do not resolve dependency order for {svc}."
                      if svc in unresolved_order else
                      f"Failing dependencies form a cycle around {svc} without a clear onset order.")
@@ -2118,6 +2302,8 @@ def analyze_operational_evidence(
                     if precedence == "verified_local_database_capacity_failure"
                     else f"A bounded local queue refused an actual enqueue at {svc}; this is a local admission failure, not proof of the complete incident cause."
                     if precedence == "verified_local_queue_admission_failure"
+                    else f"The observed loaded revision at {svc} differs from its registered expected revision; the complete incident cause is not established."
+                    if precedence == "verified_local_loaded_revision_mismatch"
                     else f"Observed invocations at {svc} rejected actual dependency results; the underlying incident origin is unresolved."
                     if precedence == "observed_dependency_rejection_not_local_origin"
                     else f"{svc} exhibits corroborated {primary_fault} ({len(sup_ids)} fresh evidence records"
@@ -2163,6 +2349,20 @@ def analyze_operational_evidence(
                         rationale=f"A local queue refused an observed enqueue at {svc}; incident contribution is not established.",
                     ))
                     continue
+                if alt_fault == "configuration_mismatch" and svc in governed_config_refs:
+                    hypotheses.append(CompetingHypothesis(
+                        hypothesis_id=f"hyp-{svc}-{alt_fault}",
+                        service=svc,
+                        fault_class=alt_fault,
+                        role="INSUFFICIENT_EVIDENCE",
+                        ordinal_score=4.5,
+                        supporting_evidence_ids=tuple(sorted(governed_config_refs[svc])),
+                        contradictory_evidence_ids=(),
+                        missing_evidence_kinds=missing_kinds,
+                        temporal_precedence="verified_local_loaded_revision_mismatch",
+                        rationale=f"The actual loaded revision at {svc} differs from its registered expectation; incident contribution is not established.",
+                    ))
+                    continue
                 if alt_fault == "application_failure" and svc in direct_operation_refs:
                     # Keep an independently replayed local operation defect
                     # visible alongside a more specific typed primary. Neither
@@ -2188,6 +2388,21 @@ def analyze_operational_evidence(
                     continue
                 alt_sup = tuple(dict.fromkeys(sig["fault_support"][alt_fault]))
                 alt_ctr = tuple(dict.fromkeys(sig["fault_counter"][alt_fault]))
+                if alt_fault in unresolved_faults.get(svc, ()) and lacks_independent_current_support(svc, alt_fault):
+                    if alt_sup:
+                        hypotheses.append(CompetingHypothesis(
+                            hypothesis_id=f"hyp-{svc}-{alt_fault}",
+                            service=svc,
+                            fault_class=alt_fault,
+                            role="INSUFFICIENT_EVIDENCE",
+                            ordinal_score=0.0,
+                            supporting_evidence_ids=alt_sup,
+                            contradictory_evidence_ids=alt_ctr,
+                            missing_evidence_kinds=missing_kinds,
+                            temporal_precedence="unresolved_current_direct_measurement",
+                            rationale=f"Current direct measurements of {alt_fault} on {svc} remain unresolved.",
+                        ))
+                    continue
                 if alt_fault in disputed_direct.get(svc, ()):
                     hypotheses.append(CompetingHypothesis(
                         hypothesis_id=f"hyp-{svc}-{alt_fault}",
@@ -2329,6 +2544,8 @@ def analyze_operational_evidence(
     )
 
     root_hyps = [h for h in hypotheses_sorted if h.role == "ROOT_CAUSE"]
+    if unresolved_direct_heads and not root_hyps:
+        abstention_reasons.append("CURRENT_DIRECT_MEASUREMENT_UNRESOLVED")
     if unresolved_direct_transitions and not root_hyps:
         abstention_reasons.append("DIRECT_MEASUREMENT_TRANSITION_UNRESOLVED")
     if demoted_dependency_callers and not root_hyps:
@@ -2354,6 +2571,8 @@ def analyze_operational_evidence(
                    if h.fault_class == sqlite_scoped_primary.get(h.service) else {}),
                 **({"scope": "observed_local_queue_admission_failure", "incident_cause_certificate": False}
                    if h.fault_class == "resource_pressure" and h.service in queue_scoped_primary else {}),
+                **({"scope": "observed_local_loaded_revision_mismatch", "incident_cause_certificate": False}
+                   if h.fault_class == "configuration_mismatch" and h.service in config_scoped_primary else {}),
             }
             for h in root_hyps
         )
@@ -2362,7 +2581,8 @@ def analyze_operational_evidence(
             tmpl = RECOVERY_TEMPLATES.get(h.fault_class)
             if (h.fault_class == "application_failure" and h.service in direct_operation
                     or h.fault_class == sqlite_scoped_primary.get(h.service)
-                    or h.fault_class == "resource_pressure" and h.service in queue_scoped_primary):
+                    or h.fault_class == "resource_pressure" and h.service in queue_scoped_primary
+                    or h.fault_class == "configuration_mismatch" and h.service in config_scoped_primary):
                 # Replayed operation evidence diagnoses a fault; it has not
                 # qualified a new recovery action or incident intervention.
                 continue
@@ -2377,7 +2597,7 @@ def analyze_operational_evidence(
                     postcondition_checks=tuple(tmpl["postcondition_checks"]),
                     auto_execute=False,
                 ))
-        recommendations = () if demoted_dependency_callers or unresolved_direct_transitions else tuple(recs)
+        recommendations = () if demoted_dependency_callers or unresolved_direct_transitions or unresolved_direct_heads else tuple(recs)
     elif not any_degraded and any(sig["healthy_ids"] for sig in signals.values()) and not unavailable_records:
         if missing_primary:
             decision = "ABSTAIN"
@@ -2403,7 +2623,8 @@ def analyze_operational_evidence(
         from backend.investigator.partial_findings import compose_local_findings
 
         compositional["compositional_findings"] = compose_local_findings(
-            valid_records, records, now=ref_now, hypotheses=hypotheses_sorted,
+            [rec for rec in valid_records if id(rec) not in withheld_direct_heads],
+            records, now=ref_now, hypotheses=hypotheses_sorted,
             relations=temporal_relations, decision=decision,
         )
 
@@ -2439,6 +2660,9 @@ def analyze_operational_evidence(
                if sqlite_operations and not direct_operation and not disputed_direct else {}),
             **({"root_set_complete": False, "root_set_scope": "observed_local_queue_admission_failures"}
                if governed_queue_refs and not sqlite_operations and not direct_operation and not disputed_direct else {}),
+            **({"root_set_complete": False, "root_set_scope": "observed_local_loaded_revision_mismatches"}
+               if governed_config_refs and not governed_queue_refs and not sqlite_operations
+               and not direct_operation and not disputed_direct else {}),
             **({"superseded_direct_evidence_ids": superseded_direct_refs} if superseded_direct_refs else {}),
             **({"root_set_complete": False, "root_set_scope": "observed_dependency_rejection_incomplete_cause",
                 "unresolved_observed_dependency_rejections": list(demoted_dependency_callers.values())}
@@ -2448,6 +2672,9 @@ def analyze_operational_evidence(
             **({"root_set_complete": False, "root_set_scope": "observed_direct_transition_incomplete_cause",
                 "unresolved_direct_measurement_transitions": unresolved_direct_transitions}
                if unresolved_direct_transitions else {}),
+            **({"root_set_complete": False, "root_set_scope": "unresolved_current_direct_measurements",
+                "unresolved_direct_measurement_heads": unresolved_direct_heads}
+               if unresolved_direct_heads else {}),
             "total_records": len(records),
             "fresh_valid": len(valid_records),
             "stale": len(stale_records),
@@ -2464,7 +2691,7 @@ def analyze_operational_evidence(
                 "calibration_scope": "per_hypothesis_not_complete_root_set"} if calibrator is not None else {}),
             **({"root_set_complete": False, "root_set_scope": "measured_dependency_order_hypotheses"}
                if require_measured_dependency_order and not disputed_direct and not demoted_dependency_callers
-               and not unresolved_direct_transitions else {}),
+               and not unresolved_direct_transitions and not unresolved_direct_heads else {}),
             **({"conflicting_identities": len(conflicting_ids),
                 "conflicting_identity_records": conflicting_identity_records,
                 "identity_conflict_digest_overlap": conflict_digest_overlap} if conflicting_ids else {}),
@@ -2573,7 +2800,13 @@ def _degraded_service_uncertainty(
       inferred from service_health alone (DB, resource, logs, metrics) over health-observable config.
     - Observed negative probes eliminate their mechanism and raise surviving unprobed posteriors.
     """
-    fresh = classify_evidence_records(collected, ref_now).fresh_records
+    admission = classify_evidence_records(collected, ref_now)
+    fresh = admission.fresh_records
+    historical, _ = _earlier_direct_epochs(admission.classified, fresh, ref_now)
+    withheld, _ = _unresolved_pinned_direct_heads(admission.classified, fresh, historical, ref_now)
+    # A historical typed positive cannot suppress collection of evidence for
+    # a current unresolved mechanism. Keep the same admission as diagnosis.
+    fresh = tuple(r for r in fresh if id(r) not in withheld)
     direct_confirmed: set[str] = set()
     degraded_services: dict[str, dict[str, Any]] = {}
     hinted_kinds: dict[str, set[EvidenceSourceKind]] = {}
@@ -2606,8 +2839,13 @@ def _degraded_service_uncertainty(
                     direct_confirmed.add(svc)
             elif r.payload.get("saturated") is True:
                 direct_confirmed.add(svc)
-        elif r.source_kind == "deployment_config_change" and r.payload.get("config_mismatch") is True:
-            direct_confirmed.add(svc)
+        elif r.source_kind == "deployment_config_change":
+            pinned = classify_pinned_local_measurement(r)
+            if pinned is not None:
+                if pinned.status == "POSITIVE":
+                    direct_confirmed.add(svc)
+            elif r.payload.get("config_mismatch") is True:
+                direct_confirmed.add(svc)
         elif r.source_kind == "application_logs":
             p = r.payload
             if int(p.get("error_count", 0)) > 0 and float(p.get("error_ratio", 0.0)) >= 0.05:

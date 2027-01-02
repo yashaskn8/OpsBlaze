@@ -1,0 +1,797 @@
+{
+  "authorized_probes": {
+    "application_logs": 2,
+    "distributed_traces": 3,
+    "resource_queue_metrics": 2,
+    "runtime_diagnostics": 2,
+    "service_dependencies": 1,
+    "service_health": 1,
+    "timeseries_metrics": 2
+  },
+  "baseline_revision": "6fc32735e38ff589287e8473371326e87b96e8d3",
+  "budget": {
+    "max_cost_units": 8,
+    "max_probes": 4
+  },
+  "cases": [
+    [
+      "bound_clean",
+      "bound",
+      {},
+      [],
+      []
+    ],
+    [
+      "invoice_nested_wrong",
+      "bound",
+      {
+        "invoice": "wrong"
+      },
+      [],
+      [
+        "invoice"
+      ]
+    ],
+    [
+      "refund_nested_wrong",
+      "bound",
+      {
+        "refund": "wrong"
+      },
+      [],
+      [
+        "refund"
+      ]
+    ],
+    [
+      "dual_bound_wrong",
+      "bound",
+      {
+        "invoice": "wrong",
+        "refund": "wrong"
+      },
+      [],
+      [
+        "invoice",
+        "refund"
+      ]
+    ],
+    [
+      "bound_clean_trace_missing",
+      "bound",
+      {},
+      [
+        [
+          "gateway",
+          "distributed_traces"
+        ]
+      ],
+      []
+    ],
+    [
+      "bound_fault_trace_missing",
+      "bound",
+      {
+        "invoice": "wrong"
+      },
+      [
+        [
+          "gateway",
+          "distributed_traces"
+        ]
+      ],
+      [
+        "invoice"
+      ]
+    ],
+    [
+      "bound_clean_metric_missing",
+      "bound",
+      {},
+      [
+        [
+          "refund",
+          "timeseries_metrics"
+        ]
+      ],
+      []
+    ],
+    [
+      "mixed_clean",
+      "mixed",
+      {},
+      [],
+      []
+    ],
+    [
+      "mixed_bound_and_queue_fault",
+      "mixed",
+      {
+        "invoice": "wrong",
+        "mail_queue": "full"
+      },
+      [],
+      [
+        "invoice",
+        "mail_queue"
+      ]
+    ],
+    [
+      "mixed_queue_only",
+      "mixed",
+      {
+        "mail_queue": "full"
+      },
+      [],
+      [
+        "mail_queue"
+      ]
+    ],
+    [
+      "mixed_bound_wrong_queue_cell_missing",
+      "mixed",
+      {
+        "invoice": "wrong"
+      },
+      [
+        [
+          "mail_queue",
+          "resource_queue_metrics"
+        ]
+      ],
+      [
+        "invoice"
+      ]
+    ],
+    [
+      "typed_clean",
+      "typed",
+      {},
+      [],
+      []
+    ],
+    [
+      "typed_db_busy",
+      "typed",
+      {
+        "stock": "locked"
+      },
+      [],
+      [
+        "stock"
+      ]
+    ],
+    [
+      "typed_queue_full",
+      "typed",
+      {
+        "mail_queue": "full"
+      },
+      [],
+      [
+        "mail_queue"
+      ]
+    ],
+    [
+      "typed_dual",
+      "typed",
+      {
+        "mail_queue": "full",
+        "stock": "locked"
+      },
+      [],
+      [
+        "stock",
+        "mail_queue"
+      ]
+    ],
+    [
+      "typed_minimum_wrong",
+      "typed",
+      {
+        "stock": "wrong"
+      },
+      [],
+      [
+        "stock"
+      ]
+    ],
+    [
+      "typed_clean_runtime_missing",
+      "typed",
+      {},
+      [
+        [
+          "stock",
+          "runtime_diagnostics"
+        ]
+      ],
+      []
+    ],
+    [
+      "typed_queue_fault_cell_missing",
+      "typed",
+      {
+        "mail_queue": "full"
+      },
+      [
+        [
+          "mail_queue",
+          "resource_queue_metrics"
+        ]
+      ],
+      [
+        "mail_queue"
+      ]
+    ],
+    [
+      "overbudget_clean",
+      "overbudget",
+      {},
+      [],
+      []
+    ],
+    [
+      "overbudget_bound_queue_fault",
+      "overbudget",
+      {
+        "invoice": "wrong",
+        "mail_queue": "full"
+      },
+      [],
+      [
+        "invoice",
+        "mail_queue"
+      ]
+    ],
+    [
+      "overbudget_db_fault",
+      "overbudget",
+      {
+        "stock": "locked"
+      },
+      [],
+      [
+        "stock"
+      ]
+    ],
+    [
+      "mixed_clean_nonroster_logs_missing",
+      "mixed",
+      {},
+      [
+        [
+          "invoice",
+          "application_logs"
+        ]
+      ],
+      []
+    ]
+  ],
+  "native_timeout_ms": 35,
+  "operators": {
+    "invoice": [
+      "paired_total",
+      "dot_product",
+      [
+        2,
+        3,
+        4,
+        5
+      ]
+    ],
+    "mail_queue": [
+      "acknowledge",
+      "identity",
+      [
+        1
+      ]
+    ],
+    "refund": [
+      "refund_share",
+      "quotient_trunc",
+      [
+        -17,
+        5
+      ]
+    ],
+    "stock": [
+      "min_available",
+      "minimum",
+      [
+        9,
+        4,
+        9,
+        2
+      ]
+    ]
+  },
+  "profiles": {
+    "bound": {
+      "active_leaves": [
+        "invoice",
+        "refund"
+      ],
+      "fixed_proof": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces"
+      ],
+      "fixed_typed": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces"
+      ],
+      "observation_proof_dependencies": [
+        [
+          "timeseries_metrics",
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "gateway",
+            "proof:bound:registered_trace",
+            "request-trace-v1",
+            null
+          ]
+        ],
+        [
+          "timeseries_metrics",
+          [
+            "refund",
+            "proof:timeseries_metrics:refund",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "gateway",
+            "proof:bound:registered_trace",
+            "request-trace-v1",
+            null
+          ]
+        ]
+      ],
+      "observation_roster": {
+        "service_health": [
+          [
+            "gateway",
+            "proof:service_health:gateway",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "invoice",
+            "proof:service_health:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "refund",
+            "proof:service_health:refund",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "refund",
+            "proof:timeseries_metrics:refund",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "paired_total",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            "refund",
+            "refund_share",
+            "quotient_trunc",
+            [
+              -17,
+              5
+            ]
+          ]
+        ]
+      }
+    },
+    "mixed": {
+      "active_leaves": [
+        "invoice",
+        "mail_queue"
+      ],
+      "fixed_proof": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces",
+        "resource_queue_metrics"
+      ],
+      "fixed_typed": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces",
+        "resource_queue_metrics"
+      ],
+      "observation_proof_dependencies": [
+        [
+          "timeseries_metrics",
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "gateway",
+            "proof:mixed:registered_trace",
+            "request-trace-v1",
+            null
+          ]
+        ]
+      ],
+      "observation_roster": {
+        "resource_queue_metrics": [
+          [
+            "mail_queue",
+            "proof:resource_queue_metrics:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "queue_admission"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "proof:service_health:gateway",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "invoice",
+            "proof:service_health:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "mail_queue",
+            "proof:service_health:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "paired_total",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ]
+        ]
+      }
+    },
+    "overbudget": {
+      "active_leaves": [
+        "invoice",
+        "stock",
+        "mail_queue"
+      ],
+      "fixed_proof": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces",
+        "resource_queue_metrics"
+      ],
+      "fixed_typed": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "resource_queue_metrics"
+      ],
+      "observation_proof_dependencies": [
+        [
+          "timeseries_metrics",
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "gateway",
+            "proof:overbudget:registered_trace",
+            "request-trace-v1",
+            null
+          ]
+        ]
+      ],
+      "observation_roster": {
+        "resource_queue_metrics": [
+          [
+            "mail_queue",
+            "proof:resource_queue_metrics:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "queue_admission"
+            ]
+          ]
+        ],
+        "runtime_diagnostics": [
+          [
+            "stock",
+            "ops.runtime",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "sqlite_terminal",
+              "min_available"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "proof:service_health:gateway",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "invoice",
+            "proof:service_health:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "stock",
+            "proof:service_health:stock",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "mail_queue",
+            "proof:service_health:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "stock",
+            "proof:timeseries_metrics:stock",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "paired_total",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            "stock",
+            "min_available",
+            "minimum",
+            [
+              9,
+              4,
+              9,
+              2
+            ]
+          ]
+        ]
+      }
+    },
+    "typed": {
+      "active_leaves": [
+        "stock",
+        "mail_queue"
+      ],
+      "fixed_proof": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "resource_queue_metrics"
+      ],
+      "fixed_typed": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "resource_queue_metrics"
+      ],
+      "observation_proof_dependencies": [],
+      "observation_roster": {
+        "resource_queue_metrics": [
+          [
+            "mail_queue",
+            "proof:resource_queue_metrics:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "queue_admission"
+            ]
+          ]
+        ],
+        "runtime_diagnostics": [
+          [
+            "stock",
+            "ops.runtime",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "sqlite_terminal",
+              "min_available"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "proof:service_health:gateway",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "stock",
+            "proof:service_health:stock",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "mail_queue",
+            "proof:service_health:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "stock",
+            "proof:timeseries_metrics:stock",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "stock",
+            "min_available",
+            "minimum",
+            [
+              9,
+              4,
+              9,
+              2
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "protocol": "titan-declared-proof-portfolios-wire-08",
+  "requests": 3,
+  "scope": "Actual owner-authored loopback workflow with measured local inner arithmetic result and later wrapper guard, direct typed native SQLite/queue operations; heterogeneous predeclared applicability profiles and trace proof dependencies.",
+  "scope_score": "Separate exact fault site sets (and scoped fault status), actual complete declared scope clean with complete flag, incomplete unavailable/infeasible cases, false raw global/false scope clean, costs and latency. Positive scoped facts can survive incomplete scope. Strong transparent fixed comparator verifies actual trace containment/identity and current direct operation/typed cells, no unknown root or global clean. Overbudget profiles must remain incomplete. No independent unseen/general causal claim."
+}

@@ -9,6 +9,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 from dataclasses import dataclass
 from math import isfinite
+import re
 from typing import Any
 
 from backend.investigator.evidence_model import OperationalEvidenceRecord as Receipt
@@ -111,10 +112,46 @@ def _queue_measurement(p: Mapping[str,Any]) -> TypedLocalMeasurement | None:
     return result("NEGATIVE","observed_enqueue_without_local_admission_failure")
 
 
+
+_REVISION_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
+_CONFIG_MEASUREMENT_KEYS = frozenset({
+    "config_measurement_available", "configuration_measurement_scope",
+    "expected_loaded_revision", "observed_loaded_revision",
+})
+
+
+def _config_measurement(record: Receipt) -> TypedLocalMeasurement | None:
+    p=record.payload
+    if not _CONFIG_MEASUREMENT_KEYS.intersection(p):
+        return None
+    expected,observed,mismatch=(p.get(k) for k in (
+        "expected_loaded_revision","observed_loaded_revision","config_mismatch",
+    ))
+    version=record.target_version
+    if (record.source_id!="ops.config" or record.availability!="OBSERVED"
+            or not isinstance(version,str) or not 0<len(version)<=256
+            or not version.isprintable() or version!=version.strip()
+            or p.get("config_measurement_available") is not True
+            or p.get("configuration_measurement_scope")!="registered_loaded_revision"
+            or not isinstance(expected,str) or _REVISION_ID.fullmatch(expected) is None
+            or not isinstance(observed,str) or _REVISION_ID.fullmatch(observed) is None
+            or type(mismatch) is not bool or mismatch!=(expected!=observed)
+            or p.get("change_detected") is not None or p.get("changed_at") is not None):
+        return TypedLocalMeasurement("configuration_mismatch","INVALID","invalid_registered_loaded_revision_measurement")
+    if mismatch:
+        # The registry-bound loaded revision differs from the measured
+        # revision. This establishes identity mismatch, not whether a
+        # deployment caused another symptom or when a change occurred.
+        return TypedLocalMeasurement("configuration_mismatch","POSITIVE","observed_local_loaded_revision_mismatch",4.5)
+    return TypedLocalMeasurement("configuration_mismatch","NEGATIVE","observed_local_loaded_revision_match")
+
+
 def classify_pinned_local_measurement(record: Receipt) -> TypedLocalMeasurement | None:
-    """Replay scoped PostgreSQL/queue measurements without relabeling legacy shapes."""
+    """Replay scoped database, queue and registered loaded-identity measurements."""
     if record.source_kind=="postgresql_observation":
         return _postgres_measurement(record.payload)
     if record.source_kind=="resource_queue_metrics":
         return _queue_measurement(record.payload)
+    if record.source_kind=="deployment_config_change":
+        return _config_measurement(record)
     return None

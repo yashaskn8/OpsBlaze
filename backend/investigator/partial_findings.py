@@ -97,6 +97,10 @@ def _claim(row: Receipt) -> _Claim | None:
         if row.source_kind == "resource_queue_metrics":
             return _Claim(scoped.fault_class, scoped.scope,
                           "queueing_contributes_measured_wait_at_this_resource")
+        if row.source_kind == "deployment_config_change":
+            # The registry pins expected and observed loaded revisions, not
+            # an incident intervention or measured effect of that mismatch.
+            return _Claim(scoped.fault_class, scoped.scope)
         # Positive database scope guarantees a local lock wait or an ungranted
         # local lock. Keep the existing precise observed-effect vocabulary.
         return _postgres(p)
@@ -123,6 +127,7 @@ def _current_witnesses(valid: Sequence[Receipt], original: Sequence[Receipt], no
     """Use current heads per source; an unavailable, ambiguous or conflicting head is a barrier."""
     admitted = {id(row) for row in valid}
     groups: dict[tuple[str, str], dict[str, list[Receipt]]] = defaultdict(lambda: defaultdict(list))
+    history: dict[tuple[str, str, str], list[Receipt]] = defaultdict(list)
     blocked: set[tuple[str, str]] = set()
     for row in original:
         if not isinstance(row, Receipt) or not isinstance(row.source_kind, str) or row.source_kind not in _KINDS:
@@ -134,6 +139,7 @@ def _current_witnesses(valid: Sequence[Receipt], original: Sequence[Receipt], no
                 or row.observed_at.tzinfo is None or row.observed_at.utcoffset() is None):
             blocked.add(key)
             continue
+        history[(*key, row.source_id)].append(row)
         stream = groups[key][row.source_id]
         if not stream or row.observed_at > stream[0].observed_at:
             stream[:] = [row]
@@ -146,6 +152,35 @@ def _current_witnesses(valid: Sequence[Receipt], original: Sequence[Receipt], no
         if any(id(r) not in admitted or not r.observed_at <= r.ingested_at <= now for r in heads):
             continue
         if len({r.target_version for r in heads}) != 1:
+            continue
+        # A newer collection failure with a cached older sample timestamp
+        # is still a current barrier for explicitly scoped measurements.
+        # Coherent delayed measurements of the same pinned revision are
+        # historical and must not replace the latest observed sample.
+        scope_blocked = False
+        for source, current in streams.items():
+            if not any(classify_pinned_local_measurement(row) is not None for row in current):
+                continue
+            latest_delivery = max(row.ingested_at for row in current)
+            identity = {(row.source_version, row.target_version) for row in current}
+            current_ids = {id(row) for row in current}
+            for old in history[(*key, source)]:
+                if id(old) in current_ids:
+                    continue
+                stamp = old.ingested_at
+                if (not isinstance(stamp, datetime) or stamp.tzinfo is None
+                        or stamp.utcoffset() is None or not old.observed_at <= stamp <= now):
+                    scope_blocked = True
+                    break
+                if stamp >= latest_delivery:
+                    measured = classify_pinned_local_measurement(old) if id(old) in admitted else None
+                    if (measured is None or measured.status not in {"POSITIVE", "NEGATIVE"}
+                            or (old.source_version, old.target_version) not in identity):
+                        scope_blocked = True
+                        break
+            if scope_blocked:
+                break
+        if scope_blocked:
             continue
         claims = {_claim(r) for r in heads}
         if len(claims) == 1 and None not in claims:

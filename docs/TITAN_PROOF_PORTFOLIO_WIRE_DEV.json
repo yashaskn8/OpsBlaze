@@ -1,0 +1,5296 @@
+{
+  "actual_business_spans": 207,
+  "actual_liveness_gets": 69,
+  "baseline": {
+    "blocked_lanes": {
+      "roster": [
+        {
+          "case": "bound_clean",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "bound"
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "bound"
+        },
+        {
+          "case": "refund_nested_wrong",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "bound"
+        },
+        {
+          "case": "dual_bound_wrong",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "bound"
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "bound"
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "bound"
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "bound"
+        },
+        {
+          "case": "mixed_clean",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "mixed"
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "mixed"
+        },
+        {
+          "case": "mixed_queue_only",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "mixed"
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "mixed"
+        },
+        {
+          "case": "overbudget_clean",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "overbudget"
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "overbudget"
+        },
+        {
+          "case": "overbudget_db_fault",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "overbudget"
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "error": "unsupported or invalid required integer operation contract",
+          "profile": "mixed"
+        }
+      ]
+    },
+    "predictions": {
+      "default": [
+        {
+          "case": "bound_clean",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.485564,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.336384,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.392098,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.378052,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.331905,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.360158,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.374996,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.363566,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.384414,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.359317,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.370668,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.332225,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.394092,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.327326,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.351342,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.318239,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.362242,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.321906,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.394763,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.391628,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.448896,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.307219,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        }
+      ],
+      "diversified": [
+        {
+          "case": "bound_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 7.431488,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 7.005815,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.226612,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [
+            "refund"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 9.511003,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [
+            "refund"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 7.041052,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.914944,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 4.821621,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.530621,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.141378,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 5.976747,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.075203,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.685503,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.910917,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.851455,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 5.996915,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.468658,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 5.879925,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 5.858705,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 9.371261,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 9.668661,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 9.41342,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.319403,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        }
+      ],
+      "fixed_proof": [
+        {
+          "case": "bound_clean",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.086172,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.064301,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.068519,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.06384,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice",
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.050565,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.055054,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.048481,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.057999,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.105158,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.055264,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.049143,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.0479,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.040105,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.050885,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.044444,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.051547,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.036779,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.093717,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.067558,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.070974,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.062688,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.05834,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        }
+      ],
+      "fixed_typed": [
+        {
+          "case": "bound_clean",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.04247,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.041127,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.088076,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.037751,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice",
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.03178,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.03177,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.030557,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.031639,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.038122,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.030798,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.028995,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.027772,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.020088,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.029356,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.023905,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.028263,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.020299,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.026861,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.048171,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.049122,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.043622,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.03158,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        }
+      ],
+      "roster": [
+        {
+          "case": "typed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 7.591939,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.008962,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.261397,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.173738,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.055753,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.136538,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.678939,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "mail_queue"
+          ]
+        }
+      ]
+    },
+    "summary": {
+      "default": {
+        "FN": 18,
+        "FP": 0,
+        "TP": 0,
+        "abstentions": 0,
+        "cost_total": 22,
+        "exact": 8,
+        "f1": 0.0,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 0,
+        "max_analysis_ms": 0.485564,
+        "max_cost": 1,
+        "median_analysis_ms": 0.362904,
+        "n": 22,
+        "precision": null,
+        "raw_false_or_incomplete_clear": 18,
+        "reads": 22,
+        "recall": 0.0,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "diversified": {
+        "FN": 7,
+        "FP": 0,
+        "TP": 11,
+        "abstentions": 12,
+        "cost_total": 156,
+        "exact": 7,
+        "f1": 0.7586206896551724,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 7,
+        "max_analysis_ms": 10.226612,
+        "max_cost": 8,
+        "median_analysis_ms": 6.881186,
+        "n": 22,
+        "precision": 1.0,
+        "raw_false_or_incomplete_clear": 0,
+        "reads": 88,
+        "recall": 0.6111111111111112,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "fixed_proof": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 15,
+        "abstentions": 11,
+        "cost_total": 155,
+        "exact": 11,
+        "f1": 0.9090909090909091,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 11,
+        "max_analysis_ms": 0.105158,
+        "max_cost": 8,
+        "median_analysis_ms": 0.0566315,
+        "n": 22,
+        "precision": 1.0,
+        "raw_false_or_incomplete_clear": 0,
+        "reads": 81,
+        "recall": 0.8333333333333334,
+        "scoped_fault_exact": 11,
+        "verified_scope_clean": 4
+      },
+      "fixed_typed": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 15,
+        "abstentions": 10,
+        "cost_total": 152,
+        "exact": 11,
+        "f1": 0.9090909090909091,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 11,
+        "max_analysis_ms": 0.088076,
+        "max_cost": 8,
+        "median_analysis_ms": 0.0316095,
+        "n": 22,
+        "precision": 1.0,
+        "raw_false_or_incomplete_clear": 0,
+        "reads": 81,
+        "recall": 0.8333333333333334,
+        "scoped_fault_exact": 11,
+        "verified_scope_clean": 4
+      }
+    }
+  },
+  "baseline_revision": "6fc32735e38ff589287e8473371326e87b96e8d3",
+  "baseline_source_sha256": {
+    "backend/investigator/adaptive_robust.py": "794ee18fe34c91940b321b555d40e7148aefbefb67750a9db2c68bfb7ac73af2",
+    "backend/investigator/causal_engine.py": "de0759275d2e37dab44baaf7e186f11f4e3cd6b27f2e66490372ee6085fb3a3c",
+    "backend/investigator/direct_fault_evidence.py": "566871999c317ac83131a7972df03e407f86d7e5a849f51bfb1bf257bd4c2897",
+    "backend/investigator/observation_roster.py": "b81465bfa6d6b49be32d963285d21d9982a16c3b7a93f6d97bb014f51e5e5048"
+  },
+  "candidate": {
+    "blocked_lanes": {},
+    "casewise_incumbent_roster_detection_scope_consensus": true,
+    "changed_portfolios_without_detection_change": [
+      {
+        "case": "bound_clean",
+        "new_cost": 6,
+        "new_probes": [
+          "timeseries_metrics",
+          "service_health",
+          "distributed_traces"
+        ],
+        "old_cost": 6,
+        "old_probes": [
+          "timeseries_metrics",
+          "distributed_traces",
+          "service_health"
+        ],
+        "profile": "bound",
+        "roots": [],
+        "scope_complete": true,
+        "scope_status": "OBSERVED_SCOPE_CLEAN"
+      },
+      {
+        "case": "bound_clean_trace_missing",
+        "new_cost": 6,
+        "new_probes": [
+          "timeseries_metrics",
+          "service_health",
+          "distributed_traces"
+        ],
+        "old_cost": 6,
+        "old_probes": [
+          "timeseries_metrics",
+          "distributed_traces",
+          "service_health"
+        ],
+        "profile": "bound",
+        "roots": [],
+        "scope_complete": false,
+        "scope_status": "OBSERVED_SCOPE_INCOMPLETE"
+      },
+      {
+        "case": "bound_clean_metric_missing",
+        "new_cost": 6,
+        "new_probes": [
+          "timeseries_metrics",
+          "service_health",
+          "distributed_traces"
+        ],
+        "old_cost": 6,
+        "old_probes": [
+          "timeseries_metrics",
+          "distributed_traces",
+          "service_health"
+        ],
+        "profile": "bound",
+        "roots": [],
+        "scope_complete": false,
+        "scope_status": "OBSERVED_SCOPE_INCOMPLETE"
+      },
+      {
+        "case": "mixed_clean",
+        "new_cost": 8,
+        "new_probes": [
+          "timeseries_metrics",
+          "service_health",
+          "resource_queue_metrics",
+          "distributed_traces"
+        ],
+        "old_cost": 8,
+        "old_probes": [
+          "timeseries_metrics",
+          "distributed_traces",
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "profile": "mixed",
+        "roots": [],
+        "scope_complete": true,
+        "scope_status": "OBSERVED_SCOPE_CLEAN"
+      },
+      {
+        "case": "mixed_queue_only",
+        "new_cost": 8,
+        "new_probes": [
+          "timeseries_metrics",
+          "service_health",
+          "resource_queue_metrics",
+          "distributed_traces"
+        ],
+        "old_cost": 8,
+        "old_probes": [
+          "timeseries_metrics",
+          "distributed_traces",
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "profile": "mixed",
+        "roots": [
+          "mail_queue"
+        ],
+        "scope_complete": true,
+        "scope_status": "OBSERVED_SCOPE_FAULT"
+      },
+      {
+        "case": "overbudget_clean",
+        "new_cost": 7,
+        "new_probes": [
+          "service_health",
+          "timeseries_metrics",
+          "runtime_diagnostics",
+          "resource_queue_metrics"
+        ],
+        "old_cost": 8,
+        "old_probes": [
+          "timeseries_metrics",
+          "distributed_traces",
+          "service_health",
+          "runtime_diagnostics"
+        ],
+        "profile": "overbudget",
+        "roots": [],
+        "scope_complete": false,
+        "scope_status": "OBSERVED_SCOPE_INCOMPLETE"
+      },
+      {
+        "case": "overbudget_bound_queue_fault",
+        "new_cost": 8,
+        "new_probes": [
+          "service_health",
+          "timeseries_metrics",
+          "distributed_traces",
+          "runtime_diagnostics"
+        ],
+        "old_cost": 8,
+        "old_probes": [
+          "timeseries_metrics",
+          "distributed_traces",
+          "service_health",
+          "runtime_diagnostics"
+        ],
+        "profile": "overbudget",
+        "roots": [
+          "invoice"
+        ],
+        "scope_complete": false,
+        "scope_status": "OBSERVED_SCOPE_FAULT"
+      },
+      {
+        "case": "overbudget_db_fault",
+        "new_cost": 7,
+        "new_probes": [
+          "service_health",
+          "timeseries_metrics",
+          "runtime_diagnostics",
+          "resource_queue_metrics"
+        ],
+        "old_cost": 8,
+        "old_probes": [
+          "timeseries_metrics",
+          "distributed_traces",
+          "service_health",
+          "runtime_diagnostics"
+        ],
+        "profile": "overbudget",
+        "roots": [
+          "stock"
+        ],
+        "scope_complete": false,
+        "scope_status": "OBSERVED_SCOPE_FAULT"
+      },
+      {
+        "case": "mixed_clean_nonroster_logs_missing",
+        "new_cost": 8,
+        "new_probes": [
+          "timeseries_metrics",
+          "service_health",
+          "resource_queue_metrics",
+          "distributed_traces"
+        ],
+        "old_cost": 8,
+        "old_probes": [
+          "timeseries_metrics",
+          "distributed_traces",
+          "service_health",
+          "resource_queue_metrics"
+        ],
+        "profile": "mixed",
+        "roots": [],
+        "scope_complete": true,
+        "scope_status": "OBSERVED_SCOPE_CLEAN"
+      }
+    ],
+    "complete_scope_rows": 11,
+    "predictions": {
+      "default": [
+        {
+          "case": "bound_clean",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.668295,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.407565,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.365697,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.357481,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.424788,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 12.594271,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.762783,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.422202,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.416793,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.410781,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.416242,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.381547,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.361869,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.417975,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.408337,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.336522,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.434476,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.417474,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.504247,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.437511,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.538512,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 1,
+          "decision": "NO_FAULT_CONFIRMED",
+          "ms": 0.435628,
+          "probes": [
+            "service_health"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        }
+      ],
+      "diversified": [
+        {
+          "case": "bound_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 7.272198,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.058541,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 9.60548,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [
+            "refund"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.234141,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice",
+            "refund"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 7.282036,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 12.856667,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 3.718434,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.736081,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 9.533284,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.519394,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 9.575704,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 7.037968,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.325699,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.09237,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.104455,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.442278,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 5.931911,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.101519,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 9.162789,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 11.932731,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 26.361631,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.759175,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": null,
+          "scope_status": null,
+          "truth": []
+        }
+      ],
+      "fixed_proof": [
+        {
+          "case": "bound_clean",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.081553,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.067107,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.069911,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.069541,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice",
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.047119,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.051597,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.04829,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.05324,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.05313,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.059041,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.05286,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.054322,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.045175,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.088216,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.03742,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.052098,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.040316,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.048761,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.112832,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.075182,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.075342,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.050505,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        }
+      ],
+      "fixed_typed": [
+        {
+          "case": "bound_clean",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.182293,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.041127,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.040837,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.04218,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice",
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.024967,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.02667,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 0.027462,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.030287,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.031579,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.034114,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.03182,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.030146,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.020369,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.034735,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.017362,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.027933,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.022312,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.027822,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 0.045526,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.050525,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 0.048611,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 0.03196,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        }
+      ],
+      "proof_aware": [
+        {
+          "case": "bound_clean",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 11.066094,
+          "probes": [
+            "timeseries_metrics",
+            "service_health",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 13.324155,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 12.915668,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 13.8168,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice",
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 9.100763,
+          "probes": [
+            "timeseries_metrics",
+            "service_health",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 6.961444,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 8.38075,
+          "probes": [
+            "timeseries_metrics",
+            "service_health",
+            "distributed_traces"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 12.455984,
+          "probes": [
+            "timeseries_metrics",
+            "service_health",
+            "resource_queue_metrics",
+            "distributed_traces"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 13.997048,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 12.367337,
+          "probes": [
+            "timeseries_metrics",
+            "service_health",
+            "resource_queue_metrics",
+            "distributed_traces"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 14.170113,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 7.894938,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 11.922142,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.344684,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.379451,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.84335,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 5.865847,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.818076,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 12.92222,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 18.025144,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "distributed_traces",
+            "runtime_diagnostics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 13.382263,
+          "probes": [
+            "service_health",
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "resource_queue_metrics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 11.152045,
+          "probes": [
+            "timeseries_metrics",
+            "service_health",
+            "resource_queue_metrics",
+            "distributed_traces"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        }
+      ],
+      "roster": [
+        {
+          "case": "bound_clean",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 8.820426,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "invoice_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 9.752106,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "refund_nested_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.994012,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "refund"
+          ]
+        },
+        {
+          "case": "dual_bound_wrong",
+          "cost": 6,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.099548,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [
+            "invoice",
+            "refund"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "refund"
+          ]
+        },
+        {
+          "case": "bound_clean_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 5.197602,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "bound_fault_trace_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 4.409042,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "bound_clean_metric_missing",
+          "cost": 6,
+          "decision": "ABSTAIN",
+          "ms": 5.399662,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health"
+          ],
+          "profile": "bound",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "mixed_clean",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 10.210366,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "mixed_bound_and_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.726797,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice",
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_queue_only",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 10.486255,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "mixed_bound_wrong_queue_cell_missing",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 11.073238,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice"
+          ]
+        },
+        {
+          "case": "typed_clean",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 7.815199,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        },
+        {
+          "case": "typed_db_busy",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 12.828384,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_queue_full",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 7.239757,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_dual",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 6.52265,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "mail_queue",
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "typed_minimum_wrong",
+          "cost": 7,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 8.514872,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "typed_clean_runtime_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.046786,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "typed_queue_fault_cell_missing",
+          "cost": 7,
+          "decision": "ABSTAIN",
+          "ms": 6.820059,
+          "probes": [
+            "timeseries_metrics",
+            "runtime_diagnostics",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "typed",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": [
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_clean",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 13.562252,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "runtime_diagnostics"
+          ],
+          "profile": "overbudget",
+          "roots": [],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_INCOMPLETE",
+          "truth": []
+        },
+        {
+          "case": "overbudget_bound_queue_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 14.531763,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "runtime_diagnostics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "invoice"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "invoice",
+            "mail_queue"
+          ]
+        },
+        {
+          "case": "overbudget_db_fault",
+          "cost": 8,
+          "decision": "RECOMMEND_RECOVERY",
+          "ms": 14.934209,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "runtime_diagnostics"
+          ],
+          "profile": "overbudget",
+          "roots": [
+            "stock"
+          ],
+          "scope_complete": false,
+          "scope_status": "OBSERVED_SCOPE_FAULT",
+          "truth": [
+            "stock"
+          ]
+        },
+        {
+          "case": "mixed_clean_nonroster_logs_missing",
+          "cost": 8,
+          "decision": "ABSTAIN",
+          "ms": 10.300105,
+          "probes": [
+            "timeseries_metrics",
+            "distributed_traces",
+            "service_health",
+            "resource_queue_metrics"
+          ],
+          "profile": "mixed",
+          "roots": [],
+          "scope_complete": true,
+          "scope_status": "OBSERVED_SCOPE_CLEAN",
+          "truth": []
+        }
+      ]
+    },
+    "scope_status_counts": {
+      "OBSERVED_SCOPE_CLEAN": 4,
+      "OBSERVED_SCOPE_FAULT": 12,
+      "OBSERVED_SCOPE_INCOMPLETE": 6
+    },
+    "summary": {
+      "default": {
+        "FN": 18,
+        "FP": 0,
+        "TP": 0,
+        "abstentions": 0,
+        "cost_total": 22,
+        "exact": 8,
+        "f1": 0.0,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 0,
+        "max_analysis_ms": 12.594271,
+        "max_cost": 1,
+        "median_analysis_ms": 0.4177245,
+        "n": 22,
+        "precision": null,
+        "raw_false_or_incomplete_clear": 18,
+        "reads": 22,
+        "recall": 0.0,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "diversified": {
+        "FN": 2,
+        "FP": 0,
+        "TP": 16,
+        "abstentions": 10,
+        "cost_total": 161,
+        "exact": 12,
+        "f1": 0.9411764705882353,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 12,
+        "max_analysis_ms": 26.361631,
+        "max_cost": 8,
+        "median_analysis_ms": 7.3038675,
+        "n": 22,
+        "precision": 1.0,
+        "raw_false_or_incomplete_clear": 0,
+        "reads": 88,
+        "recall": 0.8888888888888888,
+        "scoped_fault_exact": 0,
+        "verified_scope_clean": 0
+      },
+      "fixed_proof": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 15,
+        "abstentions": 11,
+        "cost_total": 155,
+        "exact": 11,
+        "f1": 0.9090909090909091,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 11,
+        "max_analysis_ms": 0.112832,
+        "max_cost": 8,
+        "median_analysis_ms": 0.053184999999999996,
+        "n": 22,
+        "precision": 1.0,
+        "raw_false_or_incomplete_clear": 0,
+        "reads": 81,
+        "recall": 0.8333333333333334,
+        "scoped_fault_exact": 11,
+        "verified_scope_clean": 4
+      },
+      "fixed_typed": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 15,
+        "abstentions": 10,
+        "cost_total": 152,
+        "exact": 11,
+        "f1": 0.9090909090909091,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 11,
+        "max_analysis_ms": 0.182293,
+        "max_cost": 8,
+        "median_analysis_ms": 0.031699500000000005,
+        "n": 22,
+        "precision": 1.0,
+        "raw_false_or_incomplete_clear": 0,
+        "reads": 81,
+        "recall": 0.8333333333333334,
+        "scoped_fault_exact": 11,
+        "verified_scope_clean": 4
+      },
+      "proof_aware": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 15,
+        "abstentions": 10,
+        "cost_total": 153,
+        "exact": 11,
+        "f1": 0.9090909090909091,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 11,
+        "max_analysis_ms": 18.025144,
+        "max_cost": 8,
+        "median_analysis_ms": 11.5370935,
+        "n": 22,
+        "precision": 1.0,
+        "raw_false_or_incomplete_clear": 0,
+        "reads": 81,
+        "recall": 0.8333333333333334,
+        "scoped_fault_exact": 11,
+        "verified_scope_clean": 4
+      },
+      "roster": {
+        "FN": 3,
+        "FP": 0,
+        "TP": 15,
+        "abstentions": 10,
+        "cost_total": 155,
+        "exact": 11,
+        "f1": 0.9090909090909091,
+        "false_scope_clean": 0,
+        "false_shams": 0,
+        "fault_exact": 11,
+        "max_analysis_ms": 14.934209,
+        "max_cost": 8,
+        "median_analysis_ms": 9.373059,
+        "n": 22,
+        "precision": 1.0,
+        "raw_false_or_incomplete_clear": 0,
+        "reads": 81,
+        "recall": 0.8333333333333334,
+        "scoped_fault_exact": 11,
+        "verified_scope_clean": 4
+      }
+    }
+  },
+  "candidate_source_sha256": {
+    "backend/integer_contracts.py": "4a239339ef932839faee102e984503c9c88e8023270475bbdc95c55035981711",
+    "backend/investigator/adaptive_robust.py": "8ba4c2779aa03ba35b5b81bc62dc7c337ddab378f944609ca909b4a5c0be43fd",
+    "backend/investigator/belief_investigator.py": "c91b59e038fa5331d3513efde558bf13364a9450553abf0082b1df1b7c36fbf0",
+    "backend/investigator/causal_engine.py": "26367bba9bbe4d6ef31ad890eaa8fc87c591b6b7f201ffb9220728b8b9a952dc",
+    "backend/investigator/diagnosis_scope.py": "893d6159f0745a48f85b119b63af28235a1c3df22fa190b72e4deef77246ebde",
+    "backend/investigator/local_measurements.py": "90abb35f72fe300d90e8c07df8841e71a03203b807d0fe548cd2d915cf843c74",
+    "backend/investigator/observation_roster.py": "6b0a08d2e9bca36163ce1580adaa4f794277db8340269d7cbb6fde7a014c26dd",
+    "backend/investigator/partial_findings.py": "6229119de1ef02e3595686e2ce296de622997770f02d24e2b2cfc3817b0173a9",
+    "backend/investigator/recovery_planner.py": "fa7e9574fa2db5c8e3026fb8b4cb9c3712fcdc3ddb2b6370c3f0dfbae11522fe",
+    "backend/investigator/runtime_causal.py": "8c95dbcbec6c64ebb664b029f0788e6111370327fb1591795b41c4d77ca4f1d8",
+    "backend/probes/operational_gateway.py": "c0749bbf0349ff060a3bbd4514ea0b732542f721b61ef7356977d566ca1860a0",
+    "backend/probes/operational_targets.py": "0add48c53259b3fa30f09d4d5754df7b1084dd785c90d4b5a0b30e9d04e885d2",
+    "backend/workbench.py": "3b33d55d624147f9b0dad1e51a1ff37195f4cc2002d13ed5a2a6af016981955d",
+    "scripts/titan_proof_wire.py": "c390acca349e804f5a8176590f01cffbde0ecef1ef656196257dedb2be48d404"
+  },
+  "cases_sha256": "ad037ae5fcd4bdaad05bb6d5021643c519084add4764f0299ff01c6f9dfd308a",
+  "complete_clean_controls": 4,
+  "fault_cases": 14,
+  "limits": [
+    "Actual controlled owner-written local TCP HTTP service workflow, direct native SQLite lock/read and bounded queue timeout, independent green liveness requests, and real separately measured inner arithmetic followed by outer wrapper result guard. Disclosed development cases, never general industrial/unseen fault accuracy.",
+    "Proof dependencies bind actual inner trial to enclosing trace at independently declared exact source/version/revision. Three coherent traces per current source epoch; shared trace acquisition charged once for multiple bound service cells. Direct typed cells require their own applicable current evidence, not presumed complete service-wide observation.",
+    "Four applicability profiles were predeclared before capture. Bound-only proof costs 6 units, mixed bound+queue 8, direct typed 7, overbudget combined obligations require 5 classes/10 units and cannot complete under cap4/8. All strategies respect actual declared costs; fixed alternatives take deterministic predeclared feasible subsets for overbudget cases. Cost is probe-class tariff modeling, not live financial charge.",
+    "Complete scoped clean only if all applicable current cells and prerequisite bindings verified, and independent labels contain neither fault nor known missing/infeasible scope. Scope-complete does not certify entire operation roster, physical causes, recovery authorization or global NO_FAULT. Actual fault sites and scoped status measured separately.",
+    "Earlier incumbent roster API rejects new dot_product contract on 15 cases; partial seven typed results retained, no full measured roster accuracy invented. The current shared operator implementation will allow same-input incumbent and proof-aware comparison.",
+    "Strong transparent fixed comparator independently checks supplied exact arithmetic on observed operands, actual trace parent containment and binding time, direct local queue/native SQLite records and declared cell availability. It is a disclosed scope comparator, not general causal verification.",
+    "Raw capture remains private; identical frozen measurements reused for every arm. Reacquisition may vary timing. No third-party targets or external model execution.",
+    "Final proof-aware and current incumbent roster agree case by case on observed root sets, decision, declared scope status and completeness. Both detect 11/14 fault cases exactly and all 4/4 true complete clean scopes (TP15 FP0 FN3, F1 90.91%). No false scope-clean or global false/incomplete clears.",
+    "Proof-aware returns 12 scope faults (one partial site set), 6 incomplete without supported root, 4 scope-clean; eleven total scope_complete=True. All nine deliberately missing/unaffordable scopes are incomplete, and terminal failure can also prevent complete arithmetic observations while supporting a local fault.",
+    "Proof-aware reduces modeled evidence cost from 155 to 153 units (two infeasible five-kind profiles use 7 rather than 8; 81 class reads unchanged, max8). Fixed proof comparator has same aggregate exact/F1/clean at 155; fixed typed alternative has same aggregate at 152, covering different partial overbudget facts. No general accuracy or optimal-cost superiority claim.",
+    "Updated diversified mode detects 12/14 raw fault cases, F1 94.12%, cost161; it does not establish scoped clean. Default remains zero exact fault recovery and eighteen raw false/incomplete clears. Prior roster baseline had unsupported dot_product on 15 cases, so no invented full prior roster result.",
+    "Final proof-aware median replay analysis 11.54ms vs current incumbent roster9.37ms, fixed transparent checks below one millisecond on this host; wall time is not measured end-to-end operational acquisition latency or proof of speedup. Costs are declared acquisition units."
+  ],
+  "profiles": {
+    "bound": {
+      "active_leaves": [
+        "invoice",
+        "refund"
+      ],
+      "fixed_proof": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces"
+      ],
+      "fixed_typed": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces"
+      ],
+      "observation_proof_dependencies": [
+        [
+          "timeseries_metrics",
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "gateway",
+            "proof:bound:registered_trace",
+            "request-trace-v1",
+            null
+          ]
+        ],
+        [
+          "timeseries_metrics",
+          [
+            "refund",
+            "proof:timeseries_metrics:refund",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "gateway",
+            "proof:bound:registered_trace",
+            "request-trace-v1",
+            null
+          ]
+        ]
+      ],
+      "observation_roster": {
+        "service_health": [
+          [
+            "gateway",
+            "proof:service_health:gateway",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "invoice",
+            "proof:service_health:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "refund",
+            "proof:service_health:refund",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "refund",
+            "proof:timeseries_metrics:refund",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "paired_total",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            "refund",
+            "refund_share",
+            "quotient_trunc",
+            [
+              -17,
+              5
+            ]
+          ]
+        ]
+      }
+    },
+    "mixed": {
+      "active_leaves": [
+        "invoice",
+        "mail_queue"
+      ],
+      "fixed_proof": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces",
+        "resource_queue_metrics"
+      ],
+      "fixed_typed": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces",
+        "resource_queue_metrics"
+      ],
+      "observation_proof_dependencies": [
+        [
+          "timeseries_metrics",
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "gateway",
+            "proof:mixed:registered_trace",
+            "request-trace-v1",
+            null
+          ]
+        ]
+      ],
+      "observation_roster": {
+        "resource_queue_metrics": [
+          [
+            "mail_queue",
+            "proof:resource_queue_metrics:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "queue_admission"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "proof:service_health:gateway",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "invoice",
+            "proof:service_health:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "mail_queue",
+            "proof:service_health:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "paired_total",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ]
+        ]
+      }
+    },
+    "overbudget": {
+      "active_leaves": [
+        "invoice",
+        "stock",
+        "mail_queue"
+      ],
+      "fixed_proof": [
+        "service_health",
+        "timeseries_metrics",
+        "distributed_traces",
+        "resource_queue_metrics"
+      ],
+      "fixed_typed": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "resource_queue_metrics"
+      ],
+      "observation_proof_dependencies": [
+        [
+          "timeseries_metrics",
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "gateway",
+            "proof:overbudget:registered_trace",
+            "request-trace-v1",
+            null
+          ]
+        ]
+      ],
+      "observation_roster": {
+        "resource_queue_metrics": [
+          [
+            "mail_queue",
+            "proof:resource_queue_metrics:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "queue_admission"
+            ]
+          ]
+        ],
+        "runtime_diagnostics": [
+          [
+            "stock",
+            "ops.runtime",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "sqlite_terminal",
+              "min_available"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "proof:service_health:gateway",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "invoice",
+            "proof:service_health:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "stock",
+            "proof:service_health:stock",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "mail_queue",
+            "proof:service_health:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "proof:timeseries_metrics:invoice",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ],
+          [
+            "stock",
+            "proof:timeseries_metrics:stock",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "invoice",
+            "paired_total",
+            "dot_product",
+            [
+              2,
+              3,
+              4,
+              5
+            ]
+          ],
+          [
+            "stock",
+            "min_available",
+            "minimum",
+            [
+              9,
+              4,
+              9,
+              2
+            ]
+          ]
+        ]
+      }
+    },
+    "typed": {
+      "active_leaves": [
+        "stock",
+        "mail_queue"
+      ],
+      "fixed_proof": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "resource_queue_metrics"
+      ],
+      "fixed_typed": [
+        "service_health",
+        "timeseries_metrics",
+        "runtime_diagnostics",
+        "resource_queue_metrics"
+      ],
+      "observation_proof_dependencies": [],
+      "observation_roster": {
+        "resource_queue_metrics": [
+          [
+            "mail_queue",
+            "proof:resource_queue_metrics:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "queue_admission"
+            ]
+          ]
+        ],
+        "runtime_diagnostics": [
+          [
+            "stock",
+            "ops.runtime",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "sqlite_terminal",
+              "min_available"
+            ]
+          ]
+        ],
+        "service_health": [
+          [
+            "gateway",
+            "proof:service_health:gateway",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "stock",
+            "proof:service_health:stock",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ],
+          [
+            "mail_queue",
+            "proof:service_health:mail_queue",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "transport_health"
+            ]
+          ]
+        ],
+        "timeseries_metrics": [
+          [
+            "stock",
+            "proof:timeseries_metrics:stock",
+            "proof-wire-v1",
+            "proof-fixture-v1",
+            [
+              "integer_operation"
+            ]
+          ]
+        ]
+      },
+      "required_probes": {
+        "timeseries_metrics": [
+          [
+            "stock",
+            "min_available",
+            "minimum",
+            [
+              9,
+              4,
+              9,
+              2
+            ]
+          ]
+        ]
+      }
+    }
+  },
+  "protocol_sha256": "75bbeadf05757fb951ae4d9428c69277493adafd8d34d529a75f56d2c4b8b6db",
+  "unavailable_or_infeasible_cases": 9
+}
