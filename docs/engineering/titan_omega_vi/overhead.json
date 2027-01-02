@@ -1,0 +1,13 @@
+{
+  "status": {
+    "median_ms": 40.39515,
+    "p95_ms": 66.194
+  },
+  "instrumented": {
+    "median_ms": 48.7078,
+    "p95_ms": 69.5763
+  },
+  "digest": "a1751fbf79da159ec9cf57d127b414769ec53b62a5b6db6ea9aea43bc41f49fd",
+  "n": 50,
+  "median_delta_ms": 7.588699999999999
+}

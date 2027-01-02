@@ -1,0 +1,15 @@
+{
+  "structure": "b493e4c076888f098153186ac384760f4cbaa4d7005c2bbb801230091aad9588",
+  "forecasts": "d941148cbee1be1bf157d336df6adc4da71e865068b697c67a3dbdc927026532",
+  "raw": "212a85d9fc0e64f45de7c9cf7a77c449f28481e2292ebeb75ad58e4134f7de74",
+  "sources": {
+    "telemetry.py": "2e3453e9ab63ea8721b39003eff7abdb0f5f9f3139600ee0379f5081c99aded6",
+    "observed_spans.py": "b35197094f3cd7efc228377d6113b0cdcc8ad59d5e4ced6d6f6c88a171d7aa32",
+    "failure_origin.py": "dfbb602368cf2b20a4149de017562ba4dc7038468f049bca9a49bf2db4654fed",
+    "omega5_score.py": "e8de8fdcb55428059e64d2124fe27fcf8a24cbf354a89e0873e4c73a64728867",
+    "omega5_workload.py": "41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58",
+    "protocol.md": "0f1f7ae7e59e9560a213499296d9948c201f48cbebe304e9aeaf6aa4f96eb8bd",
+    "omega6_score.py": "8eaac93169a48b3be0c46e810e8595d230ec13f4d035b7e29c732a8fc37702ae",
+    "omega6_cases.py": "e808727b60bcc003af88f42cad35922da5aa8291069ce898b8e2a0096a4be7f8"
+  }
+}

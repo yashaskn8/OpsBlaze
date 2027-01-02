@@ -1,0 +1,340 @@
+{
+  "sources": {
+    "telemetry.py": "2e3453e9ab63ea8721b39003eff7abdb0f5f9f3139600ee0379f5081c99aded6",
+    "observed_spans.py": "b35197094f3cd7efc228377d6113b0cdcc8ad59d5e4ced6d6f6c88a171d7aa32",
+    "failure_origin.py": "dfbb602368cf2b20a4149de017562ba4dc7038468f049bca9a49bf2db4654fed",
+    "omega5_score.py": "e8de8fdcb55428059e64d2124fe27fcf8a24cbf354a89e0873e4c73a64728867",
+    "omega5_workload.py": "41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58",
+    "protocol.md": "0f1f7ae7e59e9560a213499296d9948c201f48cbebe304e9aeaf6aa4f96eb8bd",
+    "omega6_eval.py": "289635207e43a59f839e5e7958ec4602e23b84104ccbb523e544c7363ed0726a",
+    "omega5_background.py": "a1c5a2831581cc78f9a505cc7da14c01ac869f2cc27230ed5f5f0e979e9fa2fd",
+    "omega6_score.py": "8eaac93169a48b3be0c46e810e8595d230ec13f4d035b7e29c732a8fc37702ae",
+    "exception_flow.py": "d09d5a716ccedf2ee7cb4542fa1b9eedd94ece672833884dcf0c2ef073a5df0e",
+    "omega6_protocol": "84a9cc27d63e1fe145da07d0baef94dd10c76c71ef22a2dffc541c3b8c95f26c"
+  },
+  "seed": 61208777,
+  "raw_and_links": "e8def4a62b47bd12523d8a31d1fa801d4708ef3be9490692c357b7eff16bf0f7",
+  "structure": "7dbbec47387dfaf47010f7a99fabca24f3cd30c35cecf94631ad0ef421d50e6d",
+  "status_predictions": "1ea579d8ce3f1c92efd464a2019b281c999f7826adec25df3a50d3d9a5b84230",
+  "forecasts": "c1fe506fb1a031afc41a87a32fdf0c38b5188be01e0461b05d8a69cee57b531c",
+  "grades": "412286771702bb7c34dfdf7681c00733be40b20e382b3f5495cc9ffff5f51946",
+  "cpu_s": 44.609375,
+  "scoring_ms": {
+    "status": [
+      10.5885,
+      20.5648
+    ],
+    "strict": [
+      10.50025,
+      21.6654
+    ],
+    "context": [
+      10.565750000000001,
+      19.8113
+    ],
+    "flow": [
+      10.494399999999999,
+      19.3789
+    ]
+  },
+  "faults": {
+    "n": 192,
+    "status": {
+      "hits": 141.0,
+      "decisions": 190
+    },
+    "status_leaf": {
+      "hits": 96.0,
+      "decisions": 192
+    },
+    "strict": {
+      "hits": 189.0,
+      "decisions": 190
+    },
+    "strict_leaf": {
+      "hits": 192.0,
+      "decisions": 192
+    },
+    "context": {
+      "hits": 189.0,
+      "decisions": 190
+    },
+    "context_leaf": {
+      "hits": 192.0,
+      "decisions": 192
+    },
+    "flow": {
+      "hits": 189.0,
+      "decisions": 190
+    },
+    "flow_leaf": {
+      "hits": 192.0,
+      "decisions": 192
+    }
+  },
+  "controls": {
+    "n": 96,
+    "status": {
+      "hits": 0.0,
+      "decisions": 0
+    },
+    "status_leaf": {
+      "hits": 0.0,
+      "decisions": 44
+    },
+    "strict": {
+      "hits": 0.0,
+      "decisions": 0
+    },
+    "strict_leaf": {
+      "hits": 0.0,
+      "decisions": 44
+    },
+    "context": {
+      "hits": 0.0,
+      "decisions": 0
+    },
+    "context_leaf": {
+      "hits": 0.0,
+      "decisions": 44
+    },
+    "flow": {
+      "hits": 0.0,
+      "decisions": 0
+    },
+    "flow_leaf": {
+      "hits": 0.0,
+      "decisions": 44
+    }
+  },
+  "paired_95": {
+    "status": [
+      0.25,
+      0.25
+    ],
+    "strict": [
+      0.0,
+      0.0
+    ],
+    "context": [
+      0.0,
+      0.0
+    ],
+    "flow_leaf": [
+      -0.036458333333333336,
+      0.0
+    ]
+  },
+  "groups": {
+    "shared": {
+      "n": 48,
+      "status": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "status_leaf": {
+        "hits": 0.0,
+        "decisions": 48
+      },
+      "strict": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "strict_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "context": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "context_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "flow": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "flow_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      }
+    },
+    "worse": {
+      "n": 48,
+      "status": {
+        "hits": 46.0,
+        "decisions": 46
+      },
+      "status_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "strict": {
+        "hits": 46.0,
+        "decisions": 46
+      },
+      "strict_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "context": {
+        "hits": 46.0,
+        "decisions": 46
+      },
+      "context_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "flow": {
+        "hits": 46.0,
+        "decisions": 46
+      },
+      "flow_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      }
+    },
+    "minority": {
+      "n": 48,
+      "status": {
+        "hits": 47.0,
+        "decisions": 48
+      },
+      "status_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "strict": {
+        "hits": 47.0,
+        "decisions": 48
+      },
+      "strict_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "context": {
+        "hits": 47.0,
+        "decisions": 48
+      },
+      "context_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "flow": {
+        "hits": 47.0,
+        "decisions": 48
+      },
+      "flow_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      }
+    },
+    "coupled": {
+      "n": 48,
+      "status": {
+        "hits": 0.0,
+        "decisions": 48
+      },
+      "status_leaf": {
+        "hits": 0.0,
+        "decisions": 48
+      },
+      "strict": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "strict_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "context": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "context_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "flow": {
+        "hits": 48.0,
+        "decisions": 48
+      },
+      "flow_leaf": {
+        "hits": 48.0,
+        "decisions": 48
+      }
+    },
+    "stable": {
+      "n": 48,
+      "status": {
+        "hits": 0.0,
+        "decisions": 0
+      },
+      "status_leaf": {
+        "hits": 0.0,
+        "decisions": 23
+      },
+      "strict": {
+        "hits": 0.0,
+        "decisions": 0
+      },
+      "strict_leaf": {
+        "hits": 0.0,
+        "decisions": 23
+      },
+      "context": {
+        "hits": 0.0,
+        "decisions": 0
+      },
+      "context_leaf": {
+        "hits": 0.0,
+        "decisions": 23
+      },
+      "flow": {
+        "hits": 0.0,
+        "decisions": 0
+      },
+      "flow_leaf": {
+        "hits": 0.0,
+        "decisions": 23
+      }
+    },
+    "mix": {
+      "n": 48,
+      "status": {
+        "hits": 0.0,
+        "decisions": 0
+      },
+      "status_leaf": {
+        "hits": 0.0,
+        "decisions": 21
+      },
+      "strict": {
+        "hits": 0.0,
+        "decisions": 0
+      },
+      "strict_leaf": {
+        "hits": 0.0,
+        "decisions": 21
+      },
+      "context": {
+        "hits": 0.0,
+        "decisions": 0
+      },
+      "context_leaf": {
+        "hits": 0.0,
+        "decisions": 21
+      },
+      "flow": {
+        "hits": 0.0,
+        "decisions": 0
+      },
+      "flow_leaf": {
+        "hits": 0.0,
+        "decisions": 21
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "sources": {
+    "telemetry.py": "2e3453e9ab63ea8721b39003eff7abdb0f5f9f3139600ee0379f5081c99aded6",
+    "observed_spans.py": "b35197094f3cd7efc228377d6113b0cdcc8ad59d5e4ced6d6f6c88a171d7aa32",
+    "failure_origin.py": "dfbb602368cf2b20a4149de017562ba4dc7038468f049bca9a49bf2db4654fed",
+    "omega5_score.py": "e8de8fdcb55428059e64d2124fe27fcf8a24cbf354a89e0873e4c73a64728867",
+    "omega5_workload.py": "41759a1747e43b1fc884a61dbd2faa2f9ff8d478a5fb9dec0c82e97600c7ec58",
+    "protocol.md": "0f1f7ae7e59e9560a213499296d9948c201f48cbebe304e9aeaf6aa4f96eb8bd",
+    "omega6_interventions.py": "29f28ca8b8a14d7515dd989c6a99978a2238f7ccf3528cfd28b6e4d63b8bad2b",
+    "omega6_transfer.py": "3c40537534e84114959a0319a6814c2d30e7b91e52640aeecf8cdcc1a384a700",
+    "replay_explanations.py": "5722cd61d29a22694d7ff443cec45fd73777daacab9741df1a139d93afb2b541"
+  },
+  "seed": 74025612,
+  "grades": "6d8b4d67679d9ac37df411987cf6ae2c29b5503ca6e03808b12d2b4881e5723c",
+  "groups": {
+    "single": {
+      "n": 36,
+      "singleton_only": 36,
+      "full_set": 36,
+      "exhaustive": 36
+    },
+    "joint": {
+      "n": 36,
+      "singleton_only": 0,
+      "full_set": 36,
+      "exhaustive": 36
+    },
+    "alternatives": {
+      "n": 36,
+      "singleton_only": 36,
+      "full_set": 36,
+      "exhaustive": 36
+    },
+    "mixed": {
+      "n": 36,
+      "singleton_only": 0,
+      "full_set": 36,
+      "exhaustive": 36
+    },
+    "three": {
+      "n": 36,
+      "singleton_only": 36,
+      "full_set": 36,
+      "exhaustive": 36
+    }
+  },
+  "invocations": 1980,
+  "cpu_s": 0.0625
+}
