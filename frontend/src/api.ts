@@ -24,6 +24,8 @@ export type Investigation = {
       status: "SUPPORTED" | "CANDIDATE" | "REFUTED" | "INSUFFICIENT_EVIDENCE";
       supporting_evidence_ids: string[];
       counter_evidence_ids: string[];
+      scope?: string;
+      incident_cause_certificate?: false;
     }[];
     incomplete_evidence: boolean;
     evidence: {

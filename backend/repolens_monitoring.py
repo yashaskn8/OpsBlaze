@@ -327,18 +327,26 @@ def evaluate_repolens_live_observation(
     process_stopped = checks.get("backend_running") is False
     database_status = checks.get("database_status")
     schema_missing = database_status == "migration_required"
+    database_degraded = database_status in {"migration_required", "unhealthy"}
     databases = {dependency for caller, dependency in deployment
                  if caller == "backend" and dependency in {"postgres", "sqlite"}}
     stale = not math.isfinite(evidence_age_seconds) or not 0 <= evidence_age_seconds <= max_evidence_age_seconds
     telemetry_missing = not collector_available or not services or bool(unavailable)
     conflict = (
         (process_stopped and (health_status_code is not None or readiness_status_code is not None))
-        or (schema_missing and readiness_status_code == 200)
+        or (database_degraded and readiness_status_code == 200)
         or (transport_failed and health_status_code is not None)
     )
-    detected = readiness_failed or health_failed or (transport_failed and health_status_code is None) or (
-        bool(breached) and not stale and collector_available
+    # RepoLens /health can return HTTP 200 with an explicit degraded
+    # database state. A missing readiness response must not erase that
+    # independently observed failure; a contradictory ready response
+    # remains uncertain. Do not infer a cause from the degraded state alone.
+    direct_backend_degradation = (
+        readiness_failed or health_failed or (transport_failed and health_status_code is None)
+        or (health_status_code == 200 and database_degraded and readiness_status_code != 200)
     )
+    current_breaches = breached if not stale and collector_available else set()
+    detected = direct_backend_degradation or bool(current_breaches)
 
     causal_basis: dict[str, str] = {}
     reason = None
@@ -377,7 +385,7 @@ def evaluate_repolens_live_observation(
         "causal_basis": causal_basis,
         "topology_complete": len(databases) == 1,
         "abstention_reasons": [reason] if reason else [],
-        "anomalous_services": sorted(breached | ({"backend"} if detected else set())),
+        "anomalous_services": sorted(current_breaches | ({"backend"} if direct_backend_degradation else set())),
         "edge_provenance": classify_edge_provenance(
             observed_services=observed, unavailable_services=unavailable_endpoints, deployment_edges=deployment,
         ),

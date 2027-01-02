@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./casebook.css";
 import type { Investigation } from "./api";
 import { OverviewIcon } from "./overviewArt";
-import { advisoryFallbackMessage, handoffGuidance } from "./investigationGuidance";
+import { advisoryFallbackMessage, handoffGuidance, observationScopeNotice } from "./investigationGuidance";
 
 function humanize(value: string): string {
   return value.toLowerCase().replaceAll("_", " ");
@@ -44,9 +44,11 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
         const labelText = causeLabels[hypothesis.cause] ?? humanize(hypothesis.cause);
         const key = `${hypothesis.service ?? ""}:${hypothesis.cause}`;
         const statusText = statusLabels[hypothesis.status] ?? humanize(hypothesis.status);
+        const scopeNotice = observationScopeNotice(hypothesis);
         return <li className="casebook-hypothesis" data-status={hypothesis.status} key={key}>
           <strong>{hypothesis.service ? `${hypothesis.service}: ${labelText}` : labelText}</strong>
           {hypothesis.role ? ` · ${humanize(hypothesis.role)}` : ""} · {statusText}
+          {scopeNotice && <p className="muted">{scopeNotice}</p>}
           {[
             { label: "Supporting evidence", ids: hypothesis.supporting_evidence_ids },
             { label: "Counterevidence", ids: hypothesis.counter_evidence_ids },

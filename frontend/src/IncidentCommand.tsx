@@ -5,6 +5,7 @@ import { IncidentDrawer } from "./IncidentDrawer";
 import { OverviewIcon } from "./overviewArt";
 import { OverviewMetric } from "./OverviewMetric";
 import { incidentTimestamp } from "./overview.ts";
+import { observationScopeNotice } from "./investigationGuidance";
 import { incidentHref } from "./workspacePaths";
 import "./overview.css";
 import "./incidents.css";
@@ -261,7 +262,12 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
               <section><h3><OverviewIcon name="target" />Root cause hypotheses</h3>
                 {investigationCurrent && investigationStale && <p role="status">Last fetched hypotheses only; current evidence and conclusions are unconfirmed.</p>}
                 {lastStep?.incomplete_evidence && <p>Evidence references are incomplete; review the detailed investigation.</p>}
-                {hypotheses.length ? <ul>{hypotheses.map(item => <li key={`${item.service ?? ""}:${item.cause}`}>{item.service ? `${item.service}: ` : ""}{label(item.cause)}{item.role ? ` · ${label(item.role)}` : ""} · {label(item.status)} (investigation claim)</li>)}</ul>
+                {hypotheses.length ? <ul>{hypotheses.map(item => {
+                  const scopeNotice = observationScopeNotice(item);
+                  return <li key={`${item.service ?? ""}:${item.cause}`}>{item.service ? `${item.service}: ` : ""}{label(item.cause)}{item.role ? ` · ${label(item.role)}` : ""} · {label(item.status)} (investigation claim)
+                    {scopeNotice && <p className="muted">{scopeNotice}</p>}
+                  </li>;
+                })}</ul>
                   : <p>{!investigationCurrent ? "Waiting for the authoritative investigation snapshot." : investigationStale ? "No competing hypothesis in the last fetched investigation." : "No competing hypothesis recorded."}</p>}
               </section>
             </div>

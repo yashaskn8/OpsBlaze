@@ -34,3 +34,21 @@ const fallbackReason = new Map([
 export function advisoryFallbackMessage(reason: string): string {
   return fallbackReason.get(reason) ?? "The advisory result was unavailable.";
 }
+
+const observationScopes = new Map([
+  ["observed_operation_given_realized_inputs", "Recorded operation with its realized inputs only"],
+  ["observed_local_loaded_revision_mismatch", "Local loaded-revision comparison only"],
+  ["observed_local_database_concurrency_failure", "Local database concurrency observation only"],
+  ["observed_local_postgresql_concurrency_failure", "Local PostgreSQL concurrency observation only"],
+  ["observed_local_database_capacity_failure", "Local database capacity observation only"],
+  ["observed_local_queue_admission_failure", "Local queue admission observation only"],
+]);
+
+// Keep an observed local failure distinct from an account of why the incident occurred.
+export function observationScopeNotice(hypothesis: { scope?: string; incident_cause_certificate?: false }): string | null {
+  if (hypothesis.scope === undefined && hypothesis.incident_cause_certificate !== false) return null;
+  const scope = hypothesis.incident_cause_certificate === false
+    ? observationScopes.get(hypothesis.scope ?? "") ?? "Observation scope unconfirmed"
+    : "Observation scope unconfirmed";
+  return `${scope}. Incident cause not certified by this observation.`;
+}
