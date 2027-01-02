@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { observationScopeNotice, recordedOutcomeScopeNotice } from "../src/investigationGuidance.ts";
+import { observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice } from "../src/investigationGuidance.ts";
 
 const boundedCases = [
   ["observed_operation_given_realized_inputs", "Recorded operation with its realized inputs only"],
@@ -49,4 +49,33 @@ test("missing or contradictory outcome scope does not imply production recovery"
   ]) assert.equal(recordedOutcomeScopeNotice(record), unknown);
   assert.equal(recordedOutcomeScopeNotice(null), null);
   assert.equal(recordedOutcomeScopeNotice({ ...base, latest_outcome_label: null }), null);
+});
+
+test("historical, unavailable and absent supporting references stay visibly distinct", () => {
+  const claim = {status:"SUPPORTED",supporting_evidence_ids:["stale","expired","invalid","absent","legacy","fresh"],
+    counter_evidence_ids:[]};
+  const evidence = [
+    {id:"stale",validity:"VALID",freshness:"STALE"},
+    {id:"expired",validity:"VALID",freshness:"EXPIRED"},
+    {id:"invalid",validity:"INVALID",freshness:"UNAVAILABLE"},
+    {id:"legacy",validity:"VALID"},
+    {id:"fresh",validity:"VALID",freshness:"FRESH"},
+    {id:"unrelated",validity:"VALID",freshness:"STALE"},
+  ];
+  assert.equal(recordedClaimFreshnessNotice(claim,evidence),
+    "Supporting evidence: stale historical records; expired records; unavailable records; references not loaded in this step; records with unconfirmed freshness. The full cited basis is not confirmed fresh in this view.");
+  assert.equal(recordedClaimFreshnessNotice({...claim,supporting_evidence_ids:["fresh"]},evidence),null);
+  assert.equal(recordedClaimFreshnessNotice({...claim,supporting_evidence_ids:[]},evidence),
+    "Supporting evidence: no cited record is available in this claim. Freshness of the cited basis is not established.");
+});
+
+test("refuted claims use counterevidence, not stale unrelated support; ambiguous identity stays unconfirmed", () => {
+  const claim = {status:"REFUTED",supporting_evidence_ids:["s"],counter_evidence_ids:["c"]};
+  const evidence = [{id:"s",validity:"VALID",freshness:"STALE"}, {id:"c",validity:"VALID",freshness:"FRESH"}];
+  assert.equal(recordedClaimFreshnessNotice(claim,evidence),null);
+  assert.equal(recordedClaimFreshnessNotice(claim,[...evidence,{id:"c",validity:"VALID",freshness:"STALE"}]),
+    "Counterevidence: ambiguous record identities. The full cited basis is not confirmed fresh in this view.");
+  assert.equal(recordedClaimFreshnessNotice(claim,[evidence[0]]),
+    "Counterevidence: references not loaded in this step. The full cited basis is not confirmed fresh in this view.");
+  assert.equal(recordedClaimFreshnessNotice({...claim,status:"CANDIDATE"},[]),null);
 });

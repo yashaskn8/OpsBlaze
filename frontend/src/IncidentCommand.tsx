@@ -5,7 +5,7 @@ import { IncidentDrawer } from "./IncidentDrawer";
 import { OverviewIcon } from "./overviewArt";
 import { OverviewMetric } from "./OverviewMetric";
 import { incidentTimestamp } from "./overview.ts";
-import { observationScopeNotice } from "./investigationGuidance";
+import { observationScopeNotice, recordedClaimFreshnessNotice } from "./investigationGuidance";
 import { incidentHref } from "./workspacePaths";
 import "./overview.css";
 import "./incidents.css";
@@ -265,8 +265,10 @@ export function IncidentCommand({scope, authenticated, canOperate, headers, sele
                 {lastStep?.incomplete_evidence && <p>Evidence references are incomplete; review the detailed investigation.</p>}
                 {hypotheses.length ? <ul>{hypotheses.map(item => {
                   const scopeNotice = observationScopeNotice(item);
+                  const freshnessNotice = recordedClaimFreshnessNotice(item, lastStep?.evidence ?? []);
                   return <li key={`${item.service ?? ""}:${item.cause}`}>{item.service ? `${item.service}: ` : ""}{label(item.cause)}{item.role ? ` · ${label(item.role)}` : ""} · {label(item.status)} (investigation claim)
                     {scopeNotice && <p className="muted">{scopeNotice}</p>}
+                    {freshnessNotice && <p className="muted">{freshnessNotice}</p>}
                   </li>;
                 })}</ul>
                   : <p>{!investigationCurrent ? "Waiting for the authoritative investigation snapshot." : investigationStale ? "No competing hypothesis in the last fetched investigation." : "No competing hypothesis recorded."}</p>}

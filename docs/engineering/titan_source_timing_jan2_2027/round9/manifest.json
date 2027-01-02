@@ -1,0 +1,138 @@
+{
+  "base": "d55e97b3f101479d939922083a6fa248164b5725",
+  "source_changes": {
+    "backend/prometheus_alerts.py": {
+      "sha256": "4c62169fc50d3b097d2c4abf62a6ce8d6928aa21adda0acffd02b4f92a924a08",
+      "git_blob": "b6ec11d10996f02a83f041e27e88d1ca5a2a2582",
+      "bytes": 14957
+    },
+    "tests/test_journal_concurrent_observation_order.py": {
+      "sha256": "adc95026dec14109dc0418ca5c7149a5bff72ea4a42f087b9aab1444441609be",
+      "git_blob": "558ef0ede96f77d1c534f620105cbf92f7ba03c5",
+      "bytes": 3556
+    },
+    "backend/timeseries_intelligence.py": {
+      "sha256": "b965311800f4a6ca0cb8f8e02f1373c1916979b34bd15cff4b1c9aa79b9a3dad",
+      "git_blob": "06e263184262b80b997f282a49d482ba493e7f48",
+      "bytes": 56471
+    },
+    "tests/test_nab_explicit_truth.py": {
+      "sha256": "8c999e1243fb832e9c7663f1c2385ab62277ca52d86ee4d8db9e138d9aed3120",
+      "git_blob": "173c5d552ab45d0631e705ee75582e8f2b5570ee",
+      "bytes": 2795
+    },
+    "frontend/src/investigationGuidance.ts": {
+      "sha256": "169c7bc72c19f23ad12bb9bb6f5b628f0ca7bc712cf35850f642c6f65d720849",
+      "git_blob": "aca44c8529e72e1148c32982fc06e03aaac24b94",
+      "bytes": 6105
+    },
+    "frontend/src/InvestigationPanel.tsx": {
+      "sha256": "46df172688b674a3ef6463f9ce1754d3dce5def2b615e1ef2e5cfd406259f7ff",
+      "git_blob": "a19dab1dfc5785924cc2d6dbc5248822b3dc0437",
+      "bytes": 15489
+    },
+    "frontend/src/IncidentCommand.tsx": {
+      "sha256": "faf799b87ffbb62a784b3086e8dbfce0a673a8d94a28b8d4017e456a5f9e3d2e",
+      "git_blob": "1626a02d028d0d2d88d3e3b6ea5f9ee77a58e75e",
+      "bytes": 26162
+    },
+    "frontend/tests/scoped-observation.test.mjs": {
+      "sha256": "278648ac58531f8bc9c873e7987e8539e97488aceedbeab7ce47076c9c516505",
+      "git_blob": "ef875fdbcd9fea2c9b3e5dae77a2b5d213e152fa",
+      "bytes": 5335
+    }
+  },
+  "qualified_scope": {
+    "backend_candidate_tests": 109,
+    "frontend_candidate_tests": 6,
+    "offline_timing_tests": 8,
+    "frontend_full_build": "passed",
+    "browser_readback": "not performed",
+    "scope_static_findings": {
+      "before": 3,
+      "after": 0
+    },
+    "matched_backend_controls": 87
+  },
+  "nab": {
+    "revision": "ea702d75cc2258d9d7dd35ca8e5e2539d71f3140",
+    "label_blob": "2f1be355750a2fefa8d781215d3275fda3d83d23",
+    "streams": [
+      {
+        "path": "data/realTraffic/TravelTime_451.csv",
+        "blob": "bd26288979e11844c928162765cf4f333ff352e1",
+        "points": 2162,
+        "windows": [
+          [
+            438,
+            654
+          ]
+        ]
+      },
+      {
+        "path": "data/realTraffic/occupancy_t4013.csv",
+        "blob": "0f2387f7f79a9966254f8e89de5c6824ebcec08c",
+        "points": 2500,
+        "windows": [
+          [
+            2087,
+            2211
+          ],
+          [
+            2335,
+            2459
+          ]
+        ]
+      },
+      {
+        "path": "data/realTraffic/speed_6005.csv",
+        "blob": "c16e9787e760c972400cbfeb0b9d0109a4600f57",
+        "points": 2500,
+        "windows": [
+          [
+            2261,
+            2499
+          ]
+        ]
+      }
+    ],
+    "valid_single": {
+      "threshold": 3.75,
+      "event_tp": 2,
+      "event_fp": 6,
+      "event_f1": 0.4,
+      "point_tp": 6,
+      "point_fp": 3,
+      "point_tn": 2247,
+      "point_fn": 244
+    },
+    "valid_dual": {
+      "threshold": 2.5,
+      "event_tp": 2,
+      "event_fp": 33,
+      "event_f1": 0.1081
+    },
+    "missing_evaluation": {
+      "base_event_tp": 0,
+      "base_event_fp": 8,
+      "corrected": "rejected"
+    },
+    "missing_calibration": {
+      "base_threshold": 2.25,
+      "base_event_fp": 49,
+      "base_event_f1": 0.0755,
+      "corrected": "rejected"
+    },
+    "scope": "previously disclosed development streams; not new accuracy evaluation"
+  },
+  "archive": {
+    "path": "OpsBlaze-Archived-Timing-Display-Contract.zip",
+    "sha256": "54efdcbdbd2edacf92c3db0fa604eeec8cf92aea405545660d738e3cbfc5614f",
+    "git_blob": "8e628ec5dd2c03a2a28e487dc64a7bc1b1e9551f",
+    "source_receipt_sha256": "1e012d4a8ba3020a5af32ffd852f5f6dc924ad2d52f1627886ea89a558156441",
+    "causal_attribution": "unsupported",
+    "html_verified_numeric_cells": 1120
+  },
+  "historical_admission_ledger": "not persisted or exposed; no reconstructed counts",
+  "production_acceptance": "not established"
+}

@@ -164,14 +164,10 @@ def _journal_has_observation_index(connection):
                for row in connection.execute("PRAGMA table_info(alert_snapshots)"))
 
 
-def _journal_body_expression():
-    return "CASE WHEN length(CAST(body AS BLOB)) <= ? THEN body ELSE NULL END"
-
-
 def _backfill_observation_index(connection, source_id):
     """Backfill only this retained source, without changing JSON or its digest."""
     updates = []
-    rows = connection.execute(f"""SELECT sequence, digest, {_journal_body_expression()}
+    rows = connection.execute("""SELECT sequence, digest, CASE WHEN length(CAST(body AS BLOB)) <= ? THEN body ELSE NULL END
         FROM alert_snapshots WHERE source_id = ? AND observation_utc IS NULL
         LIMIT ?""", (MAX_JOURNAL_BYTES, source_id, JOURNAL_RETENTION + 1))
     for count, (sequence, digest, body) in enumerate(rows, 1):
@@ -236,7 +232,7 @@ def _latest_without_complete_index(connection, source_id):
     """Read an old journal before any migration, using its bounded retained rows."""
     best_key = None
     best = None
-    rows = connection.execute(f"""SELECT sequence, digest, {_journal_body_expression()}
+    rows = connection.execute("""SELECT sequence, digest, CASE WHEN length(CAST(body AS BLOB)) <= ? THEN body ELSE NULL END
         FROM alert_snapshots WHERE source_id = ? LIMIT ?""",
         (MAX_JOURNAL_BYTES, source_id, JOURNAL_RETENTION + 1))
     for count, (sequence, digest, body) in enumerate(rows, 1):
@@ -264,7 +260,7 @@ def latest_snapshot(path: str, source_id: str) -> dict:
             (source_id,),
         ).fetchone() is not None:
             return _latest_without_complete_index(connection, source_id)
-        row = connection.execute(f"""SELECT digest, {_journal_body_expression()}, observation_utc
+        row = connection.execute("""SELECT digest, CASE WHEN length(CAST(body AS BLOB)) <= ? THEN body ELSE NULL END, observation_utc
             FROM alert_snapshots WHERE source_id = ?
             ORDER BY observation_utc DESC, sequence DESC LIMIT 1""",
             (MAX_JOURNAL_BYTES, source_id)).fetchone()

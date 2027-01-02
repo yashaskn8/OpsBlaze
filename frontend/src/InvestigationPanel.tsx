@@ -2,7 +2,7 @@ import { useState } from "react";
 import "./casebook.css";
 import type { Investigation } from "./api";
 import { OverviewIcon } from "./overviewArt";
-import { advisoryFallbackMessage, handoffGuidance, observationScopeNotice, recordedOutcomeScopeNotice } from "./investigationGuidance";
+import { advisoryFallbackMessage, handoffGuidance, observationScopeNotice, recordedOutcomeScopeNotice, recordedClaimFreshnessNotice } from "./investigationGuidance";
 
 function humanize(value: string): string {
   return value.toLowerCase().replaceAll("_", " ");
@@ -39,16 +39,19 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
       <div><strong>Step {step.step_no}</strong><span>{humanize(step.decision)}</span></div>
       <small className="casebook-step-count">{step.evidence.length} {step.evidence.length === 1 ? "evidence record" : "evidence records"}</small></header>
     <p className="casebook-probe">Probe: <code>{step.probe_id}</code></p>
+    {hypotheses.length > 0 && <p className="muted">Recorded hypothesis roles and statuses do not independently certify an incident root cause.</p>}
     {hypotheses.length > 0 ? <ul aria-label="Competing hypotheses">
       {hypotheses.map(hypothesis => {
         const labelText = causeLabels[hypothesis.cause] ?? humanize(hypothesis.cause);
         const key = `${hypothesis.service ?? ""}:${hypothesis.cause}`;
         const statusText = statusLabels[hypothesis.status] ?? humanize(hypothesis.status);
         const scopeNotice = observationScopeNotice(hypothesis);
+        const freshnessNotice = recordedClaimFreshnessNotice(hypothesis, step.evidence);
         return <li className="casebook-hypothesis" data-status={hypothesis.status} key={key}>
           <strong>{hypothesis.service ? `${hypothesis.service}: ${labelText}` : labelText}</strong>
           {hypothesis.role ? ` · ${humanize(hypothesis.role)}` : ""} · {statusText}
           {scopeNotice && <p className="muted">{scopeNotice}</p>}
+          {freshnessNotice && <p className="muted">{freshnessNotice}</p>}
           {[
             { label: "Supporting evidence", ids: hypothesis.supporting_evidence_ids },
             { label: "Counterevidence", ids: hypothesis.counter_evidence_ids },

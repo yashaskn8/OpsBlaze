@@ -617,7 +617,12 @@ def _score_aligned_nab_series(
             or values.dtype.kind not in "fiu" or not np.isfinite(values).all()
             or np.any(values > 1e100) or np.any(values < -1e100)):
         raise ValueError("expected finite bounded numeric telemetry")
-    truth = _nab_labels(len(values), series.get("anomaly_windows_idx") or [])
+    # Missing annotations are not a verified negative stream. Require the
+    # source to state its closed anomaly windows explicitly, including [].
+    intervals = series.get("anomaly_windows_idx")
+    if not isinstance(intervals, (list, tuple)):
+        raise ValueError("explicit anomaly windows required; [] means known-negative")
+    truth = _nab_labels(len(values), intervals)
     timestamps = series.get("timestamps_unix_seconds")
     axis = _elapsed_axis(timestamps, len(values)) if timestamps is not None else None
     truth, scores = _aligned_vus_inputs(truth, scorer(series["values"]))
@@ -718,6 +723,10 @@ def run_nab_streaming_tsbad_evaluation(
         "calibration_status": "selected" if th is not None else "abstain_no_feasible_positive_alert",
         "calibration_fpr_budget": 0.05,
         "point_adjusted_f1_prohibited": True,
+        "anomaly_truth_policy": "explicit_closed_index_windows",
+        "event_alert_source": "rising_edges_of_thresholded_point_scores",
+        "detection_latency_scope": "conditional_on_matched_new_alert_starts_only",
+        "detection_latency_matched_events": ev_tp,
         "unadjusted_point_metrics": {
             "tp": tot_tp, "fp": tot_fp, "tn": tot_tn, "fn": tot_fn,
             "precision": round(pt_prec, 4),

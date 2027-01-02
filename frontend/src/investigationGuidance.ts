@@ -73,3 +73,42 @@ export function recordedOutcomeScopeNotice(recovery: {
   }
   return "Recorded outcome scope is unconfirmed. Production recovery certification is not established.";
 }
+
+/** Recorded support and counterevidence can include historically usable but stale rows. */
+export function recordedClaimFreshnessNotice(
+  claim: {
+    status: string;
+    supporting_evidence_ids: readonly string[];
+    counter_evidence_ids: readonly string[];
+  },
+  evidence: readonly { id: string; freshness?: string; validity?: string }[],
+): string | null {
+  if (claim.status !== "SUPPORTED" && claim.status !== "REFUTED") return null;
+  const supporting = claim.status === "SUPPORTED";
+  const label = supporting ? "Supporting evidence" : "Counterevidence";
+  const ids = supporting ? claim.supporting_evidence_ids : claim.counter_evidence_ids;
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return `${label}: no cited record is available in this claim. Freshness of the cited basis is not established.`;
+  }
+  const problems = new Set<string>();
+  for (const id of new Set(ids)) {
+    const matches = evidence.filter(item => item.id === id);
+    if (matches.length !== 1) {
+      problems.add(matches.length === 0 ? "references not loaded in this step" : "ambiguous record identities");
+      continue;
+    }
+    const item = matches[0];
+    if (item.freshness === "EXPIRED" || item.validity === "EXPIRED") {
+      problems.add("expired records");
+    } else if (item.freshness === "UNAVAILABLE" || (item.validity !== undefined && item.validity !== "VALID")) {
+      problems.add("unavailable records");
+    } else if (item.validity === "VALID" && item.freshness === "STALE") {
+      problems.add("stale historical records");
+    } else if (item.validity !== "VALID" || item.freshness !== "FRESH") {
+      problems.add("records with unconfirmed freshness");
+    }
+  }
+  return problems.size > 0
+    ? `${label}: ${[...problems].join("; ")}. The full cited basis is not confirmed fresh in this view.`
+    : null;
+}
