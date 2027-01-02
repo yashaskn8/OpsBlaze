@@ -1,0 +1,129 @@
+{
+  "kind": "aggregate recovery from successful pre-reset independent evaluation output; not original full receipt bytes",
+  "base": "b412c1b068cbd2ebd9a828276a11d02f458ee421",
+  "source": {
+    "repo": "microsoft/cloud-monitoring-dataset",
+    "revision": "6a07a53c2fac495fb6831811df4c980d6c04bd10",
+    "license": "MIT",
+    "readme_blob": "a4e3c9327725875c4ee8a23c65affb681f132c45",
+    "license_blob": "21071075c24599ee98254f702bcfc504cdc275a6",
+    "publisher_description": "Archived real production service/client telemetry; expert point labels; minute/hour sampling."
+  },
+  "freeze": {
+    "selection": "aed4d6495f481973405a48eec46ae5cb6799b39b0fd903262da1ccbf00f8e27e",
+    "clock_protocol": "696dbf66b56829f66f4b400d953bb76c310ec726cb0925dd5e1fe9012e031936",
+    "implementation_protocol": "5c788a84cda76a1f1630342c500f4144f56b874b11885e776495df83ed7245cb",
+    "public_input": "a4f6d5c5c6bf036b078516159944cd063d7cdf69f805a406f2dc6394cc7efba3",
+    "original_independent_receipt_sha256": "6ed3d376e9a8c148ce7692a31acaf190ee0dd8df5e17317dd8bd12a0d4393831",
+    "oracle_sha256": "8076a4a0000d082b808e927a7e48c82c8a93bf842714568bbea28f6307a762a8",
+    "held_predictions_sha256": "efd73f7945268314637662915ff4ba4dfc83666dd7ce10761f3ab4676e648dc6",
+    "dev_predictions_sha256": "23e9f0f4c56a613ca89d480d15f5419c778d1e24119656e724ddf659c9a1ea2a",
+    "dev_input_sha256": "2cd26bfca2c050d95e13330367301adeef146d499262e4e9de6c1319d32f44a2",
+    "held_input_sha256": "5df336a7e6724a7f717e1f1986be75718a1c46982c91d57ec9687852d53b3d35"
+  },
+  "population": {
+    "development_streams": 4,
+    "development_full_points": 4727,
+    "development_suffix_points": 2838,
+    "development_positive_points": 93,
+    "development_events": 9,
+    "held_streams": 5,
+    "held_full_samples": 9072,
+    "held_suffix_samples": 5444,
+    "held_positive_points": 141,
+    "held_events": 23,
+    "held_left_censored_events": 0
+  },
+  "protocol": "Domains selected by path before opening labels, first 40% causal warmup/remaining 60% fixed suffix, original row order including duplicate timestamps and gaps; labeled dev calibration only fixed cutoff grid 1.5..8 step .25, point FPR≤5%, maximize point F1, ties higher; 24/24 dev causal prefix controls, held scores frozen before independent oracle release. Report event start counts and conditional sample latency; no inferred UTC or asset-day extrapolation.",
+  "native_multiscale": {
+    "threshold": 5.75,
+    "point_counts": {
+      "fn": 117,
+      "fp": 7,
+      "tn": 5296,
+      "tp": 24
+    },
+    "event_counts": {
+      "duplicate": 0,
+      "event_fn": 19,
+      "event_fp": 2,
+      "event_tp": 4,
+      "outside": 2,
+      "overlap": 5,
+      "total_alert_starts": 6
+    },
+    "conditional_latency_matched_uncensored": 4,
+    "conditional_latency_median_steps": 2,
+    "event_metrics": {
+      "f1": 0.27586206896551724,
+      "precision": 0.6666666666666666,
+      "recall": 0.17391304347826086
+    },
+    "point_metrics": {
+      "f1": 0.27906976744186046,
+      "precision": 0.7741935483870968,
+      "recall": 0.1702127659574468
+    }
+  },
+  "native_rolling48": {
+    "threshold": 2.5,
+    "point_counts": {
+      "fn": 89,
+      "fp": 32,
+      "tn": 5271,
+      "tp": 52
+    },
+    "event_counts": {
+      "duplicate": 0,
+      "event_fn": 5,
+      "event_fp": 11,
+      "event_tp": 18,
+      "outside": 11,
+      "overlap": 19,
+      "total_alert_starts": 29
+    },
+    "conditional_latency_matched_uncensored": 18,
+    "conditional_latency_median_steps": 1,
+    "event_metrics": {
+      "f1": 0.6923076923076923,
+      "precision": 0.6206896551724138,
+      "recall": 0.782608695652174
+    },
+    "point_metrics": {
+      "f1": 0.4622222222222222,
+      "precision": 0.6190476190476191,
+      "recall": 0.36879432624113473
+    }
+  },
+  "simple_robust_z48": {
+    "threshold": 4.25,
+    "point_counts": {
+      "fn": 104,
+      "fp": 23,
+      "tn": 5280,
+      "tp": 37
+    },
+    "event_counts": {
+      "duplicate": 1,
+      "event_fn": 9,
+      "event_fp": 9,
+      "event_tp": 14,
+      "outside": 8,
+      "overlap": 14,
+      "total_alert_starts": 23
+    },
+    "conditional_latency_matched_uncensored": 14,
+    "conditional_latency_median_steps": 1,
+    "event_metrics": {
+      "f1": 0.6086956521739131,
+      "precision": 0.6086956521739131,
+      "recall": 0.6086956521739131
+    },
+    "point_metrics": {
+      "f1": 0.3681592039800995,
+      "precision": 0.6166666666666667,
+      "recall": 0.2624113475177305
+    }
+  },
+  "limits": "No new algorithm, no tune/repeat, no live deployment or RCA, no independently verified non-exposure of public data. Executor reset after successful independent result; full original exact receipt may not be recovered. This aggregate is transcribed from successful independent output, not claimed byte-identical to original."
+}
