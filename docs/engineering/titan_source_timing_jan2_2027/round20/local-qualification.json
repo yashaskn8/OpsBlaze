@@ -1,0 +1,15 @@
+{
+  "scope": "downloaded genuine qualified artifact; local Python process replacement only; no kind cluster claimed",
+  "github_main": "66991da80fb15f63c9a9cb85d870602aa4f98f80",
+  "frontend_ci_job": "165179694718",
+  "frontend_artifact_id": "18480898128",
+  "archive_sha256": "8424d5aeafbee571e4e2463a917f148b87f38b263463d45f4c7861d19e409c49",
+  "local_http_verified": true,
+  "local_process_replaced": true,
+  "mismatch_control_rejected": true,
+  "yaml_and_shell_checks": true,
+  "all_existing_jobs_unchanged": 11,
+  "kind_executed": false,
+  "actionlint_executed": false,
+  "receipt_sha256": "62897e3f6104e0cb6b59fd59f94d86ec1d8ecb661591e7528fa467c38695423f"
+}

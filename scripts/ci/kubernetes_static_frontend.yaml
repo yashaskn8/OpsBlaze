@@ -1,0 +1,63 @@
+# CI-only deployment to the isolated, disposable kind cluster. This is not a production manifest.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: opsblaze-static-ci
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: opsblaze-static
+  namespace: opsblaze-static-ci
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: opsblaze-static-ci
+  template:
+    metadata:
+      labels:
+        app: opsblaze-static-ci
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        runAsGroup: 65532
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: static-http
+          image: opsblaze-static-ci:qualified-artifact
+          imagePullPolicy: Never
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 1
+            periodSeconds: 2
+            timeoutSeconds: 2
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            initialDelaySeconds: 2
+            periodSeconds: 3
+            timeoutSeconds: 2
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 250m
+              memory: 128Mi
