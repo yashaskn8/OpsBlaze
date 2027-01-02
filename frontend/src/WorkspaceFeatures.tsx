@@ -2,6 +2,7 @@ import "./casebook.css";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent } from "react";
 import type { Incident } from "./api";
 import { parseEvolutionReport } from "./evolutionReport";
+import { parseExperiencePage } from "./experiencePage";
 import { apiFetch } from "./transport.ts";
 import { fetchMonitoring, fetchMonitoringHistory, validSource, monitoringWindows, type MonitoringView, type MonitoringHistory, type MonitoringWindow } from "./monitoring.ts";
 import { MetricHistory, RegionStatus, ServiceInventory, SloSummary } from "./DashboardTelemetry";
@@ -157,15 +158,10 @@ export function RunbookCatalog(access:Access){
       {snapshot.failed?<p role="alert">Catalog unavailable.</p>:snapshot.data?<><p>Version {snapshot.data.version}{snapshot.stale?" · stale":""}</p><div className="overview-table" tabIndex={0} role="region" aria-label="Diagnostic tool catalog"><table><thead><tr><th scope="col">Tool</th><th scope="col">Purpose</th><th scope="col">Calls / incident</th><th scope="col">Timeout (ms)</th></tr></thead><tbody>{snapshot.data.tools.map(tool=><tr key={tool.id}><td>{tool.id}</td><td>{tool.description}</td><td>{tool.calls}</td><td>{tool.timeout}</td></tr>)}</tbody></table></div></>:<p>No diagnostic catalog loaded.</p>}
     </details></section>;
 }
-async function experiences(headers:Record<string,string>,signal:AbortSignal){
-  const data=await read("/v1/experiences?limit=50",headers,signal);
-  if(data.redacted!==true||!Array.isArray(data.records)||data.records.length>50)throw new Error("Invalid experience page");
-  return {more:data.next_cursor!==null,records:data.records.map(item=>{
-    const row=record(item);const expires=bounded(row.expires_at,64);if(!Number.isFinite(Date.parse(expires)))throw new Error("Invalid expiry");
-    if(!Array.isArray(row.evidence_ids))throw new Error("Invalid experience evidence");
-    return {id:uuid(row.id),incident:uuid(row.incident_id),outcome:uuid(row.outcome_revision_id),expires,
-      epoch:integer(row.consent_epoch),tenantEpoch:integer(row.tenant_consent_epoch),evidenceCount:row.evidence_ids.length};
-  })};
+async function experiences(headers:Record<string,string>,signal:AbortSignal,cursor?:string){
+  const params=new URLSearchParams({limit:"50"});
+  if(cursor)params.set("cursor",cursor);
+  return parseExperiencePage(await read("/v1/experiences?"+params,headers,signal),cursor);
 }
 function EvolutionLabReview(access:Access){
   const [result,setResult]=useState<{scope:object;data:ReturnType<typeof parseEvolutionReport>}|null>(null);
@@ -198,7 +194,10 @@ function EvolutionLabReview(access:Access){
 }
 
 export function MemoryWorkspace({chooseIncident,...access}:Access&{chooseIncident:(incident:Incident)=>void}){
-  const snapshot=useSnapshot(access,"experiences",signal=>experiences(access.headers,signal));
+  const [paging,setPaging]=useState<{scope:object;cursors:string[]}|null>(null);
+  const cursors=paging?.scope===access.scope?paging.cursors:[];
+  const cursor=cursors.at(-1);
+  const snapshot=useSnapshot(access,JSON.stringify(["experiences",cursor]),signal=>experiences(access.headers,signal,cursor));
   const [query,setQuery]=useState("");
   const [page,setPage]=useState(0);
   const [selection,setSelection]=useState<{scope:object;id:string}|null>(null);
@@ -220,7 +219,7 @@ export function MemoryWorkspace({chooseIncident,...access}:Access&{chooseInciden
   });
   const request=useRef<AbortController|null>(null);
   const [pending,setPending]=useState(false),[message,setMessage]=useState("");
-  useLayoutEffect(()=>{setPending(false);setMessage("");return()=>{request.current?.abort();request.current=null;};},[access.scope,access.authenticated]);
+  useLayoutEffect(()=>{setPending(false);setMessage("");setPage(0);setSelection(null);return()=>{request.current?.abort();request.current=null;};},[access.scope,access.authenticated,cursor]);
   async function openIncident(id:string){
     if(!access.authenticated||request.current)return;
     const controller=new AbortController();request.current=controller;setPending(true);setMessage("");
@@ -234,7 +233,7 @@ export function MemoryWorkspace({chooseIncident,...access}:Access&{chooseInciden
   return <section className="surface workspace-feature"><h2>Redacted operational experiences</h2><p>Retained consent-scoped records only. No raw evidence, prompts or target digests displayed.</p><button type="button" className="secondary" disabled={!access.authenticated} onClick={snapshot.refresh}>Refresh experiences</button>
     <label className="record-search">Search loaded experiences<input type="search" maxLength={64} value={query} disabled={!access.authenticated}
       onChange={event=>{setQuery(event.target.value);setPage(0);setSelection(null);}} placeholder="Experience, incident or outcome ID"/></label>
-    {snapshot.failed?<p role="alert">Experiences unavailable.</p>:snapshot.data?<><p role="status">{matches.length} records{snapshot.data.more?" · first server page only":""}{snapshot.stale?" · stale":""}</p>
+    {snapshot.failed?<p role="alert">Experiences unavailable.</p>:snapshot.data?<><p role="status">{matches.length} records on server page {cursors.length+1}{snapshot.stale?" · stale":""}</p>
       <div className="records-split"><div className="record-panel"><div className="overview-table" tabIndex={0} role="region" aria-label="Retained experiences"><table>
         <thead><tr><th scope="col">Experience ID</th><th scope="col">Consent epoch</th><th scope="col">Expires</th></tr></thead>
         <tbody>{matches.slice(currentPage*recordsPerPage,(currentPage+1)*recordsPerPage).map(row=><tr key={row.id} data-selected={selected===row||undefined}><td>
@@ -254,6 +253,12 @@ export function MemoryWorkspace({chooseIncident,...access}:Access&{chooseInciden
             :<p>Loading target lessons…</p>}
         </>:<p>Select a currently accessible experience.</p>}
       </section></div></>:<p>{access.authenticated?"Loading experiences…":"Sign in to view experiences."}</p>}
+    {(cursors.length>0||snapshot.data?.next)&&<nav className="record-pager" aria-label="Experience server pages">
+      <button type="button" className="secondary" disabled={!access.authenticated||!cursors.length||pending}
+        onClick={()=>setPaging({scope:access.scope,cursors:cursors.slice(0,-1)})}>Previous experience page</button>
+      <button type="button" className="secondary" disabled={!access.authenticated||!snapshot.data?.next||snapshot.stale||pending}
+        onClick={()=>{const next=snapshot.data?.next;if(next)setPaging({scope:access.scope,cursors:[...cursors,next]});}}>Next experience page</button>
+    </nav>}
     {message&&<p role="alert">{message}</p>}<a href="#replay-lab">Open replay laboratory</a><EvolutionLabReview {...access}/></section>;
 }
 

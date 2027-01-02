@@ -1,6 +1,7 @@
 """The workbench receives bounded source details through an authenticated read."""
 
 import asyncio
+import hashlib
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -36,7 +37,7 @@ async def test_investigation_refresh_bounds_history_and_redacts_foreign_refs(ses
             session.add(Evidence(
                 id=evidence_id, tenant_id=scope, incident_id=incident.id, target_id="checkout",
                 source="simulator.health", source_version="simulator-v1", validity="VALID",
-                classification="INTERNAL", sha256="a" * 64, redacted_excerpt=excerpt,
+                classification="INTERNAL", sha256=hashlib.sha256(excerpt.encode()).hexdigest(), redacted_excerpt=excerpt,
                 observed_at=datetime.now(UTC),
             ))
         session.add_all([
@@ -102,7 +103,7 @@ async def test_investigation_refresh_bounds_history_and_redacts_foreign_refs(ses
     assert last["hypotheses"] == ["simulated_target_unhealthy"]
     assert body["steps"][0]["competing_hypotheses"] == []
     assert last["competing_hypotheses"] == [
-        {"cause": "simulated_target_unhealthy", "status": "SUPPORTED",
+        {"cause": "simulated_target_unhealthy", "status": "INSUFFICIENT_EVIDENCE",
          "supporting_evidence_ids": [str(own_id)], "counter_evidence_ids": []},
         {"cause": "no_simulated_fault", "status": "REFUTED",
          "supporting_evidence_ids": [], "counter_evidence_ids": [str(own_id)]},

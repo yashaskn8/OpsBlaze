@@ -1,5 +1,7 @@
 """P1 bounded operator view over authoritative incident records."""
 
+import hashlib
+import json
 from datetime import UTC, datetime
 from uuid import UUID
 
@@ -8,7 +10,12 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.evidence_reporting import record_evidence_access
 from backend.handoff import DEFAULT_HANDOFF_STEPS
-from backend.investigator.runtime_causal import project_operational_dependency_impact
+from backend.investigator.runtime_causal import (
+    CAUSAL_FEATURE_VERSION,
+    CAUSAL_MODEL_ID,
+    CAUSAL_THRESHOLD_VERSION,
+    project_operational_dependency_impact,
+)
 from backend.lineage_refs import (
     MAX_EVIDENCE_REFS,
     bounded_evidence_refs,
@@ -51,6 +58,14 @@ ADVISORY_FALLBACK_REASONS = {
 }
 
 
+def _complete_refs(values: object, allowed: set[UUID]) -> set[UUID] | None:
+    candidates, truncated, valid = bounded_evidence_refs(values, MAX_EVIDENCE_REFS)
+    parsed = {reference_uuid(item) for item in candidates}
+    if truncated or not valid or None in parsed or not parsed <= allowed:
+        return None
+    return parsed
+
+
 def _project_recommendations(values: object, scoped_ids: set[UUID]) -> list[dict]:
     if not isinstance(values, list):
         return []
@@ -71,11 +86,18 @@ def _project_recommendations(values: object, scoped_ids: set[UUID]) -> list[dict
             or not isinstance(objective, str) or not 1 <= len(objective) <= 512
         ):
             continue
-        candidates, _, valid = bounded_evidence_refs(rec.get("supporting_evidence_ids"), MAX_EVIDENCE_REFS)
-        parsed = [reference_uuid(item) for item in candidates]
-        scoped = list(dict.fromkeys(str(item) for item in parsed if item in scoped_ids))
-        if not valid or not scoped:
+        if (
+            value.get("status") != "SUPPORTED" or value.get("role") != "ROOT_CAUSE"
+            or value.get("cause") != fault_class or value.get("service") != target_service
+            or rec.get("auto_execute") is not False
+        ):
             continue
+        support = _complete_refs(value.get("supporting_evidence_ids"), scoped_ids)
+        counter = _complete_refs(value.get("counter_evidence_ids"), scoped_ids)
+        cited = _complete_refs(rec.get("supporting_evidence_ids"), scoped_ids)
+        if not support or counter is None or not cited or not cited <= support:
+            continue
+        scoped = list(dict.fromkeys(str(item) for item in rec["supporting_evidence_ids"]))
         key = (target_service, fault_class)
         if key in seen:
             continue
@@ -94,11 +116,14 @@ def _project_recommendations(values: object, scoped_ids: set[UUID]) -> list[dict
     return out
 
 
-def project_hypotheses(values: object, scoped_ids: set[UUID]) -> tuple[list[dict], bool]:
+def project_hypotheses(
+    values: object, scoped_ids: set[UUID], *, usable_ids: set[UUID] | None = None,
+) -> tuple[list[dict], bool]:
     if not isinstance(values, list):
         return [], False
     hypotheses = {}
-    incomplete = False
+    usable_ids = scoped_ids if usable_ids is None else usable_ids
+    incomplete = len(values) > len(HYPOTHESIS_CAUSES)
     for value in values[:len(HYPOTHESIS_CAUSES)]:
         if not isinstance(value, dict):
             continue
@@ -116,11 +141,20 @@ def project_hypotheses(values: object, scoped_ids: set[UUID]) -> tuple[list[dict
         role = value.get("role")
         if role in HYPOTHESIS_ROLES and cause in OPERATIONAL_CAUSES:
             hypothesis["role"] = role
+        lacks_basis = False
         for field in ("supporting_evidence_ids", "counter_evidence_ids"):
             candidates, truncated, valid = bounded_evidence_refs(value.get(field), MAX_EVIDENCE_REFS)
             parsed = [reference_uuid(item) for item in candidates]
             hypothesis[field] = list(dict.fromkeys(str(item) for item in parsed if item in scoped_ids))
-            incomplete |= truncated or not valid or any(item not in scoped_ids for item in parsed)
+            lacks_basis |= truncated or not valid or any(item not in usable_ids for item in parsed)
+        required = "supporting_evidence_ids" if status == "SUPPORTED" else "counter_evidence_ids"
+        if status in ("SUPPORTED", "REFUTED") and not hypothesis[required] and cause != "source_unavailable":
+            lacks_basis = True
+        if lacks_basis and status in ("SUPPORTED", "REFUTED"):
+            hypothesis["status"] = "INSUFFICIENT_EVIDENCE"
+            if "role" in hypothesis:
+                hypothesis["role"] = "INSUFFICIENT_EVIDENCE"
+        incomplete |= lacks_basis
         hypotheses[dedup_key] = hypothesis
     return list(hypotheses.values()), incomplete
 
@@ -139,7 +173,7 @@ async def read_investigation(
         HypothesisStep.incident_id == incident.id,
     ).order_by(HypothesisStep.step_no.desc()).limit(STEP_LIMIT + 1))).all()
     steps = []
-    visible_rows = list(reversed(rows[:STEP_LIMIT]))
+    visible_rows = rows[:STEP_LIMIT]
     remaining = MAX_EVIDENCE_REFS
     evidence_ids = set()
     for row in visible_rows:
@@ -154,27 +188,44 @@ async def read_investigation(
             "hypotheses": [name for name in LAB_CAUSES if name in scores],
             "evidence_ids": refs, "incomplete_evidence": truncated or not valid or None in parsed,
         })
+    # Spend the evidence-reference budget on recent decisions first, but
+    # return the chronology in its original ascending order.
+    visible_rows.reverse()
+    steps.reverse()
     evidence = {}
     evidence_rows = []
     if evidence_ids:
         evidence_rows = (await session.scalars(select(Evidence).where(
             Evidence.incident_id == incident.id, Evidence.tenant_id == tenant_id,
-            Evidence.id.in_(evidence_ids),
+            Evidence.target_id == incident.target_id, Evidence.id.in_(evidence_ids),
         ))).all()
         for row in evidence_rows:
             item = {"id": str(row.id), "source": row.source, "validity": row.validity, **evidence_display(row)}
-            source_location = project_runtime_source_location(row)
+            if item["freshness"] != "EXPIRED" and hashlib.sha256(
+                row.redacted_excerpt.encode("utf-8")
+            ).hexdigest() != row.sha256:
+                item.update(validity="INVALID", freshness="UNAVAILABLE", redacted_excerpt="[UNVERIFIED_REDACTED]")
+            source_location = project_runtime_source_location(row) if item["freshness"] != "UNAVAILABLE" else None
             if source_location is not None:
                 item["source_location"] = source_location
             evidence[row.id] = item
-    valid_evidence_ids = {
-        row.id for row in evidence_rows if row.validity == "VALID"
+    usable_ids = {
+        row.id for row in evidence_rows if evidence[row.id]["freshness"] in ("FRESH", "STALE")
     }
+    fresh_ids = {row.id for row in evidence_rows if evidence[row.id]["freshness"] == "FRESH"}
     assessment = (await session.execute(select(
         DecisionAssessment.reason, DecisionAssessment.outcome, DecisionAssessment.step_no,
+        DecisionAssessment.evidence_digest, DecisionAssessment.feature_version,
+        DecisionAssessment.threshold_version, DecisionAssessment.risk_score,
     ).where(DecisionAssessment.incident_id == incident.id, DecisionAssessment.tenant_id == tenant_id)
         .order_by(DecisionAssessment.step_no.desc()).limit(1))).one_or_none()
-    allow_recommendations = assessment is not None and assessment.reason == "READ_ONLY_RECOMMENDATION"
+    recorded_recommendation = assessment is not None and assessment.reason == "READ_ONLY_RECOMMENDATION"
+    allow_recommendations = (
+        recorded_recommendation and assessment.outcome == "ABSTAINED"
+        and assessment.feature_version == CAUSAL_FEATURE_VERSION
+        and assessment.threshold_version == CAUSAL_THRESHOLD_VERSION
+        and assessment.risk_score == 100
+    )
     recommendations: list[dict] = []
     dependency_impact: list[dict] = []
     stored_by_id = {row.id: row for row in evidence_rows}
@@ -182,19 +233,27 @@ async def read_investigation(
         refs = step.pop("evidence_ids")
         scoped = {item: evidence[item] for item in refs if item in evidence}
         step["evidence"] = list(scoped.values())
-        step["competing_hypotheses"], incomplete = project_hypotheses(row.competing_hypotheses, set(scoped))
+        step["competing_hypotheses"], incomplete = project_hypotheses(
+            row.competing_hypotheses, set(scoped), usable_ids=set(scoped) & usable_ids,
+        )
         step["incomplete_evidence"] |= incomplete or len(scoped) != len(refs)
-        if allow_recommendations:
-            step_recs = _project_recommendations(row.competing_hypotheses, set(scoped) & valid_evidence_ids)
-            if step_recs:
-                recommendations = step_recs
-                if assessment is not None and row.step_no == assessment.step_no:
-                    target = get_operational_target(tenant_id, incident.target_id)
-                    if target is not None:
-                        dependency_impact = project_operational_dependency_impact(
-                            [stored_by_id[ref] for ref in scoped],
-                            target, {rec["target_service"] for rec in step_recs}, now=datetime.now(UTC),
-                        )
+        if (
+            allow_recommendations and row is visible_rows[-1]
+            and row.step_no == assessment.step_no
+            and row.model_id == CAUSAL_MODEL_ID and row.decision == "CAUSAL_RECOMMENDATION_READY"
+            and not step["incomplete_evidence"]
+            and _complete_refs(row.evidence_ids, set(scoped))
+            and hashlib.sha256(json.dumps(row.evidence_ids, separators=(",", ":")).encode("utf-8")).hexdigest()
+                == assessment.evidence_digest
+        ):
+            recommendations = _project_recommendations(row.competing_hypotheses, set(scoped) & fresh_ids)
+            if recommendations:
+                target = get_operational_target(tenant_id, incident.target_id)
+                if target is not None:
+                    dependency_impact = project_operational_dependency_impact(
+                        [stored_by_id[ref] for ref in scoped if ref in fresh_ids],
+                        target, {rec["target_service"] for rec in recommendations}, now=datetime.now(UTC),
+                    )
     advisory = (await session.execute(select(ModelAdvisory.state, ModelAdvisory.reason_code).where(
         ModelAdvisory.incident_id == incident.id, ModelAdvisory.tenant_id == tenant_id,
         ModelAdvisory.state.in_(ADVISORY_FALLBACK_REASONS),
@@ -216,7 +275,8 @@ async def read_investigation(
                          "remaining": max(0, probe_limit - incident.probe_used)},
         "steps": steps,
         "steps_truncated": len(rows) > STEP_LIMIT,
-        "latest_assessment": dict(assessment._mapping) if assessment else None,
+        "latest_assessment": {name: getattr(assessment, name) for name in ("reason", "outcome", "step_no")} if assessment else None,
+        "recommendations_withheld": bool(recorded_recommendation and not recommendations),
         "operator_handoff": handoff,
         "advisory_fallback_reason": fallback,
         "latest_effect_state": latest_effect,

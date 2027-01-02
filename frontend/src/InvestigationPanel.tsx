@@ -71,7 +71,7 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
     {step.evidence.length > 0 && <details id={evidenceGroup} className="casebook-proof">
       <summary>Evidence for step {step.step_no}</summary>
       {step.evidence.map(item => <div id={`${evidenceGroup}-${item.id}`} tabIndex={-1} key={item.id} className="casebook-source">
-        <p className="casebook-source-meta"><span>Evidence {evidenceOrder.get(item.id)} · {item.source}</span>{" · "}<strong>{item.freshness === "EXPIRED" ? item.freshness : item.validity}</strong></p>
+        <p className="casebook-source-meta"><span>Evidence {evidenceOrder.get(item.id)} · {item.source}</span>{" · "}<strong>{item.freshness ?? item.validity}</strong></p>
         {item.source_location?.status === "RUNTIME_LOCATION_ONLY" && <p>
           <a href={item.source_location.href} target="_blank" rel="noreferrer">
             {item.source_location.path}:{item.source_location.line} ({item.source_location.function})
@@ -80,7 +80,7 @@ function InvestigationStep({ step, incidentId }: { step: Investigation["steps"][
         <code>{item.redacted_excerpt}</code>
       </div>)}
     </details>}
-    {step.incomplete_evidence && <p className="muted">Some evidence references are unavailable.</p>}
+    {step.incomplete_evidence && <p className="muted">Some evidence references are incomplete or unavailable. Unsupported conclusions are withheld.</p>}
   </article>;
 }
 
@@ -171,6 +171,7 @@ function Casebook({ report, stale, submittedHandoff }: CaseProps) {
         {witnessTime != null && <><dt>Simulator witness</dt><dd>{(witnessTime / 1000).toFixed(2)} s after admission</dd></>}
       </dl>}
     </section>
+    {report.recommendations_withheld === true && <p role="status">Recorded recovery recommendations are withheld. Review fresh, complete evidence before requesting recovery guidance.</p>}
     {report.recommendations && report.recommendations.length > 0 && <section aria-label="Read-only recovery recommendations" className="audit-item casebook-recommendations">
       <header><span className="casebook-kicker">Advisory</span><h4 className="casebook-heading-with-icon"><OverviewIcon name="layers"/>Read-only recovery recommendations</h4></header>
       <p className="muted">Advisory only. External execution is disabled and requires explicit human approval.</p>

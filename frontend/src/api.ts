@@ -45,6 +45,7 @@ export type Investigation = {
       health_evidence_id: string | null;
     }[];
   }[];
+  recommendations_withheld?: boolean;
   recommendations?: {
     target_service: string;
     fault_class: string;
