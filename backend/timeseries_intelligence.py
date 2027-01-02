@@ -384,44 +384,49 @@ def run_nab_segment_recovery(
 # TSB-AD Full Streaming Evaluation (Unadjusted Point-F1, Event P/R, VUS-PR)
 # ---------------------------------------------------------------------------
 
+def _aligned_vus_inputs(y_true: np.ndarray, scores: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Reject missing or malformed truth rather than turning it into positive mass."""
+    y, raw = np.asarray(y_true), np.asarray(scores)
+    if (y.ndim != 1 or raw.shape != y.shape or not len(y)
+            or y.dtype.kind not in "bfiu" or raw.dtype.kind not in "bfiu"
+            or not np.isfinite(y).all() or not np.isin(y, (0, 1)).all()
+            or not np.isfinite(raw).all()):
+        raise ValueError("aligned finite binary truth and numeric score arrays required")
+    # A wider finite dtype can be infinite in the evaluation's working precision.
+    with np.errstate(over="ignore", invalid="ignore"):
+        sc = raw.astype(float, copy=False)
+    if not np.isfinite(sc).all():
+        raise ValueError("scores must be finite in evaluation precision")
+    return y.astype(bool, copy=False), sc
+
+
 def _buffered_labels(y_true: np.ndarray, buf: int) -> np.ndarray:
-    """Create continuous sloped buffer around ground-truth anomaly windows for VUS-PR (Paparrizos et al.)."""
-    n = len(y_true)
+    """Circularly tapered truth; vectorized nearest anomaly, no changed metric."""
+    out = y_true.astype(float)
     if buf <= 0:
-        return y_true.astype(float)
-    out = y_true.astype(float).copy()
-    # Find transitions
-    idx = np.where(y_true == 1)[0]
-    if len(idx) == 0:
         return out
-    # Linearly tapered slope of width `buf` outside each anomaly boundary
-    for i in range(n):
-        if out[i] >= 1.0:
-            continue
-        # Nearest anomalous index via searchsorted
-        pos = int(np.searchsorted(idx, i))
-        dist = 10**9
-        if pos < len(idx):
-            dist = min(dist, int(idx[pos] - i))
-        if pos > 0:
-            dist = min(dist, int(i - idx[pos - 1]))
-        if dist <= buf:
-            out[i] = max(out[i], math.sqrt(max(0.0, 1.0 - (dist / (buf + 1.0)) ** 2)))
+    idx = np.flatnonzero(y_true == 1)
+    if not len(idx):
+        return out
+    # Match the scalar distance to the nearest positive on either side, in
+    # compiled array operations instead of a Python search per negative row.
+    positions = np.arange(len(y_true))
+    right = np.searchsorted(idx, positions)
+    left_dist = np.where(right > 0, positions - idx[np.maximum(0, right - 1)], len(y_true))
+    right_dist = np.where(right < len(idx), idx[np.minimum(right, len(idx) - 1)] - positions, len(y_true))
+    dist = np.minimum(left_dist, right_dist)
+    tapered = (out == 0) & (dist <= buf)
+    out[tapered] = np.sqrt(np.maximum(0.0, 1.0 - (dist[tapered] / (buf + 1.0)) ** 2))
     return out
 
 
 def compute_vus_pr(y_true: np.ndarray, scores: np.ndarray, buffers: tuple[int, ...] = (0, 2, 5, 10, 20)) -> float:
     """Compute Volume Under Surface — Precision-Recall (VUS-PR) over multiple tolerance buffer widths."""
-    # Same contract as the range-based sibling: a NaN or infinite score must never
-    # masquerade as a valid (often 0.0 or inflated) quality number, and unaligned
-    # arrays must not broadcast silently.
-    y_true = np.asarray(y_true)
-    scores = np.asarray(scores, dtype=float)
-    if (
-        y_true.ndim != 1 or scores.shape != y_true.shape or not len(y_true)
-        or not np.isfinite(scores).all() or not np.isin(y_true, (0, 1)).all()
-    ):
-        raise ValueError("aligned finite binary truth and score arrays required")
+    y_true, scores = _aligned_vus_inputs(y_true, scores)
+    if (not isinstance(buffers, (tuple, list)) or not buffers
+            or any(not isinstance(b, (int, np.integer)) or isinstance(b, (bool, np.bool_))
+                   or b < 0 or b > 500_000 for b in buffers)):
+        raise ValueError("nonempty nonnegative bounded integer VUS buffers required")
     if int(np.sum(y_true)) == 0:
         return 0.0
     ths = np.unique(np.quantile(scores, np.linspace(0.0, 1.0, 40)))
@@ -557,6 +562,7 @@ def _nab_labels(n: int, intervals: list[tuple[int, int]]) -> np.ndarray:
 
 def _nab_grid_operating_point(y: np.ndarray, scores: np.ndarray) -> float | None:
     """Keep the historical candidate grid; never substitute an unchecked cutoff."""
+    y, scores = _aligned_vus_inputs(y, scores)
     pos, neg = int(y.sum()), int((y == 0).sum())
     if not pos or not neg:
         raise ValueError("NAB calibration requires positive and negative observations")
@@ -602,6 +608,22 @@ def _elapsed_axis(raw: list[float], n: int) -> np.ndarray:
     return axis
 
 
+def _score_aligned_nab_series(
+    series: dict[str, Any], scorer: Callable[[list[float]], np.ndarray],
+) -> tuple[np.ndarray, np.ndarray, np.ndarray | None]:
+    """A scorer is not allowed to silently redefine the evaluation population."""
+    values = np.asarray(series["values"])
+    if (values.ndim != 1 or not 1 <= len(values) <= 500_000
+            or values.dtype.kind not in "fiu" or not np.isfinite(values).all()
+            or np.any(values > 1e100) or np.any(values < -1e100)):
+        raise ValueError("expected finite bounded numeric telemetry")
+    truth = _nab_labels(len(values), series.get("anomaly_windows_idx") or [])
+    timestamps = series.get("timestamps_unix_seconds")
+    axis = _elapsed_axis(timestamps, len(values)) if timestamps is not None else None
+    truth, scores = _aligned_vus_inputs(truth, scorer(series["values"]))
+    return truth, scores, axis
+
+
 def run_nab_streaming_tsbad_evaluation(
     val_series: list[dict[str, Any]],
     heldout_series: list[dict[str, Any]],
@@ -616,9 +638,9 @@ def run_nab_streaming_tsbad_evaluation(
         raise ValueError("duplicate, missing or overlapping NAB series identity")
     val_y, val_score = [], []
     for s in val_series:
-        score = scorer(s["values"])
+        y, score, _ = _score_aligned_nab_series(s, scorer)
         val_score.append(score)
-        val_y.append(_nab_labels(len(score), s.get("anomaly_windows_idx") or []))
+        val_y.append(y)
     th = _nab_grid_operating_point(np.concatenate(val_y), np.concatenate(val_score))
 
     per_stream: list[dict[str, Any]] = []
@@ -633,9 +655,8 @@ def run_nab_streaming_tsbad_evaluation(
 
     for s in heldout_series:
         t0 = time.perf_counter()
-        sc = scorer(s["values"])
-        n = len(sc)
-        y = _nab_labels(n, s.get("anomaly_windows_idx") or [])
+        y, sc, axis = _score_aligned_nab_series(s, scorer)
+        n = len(y)
         pred = sc >= th if th is not None else np.zeros(n, dtype=bool)
         elapsed_ms = (time.perf_counter() - t0) * 1000.0
         total_ms += elapsed_ms
@@ -661,8 +682,7 @@ def run_nab_streaming_tsbad_evaluation(
         repeats += event["duplicate"]
         outside_starts += event["outside"]
 
-        if s.get("timestamps_unix_seconds") is not None:
-            axis = _elapsed_axis(s["timestamps_unix_seconds"], n)
+        if axis is not None:
             measured_days += float(axis[-1] - axis[0]) / 86400
             timed_streams += 1
             lat_seconds.extend(float(axis[hit] - axis[onset]) for onset, hit in event["matched"])
@@ -909,10 +929,10 @@ def compute_linear_range_vus_pr(
     slopes and existence-weighted range recall. Reported alongside `compute_vus_pr` so
     metric-definition gaps are never hidden. Not claimed identical to the external TSB-AD package.
     """
-    y = np.asarray(y_true, dtype=bool)
-    sc = np.asarray(scores, dtype=float)
-    if y.ndim != 1 or sc.shape != y.shape or not len(y) or not np.isfinite(sc).all():
-        raise ValueError("aligned finite truth and score arrays required")
+    y, sc = _aligned_vus_inputs(y_true, scores)
+    if (type(max_buffer) is not int or not 0 <= max_buffer <= 500_000
+            or type(steps) is not int or steps < 1):
+        raise ValueError("invalid linear VUS-PR buffer or threshold count")
     if not y.any():
         return 0.0
     n = len(y)
@@ -1179,10 +1199,7 @@ def compute_tsbad_range_vus_pr(
     Uses sqrt-tapered boundary extensions, P_new = (P + sum(new_labels)) / 2, and multiplicative
     existence-weighted recall `min(TP / P_new, 1) * (existence / len(L))`.
     """
-    y = np.asarray(y_true, dtype=bool)
-    sc = np.asarray(scores, dtype=float)
-    if y.ndim != 1 or sc.shape != y.shape or not len(y) or not np.isfinite(sc).all():
-        raise ValueError("aligned finite truth and score arrays required")
+    y, sc = _aligned_vus_inputs(y_true, scores)
     if type(sliding_window) is not int or sliding_window < 0 or type(thre) is not int or thre < 2:
         raise ValueError("invalid VUS-PR window or threshold count")
     if not y.any():

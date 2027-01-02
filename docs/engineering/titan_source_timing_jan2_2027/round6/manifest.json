@@ -1,0 +1,172 @@
+{
+  "base": "311e40ec618b38f498c5e1a4a58e91e27ee2d3cc",
+  "source_changes": [
+    {
+      "path": "backend/agent_stage_scheduler.py",
+      "before": {
+        "sha256": "3c6bed0712236ae693eec1063f09afa16e8e2328edd3d9b6fef8c8e4b6cec5df",
+        "git_blob_sha1": "233ec04f8448b7e4986108592d96a5b0b63bbefd",
+        "bytes": 3972
+      },
+      "after": {
+        "sha256": "bbc9af73e4102008739f5d5a44205429d404953fe6d087118cae1d94d2309f9d",
+        "git_blob_sha1": "a6c2ad67833d0df8b942d0e6bcaf1eaea0ebc707",
+        "bytes": 4781
+      }
+    },
+    {
+      "path": "backend/investigator/local_trace_journal.py",
+      "before": {
+        "sha256": "2bbfcc92a084d6694111ce364fb9bf7c8973bf943af05bc853e46aa6bb0632e2",
+        "git_blob_sha1": "856db6cb97532b20e773c2cb2efe62e73c34d000",
+        "bytes": 16642
+      },
+      "after": {
+        "sha256": "eb7ce1a667f0a4e6fc4ce6ca69f13f51a46393830a790dee449c31d59fa4446d",
+        "git_blob_sha1": "fbdfd5b70476cf68f2546d21c89768a13839d945",
+        "bytes": 18879
+      }
+    },
+    {
+      "path": "backend/timeseries_intelligence.py",
+      "before": {
+        "sha256": "c1f05960dde5a8d641824f7b5a31ce761d513143a9dcd007007f41f3161d55ae",
+        "git_blob_sha1": "be1467fe969e09bd0e15f73165c420c2e2884e2d",
+        "bytes": 54589
+      },
+      "after": {
+        "sha256": "f64b8b6def4d4f5e25d65f27b0e7e29aed4a70891455df1839ebfcb234db86f6",
+        "git_blob_sha1": "f6d6f12e2cc19e5a728cb668ce6385f80a8bec6d",
+        "bytes": 55893
+      }
+    },
+    {
+      "path": "backend/investigator/predictive_engine.py",
+      "before": {
+        "sha256": "14d025e6afce8c0c591d37ecc00869a49abaf9f7adcdf8b61791d9da31044ecc",
+        "git_blob_sha1": "446035d8584c1d03646332e3dd631e6b7be6d41f",
+        "bytes": 38139
+      },
+      "after": {
+        "sha256": "8ff8bc11f1a72d12f748020b51468ca61accfe4ab150d68e356cc268099f4d68",
+        "git_blob_sha1": "970b13491b85cd3f46506b53f5e43355144dbb7d",
+        "bytes": 39311
+      }
+    },
+    {
+      "path": "backend/api.py",
+      "before": {
+        "sha256": "3a5102a1988533df786ade25acc7f5ad9cc24883239c49eca2bafbf4b4d3916a",
+        "git_blob_sha1": "60bd913c3752550cb0ad64b5b16b4133468303f6",
+        "bytes": 95751
+      },
+      "after": {
+        "sha256": "a1534caba2b63ad0cb0f435ce550ed4c004b63676bb333e3b179986a5a721549",
+        "git_blob_sha1": "7d578986561bc677aedadd9ddd6e51991da97f30",
+        "bytes": 96857
+      }
+    },
+    {
+      "path": "tests/test_stage_queue_retention.py",
+      "before": null,
+      "after": {
+        "sha256": "d1d3c55322778e369003691a190c5aa081cb3825ec0c2e6634a32c70ad43456a",
+        "git_blob_sha1": "078d18c870a5ed2ca87d3993c0da7304b7a107ab",
+        "bytes": 3397
+      }
+    },
+    {
+      "path": "tests/test_local_trace_journal_batch.py",
+      "before": null,
+      "after": {
+        "sha256": "84426c0dbdb921461b07e48f105e42114d0cc14b435460f373f8347a1572450e",
+        "git_blob_sha1": "b98fb81e94e464f48825e5c426717e3678e1476d",
+        "bytes": 4123
+      }
+    },
+    {
+      "path": "tests/test_anomaly_population_integrity.py",
+      "before": null,
+      "after": {
+        "sha256": "cc3881de5f3778e82f9bbee572bfd15bba0a8010379de915e88ec7dc3525ae8b",
+        "git_blob_sha1": "2fb1b55c83e975e737cce7245ed97cbaf90dd266",
+        "bytes": 4767
+      }
+    },
+    {
+      "path": "tests/test_event_risk_calendar_origin.py",
+      "before": null,
+      "after": {
+        "sha256": "ddd9ecfa6852f90bfc700291e9cd7554a573b291d2e0734f46b9747cbe038174",
+        "git_blob_sha1": "fa054fce1be34fe6a03a95afa7041e3ede197466",
+        "bytes": 3891
+      }
+    },
+    {
+      "path": "tests/test_investigation_metrics_projection.py",
+      "before": null,
+      "after": {
+        "sha256": "e9cc2cbe02999c22fddf3b9efb82ef0bdc1a4e1de8157050bba4563674054d87",
+        "git_blob_sha1": "cd0485f7c032a81e0db798436ef9404d9d48e08b",
+        "bytes": 5561
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "path": "evidence/anomaly-after.json",
+      "sha256": "9ad7c98101573cdbb3f63af0fbab6bf65e114785d33c5726fb78213c9cf8c6e3",
+      "git_blob_sha1": "0e069c6356a974099473b989554e879f7c244465",
+      "bytes": 1861
+    },
+    {
+      "path": "evidence/anomaly-before.json",
+      "sha256": "1eadd0b0189a29b432ecb2d3de7cf6ae1374792bb036a48e3903f2b35af59448",
+      "git_blob_sha1": "3bdad74b88bf17a13eb4e44ed5fca4d278cbd755",
+      "bytes": 1611
+    },
+    {
+      "path": "evidence/api-performance-receipt.json",
+      "sha256": "10e2e4d3e964d184422fae8386b7693e5647f002d8c62e293bf7043f28395961",
+      "git_blob_sha1": "db7e9de38937ce75124a1a093255105d10891342",
+      "bytes": 2722
+    },
+    {
+      "path": "evidence/forecast-ordinal-receipt.json",
+      "sha256": "ed33fdcc0948b86824a0aec771a74270fc2ed7879d5552cb500811169fe8d681",
+      "git_blob_sha1": "6daac799d0e6184449df2a987735391179f9fda8",
+      "bytes": 124484
+    },
+    {
+      "path": "evidence/journal-batch-receipt.json",
+      "sha256": "b00e6a7ed208d3b22eaf1a462f975028275442094e4e3c4657b50ee08d862975",
+      "git_blob_sha1": "9a19a16b4a2c84204cc42a9e19c4ed5ed3d5c0a3",
+      "bytes": 13728
+    },
+    {
+      "path": "evidence/paired-tail-research.zip",
+      "sha256": "3d42a988cc98683337875fd2696a7ad120344bf973b6440a1f7d670407c6cf33",
+      "git_blob_sha1": "6ab5f791639ef163878b1af260967a4018ba288a",
+      "bytes": 13842
+    },
+    {
+      "path": "evidence/qualification-result.json",
+      "sha256": "b9b8603ba6be6526383c1951360b61ebb750f472375a0b6e2a98c4f6dfccef01",
+      "git_blob_sha1": "00e9d8d5f41e5799ef5de85b81679f290fdaa319",
+      "bytes": 123
+    },
+    {
+      "path": "evidence/scheduler-after.json",
+      "sha256": "c18b763074040088b1247ccaaa0f5f23605abae2f45dc840b54c9ed6df757c9d",
+      "git_blob_sha1": "8a943dc19d8cd26e5285bfe6efa1190e4dc3f088",
+      "bytes": 660
+    },
+    {
+      "path": "evidence/scheduler-before.json",
+      "sha256": "c090255b2c9644a10e9180275840a0be6a60bd266fb93535c667574befbf86ef",
+      "git_blob_sha1": "45c11f58bcbbf02756bcdcb43300cf26bb50834e",
+      "bytes": 661
+    }
+  ],
+  "qualification": "143 passed, 1 warning; research archive not enabled"
+}

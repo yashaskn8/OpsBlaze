@@ -14,6 +14,7 @@ import os
 import sqlite3
 import stat
 from contextlib import closing
+from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -31,6 +32,7 @@ from backend.investigator.local_timing_receipt import LocalTraceBinding
 MAX_LOCAL_TRACE_BINDING_BYTES = 4096
 MAX_LOCAL_TRACE_ADMISSION_BYTES = 1024
 MAX_LOCAL_TRACE_RECORDS = 256
+MAX_LOCAL_TRACE_BATCH_RECORDS = 32
 MAX_LOCAL_TRACE_TOTAL_BYTES = 8 * 1024 * 1024
 _APPLICATION_ID = 0x4F42544A  # OBTJ - dedicated local trace journal
 _SCHEMA_VERSION = 1
@@ -106,6 +108,18 @@ def _checked_bytes(value: object, sha: object, maximum: int) -> bytes:
     if not isinstance(value, bytes) or not 1 <= len(value) <= maximum or _digest(value) != sha:
         raise ValueError("local trace journal integrity mismatch")
     return value
+
+
+@dataclass(frozen=True)
+class _PreparedTrace:
+    evidence_id: str
+    decoded: OperationalEvidenceRecord
+    raw: bytes
+    record_sha: str
+    manifest: bytes
+    binding_sha: str
+    admission: bytes
+    admission_sha: str
 
 
 class LocalTraceJournal:
@@ -216,21 +230,16 @@ class LocalTraceJournal:
             "historical_admission": details,
         }
 
-    def append(
-        self,
-        record: OperationalEvidenceRecord,
-        *,
-        binding: LocalTraceBinding,
-        now: datetime,
-    ) -> dict[str, Any]:
-        """Commit one complete local normalized record, or reject a conflict."""
+    @staticmethod
+    def _prepare(
+        record: OperationalEvidenceRecord, binding: LocalTraceBinding, now: datetime,
+    ) -> _PreparedTrace:
+        """Freeze and admit one exact envelope before taking a writer lock."""
         manifest = _binding_bytes(binding)
         evidence_id = _key(binding.evidence_id)
         raw = encode_local_trace_record(record, binding=binding, now=now)
         if not isinstance(raw, bytes) or not 1 <= len(raw) <= MAX_LOCAL_TRACE_BYTES:
             raise ValueError("local trace record exceeds normalized envelope cap")
-        # Validate the exact serialized bytes before committing, including the
-        # pre-existing normalized payload digest and independent binding.
         decoded = decode_local_trace_record(raw, binding=binding)
         if decoded.evidence_id != evidence_id:
             raise ValueError("serialized local trace evidence ID mismatch")
@@ -240,49 +249,94 @@ class LocalTraceJournal:
             raise ValueError("local trace admission receipt exceeds byte cap")
         admission_sha = _digest(admission)
         _verify_admission_time(decoded, json.loads(admission))
+        return _PreparedTrace(
+            evidence_id, decoded, raw, record_sha, manifest, binding_sha,
+            admission, admission_sha,
+        )
+
+    def append(
+        self,
+        record: OperationalEvidenceRecord,
+        *,
+        binding: LocalTraceBinding,
+        now: datetime,
+    ) -> dict[str, Any]:
+        """Commit one complete local normalized record, or reject a conflict."""
+        return self.append_many(((record, binding),), now=now)[0]
+
+    def append_many(
+        self,
+        entries: list[tuple[OperationalEvidenceRecord, LocalTraceBinding]]
+        | tuple[tuple[OperationalEvidenceRecord, LocalTraceBinding], ...],
+        *,
+        now: datetime,
+    ) -> list[dict[str, Any]]:
+        """Commit one bounded acquisition batch atomically, in caller order.
+
+        Each entry uses the same independent binding, freshness, and exact
+        normalized envelope checks as append. A conflict, capacity rejection,
+        or failure rolls back the whole batch; no success is returned before
+        commit. Exact retries retain the first historical admission receipt.
+        """
+        if type(entries) not in (list, tuple) or not 1 <= len(entries) <= MAX_LOCAL_TRACE_BATCH_RECORDS:
+            raise ValueError("invalid local trace acquisition batch size")
+        prepared: list[_PreparedTrace] = []
+        for item in tuple(entries):
+            if type(item) not in (tuple, list) or len(item) != 2:
+                raise ValueError("expected local trace record and independent binding")
+            prepared.append(self._prepare(item[0], item[1], now))
+        results: list[dict[str, Any]] = []
         with closing(self._connect()) as con, con:
             con.execute("BEGIN IMMEDIATE")
             self._check_schema(con)
-            existing = con.execute(
-                """SELECT record_bytes, record_sha256, binding_bytes, binding_sha256,
-                          admission_bytes, admission_sha256
-                   FROM local_trace_observations WHERE evidence_id = ?""", (evidence_id,),
-            ).fetchone()
-            if existing is not None:
-                stored, retained_receipt = self._verified_row(existing, manifest)
-                if stored != raw:
-                    raise ValueError("conflicting local trace evidence ID")
-                _verify_admission_time(decoded, retained_receipt["historical_admission"])
-                status = "ALREADY_PRESENT"
-            else:
-                count, retained = con.execute(
-                    """SELECT count(*),
-                              coalesce(sum(length(record_bytes) + length(binding_bytes) + length(admission_bytes)), 0)
-                       FROM local_trace_observations"""
+            count = retained = None
+            for entry in prepared:
+                existing = con.execute(
+                    """SELECT record_bytes, record_sha256, binding_bytes, binding_sha256,
+                              admission_bytes, admission_sha256
+                       FROM local_trace_observations WHERE evidence_id = ?""",
+                    (entry.evidence_id,),
                 ).fetchone()
-                required = len(raw) + len(manifest) + len(admission)
-                if count >= self._max_records or retained + required > self._max_total_bytes:
-                    raise ValueError("local trace journal capacity exceeded")
-                con.execute(
-                    """INSERT INTO local_trace_observations
-                       (evidence_id, record_bytes, record_sha256, binding_bytes, binding_sha256,
-                        admission_bytes, admission_sha256)
-                       VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                    (evidence_id, raw, record_sha, manifest, binding_sha, admission, admission_sha),
-                )
-                _, retained_receipt = self._verified_row(
-                    (raw, record_sha, manifest, binding_sha, admission, admission_sha), manifest,
-                )
-                status = "INSERTED"
-        # The transaction context exits (commit) before a success is returned.
-        return {
-            "scope": "append_only_local_trace_evidence",
-            "source_authenticity": "NOT_ESTABLISHED_BY_LOCAL_JOURNAL",
-            "status": status,
-            "evidence_id": evidence_id,
-            "payload_sha256": decoded.sha256,
-            **retained_receipt,
-        }
+                if existing is not None:
+                    stored, retained_receipt = self._verified_row(existing, entry.manifest)
+                    if stored != entry.raw:
+                        raise ValueError("conflicting local trace evidence ID")
+                    _verify_admission_time(entry.decoded, retained_receipt["historical_admission"])
+                    status = "ALREADY_PRESENT"
+                else:
+                    if count is None:
+                        count, retained = con.execute(
+                            """SELECT count(*),
+                                      coalesce(sum(length(record_bytes) + length(binding_bytes) + length(admission_bytes)), 0)
+                               FROM local_trace_observations"""
+                        ).fetchone()
+                    required = len(entry.raw) + len(entry.manifest) + len(entry.admission)
+                    if count >= self._max_records or retained + required > self._max_total_bytes:
+                        raise ValueError("local trace journal capacity exceeded")
+                    persisted = (
+                        entry.raw, entry.record_sha, entry.manifest, entry.binding_sha,
+                        entry.admission, entry.admission_sha,
+                    )
+                    con.execute(
+                        """INSERT INTO local_trace_observations
+                           (evidence_id, record_bytes, record_sha256, binding_bytes, binding_sha256,
+                            admission_bytes, admission_sha256)
+                           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+                        (entry.evidence_id, *persisted),
+                    )
+                    _, retained_receipt = self._verified_row(persisted, entry.manifest)
+                    count += 1
+                    retained += required
+                    status = "INSERTED"
+                results.append({
+                    "scope": "append_only_local_trace_evidence",
+                    "source_authenticity": "NOT_ESTABLISHED_BY_LOCAL_JOURNAL",
+                    "status": status,
+                    "evidence_id": entry.evidence_id,
+                    "payload_sha256": entry.decoded.sha256,
+                    **retained_receipt,
+                })
+        return results
 
     def _read_entry(
         self, evidence_id: str, *, binding: LocalTraceBinding,

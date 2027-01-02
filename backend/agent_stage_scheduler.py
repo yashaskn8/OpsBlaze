@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from concurrent.futures import FIRST_COMPLETED, Future, ThreadPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, CancelledError, Future, ThreadPoolExecutor, wait
 from contextvars import Context
 from threading import BoundedSemaphore, Event
 from typing import TypeVar
@@ -20,7 +20,8 @@ class BoundedStageScheduler:
 
     A running Python function cannot be terminated safely. On a stop, return
     without joining, prevent publication through the caller's stop gate, and
-    retain each outstanding permit until that function actually exits.
+    retain each outstanding permit until its queue item is drained and its
+    worker wrapper actually exits, including work stopped before dispatch.
     """
 
     def __init__(self, workers: int, capacity: int):
@@ -35,7 +36,7 @@ class BoundedStageScheduler:
         )
         self._capacity = BoundedSemaphore(capacity)
 
-    def _submit(self, work: Callable[[], T]) -> Future[T]:
+    def _submit(self, work: Callable[[], T], stopped: Event) -> Future[T]:
         if not self._capacity.acquire(blocking=False):
             raise StageCapacityError("analytical worker capacity exhausted")
 
@@ -43,6 +44,10 @@ class BoundedStageScheduler:
         # Return a running permit before publishing the result, not afterwards.
         def run_and_release() -> T:
             try:
+                # A queued item stopped by its caller must occupy its permit
+                # until the executor drains the item, but never invoke work.
+                if stopped.is_set():
+                    raise CancelledError("analytical stage stopped before dispatch")
                 # Context does not cross tenant or investigation boundaries.
                 return Context().run(work)
             finally:
@@ -54,7 +59,9 @@ class BoundedStageScheduler:
             self._capacity.release()
             raise
 
-        # Before-start cancellation is the only path that skips run_and_release.
+        # Executor shutdown(cancel_futures=True) drains cancelled items itself.
+        # Request cancellation must not use Future.cancel(): the thread pool
+        # would retain the skipped queue items while permits were returned.
         def release_if_not_started(done: Future[T]) -> None:
             if done.cancelled():
                 self._capacity.release()
@@ -83,7 +90,8 @@ class BoundedStageScheduler:
                     name = next(pending, None)
                     if name is None:
                         break
-                    futures[self._submit(work[name])] = name
+                    check_active()
+                    futures[self._submit(work[name], stopped)] = name
                 completed, _ = wait(
                     tuple(futures),
                     timeout=min(0.05, remaining()),
@@ -95,8 +103,10 @@ class BoundedStageScheduler:
                     results[name] = future.result()
         except BaseException:
             stopped.set()
-            for future in futures:
-                future.cancel()
+            # Do not return permits early merely because the request stopped.
+            # The executor retains cancelled futures' queue entries until a
+            # worker becomes free. Dispatch skips stopped work and releases
+            # their permits as each entry is actually drained.
             raise
         return {name: results[name] for name in sorted(results)}
 

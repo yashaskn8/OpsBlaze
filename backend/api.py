@@ -1,4 +1,3 @@
-import itertools
 import json
 import math
 from contextlib import asynccontextmanager
@@ -604,9 +603,7 @@ async def incident_investigation_metrics(
     tenant_id: str = Depends(local_tenant),
     session: AsyncSession = _SESSION_DEPENDENCY,
 ) -> dict:
-    from collections import Counter
-
-    from sqlalchemy import select
+    from sqlalchemy import case, func, select
 
     from backend.advisory_usage import read_incident_usage
     from backend.models import HypothesisStep, ProbeCall, ProbeCapability
@@ -614,40 +611,70 @@ async def incident_investigation_metrics(
     incident = await find_incident(session, tenant_id, incident_id)
     if incident is None:
         raise HTTPException(404, "incident not found")
-    probes = (await session.scalars(
-        select(ProbeCall).where(ProbeCall.incident_id == incident_id).order_by(ProbeCall.step_no)
+
+    # Keep selection order equal to the original first appearance by step.
+    # The unique incident/step key makes each catalogue's first step distinct.
+    probe_groups = (await session.execute(
+        select(
+            ProbeCall.catalog_id,
+            func.count(),
+            func.count(case((ProbeCall.outcome == "DENIED", 1))),
+        ).where(ProbeCall.incident_id == incident_id)
+        .group_by(ProbeCall.catalog_id)
+        .order_by(func.min(ProbeCall.step_no))
     )).all()
-    steps = (await session.scalars(
-        select(HypothesisStep).where(HypothesisStep.incident_id == incident_id).order_by(HypothesisStep.step_no)
-    )).all()
-    caps = (await session.scalars(
-        select(ProbeCapability).where(
+    probe_counts = {catalog_id: count for catalog_id, count, _ in probe_groups}
+    denied_count = sum(denied for _, _, denied in probe_groups)
+
+    # Hypothesis transitions depend on the ordered top cause, so stream only
+    # the four fields used by this view. Do not load evidence IDs, competing
+    # hypotheses or ORM objects, or retain the entire sequence in memory.
+    statement = (
+        select(
+            HypothesisStep.cause_scores,
+            HypothesisStep.elapsed_ms,
+            HypothesisStep.token_reserved,
+            HypothesisStep.token_used,
+        )
+        .where(HypothesisStep.incident_id == incident_id)
+        .order_by(HypothesisStep.step_no)
+        .execution_options(yield_per=128)
+    )
+    step_count = hypothesis_changes = elapsed_total = reserved_total = used_total = 0
+    previous = None
+    steps = await session.stream(statement)
+    try:
+        async for page in steps.partitions(128):
+            for scores, elapsed, reserved, used in page:
+                leading = max(scores.items(), key=lambda kv: kv[1])[0] if isinstance(scores, dict) and scores else None
+                if step_count and previous != leading:
+                    hypothesis_changes += 1
+                previous = leading
+                step_count += 1
+                elapsed_total += elapsed or 0
+                reserved_total += reserved
+                used_total += used
+    finally:
+        await steps.close()
+
+    issued, revoked = (await session.execute(
+        select(func.count(), func.count(ProbeCapability.revoked_at)).where(
             ProbeCapability.tenant_id == tenant_id, ProbeCapability.incident_id == incident_id,
         )
-    )).all()
-    probe_counts = Counter(p.catalog_id for p in probes)
-    denied_count = sum(1 for p in probes if p.outcome == "DENIED")
-    leading_causes = [
-        max(s.cause_scores.items(), key=lambda kv: kv[1])[0]
-        if isinstance(s.cause_scores, dict) and s.cause_scores else None
-        for s in steps
-    ]
-    hypothesis_changes = sum(
-        1 for prev, curr in itertools.pairwise(leading_causes) if prev != curr
-    )
+    )).one()
     return {
         "incident_id": str(incident_id),
-        "probe_calls_total": len(probes),
-        "probe_selections": dict(probe_counts),
+        "probe_calls_total": sum(probe_counts.values()),
+        "probe_selections": probe_counts,
         "probe_denials": denied_count,
-        "hypothesis_steps": len(steps),
+        "hypothesis_steps": step_count,
         "hypothesis_changes": hypothesis_changes,
-        "total_elapsed_ms": sum(s.elapsed_ms or 0 for s in steps),
-        "tokens_reserved": sum(s.token_reserved for s in steps),
-        "tokens_used": sum(s.token_used for s in steps),
+        "total_elapsed_ms": elapsed_total,
+        "tokens_reserved": reserved_total,
+        "tokens_used": used_total,
         "advisory_usage": await read_incident_usage(session, tenant_id, incident_id),
-        "capabilities_issued": len(caps),
-        "capabilities_revoked": sum(1 for c in caps if c.revoked_at is not None),
+        "capabilities_issued": issued,
+        "capabilities_revoked": revoked,
     }
 
 

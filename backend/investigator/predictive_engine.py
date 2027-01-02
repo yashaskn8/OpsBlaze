@@ -738,6 +738,11 @@ def forecast_event_risk(
 ) -> dict[str, Any]:
     """Strictly causal rolling-origin probabilistic event-exceedance forecasting.
 
+    Returned horizons are relative to the end of the supplied calendar grid.
+    If its last observation is older than the grid end, each nominal horizon
+    must be learned/scored at the corresponding elapsed lag from the last
+    observation, not a shorter horizon whose target may already have passed.
+
     Relocated cleanly from frozen `backend/security_forecasting.py` (restoring the
     immutable Genesis III source pin `2b1c390976b6...` without weakening any check).
     """
@@ -757,12 +762,19 @@ def forecast_event_risk(
             or any(type(h) is not int or not 1 <= h <= MAX_HORIZON for h in horizons)):
         raise ValueError(f"horizons must contain 1..{MAX_HORIZON} steps in 1..{MAX_HORIZON}")
     points = sum(observed)
+    last_observation_age_steps = (
+        len(observed) - 1 - max(i for i, present in enumerate(observed) if present)
+        if points else None
+    )
     if points < 24:
         return {
             "state": "insufficient_data",
             "observed_points": points,
+            "last_observation_age_steps": last_observation_age_steps,
             "event_threshold": event_threshold,
+            "unscored_horizons": list(dict.fromkeys(horizons)),
             "horizons": {},
+            "promotion_eligible": False,
         }
 
     events: list[int | None] = [
@@ -773,7 +785,12 @@ def forecast_event_risk(
     all_names = (*base_names, "ensemble_calibrated")
     horizon_reports: dict[str, Any] = {}
 
-    for h in horizons:
+    for requested_h in dict.fromkeys(horizons):
+        # The last forecast in the loop is conditioned on the last real
+        # observation, not a carried or invented observation in a gap.
+        h = requested_h + last_observation_age_steps
+        if h > MAX_HORIZON:
+            continue
         obs_cnt = 0
         obs_pos = 0
         ewma_val = 0.05
@@ -850,9 +867,10 @@ def forecast_event_risk(
             continue
         briers = {name: round(brier_sums[name] / scored_n, 5) for name in all_names}
         selected = min(all_names, key=lambda name: (briers[name], name != "trailing_prevalence", name))
-        horizon_reports[f"{h * step_seconds}s"] = {
-            "steps": h,
-            "horizon_seconds": h * step_seconds,
+        horizon_reports[f"{requested_h * step_seconds}s"] = {
+            "steps": requested_h,
+            "horizon_seconds": requested_h * step_seconds,
+            "effective_steps_from_last_observation": h,
             "selected_method": selected,
             "event_probability": round(last_pmap[selected], 5),
             "brier_by_method": briers,
@@ -864,7 +882,9 @@ def forecast_event_risk(
     return {
         "state": "empirical" if horizon_reports else "insufficient_data",
         "observed_points": points,
+        "last_observation_age_steps": last_observation_age_steps,
         "event_threshold": event_threshold,
+        "unscored_horizons": [h for h in dict.fromkeys(horizons) if f"{h * step_seconds}s" not in horizon_reports],
         "horizons": horizon_reports,
         "promotion_eligible": False,
     }
