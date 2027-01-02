@@ -1,16 +1,32 @@
-import {useEffect,useRef} from "react";
+import {useEffect,useRef,useState} from "react";
 import {createCausalRenderer} from "./causalSceneRenderer";
 import "./causalScene.css";
 
 type Props={step:number;angle:number;moving:boolean;onReady?:(ready:boolean)=>void};
-/** Mount only following the explicit 3D exploration action. */
-export default function CausalScene({step,angle,moving,onReady}:Props){
+const capabilityQuery="(min-width: 1024px) and (hover: hover) and (pointer: fine)";
+
+/** Mount only following the explicit 3D exploration action. A fresh canvas
+ * follows capability changes: a renderer released on narrow/coarse devices
+ * must not reuse its disposed WebGL context when the view becomes eligible. */
+export default function CausalScene(props:Props){
+  const [eligible,setEligible]=useState(()=>window.matchMedia(capabilityQuery).matches);
+  useEffect(()=>{
+    const capability=window.matchMedia(capabilityQuery);
+    const sync=()=>setEligible(capability.matches);
+    capability.addEventListener("change",sync);sync();
+    return ()=>capability.removeEventListener("change",sync);
+  },[]);
+  useEffect(()=>{if(!eligible)props.onReady?.(false);},[eligible,props.onReady]);
+  return eligible?<CausalSceneCanvas {...props}/>:null;
+}
+
+function CausalSceneCanvas({step,angle,moving,onReady}:Props){
   const canvas=useRef<HTMLCanvasElement>(null);
   const values=useRef({step,angle,moving,onReady});values.current={step,angle,moving,onReady};
   const wake=useRef<()=>void>(()=>{});
   useEffect(()=>{
     const el=canvas.current;if(!el)return;
-    const capability=window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
+    const capability=window.matchMedia(capabilityQuery);
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     if(!capability.matches){values.current.onReady?.(false);return;}
     const renderer=createCausalRenderer(el,true);

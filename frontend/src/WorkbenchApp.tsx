@@ -1078,7 +1078,8 @@ export default function WorkbenchApp() {
     event.preventDefault();
     if (!canOperate || replayBusy) return;
     const seed = Number(replaySeed);
-    if (!Number.isInteger(seed) || seed < 0 || seed > 1000000) {
+    // An empty field is not an intentional seed of zero.
+    if (!replaySeed.trim() || !Number.isInteger(seed) || seed < 0 || seed > 1000000) {
       setReplayError("Seed must be an integer from 0 to 1,000,000.");
       return;
     }
@@ -1603,7 +1604,7 @@ export default function WorkbenchApp() {
             </select>
           </label>
           <label>Seed
-            <input name="seed" type="number" min="0" max="1000000" step="1"
+            <input name="seed" type="number" min="0" max="1000000" step="1" required
               value={replaySeed} onChange={event => setReplaySeed(event.target.value)} />
           </label>
           <button type="submit" disabled={!canOperate || replayBusy}>

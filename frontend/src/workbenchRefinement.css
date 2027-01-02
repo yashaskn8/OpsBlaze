@@ -484,3 +484,41 @@
  .desk-shell .incident-command .overview-filters>label{min-width:0;max-width:100%}
  .desk-shell .incident-command .overview-filters :is(input,select){max-width:100%}
 }
+
+/* A recorded step is evidence of a recorded action, not necessarily success.
+   Keep the marker neutral for abstentions, pending results and missing receipts. */
+@media (forced-colors: none) {
+  .desk-shell .operations-overview .ov-step-list li > i {
+    border-color:#818b98;
+    background:radial-gradient(circle,#c4ccd8 24%,#303842 29%);
+    box-shadow:none;
+  }
+}
+
+/* The system's forced-color canvas may be light or dark. Keep explicit pairs
+   of system colors for author-colored table text, shortcuts and recovery
+   controls. Do not retain orange/white foregrounds on the system Canvas. */
+@media (forced-colors: active) {
+  .desk-shell .ov-search kbd,
+  .desk-shell .operations-overview .ov-incidents .ov-table :is(thead,tbody,tr,th,td,strong,time,.ov-status-chip),
+  .desk-shell .operations-overview .ov-safety-tag,
+  .desk-shell .desk-switcher .desk-choices em {
+    color:CanvasText !important;
+    background:Canvas !important;
+    border-color:CanvasText !important;
+  }
+  .desk-shell .operations-overview .ov-incidents .ov-table .ov-text-button {
+    color:ButtonText !important;
+    background:ButtonFace !important;
+  }
+  .desk-shell .operations-overview .ov-recovery a.ov-primary {
+    color:LinkText !important;
+    background:Canvas !important;
+    border-color:LinkText !important;
+    box-shadow:none !important;
+  }
+  .desk-shell .operations-overview .ov-step-list li > i {
+    background:CanvasText;
+    border-color:CanvasText;
+  }
+}

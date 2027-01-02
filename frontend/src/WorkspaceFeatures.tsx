@@ -74,7 +74,7 @@ export function MonitoringWorkspace({mode,source,setSource,period,setPeriod,...a
     {mode==="services"?<div className="records-split records-split-detail"><section className="record-panel" aria-label="Service status">
       <h3><OverviewIcon name="apps"/>Service inventory</h3>
       {services?<><ServiceInventory services={services} selected={selected?.slot} onSelect={slot=>setSelection({scope:access.scope,source,slot})}/>
-        <details><summary>Regional classification</summary><RegionStatus services={services}/></details></>:<p>No configured inventory in this observation.</p>}
+        <details><summary>Regional classification</summary><RegionStatus services={services}/></details></>:<p>{!access.authenticated?"Sign in to load approved service inventory.":latest.failed?"Service inventory unavailable. Refresh to retry.":latest.data===undefined?"Loading approved service inventory…":latest.data===null?"No recorded observation for this source.":"No configured inventory in this observation."}</p>}
       <p>Trusted dependency and incident mappings are unavailable for these service slots.</p><a href="#queue-health">Explore telemetry</a>
     </section><section className="record-panel" aria-label="Service details">
       <h3><OverviewIcon name="pulse"/>{selected?`Service ${selected.slot}`:"Service details"}</h3>
