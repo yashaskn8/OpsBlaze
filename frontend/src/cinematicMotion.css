@@ -1,67 +1,167 @@
-/* Cinema is in the light and composition, not in moving labels. Paint the
-   photographic hero once; animate only a bounded, soft illumination plane.
-   Both layers are inert decoration. Content/CTA are always visible. */
-.ol-hero-media > .ol-light-scan {
-  position: absolute;
-  inset: 5% -4% 7% 36%;
-  pointer-events: none;
-  user-select: none;
+/* One photographic world: the optical pulse and its reflected light stay
+   registered to the actual 1672:941 instrument image as the camera drifts.
+   It is concept artwork, never a live observation or a rendered 3D model. */
+.ol-photo-viewport {
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+  container-type:size;
+  pointer-events:none;
+  user-select:none;
+  opacity:1;
+}
+.ol-photo-world {
+  --photo-x:-50%;
+  --photo-y:-44%;
+  --photo-zoom:1.078;
+  position:absolute;
+  left:50%;
+  top:44%;
+  width:100%;
+  width:max(100%,calc(100cqh * 1.776833));
+  aspect-ratio:1672 / 941;
+  overflow:hidden;
+  transform:translate3d(var(--photo-x),var(--photo-y),0) scale(1.02);
+  transform-origin:67% 50%;
+}
+.ol-photo-viewport .ol-photo-world > img {
+  display:block;
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  max-width:none;
+  aspect-ratio:1672 / 941;
+  object-fit:cover;
+  object-position:center;
+  opacity:1;
+}
+.ol-photo-viewport[data-available="false"],
+.ol-hero[data-scene-ready="true"] .ol-photo-viewport {visibility:hidden;opacity:0}
+
+/* One travelling optical packet: its narrow trace expands across the
+   three real photographed lens surfaces, then refocuses. Combining the
+   lens flashes with this single composited transform saves three layers. */
+.ol-photo-world > .ol-beam-pulse {
+  position:absolute;
+  inset-block-start:0;
+  inset-inline-start:66.99%;
+  inline-size:30%;
+  block-size:16%;
   background:
-    radial-gradient(ellipse 40% 43% at 45% 53%, rgb(255 136 60 / .27), transparent 100%),
-    radial-gradient(ellipse 38% 42% at 89% 21%, rgb(254 214 166 / .14), transparent 100%);
-  opacity: .22;
-  transform-origin: 45% 53%;
+    radial-gradient(ellipse .9% 45% at 50% 50%,#fff9db 0,#ffcf80 42%,transparent 100%),
+    radial-gradient(ellipse 4% 46% at 50% 50%,#ff9c3fda 0,#ff701b85 40%,transparent 100%),
+    radial-gradient(ellipse 48% 14% at 50% 50%,#ffe2a77d 0,#ff9a4d83 24%,transparent 100%),
+    radial-gradient(ellipse 49% 47% at 50% 50%,#ff7a2f65 0,#ff76273a 35%,transparent 100%);
+  transform:translate3d(-50%,-100%,0) scaleX(.20);
+  opacity:0;
 }
-.ol-record > .ol-evidence-lens {
-  position: absolute;
-  inset-block-start: 0;
-  inset-inline: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, #ffb05d, transparent);
-  pointer-events: none;
-  user-select: none;
-  opacity: 0;
-  transform-origin: left center;
-}
-@media (prefers-reduced-motion: no-preference) {
-  .ol-hero[data-running="true"] .ol-light-scan {
-    animation: ob-photo-luminance 10s ease-in-out infinite;
-  }
-  .ol-record > .ol-evidence-lens {
-    animation: ob-evidence-install 440ms cubic-bezier(.22,.78,.24,1) both;
-  }
-  .ol-page :is(.ol-primary, .ol-text-action, .ol-record-link) svg {
-    transition: transform 180ms cubic-bezier(.22,.78,.24,1);
-  }
-  .ol-page :is(.ol-primary, .ol-text-action, .ol-record-link):is(:focus-visible,:active) svg {
-    transform: translateX(3px);
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .ol-page :is(.ol-primary, .ol-text-action, .ol-record-link):hover svg {
-      transform: translateX(3px);
-    }
-  }
-}
-@keyframes ob-photo-luminance {
-  0%, 100% { opacity: .22; transform: translate3d(0,0,0) scale(1); }
-  50% { opacity: .68; transform: translate3d(-2%,1%,0) scale(1.045); }
-}
-@keyframes ob-evidence-install {
-  0% { opacity: .18; transform: scaleX(.46); }
-  36% { opacity: .75; transform: scaleX(.78); }
-  100% { opacity: 0; transform: scaleX(1); }
+.ol-photo-world > .ol-optic-response{display:none}
+/* A restrained still marker follows the user's selected explanatory layer,
+   even when continuous artwork motion is paused. */
+.ol-hero[data-stage="0"] .ol-photo-world{--selected-lens:34.9%}
+.ol-hero[data-stage="1"] .ol-photo-world{--selected-lens:58.5%}
+.ol-hero[data-stage="2"] .ol-photo-world{--selected-lens:80.5%}
+.ol-photo-world::after{
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  left:66.99%;
+  top:var(--selected-lens,34.9%);
+  width:23%;
+  height:5%;
+  transform:translate3d(-50%,-50%,0);
+  background:radial-gradient(ellipse 44% 38% at center,#ffc47c31,#ff702817 45%,transparent 100%);
+  opacity:.75;
 }
 
-/* Camera-depth cue: pointer events on the art side only; image crop and
-   layout remain fixed. Individual transforms don't replace existing fit. */
-@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
-  .ol-hero-media > img[data-ol-depth="true"] {
-    transition: translate 240ms cubic-bezier(.22,.78,.24,1), scale 320ms cubic-bezier(.22,.78,.24,1);
+/* Broad, soft metallic reflections are confined to the actual right-hand
+   bevel and upper titanium surfaces. No full-screen color wash. */
+.ol-photo-world > .ol-specular-sweep {
+  position:absolute;
+  inset:1% -4% 6% 42%;
+  transform-origin:63% 40%;
+  background:
+    radial-gradient(ellipse 24% 4% at 61% 13%,#ffe0ba45 0,transparent 100%),
+    radial-gradient(ellipse 29% 5% at 66% 38%,#ffcea445 0,transparent 100%),
+    radial-gradient(ellipse 32% 5% at 69% 64%,#ffd8aa37 0,transparent 100%),
+    radial-gradient(ellipse 13% 41% at 88% 55%,#ffd09b44 0,transparent 100%);
+  opacity:.15;
+}
+.ol-record > .ol-evidence-lens {
+  position:absolute;
+  inset-block-start:0;
+  inset-inline:0;
+  height:1px;
+  background:linear-gradient(90deg,transparent,#ffb05d,transparent);
+  pointer-events:none;
+  user-select:none;
+  opacity:0;
+  transform-origin:left center;
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .ol-hero[data-running="true"]:not([data-scene-ready="true"]) .ol-photo-viewport[data-available="true"] .ol-photo-world {
+    animation:ob-photo-dolly 13s cubic-bezier(.48,.05,.42,.95) infinite;
   }
-  .ov-shell .desk-inline-link > svg {
-    transition: transform 150ms cubic-bezier(.22,.78,.24,1);
+  .ol-hero[data-running="true"]:not([data-scene-ready="true"]) .ol-photo-viewport[data-available="true"] .ol-beam-pulse {
+    animation:ob-optic-travel 5.8s linear infinite;
   }
-  .ov-shell .desk-inline-link:is(:hover, :focus-visible, :active) > svg {
-    transform: translateX(3px);
+  .ol-hero[data-running="true"]:not([data-scene-ready="true"]) .ol-photo-viewport[data-available="true"] .ol-specular-sweep {
+    animation:ob-optic-specular 13s cubic-bezier(.48,.05,.42,.95) infinite;
   }
+  .ol-record > .ol-evidence-lens{animation:ob-evidence-install 440ms cubic-bezier(.22,.78,.24,1) both}
+  .ol-page :is(.ol-primary,.ol-text-action,.ol-record-link) svg{transition:transform 180ms cubic-bezier(.22,.78,.24,1)}
+  .ol-page :is(.ol-primary,.ol-text-action,.ol-record-link):is(:focus-visible,:active) svg{transform:translateX(3px)}
+  @media (hover:hover) and (pointer:fine) {
+    .ol-page :is(.ol-primary,.ol-text-action,.ol-record-link):hover svg{transform:translateX(3px)}
+    .ov-shell .desk-inline-link > svg{transition:transform 150ms cubic-bezier(.22,.78,.24,1)}
+    .ov-shell .desk-inline-link:is(:hover,:focus-visible,:active)>svg{transform:translateX(3px)}
+  }
+}
+@keyframes ob-photo-dolly {
+  0%,100%{transform:translate3d(var(--photo-x),var(--photo-y),0) scale(1.02)}
+  50%{transform:translate3d(calc(var(--photo-x) - .7%),calc(var(--photo-y) + .2%),0) scale(var(--photo-zoom))}
+}
+@keyframes ob-optic-travel {
+  0%{transform:translate3d(-50%,-100%,0) scaleX(.20);opacity:0}
+  7%{transform:translate3d(-50%,-49.25%,0) scaleX(.22);opacity:.86}
+  29%{transform:translate3d(-50%,110.25%,0) scaleX(.22);opacity:.92}
+  37%{transform:translate3d(-50%,168.25%,0) scaleX(1);opacity:1}
+  45%{transform:translate3d(-50%,226.25%,0) scaleX(.22);opacity:.92}
+  49%{transform:translate3d(-50%,255.25%,0) scaleX(.22);opacity:.92}
+  57%{transform:translate3d(-50%,313.25%,0) scaleX(1);opacity:1}
+  66%{transform:translate3d(-50%,378.5%,0) scaleX(.22);opacity:.92}
+  68%{transform:translate3d(-50%,393%,0) scaleX(.22);opacity:.92}
+  77%{transform:translate3d(-50%,458.25%,0) scaleX(1);opacity:1}
+  86%{transform:translate3d(-50%,523.5%,0) scaleX(.22);opacity:.92}
+  93%{transform:translate3d(-50%,574.25%,0) scaleX(.20);opacity:.88}
+  100%{transform:translate3d(-50%,625%,0) scaleX(.20);opacity:0}
+}
+@keyframes ob-optic-specular {
+  0%,100%{opacity:.15;transform:translate3d(2.5%,0,0)}
+  50%{opacity:.86;transform:translate3d(-2%,-.7%,0)}
+}
+@keyframes ob-evidence-install {
+  0%{opacity:.18;transform:scaleX(.46)}
+  36%{opacity:.75;transform:scaleX(.78)}
+  100%{opacity:0;transform:scaleX(1)}
+}
+@media (max-width:1000px) {
+  .ol-photo-world{--photo-x:-60%;left:60%;--photo-y:-50%;top:50%}
+}
+@media (max-width:760px) {
+  .ol-photo-viewport{inset:auto 0 0;height:48%}
+  .ol-photo-world{--photo-x:-74%;left:74%;--photo-y:-50%;top:50%;--photo-zoom:1.048}
+}
+@media (prefers-reduced-motion:reduce) {
+  .ol-photo-world{transform:translate3d(var(--photo-x),var(--photo-y),0)}
+}
+@media (forced-colors:active) {
+  .ol-beam-pulse,.ol-optic-response,.ol-specular-sweep,.ol-photo-world::after{display:none}
+}
+
+@supports not (width:1cqh) {
+  .ol-photo-world{width:100%;height:100%;aspect-ratio:auto}
+  .ol-photo-world > .ol-beam-pulse,.ol-photo-world > .ol-optic-response,.ol-photo-world > .ol-specular-sweep,.ol-photo-world::after{display:none}
 }

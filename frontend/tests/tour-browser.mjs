@@ -26,7 +26,7 @@ try {
     const page=await context.newPage();
     const errors=[];page.on("pageerror",error=>errors.push(error.message));
     await page.goto(origin+"#welcome");await page.getByRole("heading",{level:1}).waitFor();
-    const heroImage = page.locator(".ol-hero-media > img");
+    const heroImage = page.locator(".ol-hero-media img");
     await heroImage.waitFor({state:"attached"});
     await heroImage.evaluate(img=>img.decode());
     assert.ok(await heroImage.evaluate(img=>img.complete && img.naturalWidth>0),"hero artwork decoded");
@@ -40,9 +40,23 @@ try {
     assert.equal(await page.locator(".ol-page").count(),1);
     const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
     const evidenceButton=page.getByRole("group",{name:"Inspect a layer"}).getByRole("button",{name:/Evidence/});
+    const heroStage=page.getByRole("group",{name:"Hero evidence stages"}).getByRole("button",{name:/Evidence/});
+    assert.equal(await page.locator(".ob-causal-canvas").count(),0,"3D renderer is not loaded by default");
+    await heroStage.click();
+    assert.equal(await heroStage.getAttribute("aria-pressed"),"true");
+    assert.equal(await evidenceButton.getAttribute("aria-pressed"),"true");
     await evidenceButton.click();
     assert.equal(await evidenceButton.getAttribute("aria-pressed"),"true");
-    await page.getByRole("button",{name:"Rotate diagram right"}).click();
+    await page.getByRole("button",{name:"Rotate diagram right",exact:true}).click();
+    await page.getByRole("button",{name:"Inspect in 3D",exact:true}).click();
+    await page.waitForFunction(()=>document.querySelector(".ob-causal-canvas[data-ready=true]") ||
+      [...document.querySelectorAll("[role=status]")].some(el=>el.textContent?.includes("Native 3D is unavailable")));
+    const liveScene = page.locator(".ob-causal-canvas[data-ready=true]");
+    if(await liveScene.count()) {
+      assert.notEqual(await liveScene.getAttribute("data-ambient"),"running","reduced motion suppresses 3D ambient animation");
+    }
+    await page.getByRole("button",{name:"Return to artwork",exact:true}).click();
+    assert.equal(await page.locator(".ob-causal-canvas").count(),0,"leaving 3D releases canvas");
     const accessibility=await new AxeBuilder({page}).analyze();
     results.push({label,overflow,violations:accessibility.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)})),errors});
     await page.getByRole("link",{name:"Open workbench"}).first().click();

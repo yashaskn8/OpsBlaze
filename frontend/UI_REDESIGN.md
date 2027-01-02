@@ -30,3 +30,9 @@ The tour browser test uses installed Playwright Chromium by default; set `OPSBLA
 ## Premium visual iteration
 
 The second revision introduces original generated low-key optical-instrument artwork and a restrained photo-based hero. The artwork represents the idea of evidence inspection; it is not a product or sensor photograph. The interactive example remains actual front-end behavior and does not claim live measurements. The local workbench uses a tighter graphite workspace and self-hosted Geist Sans/Mono variable WOFF2 fonts from Vercel's official `geist@1.7.2` package (SIL OFL 1.1; license in `public/third-party/Geist-OFL.txt`). No runtime package changes.
+
+## Obsidian III: stronger materials
+
+The revised public tour and operational control surfaces use original optical artwork, glass-inspired chrome, satin-metal rims, restrained grain, directional specular effects, and a native optical scene where supported. These are visual mechanisms, not fabricated monitoring. Reduced-motion, unsupported rendering, and static fallback are supported. The public and operator code now use separate lazy entry chunks; the original workbench implementation is in `src/WorkbenchApp.tsx` and the existing incident reconnect test continues to inspect the exact production source.
+
+The cinematic hero uses animated concept artwork by default; its separately labelled native WebGL instrument is an explicit opt-in. Reduced motion suppresses ambient effects, and the case controls remain available when the renderer is unavailable. No fake data, mandatory GPU, additional runtime dependency or external rendering service is required.
