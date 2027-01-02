@@ -80,3 +80,10 @@ For a before/after comparison pass a separate read-only checkout of the baseline
 as the first argument. All data are controlled hypothetical diagnostic signatures,
 not external infrastructure. Results do not establish a production SLO, calibrated
 causal confidence, or generalization to arbitrary systems.
+
+## Subsequent capability: branch-frontier evidence under missing telemetry
+
+See [the architecture red-team, implementation and matched qualification](branch-frontier-qualification.md).
+The read-only candidate now preserves distinct observed failure branches
+and bounds changes against independently declared but missing observations
+rather than silently dropping them. Production causal certification remains disabled.
